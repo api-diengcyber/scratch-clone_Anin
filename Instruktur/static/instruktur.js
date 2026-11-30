@@ -715,12 +715,12 @@
   }
 
   // ---------- navigasi ----------
-  const VIEWS = ['dashboard', 'siswa', 'tugas', 'ujian', 'jadwal', 'kalender', 'pengumuman', 'pertanyaan', 'rekap', 'profil'];   // 'profil' sengaja tidak ada di sidebar: dibuka lewat avatar topbar / #profil
+  const VIEWS = ['dashboard', 'siswa', 'kurikulum', 'tahap', 'tugas', 'ujian', 'jadwal', 'kalender', 'pengumuman', 'pertanyaan', 'rekap', 'profil'];   // 'profil' sengaja tidak ada di sidebar: dibuka lewat avatar topbar / #profil
   const ON = ['is-active', 'text-sky-700', 'dark:text-sky-300', 'bg-sky-50', 'dark:bg-sky-500/10', 'font-semibold'];
   const OFF = ['text-slate-600', 'dark:text-slate-400', 'font-medium'];
   function showView(name) {
     if (!VIEWS.includes(name)) name = 'dashboard';
-    VIEWS.forEach((n) => $('#view-' + n).classList.toggle('hidden', n !== name));
+    VIEWS.forEach((n) => { const el = $('#view-' + n); if (el) el.classList.toggle('hidden', n !== name); });
     document.querySelectorAll('aside [data-view]').forEach((a) => {
       const on = a.dataset.view === name;
       a.classList.remove(...(on ? OFF : ON)); a.classList.add(...(on ? ON : OFF));
@@ -739,6 +739,7 @@
     if (name === 'profil' && window.DCProfil) window.DCProfil.mount($('#view-profil'), me);
     window.dispatchEvent(new CustomEvent('dc:view', { detail: name }));
   }
+  window.showInstrukturView = showView;
   document.addEventListener('click', (e) => { const a = e.target.closest('[data-view]'); if (a) { e.preventDefault(); showView(a.dataset.view); } });
   window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
 

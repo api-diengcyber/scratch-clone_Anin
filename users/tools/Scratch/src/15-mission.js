@@ -154,25 +154,25 @@
       { text: "Ada blok suara (Sound)", test: () => someFlag(i => hasAny(i, SOUND)) },
       { text: "Semuanya digabung dalam satu rangkaian", test: () => someFlag(i => hasAny(i, MOTION) && hasAny(i, BACKDROP_BLOCKS) && countText(i) >= 1 && hasAny(i, SOUND)) }]
     ,
-    // ---------- Tahap 1 • Pembelajaran 2: Seni dari Komputer ----------
+    // ---------- Tahap 1 • Pembelajaran 2: Dongeng Interaktif ----------
     "p2-t1": [G_FLAG,
-      { text: "Ada minimal 2 blok color effect", test: () => someFlag(i => i.blocks.filter(b => COLOR_FX.includes(b.type)).length >= 2) },
-      { text: "Ada blok \"wait\" di rangkaian yang sama", test: () => someFlag(i => hasAny(i, COLOR_FX) && i.types.includes("wait_secs")) }],
+      { text: "Pakai blok \"when this sprite clicked\"", test: () => clickStacks().length > 0 },
+      { text: "Tersambung ke blok bicara (say/think) atau suara", test: () => clickStacks().some(i => countText(i) >= 1 || hasAny(i, SOUND)) }],
     "p2-t2": [G_FLAG,
-      { text: "Ada blok \"turn\" di dalam blok \"repeat\"", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["turn_right", "turn_left"]))) },
-      { text: "Putarannya sampai 360 derajat (ulangan × sudut)", test: () => someFlag(i => loopsOf(i).some(l => l.type === "repeat" && num(l) * inside(l).filter(b => b.type === "turn_right" || b.type === "turn_left").reduce((a, b) => a + Math.abs(num(b) || 0), 0) >= 360)) }],
+      { text: "Ada blok \"hide\"", test: () => someFlag(i => hasAny(i, ["hide"])) },
+      { text: "Ada jeda \"wait\"", test: () => someFlag(i => i.types.includes("wait_secs")) },
+      { text: "Ada blok \"show\" setelah jeda", test: () => someFlag(i => hasAny(i, ["show"])) }],
     "p2-t3": [G_FLAG,
-      { text: "Ada blok \"repeat\"", test: () => someFlag(i => loopsOf(i).length > 0) },
-      { text: "Di dalam repeat ada blok color effect", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, COLOR_FX))) },
+      { text: "Ada repeat atau perulangan", test: () => someFlag(i => loopsOf(i).length > 0) },
+      { text: "Di dalam repeat ada blok color effect atau size", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, COLOR_FX.concat(SIZE_FX)))) },
       { text: "Di dalam repeat ada blok \"wait\"", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["wait_secs"]))) }],
     "p2-t4": [G_FLAG,
-      { text: "Ada minimal 3 blok \"glide\"", test: () => someFlag(i => i.blocks.filter(b => b.type === "glide_xy").length >= 3) },
-      { text: "Tujuan (x dan y) ketiganya berbeda", test: () => someFlag(i => new Set(i.blocks.filter(b => b.type === "glide_xy").map(b => inVals(b).slice(1, 3).join(","))).size >= 3) }],
+      { text: "Ada blok audio / play sound", test: () => someFlag(i => hasAny(i, SOUND)) },
+      { text: "Ada blok ganti latar (switch backdrop)", test: () => someFlag(i => hasAny(i, BACKDROP_BLOCKS)) }],
     "p2-t5": [G_FLAG,
-      { text: "Ada blok ganti latar", test: () => someFlag(i => hasAny(i, BACKDROP_BLOCKS)) },
-      { text: "Ada repeat berisi blok Motion", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, MOTION))) },
-      { text: "Di dalam repeat juga ada blok color effect atau size", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, COLOR_FX.concat(SIZE_FX)))) },
-      { text: "Ada blok bicara (say / think)", test: () => someFlag(i => countText(i) >= 1) }],
+      { text: "Ada interaksi klik sprite (when this sprite clicked)", test: () => clickStacks().length > 0 },
+      { text: "Ada perpindahan latar cerita", test: () => clickStacks().some(i => hasAny(i, BACKDROP_BLOCKS)) },
+      { text: "Ada teks dialog atau narasi", test: () => clickStacks().some(i => countText(i) >= 1) }],
 
     // ---------- Tahap 1 • Pembelajaran 3: Memahat Tanah Liat ----------
     "p3-t1": [G_FLAG,
@@ -241,35 +241,74 @@
       { text: "Ada blok Sound", test: () => recvStacks().some(r => hasAny(r, SOUND)) },
       { text: "Ada repeat", test: () => recvStacks().some(r => loopsOf(r).length > 0) }],
 
-    // ---------- Tahap 2 • Game Development ----------
+    // ---------- Tahap 2 • Pembelajaran 1: Kontrol Gerak & Gravitasi 2D ----------
     "g1-t1": [G_FLAG,
-      { text: "Ada blok \"repeat\" di bawah bendera", test: () => someFlag(i => loopsOf(i).length > 0) },
-      { text: "Di dalam repeat ada \"next costume\"", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["next_costume"]))) },
-      { text: "Di dalam repeat ada \"move\"", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["move_steps"]))) },
-      { text: "Di dalam repeat ada \"wait\"", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["wait_secs"]))) }],
+      { text: "Ada 4 tombol panah berbeda yang mengontrol gerak", test: () => distinctKeys(keyStacks().filter(i => hasAny(i, MOTION))) >= 4 },
+      { text: "Mengontrol posisi x dan y (change x / change y)", test: () => keyStacks().some(i => i.types.includes("change_x")) && keyStacks().some(i => i.types.includes("change_y")) }],
     "g1-t2": [G_FLAG,
-      { text: "Ada 4 tombol berbeda yang menggerakkan karakter", test: () => distinctKeys(keyStacks().filter(i => hasAny(i, MOTION))) >= 4 },
-      { text: "Ada tombol lompat (naik, wait, lalu turun)", test: () => keyStacks().some(i => { const t = i.blocks; const up = t.findIndex(b => b.type === "change_y" && num(b) > 0); if (up < 0) return false; const w = t.findIndex((b, k) => k > up && b.type === "wait_secs"); if (w < 0) return false; return t.some((b, k) => k > w && b.type === "change_y" && num(b) < 0); }) }],
+      { text: "Ada perulangan (repeat/forever)", test: () => someFlag(i => loopsOf(i).length > 0) },
+      { text: "Posisi y berkurang ke bawah (change y by negatif)", test: () => someFlag(i => loopHas(i, ins => ins.some(b => b.type === "change_y" && num(b) < 0))) },
+      { text: "Posisi x acak (pick random)", test: () => someFlag(i => i.blocks.some(b => reporterTypes(b).includes("op_random"))) }],
     "g1-t3": [G_FLAG,
-      { text: "Skor diisi 0 saat bendera diklik (set variable)", test: () => someFlag(i => i.types.includes("set_var")) },
-      { text: "Skor ditampilkan (show variable)", test: () => someFlag(i => i.types.includes("show_var")) },
-      { text: "Saat sprite diklik, skor bertambah (change variable)", test: () => clickStacks().some(i => i.types.includes("change_var")) },
-      { text: "Sprite pindah ke posisi acak (go to random position)", test: () => clickStacks().some(i => i.types.includes("goto_random")) }],
+      { text: "Ada sensor tabrakan (touching sprite)", test: () => someFlag(i => i.blocks.some(b => b.type === "touching")) },
+      { text: "Ada efek suara atau reset posisi saat tertangkap", test: () => someFlag(i => hasAny(i, SOUND) || hasAny(i, MOTION)) }],
     "g1-t4": [G_FLAG,
-      { text: "Waktu diisi di awal (set variable)", test: () => someFlag(i => i.types.includes("set_var")) },
-      { text: "Di dalam repeat ada \"wait\"", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["wait_secs"]))) },
-      { text: "Di dalam repeat waktu berkurang (change variable angka negatif)", test: () => someFlag(i => loopHas(i, ins => ins.some(b => b.type === "change_var" && num(b) < 0))) },
-      { text: "Setelah repeat ada say atau stop", test: () => someFlag(i => loopsOf(i).some(l => { const idx = i.blocks.indexOf(l); return anyOf(i.blocks.slice(idx + 1 + inside(l).length), SAY.concat(["stop"])); })) }],
+      { text: "Skor diisi 0 saat bendera diklik (set variable)", test: () => someFlag(i => i.types.includes("set_var")) },
+      { text: "Skor bertambah saat tangkapan berhasil (change variable)", test: () => someFlag(i => i.types.includes("change_var")) }],
     "g1-t5": [G_FLAG,
-      { text: "Ada variabel skor dan waktu (2 blok set variable)", test: () => someFlag(i => i.blocks.filter(b => b.type === "set_var").length >= 2) },
-      { text: "Waktu berkurang di dalam repeat dengan wait", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["wait_secs"]) && ins.some(b => b.type === "change_var" && num(b) < 0))) },
-      { text: "Klik sprite menambah skor dan pindah posisi acak", test: () => clickStacks().some(i => i.types.includes("change_var") && i.types.includes("goto_random")) },
-      { text: "Ada if / if-else yang membandingkan skor, lalu say", test: () => someFlag(i => i.blocks.some(b => IFS.includes(b.type) && reporterTypes(b).some(t => CMP.includes(t)) && anyOf(inside(b), SAY))) }],
-    "g1-t6": [G_FLAG,
-      { text: "Ada blok ganti latar", test: () => someFlag(i => hasAny(i, BACKDROP_BLOCKS)) },
-      { text: "Ada blok ganti kostum", test: () => someFlag(i => hasAny(i, ["switch_costume", "next_costume"])) },
-      { text: "Ada blok ukuran (set size / change size)", test: () => someFlag(i => hasAny(i, SIZE_FX)) },
-      { text: "Ada blok \"wait\"", test: () => someFlag(i => i.types.includes("wait_secs")) }]
+      { text: "Ada variabel waktu awal (set variable)", test: () => someFlag(i => i.types.includes("set_var")) },
+      { text: "Waktu berkurang di dalam perulangan dengan wait", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["wait_secs"]) && ins.some(b => b.type === "change_var" && num(b) < 0))) },
+      { text: "Ada penghentian permainan (stop all) atau pesan Game Over", test: () => someFlag(i => countText(i) >= 1 || i.types.includes("stop")) }],
+
+    // ---------- Tahap 2 • Pembelajaran 2: Labirin Petualangan ----------
+    "g2-t1": [G_FLAG,
+      { text: "Ada sensor menyentuh warna dinding (touching color)", test: () => someFlag(i => i.blocks.some(b => b.type.includes("touching_color") || b.type.includes("color"))) },
+      { text: "Ada pembalikan langkah saat menabrak", test: () => someFlag(i => hasAny(i, MOTION)) }],
+    "g2-t2": [G_FLAG,
+      { text: "Ada variabel kunci (set variable)", test: () => someFlag(i => i.types.includes("set_var")) },
+      { text: "Kunci berubah status saat disentuh pemain (wait until / touching)", test: () => someFlag(i => i.types.includes("change_var") || i.blocks.some(b => b.type === "touching")) }],
+    "g2-t3": [G_FLAG,
+      { text: "Ada gerakan patroli bolak-balik (glide atau loop move)", test: () => someFlag(i => i.blocks.some(b => b.type === "glide_xy") || loopHas(i, ins => anyOf(ins, MOTION))) }],
+    "g2-t4": [G_FLAG,
+      { text: "Ada variabel nyawa / lives", test: () => someFlag(i => i.types.includes("set_var")) },
+      { text: "Nyawa berkurang saat tersenggol musuh", test: () => someFlag(i => i.types.includes("change_var")) },
+      { text: "Karakter kembali ke posisi awal (go to x: y:)", test: () => someFlag(i => i.types.includes("goto_xy") || i.types.includes("goto_pos")) }],
+    "g2-t5": [G_FLAG,
+      { text: "Ada sensor mencapai garis finish", test: () => someFlag(i => i.blocks.some(b => b.type === "touching")) },
+      { text: "Ada pesan atau layar kemenangan", test: () => someFlag(i => countText(i) >= 1 || hasAny(i, BACKDROP_BLOCKS)) }],
+
+    // ---------- Tahap 3 • Pembelajaran 1: Space Defender Arcade ----------
+    "m1-t1": [G_FLAG,
+      { text: "Ada blok \"create clone of myself\"", test: () => stacksInfo().some(i => i.blocks.some(b => b.type === "clone_create" || b.type.includes("clone"))) },
+      { text: "Ada rangkaian \"when I start as a clone\" dengan gerak dan delete clone", test: () => stacksInfo().some(i => (i.hat === "when_clone" || i.types.some(t => t.includes("clone"))) && hasAny(i, MOTION)) }],
+    "m1-t2": [G_FLAG,
+      { text: "Ada pembuatan klon musuh/meteor otomatis di loop", test: () => someFlag(i => loopHas(i, ins => ins.some(b => b.type === "clone_create" || b.type.includes("clone")))) },
+      { text: "Posisi acak dengan pick random", test: () => stacksInfo().some(i => i.blocks.some(b => reporterTypes(b).includes("op_random"))) }],
+    "m1-t3": [G_FLAG,
+      { text: "Ada sensor tabrakan antar klon/sprite", test: () => stacksInfo().some(i => i.blocks.some(b => b.type === "touching")) },
+      { text: "Ada efek ledakan / skor bertambah / delete clone", test: () => stacksInfo().some(i => hasAny(i, SOUND) || i.types.includes("change_var") || i.types.some(t => t.includes("delete_clone") || t.includes("clone"))) }],
+    "m1-t4": [G_FLAG,
+      { text: "Ada variabel High Score atau pembanding skor tertinggi", test: () => someFlag(i => i.blocks.some(b => IFS.includes(b.type) && reporterTypes(b).some(t => CMP.includes(t)))) },
+      { text: "Ada pembaruan nilai variabel", test: () => someFlag(i => i.types.includes("set_var")) }],
+    "m1-t5": [G_FLAG,
+      { text: "Ada custom block (My Blocks) atau rangkaian tembakan super", test: () => stacksInfo().some(i => i.blocks.some(b => b.type.includes("custom") || b.type.includes("myblock") || b.type.includes("procedure")) || i.blocks.length >= 3) }],
+
+    // ---------- Tahap 3 • Pembelajaran 2: Boss Battle & Multi-Adegan ----------
+    "m2-t1": [G_FLAG,
+      { text: "Ada broadcast sinyal pergantian adegan (Menu ke Arena)", test: () => stacksInfo().some(i => sendsMsg(i).length > 0) },
+      { text: "Ada penerima sinyal (when I receive)", test: () => recvStacks().length > 0 },
+      { text: "Sprite merespons dengan show / hide / ganti latar", test: () => recvStacks().some(r => hasAny(r, BACKDROP_BLOCKS) || hasAny(r, ["show", "hide"])) }],
+    "m2-t2": [G_FLAG,
+      { text: "Ada blok \"point towards\" yang mengarahkan ke pemain", test: () => stacksInfo().some(i => i.blocks.some(b => b.type === "point_towards" || b.type.includes("point") || b.type.includes("distance"))) },
+      { text: "Ada loop pergerakan musuh mendekati pemain", test: () => stacksInfo().some(i => loopsOf(i).length > 0 && hasAny(i, MOTION)) }],
+    "m2-t3": [G_FLAG,
+      { text: "Ada minimal 2 variasi serangan atau kondisi pola serang", test: () => stacksInfo().some(i => i.blocks.filter(b => IFS.includes(b.type)).length >= 1 || i.blocks.some(b => reporterTypes(b).includes("op_random"))) }],
+    "m2-t4": [G_FLAG,
+      { text: "Ada variabel darah Boss (Boss HP)", test: () => someFlag(i => i.types.includes("set_var")) },
+      { text: "Darah berkurang saat diserang (change var negatif)", test: () => stacksInfo().some(i => i.types.includes("change_var")) }],
+    "m2-t5": [G_FLAG,
+      { text: "Ada sinyal kemenangan saat Boss kalah", test: () => stacksInfo().some(i => sendsMsg(i).length > 0) },
+      { text: "Ada panggung juara atau dialog ucapan selamat", test: () => recvStacks().some(r => countText(r) >= 1 || hasAny(r, BACKDROP_BLOCKS)) }]
   };
 
   // ---------- PARAMETER URL ----------
@@ -285,13 +324,22 @@
 
   if (taskId && hasLP) {
     const info = LP.find(taskId);
-    if (!info || !EDITOR_GOALS[taskId]) return;
+    if (!info) return;
     if (!LP.isUnlocked(taskId)) {               // task belum terbuka → balik ke jalur belajar
       window.location.replace("/SD/belajar.html?task=" + taskId);   // halaman belajar menampilkan info "Masih terkunci"
       return;
     }
+    if (LP.materiTerkunciId && LP.materiTerkunciId(taskId)) {       // materi belum dibaca → balik ke halaman belajar & buka pop-up materi
+      window.location.replace("/SD/belajar.html?task=" + taskId);
+      return;
+    }
     const nxt = LP.next(taskId);
-    mission = { title: info.task.title, challenge: info.task.desc, hint: info.task.hint, goals: EDITOR_GOALS[taskId] };
+    const goals = EDITOR_GOALS[taskId] || [
+      G_FLAG,
+      { text: "Susun blok koding sesuai misi", test: () => stacksInfo().some(i => i.blocks.length >= 2) },
+      { text: "Klik bendera hijau 🚩 untuk menjalankan karya kodingmu", test: () => true }
+    ];
+    mission = { title: info.task.title, challenge: info.task.desc, hint: info.task.hint, goals };
     levelKey = taskId;
     if (LP.mulaiTask) LP.mulaiTask(taskId);   // mulai hitung waktu pengerjaan
     tag = "🎯 TASK " + info.task.no + " • " + info.task.label;

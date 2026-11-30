@@ -621,6 +621,35 @@
         position: static;
       }
     }
+
+    @media (max-width: 600px) {
+      .header-inner {
+        padding: 10px 14px;
+      }
+      .header-safe-badge span {
+        display: none;
+      }
+      .checkout-container {
+        padding: 16px 12px 50px;
+      }
+      .checkout-card {
+        padding: 20px 16px;
+        border-radius: var(--radius-md);
+      }
+      .payment-options-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .cycle-btn-group {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+      .bank-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1650,6 +1679,11 @@
             localStorage.setItem('lastGrade', gradeCode);
             localStorage.setItem('payment_pending', 'true');
 
+            // Bersihkan residu trial lama agar akun bersih untuk paket yang dibeli
+            localStorage.removeItem('trial_grade');
+            localStorage.removeItem('trial_track_id');
+            localStorage.removeItem('trial_course');
+
             const activeUname = regData.username || email.split('@')[0];
             try {
               localStorage.setItem('allowedGrades_' + activeUname, JSON.stringify([gradeCode]));
@@ -1673,6 +1707,41 @@
             btnSubmitCheckout.innerHTML = '<span>Lanjutkan ke Pembayaran</span><i class="fa-solid fa-arrow-right"></i>';
             return;
           }
+        } else {
+          // Jika user sudah login sebelumnya, tetap sinkronkan paket yang dibeli & jenjangnya ke server
+          const gradeCode = selectedPackage.grade.toLowerCase() === 'smk' ? 'smak' : selectedPackage.grade.toLowerCase();
+          const activeTrackId = selectedTrack ? selectedTrack.id : (selectedPackage.trackId || '');
+          const activeTrackName = selectedTrack ? selectedTrack.name : (selectedPackage.trackName || selectedPackage.name);
+
+          localStorage.setItem('account_type', 'paid_subscription');
+          localStorage.setItem('purchased_package', selectedPackage.name);
+          localStorage.setItem('purchased_package_id', selectedPackage.id);
+          localStorage.setItem('purchased_package_grade', gradeCode);
+          localStorage.setItem('purchased_track_id', activeTrackId);
+          localStorage.setItem('purchased_track_name', activeTrackName);
+          localStorage.setItem('lastGrade', gradeCode);
+          localStorage.setItem('payment_pending', 'true');
+
+          // Bersihkan residu trial lama
+          localStorage.removeItem('trial_grade');
+          localStorage.removeItem('trial_track_id');
+          localStorage.removeItem('trial_course');
+
+          const activeUname = localStorage.getItem('username') || '';
+          if (activeUname) {
+            try { localStorage.setItem('allowedGrades_' + activeUname, JSON.stringify([gradeCode])); } catch (_) {}
+          }
+
+          try {
+            await fetch('/api/user/allowed-grades', {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+              },
+              body: JSON.stringify({ grades: [selectedPackage.grade] })
+            });
+          } catch (_) {}
         }
 
         // Panggil Checkout API Backend
@@ -1916,6 +1985,29 @@
         localStorage.setItem('pending_invoice_code', paymentCode);
         localStorage.setItem('pending_invoice_total', totalFormatted);
         localStorage.setItem('pending_invoice_expiry_ts', String(expiryTs));
+
+        // Bersihkan residu trial lama
+        localStorage.removeItem('trial_grade');
+        localStorage.removeItem('trial_track_id');
+        localStorage.removeItem('trial_course');
+
+        const curToken = localStorage.getItem('authToken');
+        const curUname = localStorage.getItem('username') || '';
+        if (curUname) {
+          try { localStorage.setItem('allowedGrades_' + curUname, JSON.stringify([gradeCode])); } catch (_) {}
+        }
+        if (curToken) {
+          try {
+            fetch('/api/user/allowed-grades', {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + curToken
+              },
+              body: JSON.stringify({ grades: [selectedPackage.grade] })
+            }).catch(() => {});
+          } catch (_) {}
+        }
 
         // Mulai deteksi pembayaran otomatis tanpa tombol
         startAutoPaymentDetector(currentPaymentId, currentUserEmail);

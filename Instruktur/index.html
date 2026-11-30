@@ -47,6 +47,7 @@
       <div class="nav-title">Menu</div>
       <a href="#" data-view="dashboard" class="nav-link group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm"><i class="fa-solid fa-chart-pie w-4 text-center text-sm"></i><span>Ringkasan</span></a>
       <a href="#" data-view="siswa" class="nav-link group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm"><i class="fa-solid fa-users w-4 text-center text-sm"></i><span>Pantau Siswa</span></a>
+      <a href="#" data-view="kurikulum" class="nav-link group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm"><i class="fa-solid fa-layer-group w-4 text-center text-sm"></i><span>Modul &amp; Kurikulum</span></a>
       <a href="#" data-view="tugas" class="nav-link group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm"><i class="fa-solid fa-list-check w-4 text-center text-sm"></i><span>Tugas Tambahan</span></a>
       <a href="#" data-view="ujian" class="nav-link group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm"><i class="fa-solid fa-graduation-cap w-4 text-center text-sm"></i><span>Ujian Kelulusan</span></a>
       <a href="#" data-view="jadwal" class="nav-link group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm"><i class="fa-solid fa-video w-4 text-center text-sm"></i><span>Jadwal Zoom Mentoring</span></a>
@@ -114,6 +115,81 @@
     </header>
     <div id="view-dashboard" class="dc-dashboard px-4 pb-8 pt-2 md:px-8 space-y-6"></div>
     <div id="view-siswa" class="hidden px-4 pb-8 pt-2 md:px-8 space-y-6"></div>
+
+    <!-- View: Modul & Kurikulum -->
+    <div id="view-kurikulum" class="kur-page hidden px-4 pb-8 pt-2 md:px-8 space-y-6">
+      <div class="page-hero">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-mono text-slate-400 dark:text-slate-500 mb-1">
+              <span>Portal Instruktur</span><span>/</span>
+              <span class="text-sky-600 dark:text-sky-400 font-medium">Kurikulum &amp; Silabus</span>
+            </div>
+            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex flex-wrap items-center gap-2.5">
+              Modul &amp; Kurikulum
+              <span class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 border border-sky-300/50 dark:border-sky-500/30">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-sky-500"></span>
+                </span>
+                <span id="kurCount">0 Modul Aktif</span>
+              </span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Kelola jalur belajar dan materi praktikum coding yang tampil di portal siswa.</p>
+          </div>
+          <div class="flex items-center gap-2.5 self-start md:self-auto">
+            <button data-act="new-jalur" class="dc-btn dc-btn-sec">
+              <i class="fa-solid fa-layer-group text-sky-600 dark:text-sky-400"></i><span>Tambah Jalur</span>
+            </button>
+            <button data-act="new-materi" class="dc-btn dc-btn-pri">
+              <i class="fa-solid fa-plus text-xs"></i><span>Tambah Materi</span>
+            </button>
+            <button data-act="export" class="dc-btn dc-btn-sec" title="Export kurikulum (JSON)" aria-label="Export kurikulum">
+              <i class="fa-solid fa-download"></i>
+            </button>
+            <button data-act="import" class="dc-btn dc-btn-sec" title="Import kurikulum (JSON)" aria-label="Import kurikulum">
+              <i class="fa-solid fa-upload"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kur-toolbar flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card">
+        <div id="jalurFilter" class="flex items-center gap-1.5 overflow-x-auto p-0.5"></div>
+        <div class="flex items-center gap-2 px-1">
+          <div class="relative flex-1 lg:w-60">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400 text-xs"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input id="kurSearch" type="search" placeholder="Cari modul (Python, Scratch, Web...)" class="w-full bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs rounded-xl pl-8 pr-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+          </div>
+          <select id="kurSort" aria-label="Urutkan" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-sky-500">
+            <option value="default">Sesuai Tahapan</option>
+            <option value="lab">Jumlah Materi</option>
+            <option value="siswa">Siswa Terbanyak</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="jalurGrid" class="space-y-8"></div>
+    </div>
+
+    <!-- View: Kelola Tahap -->
+    <div id="view-tahap" class="hidden px-4 pb-8 pt-2 md:px-8 space-y-6">
+      <div class="page-hero flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-mono text-slate-400 dark:text-slate-500 mb-1">
+            <span>Portal Instruktur</span><span>/</span><span>Konfigurasi</span><span>/</span>
+            <span class="text-sky-600 dark:text-sky-400 font-medium">Kelola Tahap</span>
+          </div>
+          <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Kelola Tahap</h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Atur tahap belajar tiap jenjang. Tahap yang dibuat di sini bisa dipilih saat menambah jalur belajar.</p>
+        </div>
+        <button data-act="new-tahap" class="dc-btn dc-btn-pri self-start md:self-auto">
+          <i class="fa-solid fa-plus text-xs"></i><span>Tambah Tahap</span>
+        </button>
+      </div>
+      <div id="tahapList" class="space-y-8"></div>
+    </div>
+
     <div id="view-kalender" class="hidden px-4 pb-8 pt-2 md:px-8 space-y-6"></div>
     <div id="view-pengumuman" class="hidden px-4 pb-8 pt-2 md:px-8 space-y-6"></div>
     <div id="view-pertanyaan" class="hidden px-4 pb-8 pt-2 md:px-8 space-y-6"></div>
@@ -123,6 +199,118 @@
     <div id="view-rekap" class="hidden px-4 pb-8 pt-2 md:px-8 space-y-6"></div>
     <div id="view-profil" class="hidden px-4 pb-8 pt-2 md:px-8 space-y-6"></div>
   </main>
+
+  <!-- Modal: Tambah / Edit Tahap -->
+  <div id="modalTahap" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="tahapModalTitle" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-stairs text-violet-600 dark:text-violet-400"></i> Tambah Tahap
+        </h3>
+        <button type="button" onclick="toggleModal('modalTahap')" class="dc-close"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="tahapForm" class="space-y-3.5 pt-4 text-xs">
+        <input type="hidden" name="tid">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2"><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Jenjang</label>
+            <select name="jenjang" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"><option value="SD">SD</option><option value="SMP" selected>SMP</option><option value="SMK">SMA / SMK</option></select></div>
+          <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Nomor</label><input name="no" type="number" min="1" max="99" step="1" value="1" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 placeholder-slate-400"></div>
+        </div>
+        <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Nama Tahap</label><input name="nama" required maxlength="60" placeholder="Contoh: Game Dev 3D Lanjutan" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 placeholder-slate-400"></div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2"><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Ikon</label><div data-ikon-picker><input type="hidden" name="ikon"><button type="button" data-ikon-open class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 flex items-center gap-2.5 text-left hover:border-sky-400"><span class="w-6 h-6 flex items-center justify-center shrink-0"><i data-ikon-preview class="fa-solid fa-cube"></i></span><span data-ikon-label class="truncate flex-1">Pilih ikon</span><i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i></button></div></div>
+          <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Warna</label><input name="warna" type="color" value="#0ea5e9" class="w-full h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-1"></div>
+        </div>
+        <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Lencana Tahap <span class="normal-case font-normal text-slate-400">(SMP &amp; SMA/SMK)</span></label><input name="lencana" maxlength="60" placeholder="🐍 Lencana Programmer Python" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 placeholder-slate-400"><p class="text-[11px] text-slate-400 mt-1">Didapat siswa jika semua task dan Capstone di tahap ini selesai.</p></div>
+        <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Info Singkat <span class="normal-case font-normal text-slate-400">(opsional)</span></label><input name="meta" maxlength="80" placeholder="Usia 15–18 tahun · 36 Pertemuan" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 placeholder-slate-400"></div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="toggleModal('modalTahap')" class="dc-btn dc-btn-ghost">Batal</button>
+          <button type="submit" class="dc-btn dc-btn-pri">Simpan Tahap</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Pilih Ikon -->
+  <div id="modalIkon" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[70] flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg rounded-2xl p-5 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-icons text-sky-600 dark:text-sky-400"></i> Pilih Ikon</h3>
+        <button type="button" onclick="toggleModal('modalIkon')" class="dc-close"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <input id="ikonSearch" type="search" placeholder="Cari ikon (game, robot, web, data, buku...)" class="mt-3 w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+      <div id="ikonGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2 overflow-y-auto mt-3 pr-1 min-h-[160px]"></div>
+      <div class="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800 space-y-2 text-xs">
+        <div class="flex items-center gap-2">
+          <input id="ikonManual" maxlength="40" placeholder="Atau ketik kode Font Awesome, mis. fa-solid fa-dragon" class="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20">
+          <button type="button" id="ikonManualBtn" class="dc-btn dc-btn-sec dc-btn-sm">Pakai</button>
+        </div>
+        <button type="button" data-ikon-pick="" class="text-slate-500 hover:text-sky-600 dark:hover:text-sky-400">Pakai ikon bawaan (kubus)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah / Edit Jalur Belajar -->
+  <div id="modalJalur" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg rounded-2xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="jalurModalTitle" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-route text-sky-600 dark:text-sky-400"></i> Tambah Jalur Belajar
+        </h3>
+        <button type="button" onclick="toggleModal('modalJalur')" class="dc-close"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="jalurForm" class="space-y-3.5 pt-4 text-xs">
+        <input type="hidden" name="jid">
+        <div class="grid grid-cols-4 gap-3">
+          <div class="col-span-2"><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Nama Jalur</label><input name="nama" required maxlength="60" placeholder="Contoh: Python Start" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"></div>
+          <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Jenjang</label>
+            <select name="jenjang" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"><option value="SD">SD</option><option value="SMP" selected>SMP</option><option value="SMK">SMA / SMK</option></select></div>
+          <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Tahap</label>
+            <select name="tahap" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"></select></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2"><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Lencana <span class="normal-case font-normal text-slate-400">(SD: hadiah Project Akhir)</span></label><input name="lencana" maxlength="60" placeholder="🐍 Lencana Programmer Python" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"></div>
+          <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Warna</label><input name="warna" type="color" value="#3d8bf5" class="w-full h-9 p-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Jumlah Materi</label><input name="lab" type="number" min="0" max="99" value="0" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"></div>
+          <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Durasi</label><input name="durasi" maxlength="20" placeholder="3.5 Jam" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"></div>
+          <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Ikon</label><div data-ikon-picker><input type="hidden" name="ikon"><button type="button" data-ikon-open class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 flex items-center gap-2.5 text-left hover:border-sky-400"><span class="w-6 h-6 flex items-center justify-center shrink-0"><i data-ikon-preview class="fa-solid fa-cube"></i></span><span data-ikon-label class="truncate flex-1">Pilih ikon</span><i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i></button></div></div>
+        </div>
+        <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Tag (pisahkan koma)</label><input name="tags" maxlength="80" placeholder="Syntax, Variables, Data Types" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"></div>
+        <label class="flex items-center gap-2 text-slate-600 dark:text-slate-300 font-medium"><input name="capstone" type="checkbox" class="rounded border-slate-300 text-sky-600 focus:ring-sky-500"> Modul proyek akhir (capstone)</label>
+        <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Info Singkat</label><input name="meta" maxlength="80" placeholder="36 Pertemuan · 90 Menit/Sesi" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"></div>
+        <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Ringkasan</label><textarea name="ringkas" rows="2" maxlength="200" placeholder="Dari print() pertama sampai game 2D." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"></textarea></div>
+        <div><label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Proyek Akhir</label><input name="proyek" maxlength="100" placeholder="Game 2D buatan sendiri" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"></div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="toggleModal('modalJalur')" class="dc-btn dc-btn-ghost">Batal</button>
+          <button type="submit" class="dc-btn dc-btn-pri">Simpan Jalur</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Silabus & Materi (pratinjau jalur) -->
+  <div id="modalPreview" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg rounded-2xl p-6 shadow-2xl">
+      <div class="flex justify-between items-start pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="min-w-0">
+          <span id="prevBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-md font-bold"></span>
+          <h3 id="prevTitle" class="text-base font-bold text-slate-900 dark:text-white mt-1"></h3>
+          <p id="prevSub" class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5"></p>
+        </div>
+        <button type="button" onclick="toggleModal('modalPreview')" class="dc-close" aria-label="Tutup"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="prevList" class="py-4 space-y-2.5 max-h-72 overflow-y-auto text-xs"></div>
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center gap-2">
+        <span id="prevFoot" class="text-xs text-slate-400 font-mono"></span>
+        <div class="flex items-center gap-2">
+          <button type="button" data-act="new-materi" class="dc-btn dc-btn-sec"><i class="fa-solid fa-plus mr-1"></i>Tambah Materi</button>
+          <button type="button" onclick="toggleModal('modalPreview')" class="dc-btn dc-btn-sec">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-[90] flex items-center gap-3 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl px-4 py-3 text-sm translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
     <span id="toastBadge" class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs bg-emerald-100 text-emerald-600"><i class="fa-solid fa-check"></i></span>
@@ -159,7 +347,13 @@
           add(BASES[b] + f[0] + '?v=20261113', function () { tryBase(b + 1); });
         })(0);
       }
-      loadFile(0, function () { add('static/instruktur.js?v=15', function () {}); });
+      loadFile(0, function () {
+        add('static/instruktur.js?v=15', function () {
+          add('static/editor.js?v=1', function () {
+            add('static/kurikulum.js?v=1', function () {});
+          });
+        });
+      });
     })();
   </script>
 </body>

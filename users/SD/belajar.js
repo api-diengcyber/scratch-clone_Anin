@@ -49,6 +49,7 @@
   }
 
   const app = document.getElementById("app");
+  let curPemb = null;                              // id pembelajaran yang daftar tasknya sedang tampil (null = halaman lain)
   let tahap = LP.tahap[0];                         // tahap yang sedang dibuka (berubah sesuai task / jalur)
   const $points = document.getElementById("pointsValue");
   // Tampilkan saldo koin (total koin − hadiah yang dibeli), sama dengan dashboard & halaman Koin
@@ -94,7 +95,32 @@
   }
 
   // ---------- 1. PETA TAHAP ----------
+  function renderTahapTabs() {
+    if (!LP.tahap || LP.tahap.length <= 1) return "";
+    const tabs = LP.tahap.map((th) => {
+      const isCur = th.id === tahap.id;
+      return '<button type="button" class="tahap-tab-btn' + (isCur ? ' is-active' : '') + '" data-th="' + th.id + '">' +
+        '<span class="t-emoji">' + th.emoji + '</span>' +
+        '<div class="t-meta"><b>' + esc(th.nama) + '</b><small>Usia ' + esc(th.usia) + '</small></div>' +
+      '</button>';
+    }).join("");
+    return '<div class="tahap-nav-wrap"><div class="tahap-nav-tabs">' + tabs + '</div></div>';
+  }
+
+  function bindTahapTabs() {
+    app.querySelectorAll(".tahap-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const found = LP.tahap.find((x) => x.id === btn.dataset.th);
+        if (found) {
+          tahap = found;
+          showTahap();
+        }
+      });
+    });
+  }
+
   function showTahap() {
+    curPemb = null;
     if (tahap.mode === "pilih-jalur") return showJalur();   // Tahap 2: anak memilih satu jalur
     const prog = LP.progressOfTahap(tahap);
     const pct = Math.round((prog.done / prog.total) * 100);
@@ -112,13 +138,16 @@
     }).join("");
 
     app.innerHTML =
-      '<div class="tahap-hero' + (tahap.no === 2 ? ' t2' : '') + '">' +
+      renderTahapTabs() +
+      '<div class="tahap-hero' + (tahap.no === 2 ? ' t2' : tahap.no === 3 ? ' t3' : '') + '">' +
         "<h1>" + esc(tahap.nama) + "</h1>" +
         "<p>Untuk anak usia " + esc(tahap.usia) + ". " + esc(tahap.desc) + "</p>" +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="bar-text">' + prog.done + " dari " + prog.total + " langkah selesai</div></div>" +
-      '<div class="flow"><b>Tahap ' + tahap.no + '</b><span>→</span><b>📚 Pilih Pembelajaran</b><span>→</span><b>🧩 Task 1–5</b><span>→</span><b>🏆 Project Akhir</b><span>→</span><b>📤 Submit</b></div>' +
+      '<div class="flow"><b>Tahap ' + tahap.no + ' (' + esc(tahap.usia) + ')</b><span>→</span><b>📚 Pilih Pembelajaran</b><span>→</span><b>🧩 Task 1–5</b><span>→</span><b>🏆 Project Akhir</b><span>→</span><b>📤 Submit</b></div>' +
       '<h2 class="sec-title">📚 Pilih pembelajaran</h2><div class="pgrid">' + cards + "</div>";
+
+    bindTahapTabs();
 
     app.querySelectorAll(".pcard").forEach((c) => {
       if (window.TrialGate && !window.TrialGate.isPathAllowed("sd", c.dataset.p)) {
@@ -143,6 +172,7 @@
 
   // ---------- 1b. PILIH JALUR (Tahap 2) ----------
   function showJalur() {
+    curPemb = null;
     const chosen = LP.chosen(tahap.id);
     const cards = tahap.pembelajaran.map((pb) => {
       const p = LP.progressOf(pb);
@@ -160,11 +190,14 @@
     }).join("");
 
     app.innerHTML =
+      renderTahapTabs() +
       '<div class="tahap-hero t2">' +
         "<h1>" + esc(tahap.nama) + "</h1>" +
         "<p>Untuk anak usia " + esc(tahap.usia) + ". Pilih satu jalur yang paling kamu suka. Kamu boleh ganti jalur kapan saja, progresmu tetap tersimpan!</p></div>" +
-      '<div class="flow"><b>Tahap 2</b><span>→</span><b>🧭 Pilih Jalur</b><span>→</span><b>🧩 Task 1–5</b><span>→</span><b>🏆 Project Akhir</b><span>→</span><b>📤 Submit</b></div>' +
+      '<div class="flow"><b>Tahap 2 (' + esc(tahap.usia) + ')</b><span>→</span><b>🧭 Pilih Jalur</b><span>→</span><b>🧩 Task 1–5</b><span>→</span><b>🏆 Project Akhir</b><span>→</span><b>📤 Submit</b></div>' +
       '<h2 class="sec-title">🧭 Pilih jalurmu</h2><div class="jgrid">' + cards + "</div>";
+
+    bindTahapTabs();
 
     app.querySelectorAll(".jcard").forEach((c) => {
       if (window.TrialGate && !window.TrialGate.isPathAllowed("sd", c.dataset.p)) {
@@ -259,6 +292,7 @@
   function showPemb(pbId) {
     const pb = findPemb(pbId);
     if (!pb) return showTahap();
+    curPemb = pbId;
     tahap = tahapOf(pb);
     if (tahap.mode === "pilih-jalur") LP.choose(tahap.id, pb.id);   // ingat jalur yang dipilih
     const p = LP.progressOf(pb);
@@ -273,16 +307,28 @@
       const tipe = LP.TIPE[t.type];
       const cls = ["node", done ? "done" : "", !open ? "locked" : "", current ? "current" : "", isProject ? "trophy" : ""].join(" ");
       const circle = !open ? "🔒" : isProject ? (done ? "✓" : "🏆") : (done ? "✓" : t.no);
-      const label = isProject ? "PROJECT AKHIR" : "TASK " + t.no + " • " + t.label.toUpperCase();
+
+      // Pastikan task non-project selalu memiliki halaman materi (fallback ke sd.html?task=...)
+      if (!t.halamanMateri && !isProject) {
+        t.halamanMateri = "/SD/materi/sd.html?task=" + t.id;
+      }
+
       const mKunci = open && LP.materiTerkunciId(t.id);   // materi belum dibaca sampai selesai
+      const label = isProject ? "PROJECT AKHIR" : "TASK " + t.no + " • " + t.label.toUpperCase();
+      const labelTag = label + (current ? (mKunci ? " • 📖 BACA MATERI DULU" : " • 👉 AYO MULAI!") : "");
+
+      // Tombol pengerjaan task: Mulai, Ulangi, atau Terkunci
       const btn = !open ? '<button class="btn grey" data-id="' + t.id + '">🔒 Terkunci</button>'
-        : mKunci ? '<button class="btn green" data-id="' + t.id + '">📖 Baca materi dulu</button>'
         : done ? '<button class="btn ghost" data-id="' + t.id + '">' + (isProject ? "Lihat Project" : "Ulangi") + "</button>"
+        : mKunci ? '<button class="btn grey" data-id="' + t.id + '" title="Baca materi terlebih dahulu">🔒 Tugas Terkunci</button>'
         : '<button class="btn ' + (isProject ? "gold" : "green") + '" data-id="' + t.id + '">' + (isProject ? (LP.projectStatus(t.id) === "dikerjakan" ? "Lanjutkan Project 🏆" : "Mulai Project 🏆") : "Mulai →") + "</button>";
-      // tombol materi (opsional): hanya task yang punya `halamanMateri` di jalur-data.js, dan hanya kalau task sudah terbuka
-      const materiBtn = (t.halamanMateri && open && !mKunci) ? '<a class="btn ghost mlink" href="' + esc(LP.materiHref(t, materiBack(t))) + '">📺 Materi</a>' : "";
+
+      // Tombol materi: selalu bisa diakses siswa di sebelah tombol Mulai untuk task yang terbuka
+      const hasMateri = !!t.halamanMateri && !isProject;
+      const materiBtn = (hasMateri && open) ? '<a class="btn ' + (mKunci ? "green" : "ghost") + ' mlink" href="' + esc(LP.materiHref(t, materiBack(t))) + '">📖 ' + (mKunci ? "Baca Materi" : "Materi") + '</a>' : "";
+
       return '<div class="' + cls + '"><div class="circle">' + circle + "</div>" +
-        '<div class="ncard"><div><div class="nlabel">' + label + (current ? " • 👉 AYO MULAI!" : "") + "</div>" +
+        '<div class="ncard"><div><div class="nlabel">' + labelTag + "</div>" +
         "<h3>" + esc(t.title) + "</h3><p>" + esc(t.desc) + "</p>" +
         '<span class="badge">' + tipe.icon + " " + tipe.nama + "</span>" + toolChip(t) + statusChip(t) + pointChip(t) + "</div>" + '<div class="nacts">' + materiBtn + btn + "</div></div></div>";
     }).join("");
@@ -322,6 +368,7 @@
 
   // ---------- 3. DETAIL TASK ----------
   function showTask(id) {
+    curPemb = null;
     const f = LP.find(id);
     if (!f) return showTahap();
     tahap = f.tahap;
@@ -636,7 +683,7 @@
       }
       LP.tahap.forEach((th) => (th.pembelajaran || []).forEach((pb) => {
         (pb.tasks || []).forEach((task, index) => {
-          task.halamanMateri = byKey.get(pb.id + "|" + index) || "";
+          task.halamanMateri = byKey.get(pb.id + "|" + index) || task.halamanMateri || ("/SD/materi/sd.html?task=" + task.id);
         });
       }));
     } catch (error) {
@@ -644,7 +691,59 @@
     }
   }
 
-  // ---------- MULAI ----------
+  // ---------- SINKRONISASI KURIKULUM DINAMIS DARI ADMIN ----------
+  function applyDynamicCurriculum() {
+    try {
+      const raw = localStorage.getItem("rkka_dynamic_curriculum");
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.jalur)) return;
+      const sdJalur = data.jalur.filter((j) => j.jenjang === "SD");
+      if (!sdJalur.length) return;
+
+      if (Array.isArray(data.tahap)) {
+        data.tahap.filter((t) => t.jenjang === "SD").forEach((st) => {
+          const matchTahap = LP.tahap.find((th) => th.no === Number(st.no));
+          if (matchTahap) {
+            if (st.nama) matchTahap.nama = st.nama;
+            if (st.meta) matchTahap.desc = st.meta;
+          }
+        });
+      }
+
+      sdJalur.forEach((j) => {
+        LP.tahap.forEach((th) => {
+          (th.pembelajaran || []).forEach((pb) => {
+            if (pb.id === j.id || (j.nama && pb.judul.toLowerCase() === j.nama.toLowerCase())) {
+              if (j.nama) pb.judul = j.nama;
+              if (j.ringkas) pb.desc = j.ringkas;
+              if (j.warna) pb.warna = j.warna;
+              if (j.lencana && pb.project) pb.project.lencana = j.lencana;
+            }
+          });
+        });
+      });
+    } catch (_) {}
+  }
+
+  // ---------- MULAI & SINKRONISASI BACA MATERI ----------
+  // Ketika materi selesai dibaca di tab/halaman lain dan siswa kembali ke sini,
+  // daftar task otomatis disegarkan sehingga gerbang materi langsung terbuka.
+  const segarkan = () => { if (curPemb) showPemb(curPemb); };
+  window.addEventListener("storage", (e) => {
+    if (e.key && e.key.indexOf("materiRead_") === 0) segarkan();
+    if (e.key === "rkka_dynamic_curriculum") {
+      applyDynamicCurriculum();
+      if (!curPemb) showTahap();
+      else showPemb(curPemb);
+    }
+  });
+  window.addEventListener("pageshow", (e) => {
+    refreshPoints();
+    segarkan();
+  });
+
+  applyDynamicCurriculum();
   await loadMaterialsFromAPI();
   const params = new URLSearchParams(window.location.search);
   const startTask = params.get("task"), startP = params.get("p"), startT = params.get("t");

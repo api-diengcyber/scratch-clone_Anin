@@ -548,6 +548,51 @@
         margin-bottom: 20px;
       }
     }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 12px 8px;
+      }
+      .outer-glass-dock {
+        padding: 5px;
+        border-radius: 20px;
+      }
+      .main-login-card {
+        border-radius: 16px;
+      }
+      .vector-hero-panel {
+        min-height: 160px;
+        max-height: 200px;
+        padding: 10px;
+        border-radius: 14px;
+      }
+      .vector-hero-img {
+        max-width: 190px;
+        max-height: 160px;
+      }
+      .form-column {
+        padding: 20px 14px 22px 14px;
+      }
+      .welcome-title {
+        font-size: 19px;
+      }
+      .welcome-subtitle {
+        font-size: 12px;
+        margin-bottom: 16px;
+      }
+      .input-wrapper input {
+        padding: 11px 40px 11px 40px;
+        font-size: 13.5px;
+      }
+      .btn-submit {
+        padding: 12px;
+        font-size: 14px;
+      }
+      .modal-box {
+        padding: 22px 18px;
+        border-radius: 20px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -847,6 +892,10 @@
         const pGrade = localStorage.getItem("purchased_package_grade");
         if (pGrade) {
           localStorage.setItem("lastGrade", pGrade);
+          // Bersihkan residu trial lama agar tidak bentrok dengan paket berbayar
+          localStorage.removeItem("trial_grade");
+          localStorage.removeItem("trial_track_id");
+          localStorage.removeItem("trial_course");
           try {
             localStorage.setItem("allowedGrades_" + username, JSON.stringify([pGrade]));
           } catch (_) {}
@@ -860,6 +909,27 @@
               },
               body: JSON.stringify({ grades: [gradeHeader] })
             });
+          } catch (_) {}
+        } else {
+          // Jika tidak ada cache paket berbayar lokal, ambil hak jenjang dari database server
+          try {
+            const agRes = await fetch("/api/user/allowed-grades", {
+              headers: { "Authorization": "Bearer " + data.token }
+            });
+            if (agRes.ok) {
+              const agData = await agRes.json().catch(() => ({}));
+              const sGrades = Array.isArray(agData.grades) ? agData.grades : (agData.data?.grades || []);
+              if (sGrades.length) {
+                const normList = sGrades.map(g => {
+                  const s = String(g).toLowerCase();
+                  return s === 'smk' || s === 'sma' ? 'smak' : s;
+                });
+                localStorage.setItem("allowedGrades_" + username, JSON.stringify(normList));
+                if (normList.length === 1) {
+                  localStorage.setItem("lastGrade", normList[0]);
+                }
+              }
+            }
           } catch (_) {}
         }
 

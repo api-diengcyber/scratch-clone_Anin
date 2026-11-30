@@ -45,9 +45,9 @@
       var f = LP.find(sdId);
       if (!f) return;
       task = f.task; judul = f.task.title;
-      kembali = "/belajar.html?task=" + f.task.id;
+      kembali = "/SD/belajar.html?task=" + f.task.id;
       terkunci = LP.materiTerkunciId(sdId);
-      var keJalur = "/belajar.html?p=" + f.pemb.id;
+      var keJalur = "/SD/belajar.html?p=" + f.pemb.id;
     } else {
       var tr = [].concat(window.LP_SMP || [], window.LP_SMAK || []).filter(function (t) { return t.nodes.some(function (n) { return n.id === nid; }); })[0];
       if (!tr) return;

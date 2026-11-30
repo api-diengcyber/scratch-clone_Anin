@@ -227,6 +227,50 @@
       color: #ffffff;
     }
 
+    /* Topbar Responsive Media Queries */
+    @media (max-width: 1024px) {
+      .ruang-nav { padding: 0 16px; }
+      .nav-center { margin: 0 10px; gap: 8px; }
+      .search-input { width: 130px; }
+      .btn-buy-package span { display: none; }
+    }
+    @media (max-width: 768px) {
+      .ruang-nav {
+        height: auto;
+        min-height: 56px;
+        padding: 8px 12px;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .nav-left { order: 1; }
+      .nav-right { order: 2; margin-left: auto; gap: 8px; }
+      .nav-center {
+        order: 3;
+        width: 100%;
+        margin: 4px 0 0 0;
+        justify-content: space-between;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+      .nav-center::-webkit-scrollbar { display: none; }
+      .nav-links { gap: 4px; flex-shrink: 0; }
+      .nav-item { padding: 6px 10px; font-size: 0.8rem; white-space: nowrap; }
+      .search-box-wrap { flex-shrink: 0; padding: 5px 10px; }
+      .search-input { width: 110px; font-size: 0.8rem; }
+      .brand-title-text { font-size: 0.95rem; }
+      .brand-logo-wrap { padding: 4px 8px; }
+    }
+    @media (max-width: 480px) {
+      .ruang-nav { padding: 6px 8px; }
+      .brand-badge { display: none; }
+      .btn-signin { padding: 5px 10px; font-size: 0.78rem; }
+      .btn-buy-package { padding: 6px 10px; }
+      .search-input { width: 85px; }
+      .nav-item { padding: 5px 8px; font-size: 0.75rem; }
+    }
+
     /* ============================================================
        VIEW 0: HOME / LANDING RUANG KKA (PERSIS GAMBAR 2)
        ============================================================ */
@@ -329,7 +373,11 @@
       .carousel-track { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 600px) {
-      .carousel-track { grid-template-columns: repeat(2, 1fr); }
+      .carousel-track { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .carousel-arrow-btn { display: none; }
+    }
+    @media (max-width: 380px) {
+      .carousel-track { grid-template-columns: 1fr; }
     }
 
     .carousel-arrow-btn {
@@ -1013,10 +1061,25 @@
     }
     #activeCanvas {
       width: 480px;
+      max-width: 100%;
       height: 360px;
       background: #ffffff;
       border-radius: 4px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    @media (max-width: 540px) {
+      .stage-wrapper {
+        width: 100% !important;
+      }
+      .stage-canvas-box {
+        height: auto !important;
+        aspect-ratio: 4 / 3;
+      }
+      #activeCanvas {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain;
+      }
     }
 
     /* Giant Play Button di awal sebelum bendera hijau ditekan */
@@ -1475,8 +1538,17 @@
 
     .pricing-cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 480px) {
+      .pricing-cards-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .package-card {
+        padding: 20px 16px;
+      }
     }
     .package-card {
       background: var(--bg-surface);
@@ -1605,7 +1677,7 @@
     <!-- Posisi di Tengah Halaman -->
     <div class="nav-center">
       <div class="nav-links">
-        <a href="users/tools/Scratch/index.html" class="nav-item" target="_blank" title="Buka Studio Pembuat Koding">
+        <a href="tools/Scratch/index.html" class="nav-item" target="_blank" title="Buka Studio Pembuat Koding">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
           <span>Buat Karya</span>
         </a>
@@ -1648,7 +1720,7 @@
           <h1>Kreasi Tanpa Batas Siswa Ruang KKA</h1>
           <p>Kumpulan karya animasi interaktif, game logika seru, dan studio kolaborasi karya siswa coding usia 6–15 tahun.</p>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="users/tools/Scratch/index.html" target="_blank" class="btn-buy-package" style="padding:9px 18px; font-size:0.88rem;">
+            <a href="tools/Scratch/index.html" target="_blank" class="btn-buy-package" style="padding:9px 18px; font-size:0.88rem;">
               <i class="fa-solid fa-wand-magic-sparkles"></i>
               <span>Mulai Buat Karya</span>
             </a>
@@ -1795,7 +1867,7 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:10px;">
-          <a href="users/tools/Scratch/index.html" class="btn-see-inside" target="_blank" title="Lihat susunan blok koding di Scratch Studio">
+          <a href="tools/Scratch/index.html" class="btn-see-inside" target="_blank" title="Lihat susunan blok koding di Scratch Studio">
             <i class="fa-solid fa-code"></i>
             <span>Lihat Kodingan</span>
           </a>

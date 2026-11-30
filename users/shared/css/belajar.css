@@ -126,6 +126,13 @@ button { font: inherit; cursor: pointer; }
   .tcard { padding: 18px; }
 }
 
+@media (max-width: 480px) {
+  .mission-popup { padding: 20px 16px; border-radius: 20px; }
+  .mp-emoji { font-size: 46px; }
+  .mission-popup h2 { font-size: 22px; }
+  .mission-overlay { padding: 12px; }
+}
+
 /* ---------- Percantik peta Tahap 1 ---------- */
 .tahap-hero { background: linear-gradient(120deg, #3fcf8e 0%, #3db8f5 60%, #7c8cff 100%); }
 .tahap-hero::before, .tahap-hero::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.16); animation: bfloat 6s ease-in-out infinite; }
@@ -141,8 +148,22 @@ button { font: inherit; cursor: pointer; }
 .go { box-shadow: 0 4px 0 rgba(0,0,0,.15); }
 .go:active { transform: translateY(2px); }
 
-/* ---------- Tahap 2: pilih jalur ---------- */
+/* ---------- Tahap 2 & 3: pilih jalur & styling ---------- */
 .tahap-hero.t2 { background: linear-gradient(120deg, #4c1d95 0%, #7c3aed 55%, #c026d3 100%); box-shadow: 0 10px 24px rgba(124,58,237,.3); }
+.tahap-hero.t3 { background: linear-gradient(120deg, #065f46 0%, #10b981 55%, #0ea5e9 100%); box-shadow: 0 10px 24px rgba(16,185,129,.3); }
+
+/* ---------- Tab Navigasi Tahapan Usia Belajar ---------- */
+.tahap-nav-wrap { margin-bottom: 16px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 2px 2px 8px; }
+.tahap-nav-tabs { display: flex; gap: 10px; min-width: max-content; }
+.tahap-tab-btn { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid #e2e8f0; border-radius: 18px; padding: 10px 18px; cursor: pointer; transition: all .2s ease; box-shadow: 0 2px 8px rgba(0,0,0,.04); text-align: left; }
+.tahap-tab-btn:hover { border-color: #10b981; transform: translateY(-2px); box-shadow: 0 6px 14px rgba(16,185,129,.12); }
+.tahap-tab-btn.is-active { border-color: #10b981; background: #ecfdf5; box-shadow: 0 6px 16px rgba(16,185,129,.18); }
+.tahap-tab-btn .t-emoji { font-size: 24px; line-height: 1; }
+.tahap-tab-btn .t-meta { display: flex; flex-direction: column; }
+.tahap-tab-btn .t-meta b { font-size: 13.5px; color: #1e293b; line-height: 1.25; font-weight: 700; }
+.tahap-tab-btn.is-active .t-meta b { color: #047857; }
+.tahap-tab-btn .t-meta small { font-size: 11px; color: #64748b; font-weight: 600; margin-top: 2px; }
+.tahap-tab-btn.is-active .t-meta small { color: #059669; }
 .jgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
 .jcard { position: relative; overflow: hidden; text-align: left; background: #fff; border: 4px solid transparent; border-radius: 30px; padding: 24px 20px 20px; box-shadow: 0 10px 24px rgba(60,80,140,.12); display: flex; flex-direction: column; gap: 8px; transition: .18s; animation: bpop .45s ease backwards; }
 .jcard:nth-child(2) { animation-delay: .08s; } .jcard:nth-child(3) { animation-delay: .16s; }

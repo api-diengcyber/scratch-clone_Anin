@@ -34,7 +34,10 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
   const SPRITES = [
     {
       id: "cat", name: "Kucing", tags: ["Hewan"], isCat: true,
-      costumes: [{ name: "costume1" }, { name: "costume2" }, { name: "costume3" }]
+      costumes: [
+        { name: "costume1", svg: typeof getScratchCatSvg === "function" ? getScratchCatSvg("costume1") : "" },
+        { name: "costume2", svg: typeof getScratchCatSvg === "function" ? getScratchCatSvg("costume2") : "" }
+      ]
     },
     ...ASSET_LIBRARY.sprites
   ];
@@ -83,6 +86,9 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
     try { drawCat(c, true); } catch (e) {}
     state.sprite.costume = old;
   }
+
+  // Expose drawCatThumb secara global agar bisa dipakai di modul lain
+  window.drawCatThumb = drawCatThumb;
 
   function thumbFor(entry, size) {
     if (entry.isCat) {

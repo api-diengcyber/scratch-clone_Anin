@@ -251,8 +251,12 @@
         </button>
       </div>
 
-      <!-- Tombol Sign in / Masuk (Tanpa Gabung Scratch) -->
-      <div id="guest-nav-actions" class="guest-nav-actions">
+      <!-- Tombol Navigasi Tamu (Free Lab Mode) -->
+      <div id="guest-nav-actions" class="guest-nav-actions" style="display: none; align-items: center; gap: 8px;">
+        <a href="../../../galeri-scratch.html" class="nav-gallery-btn" style="color: rgba(255,255,255,0.9); font-size: 0.82rem; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px; background: rgba(255,255,255,0.15); transition: background 0.2s ease;">
+          <i class="fa-solid fa-shapes"></i>
+          <span>Galeri Karya</span>
+        </a>
         <a href="../../index.html" class="nav-signin-btn" data-i18n="sign_in">Sign in</a>
       </div>
 
@@ -622,6 +626,19 @@
                   </div>
                 </div>
 
+                <!-- Reshape Controls (Curved, Pointed, Delete node) -->
+                <div class="paint-group paint-btn-group paint-reshape-opts" id="paint-reshape-opts" style="display: none;">
+                  <button type="button" id="paint-btn-curved" class="paint-text-btn" title="Lengkungkan Titik (Curved)">
+                    <i class="fa-solid fa-bezier-curve"></i> <span>Curved</span>
+                  </button>
+                  <button type="button" id="paint-btn-pointed" class="paint-text-btn" title="Lancipkan Titik (Pointed)">
+                    <i class="fa-solid fa-draw-polygon"></i> <span>Pointed</span>
+                  </button>
+                  <button type="button" id="paint-btn-del-node" class="paint-text-btn text-danger" title="Hapus Titik Terpilih">
+                    <i class="fa-solid fa-trash-can"></i> <span>Delete</span>
+                  </button>
+                </div>
+
                 <div class="paint-divider"></div>
 
                 <!-- Copy / Paste / Delete -->
@@ -720,6 +737,9 @@
                     <div class="paint-sel-handle handle-ml"></div>
                     <div class="paint-sel-rotator"></div>
                   </div>
+
+                  <!-- Reshape Nodes Container khas Scratch -->
+                  <div class="paint-reshape-container" id="paint-reshape-container" style="display:none;"></div>
                 </div>
               </div>
             </div>

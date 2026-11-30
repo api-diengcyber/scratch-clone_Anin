@@ -7,7 +7,7 @@
 // - Blok "play sound" / "start sound" memutar suara yang dipilih di dropdown
 
 const soundLibrary = [
-  { id: "snd-meow", name: "Meow", builtin: true, buffer: null, undoBuffer: null, duration: 0.4 }
+  { id: "snd-meow", name: "Meow", builtin: true, buffer: null, undoBuffer: null, undoStack: [], redoStack: [], duration: 0.5 }
 ];
 let soundIdCounter = 1;
 let selectedSoundId = "snd-meow";
@@ -84,15 +84,21 @@ function playSoundByName(name, waitUntilDone) {
   const snd = getSoundByName(name);
   if (!snd || !audioCtx) return Promise.resolve();
   if (audioCtx.state === "suspended") audioCtx.resume();
+  if (!snd.buffer && (snd.id === "snd-meow" || snd.name === "Meow" || snd.builtin)) {
+    snd.buffer = createMeowBuffer();
+    if (snd.buffer) snd.duration = snd.buffer.duration;
+  }
+  if (snd.buffer) {
+    const playing = playBufferWithEffects(snd.buffer);
+    return waitUntilDone ? playing : Promise.resolve();
+  }
   if (snd.builtin) {
     playMeowSound(0.4);
     return waitUntilDone
       ? new Promise((resolve) => setTimeout(resolve, 400))
       : Promise.resolve();
   }
-  if (!snd.buffer) return Promise.resolve();
-  const playing = playBufferWithEffects(snd.buffer);
-  return waitUntilDone ? playing : Promise.resolve();
+  return Promise.resolve();
 }
 
 // Pratinjau di editor/perekam: tidak terpengaruh volume/pitch/pan blok.
@@ -143,6 +149,154 @@ function sliceBuffer(buf, startSec, endSec) {
   const out = audioCtx.createBuffer(buf.numberOfChannels, len, sr);
   for (let ch = 0; ch < buf.numberOfChannels; ch++) {
     out.copyToChannel(buf.getChannelData(ch).slice(s, s + len), ch);
+  }
+  return out;
+}
+
+function cloneAudioBuffer(buf) {
+  if (!buf || !audioCtx) return null;
+  const clone = audioCtx.createBuffer(buf.numberOfChannels, buf.length, buf.sampleRate);
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+    clone.copyToChannel(buf.getChannelData(ch), ch);
+  }
+  return clone;
+}
+
+function pushSoundHistory(snd) {
+  if (!snd || !snd.buffer) return;
+  if (!snd.undoStack) snd.undoStack = [];
+  if (!snd.redoStack) snd.redoStack = [];
+  snd.undoStack.push(cloneAudioBuffer(snd.buffer));
+  if (snd.undoStack.length > 25) snd.undoStack.shift();
+  snd.redoStack = [];
+}
+
+function createMeowBuffer() {
+  if (!audioCtx) return null;
+  const sr = audioCtx.sampleRate || 44100;
+  const dur = 0.55;
+  const length = Math.floor(sr * dur);
+  const buf = audioCtx.createBuffer(1, length, sr);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < length; i++) {
+    const t = i / sr;
+    const p = t / dur;
+    let f;
+    if (p < 0.35) {
+      f = 420 + (680 - 420) * (p / 0.35);
+    } else {
+      f = 680 - (680 - 360) * ((p - 0.35) / 0.65);
+    }
+    let amp;
+    if (p < 0.08) {
+      amp = p / 0.08;
+    } else if (p < 0.65) {
+      amp = 1.0 - 0.25 * ((p - 0.08) / 0.57);
+    } else {
+      amp = 0.75 * Math.pow(Math.max(0, 1.0 - (p - 0.65) / 0.35), 1.8);
+    }
+    const phase = 2 * Math.PI * f * t;
+    const sample = Math.sin(phase) + 0.38 * Math.sin(2 * phase) + 0.18 * Math.sin(3 * phase) + 0.08 * Math.sin(4 * phase);
+    data[i] = sample * amp * 0.45;
+  }
+  return buf;
+}
+
+function applyAudioEffect(buffer, effect, startSec, endSec) {
+  if (!buffer || !audioCtx) return null;
+  const sr = buffer.sampleRate;
+  const numCh = buffer.numberOfChannels;
+  const totalSamples = buffer.length;
+
+  const s = Math.max(0, Math.min(totalSamples - 1, Math.floor(startSec * sr)));
+  const e = Math.max(s + 1, Math.min(totalSamples, Math.ceil(endSec * sr)));
+  const sliceLen = e - s;
+
+  if (effect === "faster" || effect === "slower") {
+    const rate = effect === "faster" ? 1.25 : 0.8;
+    const newSliceLen = Math.max(1, Math.round(sliceLen / rate));
+    const newTotalLen = (totalSamples - sliceLen) + newSliceLen;
+
+    if (newTotalLen > sr * 120 || newTotalLen < sr * 0.02) return buffer;
+
+    const out = audioCtx.createBuffer(numCh, newTotalLen, sr);
+    for (let ch = 0; ch < numCh; ch++) {
+      const src = buffer.getChannelData(ch);
+      const dst = out.getChannelData(ch);
+
+      if (s > 0) {
+        dst.set(src.subarray(0, s), 0);
+      }
+
+      for (let j = 0; j < newSliceLen; j++) {
+        const origPos = s + (j / newSliceLen) * sliceLen;
+        const i0 = Math.floor(origPos);
+        const i1 = Math.min(e - 1, i0 + 1);
+        const frac = origPos - i0;
+        dst[s + j] = src[i0] * (1 - frac) + src[i1] * frac;
+      }
+
+      if (e < totalSamples) {
+        dst.set(src.subarray(e, totalSamples), s + newSliceLen);
+      }
+    }
+    return out;
+  }
+
+  const out = audioCtx.createBuffer(numCh, totalSamples, sr);
+  for (let ch = 0; ch < numCh; ch++) {
+    const src = buffer.getChannelData(ch);
+    const dst = out.getChannelData(ch);
+    dst.set(src, 0);
+
+    switch (effect) {
+      case "louder":
+        for (let i = s; i < e; i++) {
+          const v = dst[i] * 1.35;
+          dst[i] = Math.max(-1, Math.min(1, v));
+        }
+        break;
+      case "softer":
+        for (let i = s; i < e; i++) {
+          dst[i] = dst[i] * 0.75;
+        }
+        break;
+      case "mute":
+        for (let i = s; i < e; i++) {
+          dst[i] = 0;
+        }
+        break;
+      case "fade_in":
+        for (let i = s; i < e; i++) {
+          const factor = (i - s) / Math.max(1, sliceLen - 1);
+          dst[i] *= factor;
+        }
+        break;
+      case "fade_out":
+        for (let i = s; i < e; i++) {
+          const factor = (e - 1 - i) / Math.max(1, sliceLen - 1);
+          dst[i] *= factor;
+        }
+        break;
+      case "reverse":
+        let p1 = s, p2 = e - 1;
+        while (p1 < p2) {
+          const tmp = dst[p1];
+          dst[p1] = dst[p2];
+          dst[p2] = tmp;
+          p1++;
+          p2--;
+        }
+        break;
+      case "robot":
+        const omega = (2 * Math.PI * 55) / sr;
+        for (let i = s; i < e; i++) {
+          const t = i - s;
+          const carrier = Math.sin(omega * t);
+          dst[i] = dst[i] * (0.3 + 0.7 * carrier);
+        }
+        break;
+    }
   }
   return out;
 }
@@ -226,7 +380,7 @@ function drawWave(canvas, buffer) {
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = "#cf63cf";
+  ctx.fillStyle = "#10b981";
   const mid = h / 2;
   if (!buffer) { ctx.fillRect(0, mid - 0.5, w, 1); return; }
   const peaks = getPeaks(buffer, w);
@@ -377,6 +531,8 @@ function addSound({ name, buffer }) {
     builtin: false,
     buffer,
     undoBuffer: null,
+    undoStack: [],
+    redoStack: [],
     duration: buffer.duration
   };
   soundLibrary.push(snd);
@@ -411,7 +567,7 @@ function resetSoundLibrary() {
   soundLibrary.length = 0;
   soundLibrary.push({
     id: "snd-meow", name: "Meow", builtin: true,
-    buffer: null, undoBuffer: null, duration: 0.4
+    buffer: null, undoBuffer: null, undoStack: [], redoStack: [], duration: 0.5
   });
   selectedSoundId = "snd-meow";
   setTimeout(soundsChanged, 0);
@@ -677,6 +833,14 @@ function renderSoundsTab() {
     selectedSoundId = soundLibrary[0] ? soundLibrary[0].id : null;
   }
 
+  // Pastikan suara bawaan Meow memiliki buffer sintetis untuk waveform & efek
+  soundLibrary.forEach((snd) => {
+    if (!snd.buffer && (snd.id === "snd-meow" || snd.name === "Meow" || snd.builtin)) {
+      snd.buffer = createMeowBuffer();
+      if (snd.buffer) snd.duration = snd.buffer.duration;
+    }
+  });
+
   listEl.innerHTML = "";
   if (!soundLibrary.length) {
     listEl.innerHTML =
@@ -745,6 +909,11 @@ function renderSoundEditor(editorEl) {
     return;
   }
 
+  if (!snd.buffer && (snd.id === "snd-meow" || snd.name === "Meow" || snd.builtin)) {
+    snd.buffer = createMeowBuffer();
+    if (snd.buffer) snd.duration = snd.buffer.duration;
+  }
+
   const nameRow = document.createElement("div");
   nameRow.className = "sound-edit-row";
   const nameLabel = document.createElement("label");
@@ -789,8 +958,10 @@ function renderSoundEditor(editorEl) {
   if (snd.buffer) {
     const btnTrim = mkBtn("✂ Potong", "secondary");
     const btnUndo = mkBtn("↶ Urungkan", "secondary");
+    const btnRedo = mkBtn("↷ Ulangi", "secondary");
     btnTrim.disabled = true;
-    btnUndo.disabled = !snd.undoBuffer;
+    btnUndo.disabled = !snd.undoStack || snd.undoStack.length === 0;
+    btnRedo.disabled = !snd.redoStack || snd.redoStack.length === 0;
 
     let resetPlay = null;
     const trimmer = createTrimmer(snd.buffer, () => {
@@ -801,37 +972,162 @@ function renderSoundEditor(editorEl) {
     resetPlay = wirePreviewButton(btnPlay, snd.buffer, trimmer);
     editorEl.appendChild(trimmer.el);
 
+    // Toolbar 9 Efek Suara ala Scratch 3.0
+    const SOUND_EFFECTS = [
+      {
+        type: "faster",
+        name: "Faster",
+        toastName: "Lebih Cepat (Faster)",
+        icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M19.5 12c-.5-1.5-1.6-2.5-3.1-3l1.1-4.2c.2-.7-.3-1.4-1-1.6-.7-.2-1.4.3-1.6 1L13.8 8.4C12.6 8.2 11.2 8.4 10 9.1L8 4.6C7.7 3.9 6.9 3.6 6.2 3.9c-.7.3-1 1.1-.7 1.8l1.7 3.8C5.6 10.6 4.6 12.3 4.3 14.3H2c-.6 0-1 .4-1 1s.4 1 1 1h2.2c.3 3.4 3 6 6.4 6.3l-2.1 2.1c-.4.4-.4 1 0 1.4.2.2.5.3.7.3s.5-.1.7-.3l3.5-3.5c.3-.3.4-.7.3-1.1-.1-.4-.4-.7-.8-.8H13c-2.8 0-5.1-2-5.7-4.6.8-.7 1.8-1.2 3-1.2 1.6 0 3 1 3.6 2.4l4.2 2.1c.5.2 1 .1 1.4-.3.4-.4.5-.9.4-1.4l-.8-2.8c1.3-.4 2.2-1.5 2.4-2.8z"/></svg>`
+      },
+      {
+        type: "slower",
+        name: "Slower",
+        toastName: "Lebih Lambat (Slower)",
+        icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="11" cy="13" r="5.5"/><path d="M11 9.5a3.5 3.5 0 1 0 3.5 3.5" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><path d="M16.5 15c1.4 0 2.8-.9 2.8-2.7 0-.6.4-1 1-1s1 .4 1 1c0 2.6-1.9 4.7-4.8 4.7H5c-1.1 0-2-.9-2-2s.9-2 2-2h3"/><circle cx="20.5" cy="9.5" r="1"/><line x1="20.5" y1="9.5" x2="20.5" y2="11.5" stroke="currentColor" stroke-width="1.4"/></svg>`
+      },
+      {
+        type: "louder",
+        name: "Louder",
+        toastName: "Lebih Keras (Louder)",
+        icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>`
+      },
+      {
+        type: "softer",
+        name: "Softer",
+        toastName: "Lebih Lembut (Softer)",
+        icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 9v6h4l5 5V4L11 9H7zm11.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>`
+      },
+      {
+        type: "mute",
+        name: "Mute",
+        toastName: "Bisu (Mute)",
+        icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27l4.73 4.73H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>`
+      },
+      {
+        type: "fade_in",
+        name: "Fade in",
+        toastName: "Pudar Masuk (Fade in)",
+        icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 19h16v-2H4v2zM4 16h2.5v-2H4v2zm4.5 0H11v-5H8.5v5zm4.5 0h2.5V8H13v8zm4.5 0H20V4.5h-2.5V16z"/></svg>`
+      },
+      {
+        type: "fade_out",
+        name: "Fade out",
+        toastName: "Pudar Keluar (Fade out)",
+        icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 19h16v-2H4v2zM4 16h2.5V4.5H4V16zm4.5 0H11V8H8.5v8zm4.5 0h2.5v-5H13v5zm4.5 0H20v-2h-2.5v2z"/></svg>`
+      },
+      {
+        type: "reverse",
+        name: "Reverse",
+        toastName: "Balikkan (Reverse)",
+        icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>`
+      },
+      {
+        type: "robot",
+        name: "Robot",
+        toastName: "Efek Robot",
+        icon: `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2.08C17.05 5.57 20 8.44 20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6c0-3.56 2.95-6.43 7-6.92V3a1 1 0 0 1 1-1zm-4 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-6.5 5.5a.75.75 0 0 0 0 1.5h5a.75.75 0 0 0 0-1.5h-5zM2 13a1 1 0 0 1 1-1h1v4H3a1 1 0 0 1-1-1v-2zm18 0h1a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-1v-4z"/></svg>`
+      }
+    ];
+
+    const fxToolbar = document.createElement("div");
+    fxToolbar.className = "sound-effects-toolbar";
+    fxToolbar.setAttribute("role", "toolbar");
+    fxToolbar.setAttribute("aria-label", "Efek Suara Scratch");
+
+    SOUND_EFFECTS.forEach((fx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sound-fx-btn";
+      btn.title = fx.toastName;
+      btn.setAttribute("aria-label", fx.name);
+
+      const iconEl = document.createElement("span");
+      iconEl.className = "sound-fx-icon";
+      iconEl.innerHTML = fx.icon;
+
+      const lblEl = document.createElement("span");
+      lblEl.className = "sound-fx-label";
+      lblEl.textContent = fx.name;
+
+      btn.append(iconEl, lblEl);
+
+      btn.addEventListener("click", () => {
+        if (!snd.buffer) return;
+        stopPreview();
+        if (resetPlay) resetPlay();
+        pushSoundHistory(snd);
+        const r = trimmer.getRange();
+        const newBuf = applyAudioEffect(snd.buffer, fx.type, r.start, r.end);
+        if (newBuf) {
+          snd.buffer = newBuf;
+          snd.duration = newBuf.duration;
+          snd.builtin = false;
+          renderSoundsTab();
+          if (window.showScratchToast) {
+            window.showScratchToast(`Efek Suara: <strong>${fx.toastName}</strong>`, "✨");
+          }
+          const curSnd = soundLibrary.find((s) => s.id === selectedSoundId);
+          if (curSnd && curSnd.buffer) {
+            playPreview(curSnd.buffer, r.isFull ? 0 : r.start, r.isFull ? curSnd.buffer.duration : r.end);
+          }
+        }
+      });
+
+      fxToolbar.appendChild(btn);
+    });
+
+    editorEl.appendChild(fxToolbar);
+
     const hint = document.createElement("div");
     hint.className = "sound-edit-hint";
     hint.textContent =
-      "Geser pegangan ungu di kiri/kanan, lalu klik Potong untuk membuang bagian di luar pegangan.";
+      "Geser pegangan hijau di kiri/kanan untuk memilih bagian suara, lalu klik efek suara di atas atau tombol Potong.";
     editorEl.appendChild(hint);
 
     btnTrim.addEventListener("click", () => {
       const r = trimmer.getRange();
       if (r.isFull) return;
       stopPreview();
-      snd.undoBuffer = snd.buffer;
+      pushSoundHistory(snd);
       snd.buffer = sliceBuffer(snd.buffer, r.start, r.end);
       snd.duration = snd.buffer.duration;
+      snd.builtin = false;
       renderSoundsTab();
+      if (window.showScratchToast) {
+        window.showScratchToast("Bagian suara berhasil dipotong", "✂");
+      }
     });
+
     btnUndo.addEventListener("click", () => {
-      if (!snd.undoBuffer) return;
+      if (!snd.undoStack || snd.undoStack.length === 0) return;
       stopPreview();
-      snd.buffer = snd.undoBuffer;
+      if (!snd.redoStack) snd.redoStack = [];
+      snd.redoStack.push(cloneAudioBuffer(snd.buffer));
+      snd.buffer = snd.undoStack.pop();
       snd.duration = snd.buffer.duration;
-      snd.undoBuffer = null;
       renderSoundsTab();
+      if (window.showScratchToast) {
+        window.showScratchToast("Perubahan dibatalkan", "↶");
+      }
     });
-    actions.append(btnPlay, btnTrim, btnUndo, btnDelete);
+
+    btnRedo.addEventListener("click", () => {
+      if (!snd.redoStack || snd.redoStack.length === 0) return;
+      stopPreview();
+      if (!snd.undoStack) snd.undoStack = [];
+      snd.undoStack.push(cloneAudioBuffer(snd.buffer));
+      snd.buffer = snd.redoStack.pop();
+      snd.duration = snd.buffer.duration;
+      renderSoundsTab();
+      if (window.showScratchToast) {
+        window.showScratchToast("Perubahan diterapkan kembali", "↷");
+      }
+    });
+
+    actions.append(btnPlay, btnTrim, btnUndo, btnRedo, btnDelete);
   } else {
     btnPlay.addEventListener("click", () => playSoundByName(snd.name, false));
-    const note = document.createElement("div");
-    note.className = "sound-edit-hint";
-    note.textContent =
-      "Suara bawaan dibuat secara sintetis sehingga tidak bisa dipotong. Rekam suara baru untuk memakai fitur potong.";
-    editorEl.appendChild(note);
     actions.append(btnPlay, btnDelete);
   }
   editorEl.appendChild(actions);

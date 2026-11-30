@@ -304,8 +304,18 @@ document.querySelectorAll('.grade-tab').forEach(tab => tab.addEventListener('cli
 }));
 
 // ---------- Batasan jenjang per user ----------
-const rawUserGrade = localStorage.getItem('purchased_package_grade') || localStorage.getItem('trial_grade');
-const userGrade = normalizeGrade(rawUserGrade);
+const purchasedGrade = normalizeGrade(localStorage.getItem('purchased_package_grade'));
+if (purchasedGrade) {
+  // Akun berbayar resmi: bersihkan residu trial agar tidak terjadi kontaminasi jenjang
+  try {
+    localStorage.removeItem('trial_grade');
+    localStorage.removeItem('trial_track_id');
+    localStorage.removeItem('trial_course');
+  } catch (_) {}
+}
+
+const rawUserGrade = purchasedGrade || normalizeGrade(localStorage.getItem('trial_grade'));
+const userGrade = rawUserGrade;
 
 const rawServerAllowed = (typeof LP !== 'undefined' && typeof LP.allowedGrades === 'function') ? LP.allowedGrades() : [];
 const serverAllowed = (Array.isArray(rawServerAllowed) ? rawServerAllowed : []).map(normalizeGrade).filter(Boolean);
@@ -383,10 +393,18 @@ renderGrade(targetGrade);
       console.error('Logout error:', error);
     }
 
-    localStorage.removeItem('isLoggedIn');
-    localStorage.removeItem('username');
-    localStorage.removeItem('scratch_user');
-    localStorage.removeItem('authToken');
+    // Bersihkan sesi dan seluruh residu data akun agar tidak mencemari akun lain saat login berikutnya
+    [
+      'isLoggedIn', 'username', 'scratch_user', 'authToken', 'email', 'role',
+      'account_type', 'purchased_package', 'purchased_package_id', 'purchased_package_grade',
+      'purchased_track_id', 'purchased_track_name', 'payment_pending',
+      'pending_invoice_code', 'pending_invoice_total', 'pending_invoice_expiry_ts',
+      'trial_grade', 'trial_track_id', 'trial_course', 'trial_child_age',
+      'trial_parent_name', 'trial_phone', 'trial_city', 'trial_source', 'trial_registered_at',
+      'trial_active', 'lastGrade'
+    ].forEach(k => {
+      try { localStorage.removeItem(k); } catch (_) {}
+    });
 
     window.location.replace('/index.html');
   });

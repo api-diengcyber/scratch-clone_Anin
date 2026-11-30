@@ -34,9 +34,27 @@ function checkAuth() {
     localStorage.getItem("username") ||
     localStorage.getItem("scratch_user");
 
+  const guestNavActions = document.getElementById("guest-nav-actions");
+
   if (!isLoggedIn || !savedUser) {
-    // Belum login -> kembali ke halaman login
-    window.location.replace("/index.html");
+    // Mode Bebas / Free Lab: Siapa saja boleh masuk dan berkreasi tanpa wajib login
+    state.currentUser = "Tamu";
+
+    if (userDisplayName) {
+      userDisplayName.innerText = "Tamu";
+    }
+
+    if (userBadge) {
+      userBadge.style.display = "none";
+    }
+
+    if (guestNavActions) {
+      guestNavActions.style.display = "flex";
+    }
+
+    if (loginOverlay) {
+      loginOverlay.classList.add("hidden");
+    }
     return;
   }
 
@@ -48,6 +66,10 @@ function checkAuth() {
 
   if (userBadge) {
     userBadge.style.display = "flex";
+  }
+
+  if (guestNavActions) {
+    guestNavActions.style.display = "none";
   }
 
   if (loginOverlay) {
@@ -126,18 +148,27 @@ if (loginForm) {
 }
 if (logoutBtn) {
 
-  if (new URLSearchParams(window.location.search).get("project")) logoutBtn.textContent = "← Project Akhir";
-  else if (new URLSearchParams(window.location.search).get("dari")) logoutBtn.textContent = "← Kembali ke Task";   // 🚀 Mulai Praktik dari sebuah Task
+  const qs = new URLSearchParams(window.location.search);
+  const isGuest = !localStorage.getItem("isLoggedIn") || localStorage.getItem("isLoggedIn") !== "true";
+
+  if (qs.get("project")) logoutBtn.textContent = "← Project Akhir";
+  else if (qs.get("task") || qs.get("dari")) logoutBtn.textContent = "← Jalur Belajar";
+  else if (isGuest) logoutBtn.textContent = "← Galeri Karya";
+
   logoutBtn.addEventListener(
     "click",
     () => {
-      // Kembali ke dashboard, sesi login tetap dipertahankan
-      // (dibuka dari Project Akhir → kembali ke halaman project-nya)
-      const qs = new URLSearchParams(window.location.search);
-      const pj = qs.get("project") || qs.get("dari");
+      // Kembali ke dashboard atau galeri, sesi login tetap dipertahankan
+      const pj = qs.get("task") || qs.get("project") || qs.get("dari");
       if (pj && typeof state !== "undefined" && state.stacks.some(s => s && s.blocks && s.blocks.length) &&
           !confirm("Blok yang kamu susun belum tersimpan dan akan hilang kalau kamu kembali.\n\nSudah ambil foto atau screenshot hasilmu? Tekan OK untuk kembali.")) return;
-      window.location.href = (pj && typeof LP !== "undefined" && LP.find(pj)) ? "/SD/belajar.html?task=" + pj : DASHBOARD_URL;
+      if (pj && typeof LP !== "undefined" && LP.find(pj)) {
+        window.location.href = "/SD/belajar.html?task=" + pj;
+      } else if (isGuest) {
+        window.location.href = "/galeri-scratch.html";
+      } else {
+        window.location.href = DASHBOARD_URL;
+      }
     }
   );
 }

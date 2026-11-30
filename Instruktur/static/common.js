@@ -33,6 +33,11 @@
     wrap.querySelector('[data-copy]').focus();
   };
 
+  window.toggleModal = function (modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) modal.classList.toggle('hidden');
+  };
+
   // Esc menutup modal #modal* yang sedang terbuka.
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;

@@ -1007,12 +1007,295 @@
     let redoStack = [];
     let clipboardData = null;
 
+    // Vector Objects & Selection / Reshape State
+    let selectedObj = null;
+    let selectedNodeIdx = -1;
+    let isDraggingSelected = false;
+    let isResizing = false;
+    let isRotating = false;
+    let isDraggingNode = false;
+    let activeHandle = null;
+    let dragStartPos = { x: 0, y: 0 };
+    let initialObjState = null;
+    let initialBox = null;
+
+    // Generator Objek Kucing Scratch Vektor
+// Vector Cat Costume generator
+function getCatCostumeObjects(costumeName = "costume1") {
+  const isWalk = costumeName === "costume2";
+  const scale = 1.95;
+  const offX = Math.round(240 - (96 * scale) / 2);
+  const offY = Math.round(180 - (101 * scale) / 2);
+  const S = (x, y) => ({ x: Math.round(offX + x * scale), y: Math.round(offY + y * scale) });
+  const objects = [];
+
+  // 1. Ekor
+  const tailPts = isWalk ? [
+    S(22, 62), S(15, 50), S(5, 45), S(2, 52), S(0, 58), S(10, 70), S(18, 72)
+  ] : [
+    S(22, 62), S(14, 52), S(4, 48), S(2, 55), S(0, 62), S(10, 72), S(18, 73)
+  ];
+  objects.push({
+    name: "Ekor",
+    type: "path",
+    isClosed: true,
+    fill: "#FFAB19",
+    stroke: "#231F20",
+    strokeWidth: 3,
+    points: tailPts
+  });
+
+  // 2. Kaki & Sepatu
+  if (!isWalk) {
+    objects.push({
+      name: "Kaki Belakang Kiri",
+      type: "path",
+      isClosed: true,
+      fill: "#FFAB19",
+      stroke: "#231F20",
+      strokeWidth: 3,
+      points: [S(28, 70), S(27, 80), S(26, 88), S(22, 94), S(18, 92), S(14, 90), S(15, 85), S(18, 82), S(24, 68)]
+    });
+    objects.push({
+      name: "Sepatu Kiri",
+      type: "circle",
+      isClosed: true,
+      fill: "#FFFFFF",
+      stroke: "#231F20",
+      strokeWidth: 2,
+      points: [S(12, 89), S(14, 86), S(20, 85), S(26, 86), S(28, 89), S(26, 92), S(20, 93), S(14, 92)]
+    });
+    objects.push({
+      name: "Kaki Belakang Kanan",
+      type: "path",
+      isClosed: true,
+      fill: "#FFAB19",
+      stroke: "#231F20",
+      strokeWidth: 3,
+      points: [S(46, 70), S(48, 80), S(50, 88), S(55, 94), S(59, 92), S(63, 90), S(62, 85), S(59, 82), S(52, 68)]
+    });
+    objects.push({
+      name: "Sepatu Kanan",
+      type: "circle",
+      isClosed: true,
+      fill: "#FFFFFF",
+      stroke: "#231F20",
+      strokeWidth: 2,
+      points: [S(49, 89), S(51, 86), S(57, 85), S(63, 86), S(65, 89), S(63, 92), S(57, 93), S(51, 92)]
+    });
+  } else {
+    objects.push({
+      name: "Kaki Belakang",
+      type: "path",
+      isClosed: true,
+      fill: "#FFAB19",
+      stroke: "#231F20",
+      strokeWidth: 3,
+      points: [S(28, 72), S(22, 80), S(16, 88), S(10, 92), S(7, 89), S(6, 82), S(10, 80), S(22, 68)]
+    });
+    objects.push({
+      name: "Sepatu Kiri",
+      type: "circle",
+      isClosed: true,
+      fill: "#FFFFFF",
+      stroke: "#231F20",
+      strokeWidth: 2,
+      points: [S(3, 87), S(5, 84), S(10, 83), S(15, 85), S(16, 88), S(14, 91), S(8, 91), S(4, 90)]
+    });
+    objects.push({
+      name: "Kaki Depan",
+      type: "path",
+      isClosed: true,
+      fill: "#FFAB19",
+      stroke: "#231F20",
+      strokeWidth: 3,
+      points: [S(46, 70), S(54, 78), S(62, 86), S(69, 89), S(72, 85), S(74, 82), S(72, 78), S(67, 76), S(52, 65)]
+    });
+    objects.push({
+      name: "Sepatu Kanan",
+      type: "circle",
+      isClosed: true,
+      fill: "#FFFFFF",
+      stroke: "#231F20",
+      strokeWidth: 2,
+      points: [S(62, 84), S(64, 81), S(69, 80), S(74, 82), S(75, 85), S(73, 88), S(67, 88), S(63, 86)]
+    });
+  }
+
+  // 3. Badan
+  objects.push({
+    name: "Badan",
+    type: "path",
+    isClosed: true,
+    fill: "#FFAB19",
+    stroke: "#231F20",
+    strokeWidth: 3,
+    points: [S(30, 45), S(25, 52), S(24, 62), S(27, 72), S(38, 76), S(48, 78), S(56, 74), S(58, 65), S(57, 54), S(54, 46), S(42, 40)]
+  });
+
+  // 4. Perut Putih
+  objects.push({
+    name: "Perut",
+    type: "path",
+    isClosed: true,
+    fill: "#FFF2CA",
+    stroke: "none",
+    strokeWidth: 0,
+    points: [S(36, 52), S(33, 58), S(34, 66), S(38, 72), S(44, 73), S(49, 74), S(52, 68), S(51, 58), S(48, 52), S(42, 49)]
+  });
+
+  // 5. Tangan
+  if (!isWalk) {
+    objects.push({
+      name: "Tangan Kiri",
+      type: "path",
+      isClosed: true,
+      fill: "#FFAB19",
+      stroke: "#231F20",
+      strokeWidth: 3,
+      points: [S(32, 50), S(27, 56), S(22, 62), S(19, 66), S(21, 70), S(25, 71), S(28, 68), S(34, 60), S(38, 55)]
+    });
+    objects.push({
+      name: "Tangan Kanan",
+      type: "path",
+      isClosed: true,
+      fill: "#FFAB19",
+      stroke: "#231F20",
+      strokeWidth: 3,
+      points: [S(48, 50), S(52, 56), S(56, 62), S(60, 66), S(64, 65), S(67, 63), S(67, 59), S(62, 54), S(54, 48)]
+    });
+  } else {
+    objects.push({
+      name: "Tangan Kiri",
+      type: "path",
+      isClosed: true,
+      fill: "#FFAB19",
+      stroke: "#231F20",
+      strokeWidth: 3,
+      points: [S(34, 50), S(27, 55), S(20, 60), S(17, 64), S(18, 68), S(21, 70), S(25, 69), S(32, 61), S(38, 56)]
+    });
+    objects.push({
+      name: "Tangan Kanan",
+      type: "path",
+      isClosed: true,
+      fill: "#FFAB19",
+      stroke: "#231F20",
+      strokeWidth: 3,
+      points: [S(50, 50), S(57, 54), S(64, 58), S(69, 60), S(72, 56), S(73, 53), S(70, 49), S(63, 46), S(52, 44)]
+    });
+  }
+
+  // 6. Kepala Kucing beserta Telinga (Satu kesatuan kurva seperti gambar referensi)
+  objects.push({
+    name: "Kepala",
+    type: "path",
+    isClosed: true,
+    fill: "#FFAB19",
+    stroke: "#231F20",
+    strokeWidth: 3,
+    points: [
+      { ...S(28, 14), pointed: true },
+      { ...S(20, 1), pointed: true },
+      S(16, 2),
+      { ...S(19, 22), pointed: true },
+      S(21, 28),
+      S(22, 34),
+      S(26, 44),
+      S(36, 50),
+      S(48, 52),
+      S(60, 50),
+      S(68, 44),
+      S(72, 34),
+      S(70, 26),
+      { ...S(69, 22), pointed: true },
+      S(72, 2),
+      { ...S(68, 1), pointed: true },
+      { ...S(60, 14), pointed: true },
+      S(54, 9),
+      S(46, 8),
+      S(38, 9)
+    ]
+  });
+
+  // 7. Telinga Dalam Putih
+  objects.push({
+    name: "Telinga Dalam Kiri",
+    type: "path",
+    isClosed: true,
+    fill: "#FFFFFF",
+    stroke: "none",
+    strokeWidth: 0,
+    points: [{ ...S(23, 14), pointed: true }, { ...S(19, 5), pointed: true }, { ...S(20, 18), pointed: true }]
+  });
+  objects.push({
+    name: "Telinga Dalam Kanan",
+    type: "path",
+    isClosed: true,
+    fill: "#FFFFFF",
+    stroke: "none",
+    strokeWidth: 0,
+    points: [{ ...S(63, 14), pointed: true }, { ...S(67, 5), pointed: true }, { ...S(66, 18), pointed: true }]
+  });
+
+  // 8. Pipi Krem
+  const snoutLeft = [], snoutRight = [];
+  for (let k = 0; k < 8; k++) {
+    const a = (k * 2 * Math.PI) / 8;
+    snoutLeft.push(S(44 + 14 * Math.cos(a), 38 + 10 * Math.sin(a)));
+    snoutRight.push(S(56 + 12 * Math.cos(a), 38 + 9 * Math.sin(a)));
+  }
+  objects.push({ name: "Pipi Kiri", type: "circle", isClosed: true, fill: "#FFF2CA", stroke: "#231F20", strokeWidth: 2, points: snoutLeft });
+  objects.push({ name: "Pipi Kanan", type: "circle", isClosed: true, fill: "#FFF2CA", stroke: "#231F20", strokeWidth: 2, points: snoutRight });
+
+  // 9. Mata
+  const eyeL = [], pupilL = [], shineL = [], eyeR = [], pupilR = [], shineR = [];
+  for (let k = 0; k < 8; k++) {
+    const a = (k * 2 * Math.PI) / 8;
+    eyeL.push(S(38 + 7 * Math.cos(a), 24 + 10 * Math.sin(a)));
+    pupilL.push(S(40 + 3.5 * Math.cos(a), 24 + 6 * Math.sin(a)));
+    shineL.push(S(41 + 1.5 * Math.cos(a), 22 + 2.5 * Math.sin(a)));
+    eyeR.push(S(58 + 7 * Math.cos(a), 24 + 10 * Math.sin(a)));
+    pupilR.push(S(56 + 3.5 * Math.cos(a), 24 + 6 * Math.sin(a)));
+    shineR.push(S(55 + 1.5 * Math.cos(a), 22 + 2.5 * Math.sin(a)));
+  }
+  objects.push({ name: "Mata Kiri", type: "circle", isClosed: true, fill: "#FFFFFF", stroke: "#231F20", strokeWidth: 2, points: eyeL });
+  objects.push({ name: "Pupil Kiri", type: "circle", isClosed: true, fill: "#231F20", stroke: "none", strokeWidth: 0, points: pupilL });
+  objects.push({ name: "Kilau Kiri", type: "circle", isClosed: true, fill: "#FFFFFF", stroke: "none", strokeWidth: 0, points: shineL });
+  objects.push({ name: "Mata Kanan", type: "circle", isClosed: true, fill: "#FFFFFF", stroke: "#231F20", strokeWidth: 2, points: eyeR });
+  objects.push({ name: "Pupil Kanan", type: "circle", isClosed: true, fill: "#231F20", stroke: "none", strokeWidth: 0, points: pupilR });
+  objects.push({ name: "Kilau Kanan", type: "circle", isClosed: true, fill: "#FFFFFF", stroke: "none", strokeWidth: 0, points: shineR });
+
+  // 10. Hidung
+  objects.push({ name: "Hidung", type: "path", isClosed: true, fill: "#231F20", stroke: "none", strokeWidth: 0, points: [{ ...S(48, 32), pointed: true }, { ...S(52, 32), pointed: true }, { ...S(50, 35), pointed: true }] });
+
+  // 11. Mulut
+  objects.push({ name: "Mulut", type: "line", isClosed: false, fill: "none", stroke: "#231F20", strokeWidth: 2.5, points: [S(46, 36), S(50, 39), S(54, 36)] });
+
+  // 12. Kumis
+  const whiskers = [
+    [S(20, 32), S(32, 34)], [S(18, 38), S(31, 38)], [S(22, 44), S(33, 42)],
+    [S(64, 34), S(76, 32)], [S(65, 38), S(78, 38)], [S(63, 42), S(74, 44)]
+  ];
+  whiskers.forEach((pts, i) => {
+    objects.push({ name: "Kumis " + (i + 1), type: "line", isClosed: false, fill: "none", stroke: "#231F20", strokeWidth: 2.5, points: pts });
+  });
+
+  return objects;
+}
+
+
+
     // DOM Elements
     const listEl = document.getElementById("costumes-list");
     const mainCanvas = document.getElementById("paint-main-canvas");
     const overlayCanvas = document.getElementById("paint-overlay-canvas");
     const canvasStage = document.getElementById("paint-canvas-stage");
     const selectionBox = document.getElementById("paint-selection-box");
+    const reshapeContainer = document.getElementById("paint-reshape-container");
+    const reshapeOpts = document.getElementById("paint-reshape-opts");
+    const btnCurved = document.getElementById("paint-btn-curved");
+    const btnPointed = document.getElementById("paint-btn-pointed");
+    const btnDelNode = document.getElementById("paint-btn-del-node");
     const costumeNameInput = document.getElementById("costume-name-input");
     const btnUndo = document.getElementById("paint-btn-undo");
     const btnRedo = document.getElementById("paint-btn-redo");
@@ -1047,11 +1330,19 @@
       return COSTUME_DEFINITIONS.find(c => c.name === state.sprite.costume) || COSTUME_DEFINITIONS[0];
     }
 
+    function getHistorySnapshot() {
+      const def = getActiveCostumeDef();
+      return {
+        baseData: def && def.baseCanvas ? def.baseCanvas.toDataURL() : (mainCanvas ? mainCanvas.toDataURL() : null),
+        objects: def && def.objects ? JSON.parse(JSON.stringify(def.objects)) : []
+      };
+    }
+
     function pushHistory() {
       if (!mainCanvas) return;
       try {
-        const data = mainCanvas.toDataURL();
-        historyStack.push(data);
+        const snap = getHistorySnapshot();
+        historyStack.push(snap);
         if (historyStack.length > 25) historyStack.shift();
         redoStack = [];
         updateHistoryButtons();
@@ -1164,6 +1455,200 @@
       });
     }
 
+    function getBox(obj) {
+      if (!obj) return null;
+      if (obj.type === "text") {
+        return {
+          x: obj.x,
+          y: obj.y,
+          w: Math.max(obj.w || 30, 24),
+          h: Math.max(obj.h || 24, 20)
+        };
+      }
+      if (!obj.points || !obj.points.length) return null;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      obj.points.forEach(p => {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      });
+      const pad = Math.max((obj.strokeWidth || 4) / 2, 2);
+      return {
+        x: Math.round(minX - pad),
+        y: Math.round(minY - pad),
+        w: Math.max(Math.round(maxX - minX + pad * 2), 12),
+        h: Math.max(Math.round(maxY - minY + pad * 2), 12),
+        minX, minY, maxX, maxY
+      };
+    }
+
+    function distToSegment(p, v, w) {
+      const l2 = (v.x - w.x) ** 2 + (v.y - w.y) ** 2;
+      if (l2 === 0) return Math.hypot(p.x - v.x, p.y - v.y);
+      let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(p.x - (v.x + t * (w.x - v.x)), p.y - (v.y + t * (w.y - v.y)));
+    }
+
+    function pointInPoly(pt, poly) {
+      if (!poly || poly.length < 3) return false;
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i].x, yi = poly[i].y;
+        const xj = poly[j].x, yj = poly[j].y;
+        const intersect = ((yi > pt.y) !== (yj > pt.y)) && (pt.x < (xj - xi) * (pt.y - yi) / (yj - yi) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function hitTestObject(pos) {
+      const def = getActiveCostumeDef();
+      if (!def || !def.objects || !def.objects.length) return null;
+      for (let i = def.objects.length - 1; i >= 0; i--) {
+        const obj = def.objects[i];
+        const box = getBox(obj);
+        if (!box) continue;
+        if (pos.x >= box.x && pos.x <= box.x + box.w && pos.y >= box.y && pos.y <= box.y + box.h) {
+          if (obj.type === "text") return obj;
+          if (obj.type === "line" || obj.isClosed === false) {
+            for (let j = 0; j < obj.points.length - 1; j++) {
+              if (distToSegment(pos, obj.points[j], obj.points[j + 1]) <= Math.max(obj.strokeWidth || 4, 10)) {
+                return obj;
+              }
+            }
+          } else if (obj.points && obj.points.length >= 3) {
+            if (pointInPoly(pos, obj.points)) return obj;
+            for (let j = 0; j < obj.points.length; j++) {
+              const next = obj.points[(j + 1) % obj.points.length];
+              if (distToSegment(pos, obj.points[j], next) <= Math.max(obj.strokeWidth || 4, 10)) {
+                return obj;
+              }
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    // Render Kurva Halus (Catmull-Rom Spline Interpolation) untuk Reshape
+    function drawSmoothPath(ctx, points, isClosed = true, isRect = false) {
+      if (!points || points.length < 2) return;
+      const n = points.length;
+      ctx.moveTo(points[0].x, points[0].y);
+
+      if (isRect || points.length <= 2) {
+        for (let i = 1; i < n; i++) ctx.lineTo(points[i].x, points[i].y);
+        if (isClosed) ctx.closePath();
+        return;
+      }
+
+      if (!isClosed) {
+        for (let i = 0; i < n - 1; i++) {
+          const p0 = points[Math.max(0, i - 1)];
+          const p1 = points[i];
+          const p2 = points[i + 1];
+          const p3 = points[Math.min(n - 1, i + 2)];
+
+          if (p1.pointed || p2.pointed) {
+            ctx.lineTo(p2.x, p2.y);
+          } else {
+            const cp1x = p1.x + (p2.x - p0.x) / 6;
+            const cp1y = p1.y + (p2.y - p0.y) / 6;
+            const cp2x = p2.x - (p3.x - p1.x) / 6;
+            const cp2y = p2.y - (p3.y - p1.y) / 6;
+            ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+          }
+        }
+      } else {
+        for (let i = 0; i < n; i++) {
+          const p0 = points[(i - 1 + n) % n];
+          const p1 = points[i];
+          const p2 = points[(i + 1) % n];
+          const p3 = points[(i + 2) % n];
+
+          if (p1.pointed || p2.pointed) {
+            ctx.lineTo(p2.x, p2.y);
+          } else {
+            const cp1x = p1.x + (p2.x - p0.x) / 6;
+            const cp1y = p1.y + (p2.y - p0.y) / 6;
+            const cp2x = p2.x - (p3.x - p1.x) / 6;
+            const cp2y = p2.y - (p3.y - p1.y) / 6;
+            ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+          }
+        }
+        ctx.closePath();
+      }
+    }
+
+    function renderAll(clearOverlay = true) {
+      const def = getActiveCostumeDef();
+      if (!def || !mainCanvas || !mainCtx) return;
+      mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+
+      // 1. Gambar Base Canvas (coretan kuas manual)
+      if (def.baseCanvas) {
+        mainCtx.drawImage(def.baseCanvas, 0, 0);
+      }
+
+      // 2. Gambar Seluruh Objek Vektor (Kucing Scratch / Bentuk yang digambar)
+      if (def.objects && def.objects.length) {
+        def.objects.forEach(obj => {
+          mainCtx.save();
+          if (obj.type === "text") {
+            mainCtx.font = `bold ${obj.fontSize || 28}px 'Plus Jakarta Sans', Arial, sans-serif`;
+            mainCtx.fillStyle = obj.fill || fillColor;
+            mainCtx.textBaseline = "top";
+            mainCtx.fillText(obj.text, obj.x, obj.y);
+          } else if (obj.points && obj.points.length >= 2) {
+            mainCtx.beginPath();
+            const isClosed = (obj.isClosed !== false && obj.type !== "line");
+            const isRect = (obj.type === "rectangle");
+            drawSmoothPath(mainCtx, obj.points, isClosed, isRect);
+
+            if (isClosed && obj.fill && obj.fill !== "none") {
+              mainCtx.fillStyle = obj.fill;
+              mainCtx.fill();
+            }
+            if (obj.strokeWidth > 0 && obj.stroke && obj.stroke !== "none") {
+              mainCtx.strokeStyle = obj.stroke;
+              mainCtx.lineWidth = obj.strokeWidth;
+              mainCtx.lineCap = "round";
+              mainCtx.lineJoin = "round";
+              mainCtx.stroke();
+            }
+          }
+          mainCtx.restore();
+        });
+      }
+
+      if (clearOverlay && overlayCtx) {
+        overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+      }
+
+      // 3. Sinkronkan Kontrol Seleksi / Reshape
+      if (selectedObj) {
+        if (currentTool === "select") {
+          updateSelectionBox();
+          if (reshapeContainer) reshapeContainer.style.display = "none";
+          if (reshapeOpts) reshapeOpts.style.display = "none";
+        } else if (currentTool === "reshape") {
+          if (selectionBox) selectionBox.style.display = "none";
+          renderReshapeNodes();
+          if (reshapeOpts) reshapeOpts.style.display = "flex";
+        } else {
+          if (selectionBox) selectionBox.style.display = "none";
+          if (reshapeContainer) reshapeContainer.style.display = "none";
+          if (reshapeOpts) reshapeOpts.style.display = "none";
+        }
+      } else {
+        if (selectionBox) selectionBox.style.display = "none";
+        if (reshapeContainer) reshapeContainer.style.display = "none";
+        if (reshapeOpts) reshapeOpts.style.display = (currentTool === "reshape" ? "flex" : "none");
+      }
+    }
+
     function loadCostumeToEditor() {
       const def = getActiveCostumeDef();
       if (!def || !mainCanvas || !mainCtx) return;
@@ -1172,52 +1657,199 @@
         costumeNameInput.value = def.name;
       }
 
-      mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
-      if (overlayCtx) overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
-
-      if (def.canvas) {
-        mainCtx.drawImage(def.canvas, 0, 0);
-        historyStack = [mainCanvas.toDataURL()];
-        redoStack = [];
-        updateHistoryButtons();
-      } else if (def.svg && typeof getArtImage === "function") {
-        const img = getArtImage(def.svg);
-        const renderImg = () => {
-          mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
-          const targetW = 140;
-          const targetH = 148;
-          const posX = (mainCanvas.width - targetW) / 2;
-          const posY = (mainCanvas.height - targetH) / 2;
-          mainCtx.drawImage(img, posX, posY, targetW, targetH);
-          historyStack = [mainCanvas.toDataURL()];
-          redoStack = [];
-          updateHistoryButtons();
-        };
-        if (img && img.complete && img.naturalWidth) {
-          renderImg();
-        } else if (img) {
-          img.onload = renderImg;
+      // Inisialisasi Kucing Scratch sebagai objek vektor utuh jika belum ada
+      if (!def.objects || def.objects.length === 0) {
+        if (def.name === "costume1" || def.name === "costume2") {
+          def.objects = getCatCostumeObjects(def.name);
+        } else {
+          def.objects = [];
         }
-      } else {
-        historyStack = [mainCanvas.toDataURL()];
-        redoStack = [];
-        updateHistoryButtons();
       }
 
-      updateSelectionBox();
+      if (!def.baseCanvas) {
+        def.baseCanvas = document.createElement("canvas");
+        def.baseCanvas.width = mainCanvas.width;
+        def.baseCanvas.height = mainCanvas.height;
+      }
+
+      selectedObj = null;
+      selectedNodeIdx = -1;
+      renderAll();
+      saveCurrentCanvasToCostume();
+      historyStack = [getHistorySnapshot()];
+      redoStack = [];
+      updateHistoryButtons();
     }
 
     function updateSelectionBox() {
       if (!selectionBox) return;
-      if (currentTool === "select") {
-        selectionBox.style.display = "block";
-        selectionBox.style.left = "140px";
-        selectionBox.style.top = "80px";
-        selectionBox.style.width = "200px";
-        selectionBox.style.height = "200px";
-      } else {
+      if (currentTool !== "select" || !selectedObj) {
         selectionBox.style.display = "none";
+        return;
       }
+      const box = getBox(selectedObj);
+      if (!box) {
+        selectionBox.style.display = "none";
+        return;
+      }
+      selectionBox.style.display = "block";
+      selectionBox.style.left = box.x + "px";
+      selectionBox.style.top = box.y + "px";
+      selectionBox.style.width = box.w + "px";
+      selectionBox.style.height = box.h + "px";
+    }
+
+    function renderReshapeNodes() {
+      if (!reshapeContainer) return;
+      if (currentTool !== "reshape" || !selectedObj || !selectedObj.points) {
+        reshapeContainer.style.display = "none";
+        reshapeContainer.innerHTML = "";
+        return;
+      }
+      reshapeContainer.style.display = "block";
+      reshapeContainer.innerHTML = "";
+
+      // Garis kontur putus-putus biru (#4C97FF) mengelilingi objek yang dipilih
+      if (overlayCtx) {
+        overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        overlayCtx.save();
+        overlayCtx.strokeStyle = "#4C97FF";
+        overlayCtx.lineWidth = 1.8;
+        overlayCtx.setLineDash([4, 4]);
+        overlayCtx.beginPath();
+        const isClosed = (selectedObj.isClosed !== false && selectedObj.type !== "line");
+        const isRect = (selectedObj.type === "rectangle");
+        drawSmoothPath(overlayCtx, selectedObj.points, isClosed, isRect);
+        overlayCtx.stroke();
+        overlayCtx.restore();
+      }
+
+      // Titik sudut (node) interaktif lingkaran putih berbingkai biru
+      selectedObj.points.forEach((pt, idx) => {
+        const nodeEl = document.createElement("div");
+        nodeEl.className = "paint-reshape-node" + (idx === selectedNodeIdx ? " active" : "");
+        nodeEl.style.left = pt.x + "px";
+        nodeEl.style.top = pt.y + "px";
+        nodeEl.title = `Titik Sudut #${idx + 1} (Tarik untuk ubah bentuk, klik ganda untuk hapus)`;
+
+        nodeEl.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          if (e.button !== 0) return;
+          selectedNodeIdx = idx;
+          isDraggingNode = true;
+          document.querySelectorAll(".paint-reshape-node").forEach(n => n.classList.remove("active"));
+          nodeEl.classList.add("active");
+        });
+
+        nodeEl.addEventListener("dblclick", (e) => {
+          e.stopPropagation();
+          if (selectedObj && selectedObj.points && selectedObj.points.length > 2) {
+            selectedObj.points.splice(idx, 1);
+            selectedNodeIdx = -1;
+            renderAll();
+            pushHistory();
+            saveCurrentCanvasToCostume();
+            showScratchToast("Titik sudut dihapus dari bentuk.", "✂️");
+          }
+        });
+
+        reshapeContainer.appendChild(nodeEl);
+      });
+    }
+
+    function tryInsertReshapePoint(pos) {
+      if (!selectedObj || !selectedObj.points || selectedObj.points.length < 2) return false;
+      const pts = selectedObj.points;
+      const isClosed = (selectedObj.isClosed !== false && selectedObj.type !== "line");
+      const maxSeg = isClosed ? pts.length : pts.length - 1;
+      let bestDist = Infinity;
+      let bestIdx = -1;
+
+      for (let i = 0; i < maxSeg; i++) {
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % pts.length];
+        const d = distToSegment(pos, p1, p2);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
+      }
+
+      if (bestDist <= 12 && bestIdx !== -1) {
+        const newPt = { x: Math.round(pos.x), y: Math.round(pos.y) };
+        pts.splice(bestIdx + 1, 0, newPt);
+        selectedNodeIdx = bestIdx + 1;
+        renderAll();
+        pushHistory();
+        saveCurrentCanvasToCostume();
+        showScratchToast("Titik baru ditambahkan ke bentuk!", "✨");
+        return true;
+      }
+      return false;
+    }
+
+    function setActiveToolButton(toolName) {
+      currentTool = toolName;
+      document.querySelectorAll(".paint-tool-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tool === toolName);
+      });
+      if (canvasStage) {
+        if (currentTool === "select") canvasStage.style.cursor = "default";
+        else if (currentTool === "reshape") canvasStage.style.cursor = "pointer";
+        else if (currentTool === "text") canvasStage.style.cursor = "text";
+        else canvasStage.style.cursor = "crosshair";
+      }
+      if (currentTool === "select") {
+        updateSelectionBox();
+        if (reshapeContainer) reshapeContainer.style.display = "none";
+        if (reshapeOpts) reshapeOpts.style.display = "none";
+      } else if (currentTool === "reshape") {
+        if (selectionBox) selectionBox.style.display = "none";
+        renderReshapeNodes();
+        if (reshapeOpts) reshapeOpts.style.display = "flex";
+      } else {
+        if (selectionBox) selectionBox.style.display = "none";
+        if (reshapeContainer) reshapeContainer.style.display = "none";
+        if (reshapeOpts) reshapeOpts.style.display = "none";
+      }
+    }
+
+    // Tombol Opsi Reshape: Curved, Pointed, Delete
+    if (btnCurved) {
+      btnCurved.addEventListener("click", () => {
+        if (selectedObj && selectedObj.points && selectedNodeIdx >= 0) {
+          selectedObj.points[selectedNodeIdx].pointed = false;
+          renderAll();
+          pushHistory();
+          saveCurrentCanvasToCostume();
+          showScratchToast("Titik diubah menjadi kurva melengkung (Curved).", "〰️");
+        }
+      });
+    }
+
+    if (btnPointed) {
+      btnPointed.addEventListener("click", () => {
+        if (selectedObj && selectedObj.points && selectedNodeIdx >= 0) {
+          selectedObj.points[selectedNodeIdx].pointed = true;
+          renderAll();
+          pushHistory();
+          saveCurrentCanvasToCostume();
+          showScratchToast("Titik diubah menjadi sudut lancip (Pointed).", "📐");
+        }
+      });
+    }
+
+    if (btnDelNode) {
+      btnDelNode.addEventListener("click", () => {
+        if (selectedObj && selectedObj.points && selectedNodeIdx >= 0 && selectedObj.points.length > 2) {
+          selectedObj.points.splice(selectedNodeIdx, 1);
+          selectedNodeIdx = -1;
+          renderAll();
+          pushHistory();
+          saveCurrentCanvasToCostume();
+          showScratchToast("Titik sudut berhasil dihapus.", "✂️");
+        }
+      });
     }
 
     // Canvas Position Calculation with Zoom
@@ -1231,7 +1863,7 @@
       };
     }
 
-    // Pointer Events on Canvas for Interactive Drawing
+    // Pointer Events on Canvas for Interactive Drawing & Selection
     if (mainCanvas && overlayCanvas) {
       const handlePointerDown = (e) => {
         if (e.button !== 0) return;
@@ -1240,48 +1872,114 @@
         startY = pos.y;
         lastX = pos.x;
         lastY = pos.y;
+
+        // Mode SELECT: klik pada kanvas untuk memilih objek
+        if (currentTool === "select") {
+          const hit = hitTestObject(pos);
+          if (hit) {
+            selectedObj = hit;
+            isDraggingSelected = true;
+            dragStartPos = pos;
+            initialObjState = JSON.parse(JSON.stringify(selectedObj));
+            updateSelectionBox();
+            renderAll();
+          } else {
+            selectedObj = null;
+            updateSelectionBox();
+            renderAll();
+          }
+          return;
+        }
+
+        // Mode RESHAPE: klik untuk pilih objek, tambah titik sudut, atau geser bentuk
+        if (currentTool === "reshape") {
+          const hit = hitTestObject(pos);
+          if (hit) {
+            selectedObj = hit;
+            // Jika klik pada sisi kurva yang dipilih, sisipkan titik baru
+            if (tryInsertReshapePoint(pos)) {
+              return;
+            }
+            isDraggingSelected = true;
+            dragStartPos = pos;
+            initialObjState = JSON.parse(JSON.stringify(selectedObj));
+            renderReshapeNodes();
+            renderAll();
+          } else {
+            selectedObj = null;
+            selectedNodeIdx = -1;
+            renderReshapeNodes();
+            renderAll();
+          }
+          return;
+        }
+
+        // Mode Menggambar
         isDrawing = true;
+        const def = getActiveCostumeDef();
+        if (!def.baseCanvas) {
+          def.baseCanvas = document.createElement("canvas");
+          def.baseCanvas.width = mainCanvas.width;
+          def.baseCanvas.height = mainCanvas.height;
+        }
+        const baseCtx = def.baseCanvas.getContext("2d");
 
         if (currentTool === "brush") {
-          mainCtx.save();
-          mainCtx.beginPath();
-          mainCtx.strokeStyle = fillColor;
-          mainCtx.lineWidth = strokeWidth;
-          mainCtx.lineCap = "round";
-          mainCtx.lineJoin = "round";
-          mainCtx.moveTo(startX, startY);
-          mainCtx.lineTo(startX, startY);
-          mainCtx.stroke();
+          baseCtx.save();
+          baseCtx.beginPath();
+          baseCtx.strokeStyle = fillColor;
+          baseCtx.lineWidth = strokeWidth;
+          baseCtx.lineCap = "round";
+          baseCtx.lineJoin = "round";
+          baseCtx.moveTo(startX, startY);
+          baseCtx.lineTo(startX, startY);
+          baseCtx.stroke();
+          baseCtx.restore();
+          renderAll();
         } else if (currentTool === "eraser") {
-          mainCtx.save();
-          mainCtx.globalCompositeOperation = "destination-out";
-          mainCtx.beginPath();
-          mainCtx.strokeStyle = "rgba(0,0,0,1)";
-          mainCtx.lineWidth = Math.max(strokeWidth * 2.5, 12);
-          mainCtx.lineCap = "round";
-          mainCtx.lineJoin = "round";
-          mainCtx.moveTo(startX, startY);
-          mainCtx.lineTo(startX, startY);
-          mainCtx.stroke();
+          baseCtx.save();
+          baseCtx.globalCompositeOperation = "destination-out";
+          baseCtx.beginPath();
+          baseCtx.strokeStyle = "rgba(0,0,0,1)";
+          baseCtx.lineWidth = Math.max(strokeWidth * 2.5, 12);
+          baseCtx.lineCap = "round";
+          baseCtx.lineJoin = "round";
+          baseCtx.moveTo(startX, startY);
+          baseCtx.lineTo(startX, startY);
+          baseCtx.stroke();
+          baseCtx.restore();
+          renderAll();
         } else if (currentTool === "fill") {
-          // Flood fill area canvas with fillColor
-          mainCtx.save();
-          mainCtx.fillStyle = fillColor;
-          mainCtx.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
-          mainCtx.restore();
+          baseCtx.save();
+          baseCtx.fillStyle = fillColor;
+          baseCtx.fillRect(0, 0, def.baseCanvas.width, def.baseCanvas.height);
+          baseCtx.restore();
           isDrawing = false;
+          renderAll();
           pushHistory();
           saveCurrentCanvasToCostume();
         } else if (currentTool === "text") {
           isDrawing = false;
           const userText = prompt("Tuliskan teks untuk ditambahkan ke kostum:", "Dieng Cyber");
           if (userText && userText.trim()) {
-            mainCtx.save();
-            mainCtx.font = `bold ${Math.max(strokeWidth * 5, 26)}px 'Plus Jakarta Sans', Arial, sans-serif`;
-            mainCtx.fillStyle = fillColor;
-            mainCtx.textBaseline = "middle";
-            mainCtx.fillText(userText.trim(), startX, startY);
-            mainCtx.restore();
+            const fSize = Math.max(strokeWidth * 6, 28);
+            mainCtx.font = `bold ${fSize}px 'Plus Jakarta Sans', Arial, sans-serif`;
+            const m = mainCtx.measureText(userText.trim());
+            const newObj = {
+              type: "text",
+              text: userText.trim(),
+              x: Math.round(startX),
+              y: Math.round(startY),
+              w: Math.max(m.width, 24),
+              h: fSize,
+              fontSize: fSize,
+              fill: fillColor
+            };
+            if (!def.objects) def.objects = [];
+            def.objects.push(newObj);
+            selectedObj = newObj;
+            setActiveToolButton("select");
+            renderAll();
             pushHistory();
             saveCurrentCanvasToCostume();
           }
@@ -1289,25 +1987,133 @@
       };
 
       const handlePointerMove = (e) => {
-        if (!isDrawing) return;
         const pos = getCanvasPos(e);
         const curX = pos.x;
         const curY = pos.y;
+        // PENTING: Perbarui lastX dan lastY untuk semua pergerakan mouse agar bentuk tidak mengecil!
+        lastX = curX;
+        lastY = curY;
 
-        if (currentTool === "brush") {
-          mainCtx.lineTo(curX, curY);
-          mainCtx.stroke();
-          lastX = curX;
-          lastY = curY;
-        } else if (currentTool === "eraser") {
-          mainCtx.lineTo(curX, curY);
-          mainCtx.stroke();
-          lastX = curX;
-          lastY = curY;
+        // Geser seluruh objek yang dipilih (Select atau Reshape drag)
+        if (isDraggingSelected && selectedObj && initialObjState) {
+          const dx = curX - dragStartPos.x;
+          const dy = curY - dragStartPos.y;
+          if (selectedObj.type === "text") {
+            selectedObj.x = Math.round(initialObjState.x + dx);
+            selectedObj.y = Math.round(initialObjState.y + dy);
+          } else if (selectedObj.points) {
+            selectedObj.points.forEach((p, i) => {
+              p.x = Math.round(initialObjState.points[i].x + dx);
+              p.y = Math.round(initialObjState.points[i].y + dy);
+            });
+          }
+          if (currentTool === "select") updateSelectionBox();
+          else if (currentTool === "reshape") renderReshapeNodes();
+          renderAll(false);
+          return;
+        }
+
+        // Geser titik sudut Reshape
+        if (isDraggingNode && selectedObj && selectedNodeIdx >= 0 && selectedObj.points) {
+          selectedObj.points[selectedNodeIdx].x = Math.round(curX);
+          selectedObj.points[selectedNodeIdx].y = Math.round(curY);
+          renderReshapeNodes();
+          renderAll(false);
+          return;
+        }
+
+        // Resize objek menggunakan handle
+        if (isResizing && selectedObj && initialBox && initialObjState) {
+          const dx = curX - dragStartPos.x;
+          const dy = curY - dragStartPos.y;
+          let newX = initialBox.x;
+          let newY = initialBox.y;
+          let newW = initialBox.w;
+          let newH = initialBox.h;
+
+          if (activeHandle === "tl") { newX += dx; newY += dy; newW -= dx; newH -= dy; }
+          else if (activeHandle === "tm") { newY += dy; newH -= dy; }
+          else if (activeHandle === "tr") { newY += dy; newW += dx; newH -= dy; }
+          else if (activeHandle === "mr") { newW += dx; }
+          else if (activeHandle === "br") { newW += dx; newH += dy; }
+          else if (activeHandle === "bm") { newH += dy; }
+          else if (activeHandle === "bl") { newX += dx; newW -= dx; newH += dy; }
+          else if (activeHandle === "ml") { newX += dx; newW -= dx; }
+
+          newW = Math.max(newW, 10);
+          newH = Math.max(newH, 10);
+
+          if (selectedObj.type === "text") {
+            selectedObj.x = Math.round(newX);
+            selectedObj.y = Math.round(newY);
+            selectedObj.fontSize = Math.max(10, Math.round(initialObjState.fontSize * (newH / initialBox.h)));
+            selectedObj.w = Math.round(newW);
+            selectedObj.h = Math.round(newH);
+          } else if (selectedObj.points) {
+            selectedObj.points.forEach((p, i) => {
+              const relX = (initialObjState.points[i].x - initialBox.x) / initialBox.w;
+              const relY = (initialObjState.points[i].y - initialBox.y) / initialBox.h;
+              p.x = Math.round(newX + relX * newW);
+              p.y = Math.round(newY + relY * newH);
+            });
+          }
+          updateSelectionBox();
+          renderAll(false);
+          return;
+        }
+
+        // Rotasi objek
+        if (isRotating && selectedObj && initialBox && initialObjState && initialObjState.points) {
+          const cx = initialBox.x + initialBox.w / 2;
+          const cy = initialBox.y + initialBox.h / 2;
+          const currentAngle = Math.atan2(curY - cy, curX - cx);
+          const startAngle = Math.atan2(dragStartPos.y - cy, dragStartPos.x - cx);
+          const diff = currentAngle - startAngle;
+
+          selectedObj.points.forEach((p, i) => {
+            const ox = initialObjState.points[i].x - cx;
+            const oy = initialObjState.points[i].y - cy;
+            p.x = Math.round(cx + ox * Math.cos(diff) - oy * Math.sin(diff));
+            p.y = Math.round(cy + ox * Math.sin(diff) + oy * Math.cos(diff));
+          });
+          updateSelectionBox();
+          renderAll(false);
+          return;
+        }
+
+        if (!isDrawing) return;
+        const def = getActiveCostumeDef();
+        const baseCtx = def.baseCanvas ? def.baseCanvas.getContext("2d") : null;
+
+        if (currentTool === "brush" && baseCtx) {
+          baseCtx.save();
+          baseCtx.beginPath();
+          baseCtx.strokeStyle = fillColor;
+          baseCtx.lineWidth = strokeWidth;
+          baseCtx.lineCap = "round";
+          baseCtx.lineJoin = "round";
+          baseCtx.moveTo(startX, startY);
+          baseCtx.lineTo(curX, curY);
+          baseCtx.stroke();
+          baseCtx.restore();
+          renderAll();
+        } else if (currentTool === "eraser" && baseCtx) {
+          baseCtx.save();
+          baseCtx.globalCompositeOperation = "destination-out";
+          baseCtx.beginPath();
+          baseCtx.strokeStyle = "rgba(0,0,0,1)";
+          baseCtx.lineWidth = Math.max(strokeWidth * 2.5, 12);
+          baseCtx.lineCap = "round";
+          baseCtx.lineJoin = "round";
+          baseCtx.moveTo(startX, startY);
+          baseCtx.lineTo(curX, curY);
+          baseCtx.stroke();
+          baseCtx.restore();
+          renderAll();
         } else if (currentTool === "line") {
           overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
           overlayCtx.beginPath();
-          overlayCtx.strokeStyle = outlineColor;
+          overlayCtx.strokeStyle = outlineColor || fillColor;
           overlayCtx.lineWidth = strokeWidth;
           overlayCtx.lineCap = "round";
           overlayCtx.moveTo(startX, startY);
@@ -1345,18 +2151,110 @@
       };
 
       const handlePointerUp = () => {
-        if (!isDrawing) return;
-        isDrawing = false;
-
-        if (currentTool === "brush" || currentTool === "eraser") {
-          mainCtx.restore();
-        } else if (currentTool === "line" || currentTool === "rectangle" || currentTool === "circle") {
-          mainCtx.drawImage(overlayCanvas, 0, 0);
-          overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        if (isDraggingSelected) {
+          isDraggingSelected = false;
+          pushHistory();
+          saveCurrentCanvasToCostume();
+          return;
+        }
+        if (isDraggingNode) {
+          isDraggingNode = false;
+          pushHistory();
+          saveCurrentCanvasToCostume();
+          return;
+        }
+        if (isResizing) {
+          isResizing = false;
+          pushHistory();
+          saveCurrentCanvasToCostume();
+          return;
+        }
+        if (isRotating) {
+          isRotating = false;
+          pushHistory();
+          saveCurrentCanvasToCostume();
+          return;
         }
 
-        pushHistory();
-        saveCurrentCanvasToCostume();
+        if (!isDrawing) return;
+        isDrawing = false;
+        const def = getActiveCostumeDef();
+        if (!def.objects) def.objects = [];
+
+        if (currentTool === "line") {
+          overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+          const newObj = {
+            type: "line",
+            isClosed: false,
+            fill: "none",
+            stroke: outlineColor || fillColor,
+            strokeWidth: Math.max(strokeWidth, 2),
+            points: [
+              { x: Math.round(startX), y: Math.round(startY), pointed: true },
+              { x: Math.round(lastX), y: Math.round(lastY), pointed: true }
+            ]
+          };
+          def.objects.push(newObj);
+          selectedObj = newObj;
+          setActiveToolButton("select");
+          renderAll();
+          pushHistory();
+          saveCurrentCanvasToCostume();
+        } else if (currentTool === "rectangle") {
+          overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+          const rx = Math.min(startX, lastX);
+          const ry = Math.min(startY, lastY);
+          const rw = Math.max(Math.abs(lastX - startX), 6);
+          const rh = Math.max(Math.abs(lastY - startY), 6);
+          const newObj = {
+            type: "rectangle",
+            isClosed: true,
+            fill: fillColor,
+            stroke: outlineColor,
+            strokeWidth: strokeWidth,
+            points: [
+              { x: rx, y: ry, pointed: true },
+              { x: rx + rw, y: ry, pointed: true },
+              { x: rx + rw, y: ry + rh, pointed: true },
+              { x: rx, y: ry + rh, pointed: true }
+            ]
+          };
+          def.objects.push(newObj);
+          selectedObj = newObj;
+          setActiveToolButton("select");
+          renderAll();
+          pushHistory();
+          saveCurrentCanvasToCostume();
+        } else if (currentTool === "circle") {
+          overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+          const cx = (startX + lastX) / 2;
+          const cy = (startY + lastY) / 2;
+          const rx = Math.max(Math.abs(lastX - startX) / 2, 4);
+          const ry = Math.max(Math.abs(lastY - startY) / 2, 4);
+          const angles = [0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4, Math.PI, (5 * Math.PI) / 4, (3 * Math.PI) / 2, (7 * Math.PI) / 4];
+          const newObj = {
+            type: "circle",
+            isClosed: true,
+            fill: fillColor,
+            stroke: outlineColor,
+            strokeWidth: strokeWidth,
+            points: angles.map(a => ({
+              x: Math.round(cx + rx * Math.cos(a)),
+              y: Math.round(cy + ry * Math.sin(a)),
+              pointed: false
+            }))
+          };
+          def.objects.push(newObj);
+          selectedObj = newObj;
+          setActiveToolButton("select");
+          renderAll();
+          pushHistory();
+          saveCurrentCanvasToCostume();
+        } else if (currentTool === "brush" || currentTool === "eraser") {
+          renderAll();
+          pushHistory();
+          saveCurrentCanvasToCostume();
+        }
       };
 
       mainCanvas.addEventListener("pointerdown", handlePointerDown);
@@ -1364,21 +2262,50 @@
       window.addEventListener("pointerup", handlePointerUp);
     }
 
+    // Interaksi Drag Box Seleksi & Handle Resize
+    if (selectionBox) {
+      selectionBox.addEventListener("pointerdown", (e) => {
+        if (e.target !== selectionBox) return;
+        if (e.button !== 0 || !selectedObj) return;
+        e.stopPropagation();
+        isDraggingSelected = true;
+        const pos = getCanvasPos(e);
+        dragStartPos = pos;
+        initialObjState = JSON.parse(JSON.stringify(selectedObj));
+      });
+
+      selectionBox.querySelectorAll(".paint-sel-handle").forEach(handle => {
+        handle.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          if (e.button !== 0 || !selectedObj) return;
+          isResizing = true;
+          activeHandle = Array.from(handle.classList).find(c => c.startsWith("handle-")).replace("handle-", "");
+          dragStartPos = getCanvasPos(e);
+          initialBox = getBox(selectedObj);
+          initialObjState = JSON.parse(JSON.stringify(selectedObj));
+        });
+      });
+
+      const rotator = selectionBox.querySelector(".paint-sel-rotator");
+      if (rotator) {
+        rotator.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          if (e.button !== 0 || !selectedObj) return;
+          isRotating = true;
+          dragStartPos = getCanvasPos(e);
+          initialBox = getBox(selectedObj);
+          initialObjState = JSON.parse(JSON.stringify(selectedObj));
+        });
+      }
+    }
+
     // Tool Buttons Switching
     const toolBtns = document.querySelectorAll(".paint-tool-btn");
     toolBtns.forEach(btn => {
       btn.addEventListener("click", () => {
-        toolBtns.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentTool = btn.dataset.tool || "select";
-        updateSelectionBox();
-
-        // Cursor feedback
-        if (canvasStage) {
-          if (currentTool === "select") canvasStage.style.cursor = "default";
-          else if (currentTool === "text") canvasStage.style.cursor = "text";
-          else canvasStage.style.cursor = "crosshair";
-        }
+        const toolName = btn.dataset.tool || "select";
+        setActiveToolButton(toolName);
+        renderAll();
       });
     });
 
@@ -1402,20 +2329,60 @@
     }
 
     // Undo & Redo Handlers
+    function restoreHistorySnapshot(snap) {
+      const def = getActiveCostumeDef();
+      if (!def || !snap) return;
+      if (typeof snap === "string") {
+        const img = new Image();
+        img.onload = () => {
+          if (!def.baseCanvas) {
+            def.baseCanvas = document.createElement("canvas");
+            def.baseCanvas.width = mainCanvas.width;
+            def.baseCanvas.height = mainCanvas.height;
+          }
+          def.baseCanvas.getContext("2d").clearRect(0, 0, 480, 360);
+          def.baseCanvas.getContext("2d").drawImage(img, 0, 0);
+          def.objects = [];
+          selectedObj = null;
+          renderAll();
+          saveCurrentCanvasToCostume();
+          updateHistoryButtons();
+        };
+        img.src = snap;
+      } else {
+        def.objects = JSON.parse(JSON.stringify(snap.objects || []));
+        selectedObj = null;
+        selectedNodeIdx = -1;
+        if (snap.baseData) {
+          const img = new Image();
+          img.onload = () => {
+            if (!def.baseCanvas) {
+              def.baseCanvas = document.createElement("canvas");
+              def.baseCanvas.width = mainCanvas.width;
+              def.baseCanvas.height = mainCanvas.height;
+            }
+            def.baseCanvas.getContext("2d").clearRect(0, 0, 480, 360);
+            def.baseCanvas.getContext("2d").drawImage(img, 0, 0);
+            renderAll();
+            saveCurrentCanvasToCostume();
+            updateHistoryButtons();
+          };
+          img.src = snap.baseData;
+        } else {
+          renderAll();
+          saveCurrentCanvasToCostume();
+          updateHistoryButtons();
+        }
+      }
+    }
+
     if (btnUndo) {
       btnUndo.addEventListener("click", () => {
         if (historyStack.length <= 1) return;
         const currentSnap = historyStack.pop();
         redoStack.push(currentSnap);
         const prevSnap = historyStack[historyStack.length - 1];
-        const img = new Image();
-        img.onload = () => {
-          mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
-          mainCtx.drawImage(img, 0, 0);
-          saveCurrentCanvasToCostume();
-          updateHistoryButtons();
-        };
-        img.src = prevSnap;
+        restoreHistorySnapshot(prevSnap);
       });
     }
 
@@ -1424,33 +2391,52 @@
         if (!redoStack.length) return;
         const nextSnap = redoStack.pop();
         historyStack.push(nextSnap);
-        const img = new Image();
-        img.onload = () => {
-          mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
-          mainCtx.drawImage(img, 0, 0);
-          saveCurrentCanvasToCostume();
-          updateHistoryButtons();
-        };
-        img.src = nextSnap;
+        restoreHistorySnapshot(nextSnap);
       });
     }
 
     // Flip Horizontal & Flip Vertical
     if (btnFlipH) {
       btnFlipH.addEventListener("click", () => {
-        if (!mainCanvas || !mainCtx) return;
-        const temp = document.createElement("canvas");
-        temp.width = mainCanvas.width;
-        temp.height = mainCanvas.height;
-        temp.getContext("2d").drawImage(mainCanvas, 0, 0);
-
-        mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
-        mainCtx.save();
-        mainCtx.translate(mainCanvas.width, 0);
-        mainCtx.scale(-1, 1);
-        mainCtx.drawImage(temp, 0, 0);
-        mainCtx.restore();
-
+        const def = getActiveCostumeDef();
+        if (selectedObj) {
+          const box = getBox(selectedObj);
+          if (box && selectedObj.points) {
+            const cx = box.x + box.w / 2;
+            selectedObj.points.forEach(p => {
+              p.x = Math.round(cx - (p.x - cx));
+            });
+            renderAll();
+            pushHistory();
+            saveCurrentCanvasToCostume();
+            showScratchToast("Objek terpilih dibalik horizontal (Flip Horizontal)", "↔️");
+            return;
+          }
+        }
+        if (!mainCanvas || !mainCtx || !def) return;
+        if (def.baseCanvas) {
+          const temp = document.createElement("canvas");
+          temp.width = mainCanvas.width;
+          temp.height = mainCanvas.height;
+          temp.getContext("2d").drawImage(def.baseCanvas, 0, 0);
+          const bCtx = def.baseCanvas.getContext("2d");
+          bCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+          bCtx.save();
+          bCtx.translate(mainCanvas.width, 0);
+          bCtx.scale(-1, 1);
+          bCtx.drawImage(temp, 0, 0);
+          bCtx.restore();
+        }
+        if (def.objects) {
+          def.objects.forEach(obj => {
+            if (obj.points) {
+              obj.points.forEach(p => { p.x = mainCanvas.width - p.x; });
+            } else if (obj.type === "text") {
+              obj.x = mainCanvas.width - obj.x - (obj.w || 30);
+            }
+          });
+        }
+        renderAll();
         pushHistory();
         saveCurrentCanvasToCostume();
         showScratchToast("Kostum dibalik secara horizontal (Flip Horizontal)", "↔️");
@@ -1459,58 +2445,164 @@
 
     if (btnFlipV) {
       btnFlipV.addEventListener("click", () => {
-        if (!mainCanvas || !mainCtx) return;
-        const temp = document.createElement("canvas");
-        temp.width = mainCanvas.width;
-        temp.height = mainCanvas.height;
-        temp.getContext("2d").drawImage(mainCanvas, 0, 0);
-
-        mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
-        mainCtx.save();
-        mainCtx.translate(0, mainCanvas.height);
-        mainCtx.scale(1, -1);
-        mainCtx.drawImage(temp, 0, 0);
-        mainCtx.restore();
-
+        const def = getActiveCostumeDef();
+        if (selectedObj) {
+          const box = getBox(selectedObj);
+          if (box && selectedObj.points) {
+            const cy = box.y + box.h / 2;
+            selectedObj.points.forEach(p => {
+              p.y = Math.round(cy - (p.y - cy));
+            });
+            renderAll();
+            pushHistory();
+            saveCurrentCanvasToCostume();
+            showScratchToast("Objek terpilih dibalik vertikal (Flip Vertical)", "↕️");
+            return;
+          }
+        }
+        if (!mainCanvas || !mainCtx || !def) return;
+        if (def.baseCanvas) {
+          const temp = document.createElement("canvas");
+          temp.width = mainCanvas.width;
+          temp.height = mainCanvas.height;
+          temp.getContext("2d").drawImage(def.baseCanvas, 0, 0);
+          const bCtx = def.baseCanvas.getContext("2d");
+          bCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+          bCtx.save();
+          bCtx.translate(0, mainCanvas.height);
+          bCtx.scale(1, -1);
+          bCtx.drawImage(temp, 0, 0);
+          bCtx.restore();
+        }
+        if (def.objects) {
+          def.objects.forEach(obj => {
+            if (obj.points) {
+              obj.points.forEach(p => { p.y = mainCanvas.height - p.y; });
+            } else if (obj.type === "text") {
+              obj.y = mainCanvas.height - obj.y - (obj.h || 30);
+            }
+          });
+        }
+        renderAll();
         pushHistory();
         saveCurrentCanvasToCostume();
         showScratchToast("Kostum dibalik secara vertikal (Flip Vertical)", "↕️");
       });
     }
 
-    // Delete (Clear Canvas)
-    if (btnDelete) {
-      btnDelete.addEventListener("click", () => {
-        if (!mainCanvas || !mainCtx) return;
-        if (confirm("Bersihkan seluruh isi gambar pada kostum ini?")) {
-          mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+    // Delete (Hapus Objek Terpilih atau Bersihkan Kanvas)
+    function deleteSelectedOrClear() {
+      const def = getActiveCostumeDef();
+      if (selectedObj && def && def.objects) {
+        const idx = def.objects.indexOf(selectedObj);
+        if (idx !== -1) {
+          def.objects.splice(idx, 1);
+          selectedObj = null;
+          selectedNodeIdx = -1;
+          renderAll();
           pushHistory();
           saveCurrentCanvasToCostume();
-          showScratchToast("Isi gambar kostum telah dibersihkan.", "🧹");
+          showScratchToast("Objek berhasil dihapus.", "🗑️");
+          return;
         }
-      });
+      }
+      if (confirm("Bersihkan seluruh isi gambar pada kostum ini?")) {
+        if (def) {
+          if (def.baseCanvas) def.baseCanvas.getContext("2d").clearRect(0, 0, 480, 360);
+          def.objects = [];
+        }
+        selectedObj = null;
+        selectedNodeIdx = -1;
+        renderAll();
+        pushHistory();
+        saveCurrentCanvasToCostume();
+        showScratchToast("Isi gambar kostum telah dibersihkan.", "🧹");
+      }
     }
+
+    if (btnDelete) {
+      btnDelete.addEventListener("click", deleteSelectedOrClear);
+    }
+
+    // Keyboard Shortcuts: Delete/Backspace & Arrow Nudge
+    window.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (!selectedObj) return;
+
+      if (e.key === "Delete" || e.key === "Backspace") {
+        if (currentTool === "reshape" && selectedNodeIdx >= 0 && selectedObj.points && selectedObj.points.length > 2) {
+          selectedObj.points.splice(selectedNodeIdx, 1);
+          selectedNodeIdx = -1;
+          renderAll();
+          pushHistory();
+          saveCurrentCanvasToCostume();
+          showScratchToast("Titik sudut dihapus.", "✂️");
+        } else {
+          deleteSelectedOrClear();
+        }
+      } else if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        const step = e.shiftKey ? 10 : 2;
+        const dx = (e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0);
+        const dy = (e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0);
+        if (selectedObj.type === "text") {
+          selectedObj.x += dx;
+          selectedObj.y += dy;
+        } else if (selectedObj.points) {
+          selectedObj.points.forEach(p => { p.x += dx; p.y += dy; });
+        }
+        updateSelectionBox();
+        if (currentTool === "reshape") renderReshapeNodes();
+        renderAll(false);
+        saveCurrentCanvasToCostume();
+      }
+    });
 
     // Copy & Paste
     if (btnCopy) {
       btnCopy.addEventListener("click", () => {
-        if (!mainCanvas) return;
-        clipboardData = mainCanvas.toDataURL();
-        showScratchToast("Gambar kostum disalin ke clipboard.", "📋");
+        if (selectedObj) {
+          clipboardData = { isObject: true, data: JSON.parse(JSON.stringify(selectedObj)) };
+          showScratchToast("Objek terpilih disalin ke clipboard.", "📋");
+        } else if (mainCanvas) {
+          clipboardData = { isObject: false, data: mainCanvas.toDataURL() };
+          showScratchToast("Gambar kostum disalin ke clipboard.", "📋");
+        }
       });
     }
 
     if (btnPaste) {
       btnPaste.addEventListener("click", () => {
-        if (!clipboardData || !mainCanvas || !mainCtx) return;
-        const img = new Image();
-        img.onload = () => {
-          mainCtx.drawImage(img, 10, 10);
+        if (!clipboardData) return;
+        const def = getActiveCostumeDef();
+        if (clipboardData.isObject && clipboardData.data) {
+          const clone = JSON.parse(JSON.stringify(clipboardData.data));
+          if (clone.type === "text") {
+            clone.x += 16;
+            clone.y += 16;
+          } else if (clone.points) {
+            clone.points.forEach(p => { p.x += 16; p.y += 16; });
+          }
+          if (!def.objects) def.objects = [];
+          def.objects.push(clone);
+          selectedObj = clone;
+          setActiveToolButton("select");
+          renderAll();
           pushHistory();
           saveCurrentCanvasToCostume();
-          showScratchToast("Gambar kostum berhasil ditempel.", "📥");
-        };
-        img.src = clipboardData;
+          showScratchToast("Objek berhasil ditempel.", "📥");
+        } else if (clipboardData.data && typeof clipboardData.data === "string") {
+          const img = new Image();
+          img.onload = () => {
+            if (def && def.baseCanvas) {
+              def.baseCanvas.getContext("2d").drawImage(img, 10, 10);
+            }
+            renderAll();
+            pushHistory();
+            saveCurrentCanvasToCostume();
+            showScratchToast("Gambar kostum berhasil ditempel.", "📥");
+          };
+          img.src = clipboardData.data;
+        }
       });
     }
 
@@ -1520,6 +2612,11 @@
       fillColorInput.addEventListener("input", (e) => {
         fillColor = e.target.value;
         if (fillSwatch) fillSwatch.style.backgroundColor = fillColor;
+        if (selectedObj) {
+          selectedObj.fill = fillColor;
+          renderAll();
+          saveCurrentCanvasToCostume();
+        }
       });
     }
 
@@ -1529,15 +2626,24 @@
       outlineColorInput.addEventListener("input", (e) => {
         outlineColor = e.target.value;
         if (outlineSwatch) outlineSwatch.style.backgroundColor = outlineColor;
+        if (selectedObj) {
+          selectedObj.stroke = outlineColor;
+          renderAll();
+          saveCurrentCanvasToCostume();
+        }
       });
     }
 
     if (strokeWidthInput) {
       strokeWidthInput.addEventListener("input", (e) => {
         strokeWidth = Math.max(1, parseInt(e.target.value, 10) || 4);
+        if (selectedObj) {
+          selectedObj.strokeWidth = strokeWidth;
+          renderAll();
+          saveCurrentCanvasToCostume();
+        }
       });
     }
-
     // Zoom Controls
     function applyZoom() {
       if (canvasStage) {
@@ -2561,6 +3667,10 @@
   let currentLang = localStorage.getItem("scratch_ui_lang") || "id";
   let currentColorMode = localStorage.getItem("scratch_color_mode") || "original";
   let currentTheme = localStorage.getItem("scratch_theme") || "emerald";
+  if (currentTheme === "purple") {
+    currentTheme = "emerald";
+    localStorage.setItem("scratch_theme", "emerald");
+  }
 
   function getI18nText(key) {
     const dict = I18N_DATA[currentLang] || I18N_DATA.id;
@@ -2568,8 +3678,9 @@
   }
   window.getI18nText = getI18nText;
 
-  function applyLanguage(lang) {
+  function applyLanguage(lang, showToast = true) {
     if (!I18N_DATA[lang]) lang = "en";
+    const isChanged = currentLang !== lang;
     currentLang = lang;
     localStorage.setItem("scratch_ui_lang", lang);
 
@@ -2603,44 +3714,57 @@
       btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
     });
 
-    showScratchToast(`${dict.language}: <strong>${lang.toUpperCase()}</strong>`, "🌐");
+    if (showToast && isChanged) {
+      showScratchToast(`${dict.language}: <strong>${lang.toUpperCase()}</strong>`, "🌐");
+    }
   }
   window.applyLanguage = applyLanguage;
 
-  function applyColorMode(mode) {
+  function applyColorMode(mode, showToast = true) {
+    const isChanged = currentColorMode !== mode;
     currentColorMode = mode;
     localStorage.setItem("scratch_color_mode", mode);
     document.documentElement.setAttribute("data-color-mode", mode);
 
-    document.querySelectorAll("[data-color-mode]").forEach(el => {
+    document.querySelectorAll("#menu-settings-dropdown [data-color-mode]").forEach(el => {
       const m = el.getAttribute("data-color-mode");
       el.classList.toggle("active-check", m === mode);
     });
 
-    showScratchToast(`${getI18nText("color_mode")}: <strong>${mode === "high-contrast" ? getI18nText("color_contrast") : getI18nText("color_original")}</strong>`, "🎨");
+    if (showToast && isChanged) {
+      showScratchToast(`${getI18nText("color_mode")}: <strong>${mode === "high-contrast" ? getI18nText("color_contrast") : getI18nText("color_original")}</strong>`, "🎨");
+    }
   }
   window.applyColorMode = applyColorMode;
 
-  function applyTheme(theme) {
+  function applyTheme(theme, showToast = true) {
+    if (theme === "purple") theme = "emerald";
+    const isChanged = currentTheme !== theme;
     currentTheme = theme;
     localStorage.setItem("scratch_theme", theme);
     document.documentElement.setAttribute("data-theme", theme);
 
-    document.querySelectorAll("[data-theme-name]").forEach(el => {
+    document.querySelectorAll("#menu-settings-dropdown [data-theme-name]").forEach(el => {
       const t = el.getAttribute("data-theme-name");
       el.classList.toggle("active-check", t === theme);
     });
 
-    showScratchToast(`${getI18nText("theme")}: <strong>${theme.toUpperCase()}</strong>`, "✨");
+    if (showToast && isChanged) {
+      showScratchToast(`${getI18nText("theme")}: <strong>${theme.toUpperCase()}</strong>`, "✨");
+    }
   }
   window.applyTheme = applyTheme;
 
   // ---------- INISIALISASI UI & EVENT LISTENERS ----------
+  let projectUIInitialized = false;
   function initProjectUI() {
-    // 0. Terapkan preferensi awal
-    applyLanguage(currentLang);
-    applyColorMode(currentColorMode);
-    applyTheme(currentTheme);
+    if (projectUIInitialized) return;
+    projectUIInitialized = true;
+
+    // 0. Terapkan preferensi awal secara hening tanpa toast
+    applyLanguage(currentLang, false);
+    applyColorMode(currentColorMode, false);
+    applyTheme(currentTheme, false);
 
     // 1. Logo Brand Ruang KKA (Klik Tetap di Halaman Scratch)
     const brandLogoBtn = document.getElementById("brand-logo-btn");
@@ -2676,29 +3800,32 @@
     }
 
     // Tombol pilihan bahasa
-    document.querySelectorAll(".lang-opt-btn").forEach(btn => {
+    document.querySelectorAll("#settings-lang-list .lang-opt-btn, .lang-opt-btn").forEach(btn => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const lang = btn.getAttribute("data-lang");
-        applyLanguage(lang);
+        if (lang) applyLanguage(lang);
+        if (menuSettingsDropdown) menuSettingsDropdown.classList.remove("show");
       });
     });
 
-    // Pilihan Color Mode
-    document.querySelectorAll("[data-color-mode]").forEach(btn => {
+    // Pilihan Color Mode (Pastikan hanya tombol dropdown di dalam menu-settings-dropdown, bukan root html)
+    document.querySelectorAll("#menu-settings-dropdown button[data-color-mode], #menu-settings-dropdown [data-color-mode]").forEach(btn => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const mode = btn.getAttribute("data-color-mode");
-        applyColorMode(mode);
+        if (mode) applyColorMode(mode);
+        if (menuSettingsDropdown) menuSettingsDropdown.classList.remove("show");
       });
     });
 
     // Pilihan Theme
-    document.querySelectorAll("[data-theme-name]").forEach(btn => {
+    document.querySelectorAll("#menu-settings-dropdown button[data-theme-name], #menu-settings-dropdown [data-theme-name]").forEach(btn => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const theme = btn.getAttribute("data-theme-name");
-        applyTheme(theme);
+        if (theme) applyTheme(theme);
+        if (menuSettingsDropdown) menuSettingsDropdown.classList.remove("show");
       });
     });
 

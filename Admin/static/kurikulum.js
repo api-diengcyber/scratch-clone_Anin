@@ -19,8 +19,9 @@
   const TAHAP_WARNA = new Proxy({}, { get: (_, t) => TAHAP_PALET[(((Number(t) || 1) - 1) % TAHAP_PALET.length + TAHAP_PALET.length) % TAHAP_PALET.length] });
   // Judul & ikon tiap tahap (header grup: "SMP • TAHAP 1  Python Start")
   const TAHAP_INFO = {
-    'SD|1': { nama: 'Basic', ikon: 'fa-solid fa-seedling', warna: '#f59e0b' },
-    'SD|2': { nama: 'Explore', ikon: 'fa-solid fa-compass', warna: '#0ea5e9' },
+    'SD|1': { nama: 'Pemula & Cerita Animasi', ikon: 'fa-solid fa-seedling', warna: '#f59e0b', meta: 'Usia 6–8 tahun · Pengenalan logika visual, gerak karakter, dan cerita interaktif' },
+    'SD|2': { nama: 'Game Builder', ikon: 'fa-solid fa-gamepad', warna: '#0ea5e9', meta: 'Usia 9–10 tahun · Mekanika game, variabel skor, rintangan, dan kontrol tombol' },
+    'SD|3': { nama: 'Master Game Maker', ikon: 'fa-solid fa-trophy', warna: '#10b981', meta: 'Usia 11–12 tahun · Algoritma game kompleks, kloning sprite, multi-scene broadcast, dan custom block' },
     'SMP|1': { nama: 'Python Start', ikon: 'fa-brands fa-python', warna: '#2563eb' },
     'SMP|2': { nama: 'AI & Creative Tech', ikon: 'fa-solid fa-robot', warna: '#8f6bff' },
     'SMP|3': { nama: 'Game Dev 3D Lanjutan', ikon: 'fa-solid fa-cube', warna: '#f97316' },
@@ -35,12 +36,21 @@
   // Lencana didapat kalau SEMUA task selesai DAN Project Akhir / Capstone selesai (lihat laporan/laporan.html).
   const LENCANA_USER = {
     jalur: {
-      'SD|Animasi Sederhana': '🎬 Lencana Animator', 'SD|Seni dari Komputer': '🎨 Lencana Seniman Digital',
-      'SD|Memahat Tanah Liat': '🏺 Lencana Pemahat Cilik', 'SD|Mendesain Rumah': '🏠 Lencana Arsitek Cilik',
-      'SD|Animasi ala Peppa Pig': '🐷 Lencana Sutradara Cilik', 'SD|Game Development': '🎮 Lencana Game Developer',
-      'SD|3D & Roblox': '🧊 Lencana Pembangun 3D', 'SD|Website Development': '🌐 Lencana Web Developer',
+      'SD|Petualangan Karakter': '🎬 Lencana Story Animator',
+      'SD|Dongeng Interaktif': '📖 Lencana Storybook Creator',
+      'SD|Kontrol Gerak & Gravitasi 2D': '🎮 Lencana Game Builder',
+      'SD|Labirin Petualangan': '🧭 Lencana Maze Explorer',
+      'SD|Space Defender Arcade': '🚀 Lencana Master Arcade',
+      'SD|Boss Battle & Multi-Adegan': '🏆 Lencana Master Game Architect',
+      // backward compatibility
+      'SD|Animasi Sederhana': '🎬 Lencana Story Animator',
+      'SD|Game Development': '🎮 Lencana Game Builder',
+      'SD|Master Scratch Arcade': '🚀 Lencana Master Arcade',
     },
     tahap: {
+      'SD|Pemula & Cerita Animasi': '🌱 Lencana Pemula Scratch',
+      'SD|Game Builder': '🎮 Lencana Game Builder',
+      'SD|Master Game Maker': '🏆 Lencana Master Game Maker',
       'SMP|Python Start': '🐍 Lencana Programmer Python', 'SMP|AI & Creative Tech': '🤖 Lencana Kreator AI',
       'SMP|Game Dev 3D Lanjutan': '🎮 Lencana Game Developer 3D',
       'SMK|Python Lanjutan & Algoritma': '🧮 Lencana Master Algoritma', 'SMK|Web Development Advanced': '🌐 Lencana Web Developer Pro',
@@ -49,6 +59,7 @@
   };
   // Cadangan menurut nomor tahap (portal siswa): dipakai kalau nama tahap di server berbeda/belum diganti.
   const LENCANA_NO = {
+    'SD|1': '🌱 Lencana Pemula Scratch', 'SD|2': '🎮 Lencana Game Builder', 'SD|3': '🏆 Lencana Master Game Maker',
     'SMP|1': '🐍 Lencana Programmer Python', 'SMP|2': '🤖 Lencana Kreator AI', 'SMP|3': '🎮 Lencana Game Developer 3D',
     'SMK|1': '🧮 Lencana Master Algoritma', 'SMK|2': '🌐 Lencana Web Developer Pro', 'SMK|3': '📊 Lencana Data & AI Explorer',
   };
@@ -70,15 +81,13 @@
   const lab = (judul, tipe, durasi, tes = false) => ({ id: slugify(judul), judul, tipe, durasi, tes });
 
   const SEED = [
-    // ===== SD =====
-    mk('SD', 1, 'Animasi Sederhana', '#f59e0b', 'fa-solid fa-film'),
-    mk('SD', 1, 'Seni dari Komputer', '#f59e0b', 'fa-solid fa-palette'),
-    mk('SD', 1, 'Memahat Tanah Liat', '#f59e0b', 'fa-solid fa-hands'),
-    mk('SD', 1, 'Mendesain Rumah', '#f59e0b', 'fa-solid fa-house'),
-    mk('SD', 1, 'Animasi ala Peppa Pig', '#f59e0b', 'fa-solid fa-tv'),
-    mk('SD', 2, 'Game Development', '#0ea5e9', 'fa-solid fa-gamepad'),
-    mk('SD', 2, '3D & Roblox', '#0ea5e9', 'fa-solid fa-cube'),
-    mk('SD', 2, 'Website Development', '#0ea5e9', 'fa-solid fa-globe'),
+    // ===== SD (Kurikulum Standar Pedagogi Ruang KKA) =====
+    mk('SD', 1, 'Petualangan Karakter', '#f59e0b', 'fa-solid fa-cat', 'Sekuensial langkah pertama, suara hewan, dan tarian berulang.', { lab: 5, durasi: '2.5 Jam', proyek: 'Konser Animasi Hewan Cilik', lencana: '🎬 Lencana Story Animator' }),
+    mk('SD', 1, 'Dongeng Interaktif', '#ec4899', 'fa-solid fa-book-open', 'Tombol ajaib saat diklik, pintu rahasia hide/show, dan adegan cerita bergambar.', { lab: 5, durasi: '2.5 Jam', proyek: 'Buku Cerita Bergambar Interaktif', lencana: '📖 Lencana Storybook Creator' }),
+    mk('SD', 2, 'Kontrol Gerak & Gravitasi 2D', '#0ea5e9', 'fa-solid fa-gamepad', 'Kemudi 4 arah panah, koordinat X-Y, gravitasi buah jatuh acak, variabel skor & waktu.', { lab: 5, durasi: '3.0 Jam', proyek: 'Game Catcher Klasik', lencana: '🎮 Lencana Game Builder' }),
+    mk('SD', 2, 'Labirin Petualangan', '#8b5cf6', 'fa-solid fa-compass', 'Sensor touching color dinding labirin, kunci emas, musuh patroli, dan sistem 3 nyawa.', { lab: 5, durasi: '3.0 Jam', proyek: 'Labirin Ksatria Penyelamat', lencana: '🧭 Lencana Maze Explorer' }),
+    mk('SD', 3, 'Space Defender Arcade', '#10b981', 'fa-solid fa-rocket', 'Kloning sprite peluru laser, badai meteor acak, ledakan skor, dan rekor High Score.', { lab: 5, durasi: '3.5 Jam', proyek: 'Space Defender Arcade Finale', lencana: '🚀 Lencana Master Arcade' }),
+    mk('SD', 3, 'Boss Battle & Multi-Adegan', '#e11d48', 'fa-solid fa-crown', 'Broadcast sinyal multi-scene (Menu ke Arena), AI Boss mengejar, Health Bar Boss, dan cutscene menang.', { capstone: true, lab: 5, durasi: '4.0 Jam', proyek: 'Epic Boss Battle Masterpiece', lencana: '🏆 Lencana Master Game Architect' }),
 
     // ===== SMP · Tahap 1 — Python Start =====
     mk('SMP', 1, 'Dasar Python & Variabel', '#2563eb', 'fa-brands fa-python',
@@ -168,6 +177,14 @@
     doc.jalur = Array.isArray(curriculum.jalur) ? curriculum.jalur : [];
     fillLencana(doc);
     doc.loaded = true;
+    try {
+      localStorage.setItem('rkka_dynamic_curriculum', JSON.stringify({
+        version: doc.version,
+        tahap: doc.tahap,
+        jalur: doc.jalur,
+        updatedAt: Date.now()
+      }));
+    } catch (_) {}
     if (doc.exists) {
       try {
         window.dispatchEvent(new CustomEvent('dc:curriculum-updated', {
@@ -798,7 +815,7 @@
     showToast(isTerbit(m) ? 'Materi diunggah dan tersedia untuk siswa.' : 'Materi ditarik ke draft.');
   }
 
-  // ---------- EXPORT ----------
+  // ---------- EXPORT & IMPORT ----------
   function exportKurikulum() {
     const blob = new Blob([JSON.stringify({ tahap: tahapList, jalur }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -809,19 +826,57 @@
     showToast('Kurikulum diexport ke JSON.');
   }
 
+  function importKurikulum() {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.json,application/json';
+    inp.onchange = async () => {
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || (!Array.isArray(parsed.tahap) && !Array.isArray(parsed.jalur))) {
+          throw new Error('Format JSON kurikulum tidak valid: harus berisi array tahap dan jalur.');
+        }
+        const newTahap = Array.isArray(parsed.tahap) ? parsed.tahap : tahapList;
+        const newJalur = Array.isArray(parsed.jalur) ? parsed.jalur : jalur;
+        const ok = await api.saveDocument(newJalur, newTahap);
+        if (ok) {
+          showToast('Kurikulum berhasil diimpor & disimpan.');
+          render();
+        }
+      } catch (err) {
+        showToast(err.message || 'Gagal membaca berkas JSON kurikulum.');
+      }
+    };
+    inp.click();
+  }
+
   // ---------- VIEW SWITCH ----------
   const ON = ['text-sky-700', 'dark:text-sky-300', 'bg-sky-50', 'dark:bg-sky-500/10', 'font-semibold', 'is-active'];
   const OFF = ['text-slate-600', 'dark:text-slate-400', 'font-medium'];
   // URL bersih: /admin/dashboard, /admin/siswa, dst. (server harus mengarahkan path ini ke index.html)
   const VIEWS = ['dashboard', 'kurikulum', 'materi', 'tahap', 'plugin', 'siswa', 'badge', 'tugas', 'instruktur', 'pengaturan', 'akses', 'profil', 'finance', 'finance-siswa', 'finance-bayar', 'finance-invoice', 'finance-paket', 'finance-promo', 'finance-pemasukan', 'finance-pengeluaran', 'finance-payroll', 'finance-anggaran', 'finance-setting'];
-  const BASE = ((location.pathname.match(/^(.*?\/admin)(?:\/|$)/) || [])[1] || '/admin') + '/';
+  const isInstruktur = location.pathname.toLowerCase().includes('/instruktur');
+  const BASE = isInstruktur
+    ? ((location.pathname.match(/^(.*?\/[Ii]nstruktur)(?:\/|$)/) || [])[1] || '/Instruktur') + '/'
+    : (((location.pathname.match(/^(.*?\/admin)(?:\/|$)/) || [])[1] || '/admin') + '/');
   function viewFromUrl() {
+    if (isInstruktur) {
+      const h = location.hash.slice(1);
+      return (h === 'kurikulum' || h === 'tahap') ? h : '';
+    }
     const seg = location.pathname.slice(BASE.length).split('/')[0];
     if (VIEWS.includes(seg)) return seg;
     const h = location.hash.slice(1); // tautan lama: /admin/#siswa
     return VIEWS.includes(h) ? h : 'dashboard';
   }
   function showView(name, mode) {
+    if (isInstruktur && typeof window.showInstrukturView === 'function') {
+      window.showInstrukturView(name);
+      return;
+    }
     $('#view-dashboard').classList.toggle('hidden', name !== 'dashboard');
     $('#view-kurikulum').classList.toggle('hidden', name !== 'kurikulum');
     $('#view-tahap').classList.toggle('hidden', name !== 'tahap');
@@ -848,6 +903,7 @@
       if (act === 'new-jalur') return openJalur();
       if (act === 'new-tahap') return openTahap();
       if (act === 'export') return exportKurikulum();
+      if (act === 'import') return importKurikulum();
       if (act === 'new-materi') {
         const inPreview = !$('#modalPreview').classList.contains('hidden');
         if (inPreview) toggleModal('modalPreview');
@@ -903,7 +959,10 @@
   // Tampilkan view awal setelah semua modul selesai dimuat. Kalau dipanggil
   // lebih awal, listener 'dc:view' milik modul yang dimuat belakangan (mis.
   // finance.js) belum terpasang, sehingga deep link / refresh tampak kosong.
-  const bootView = () => showView(viewFromUrl(), 'replace');
+  const bootView = () => {
+    const v = viewFromUrl();
+    if (v) showView(v, 'replace');
+  };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bootView, { once: true });
   } else {

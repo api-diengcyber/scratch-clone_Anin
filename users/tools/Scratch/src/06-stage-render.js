@@ -214,25 +214,42 @@ function drawCat(
   forceCat
 ) {
 
-  const costume =
-    state.sprite.costume;
+  // Jika forceCat = true (misal saat menggambar thumbnail Kucing di sprite library / panel),
+  // selalu gambar Kucing Scratch asli tanpa dipengaruhi oleh COSTUME_DEFINITIONS sprite lain (seperti kelelawar, dll).
+  if (forceCat) {
+    const costumeName = state.sprite && state.sprite.costume === "costume2" ? "costume2" : "costume1";
+    if (typeof getScratchCatSvg === "function") {
+      const catSvg = getScratchCatSvg(costumeName);
+      if (catSvg && typeof getArtImage === "function") {
+        const img = getArtImage(catSvg);
+        if (img && img.complete && img.naturalWidth) {
+          targetCtx.drawImage(img, -42, -42, 84, 84);
+          return;
+        }
+      }
+    }
+    // Fallback: lanjutkan ke kanvas tubuh kucing bawaan di bawah (catColor = #FFAB19)
+  } else {
+    const costume =
+      state.sprite.costume;
 
-  const artDef =
-    COSTUME_DEFINITIONS.find(c => c.name === costume) ||
-    COSTUME_DEFINITIONS[0];
+    const artDef =
+      COSTUME_DEFINITIONS.find(c => c.name === costume) ||
+      COSTUME_DEFINITIONS[0];
 
-  if (artDef && artDef.canvas) {
-    try {
-      targetCtx.drawImage(artDef.canvas, -42, -42, 84, 84);
-      return;
-    } catch (e) {}
-  }
+    if (artDef && artDef.canvas) {
+      try {
+        targetCtx.drawImage(artDef.canvas, -42, -42, 84, 84);
+        return;
+      } catch (e) {}
+    }
 
-  if (artDef && artDef.svg) {
-    const img = typeof getArtImage === "function" ? getArtImage(artDef.svg) : null;
-    if (img && img.complete && img.naturalWidth) {
-      targetCtx.drawImage(img, -42, -42, 84, 84);
-      return;
+    if (artDef && artDef.svg) {
+      const img = typeof getArtImage === "function" ? getArtImage(artDef.svg) : null;
+      if (img && img.complete && img.naturalWidth) {
+        targetCtx.drawImage(img, -42, -42, 84, 84);
+        return;
+      }
     }
   }
 

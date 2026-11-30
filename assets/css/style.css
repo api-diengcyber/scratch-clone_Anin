@@ -391,6 +391,10 @@ button {
   flex-wrap: nowrap;
 }
 
+.nav-mobile-cta {
+  display: none;
+}
+
 .nav-link {
   font-size: 0.925rem;
   font-weight: 600;
@@ -1573,7 +1577,7 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 }
 
 /* ============================================================
-   RESPONSIVE MEDIA QUERIES
+   RESPONSIVE MEDIA QUERIES (COMPREHENSIVE MULTI-DEVICE SUPPORT)
    ============================================================ */
 @media (max-width: 1200px) {
   .nav-menu {
@@ -1585,52 +1589,85 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
   .brand-title {
     font-size: 1rem;
   }
+  .hero-headline {
+    font-size: 2.85rem;
+  }
+  .team-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1120px) {
+  .navbar {
+    position: sticky;
+  }
   .navbar-inner {
     display: flex;
     justify-content: space-between;
+    position: static;
   }
   .nav-menu {
-    position: fixed;
-    top: var(--nav-height);
+    position: absolute;
+    top: 100%;
     left: 0;
     right: 0;
+    width: 100%;
     background: var(--bg-surface);
-    border-bottom: 1px solid var(--border-light);
-    padding: 20px 24px;
+    border-bottom: 2px solid var(--border-light);
+    padding: 18px 20px 24px;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-    display: none;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    align-items: stretch;
+    gap: 8px;
+    display: none !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
+    z-index: 9999;
+    max-height: calc(100vh - var(--nav-height) - 30px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .nav-menu.mobile-open {
+    display: flex !important;
+    animation: slideDownMenu 0.22s ease-out;
+  }
+  @keyframes slideDownMenu {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .nav-link {
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+    width: 100%;
+  }
+  .nav-link:hover, .nav-link.active {
+    background: var(--bg-surface-soft);
+  }
+  .nav-link::after {
+    display: none;
+  }
+  .nav-mobile-cta {
     display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-light);
   }
   .mobile-menu-toggle {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .hero-grid {
     grid-template-columns: 1fr;
     gap: 40px;
   }
-  .hero-headline {
-    font-size: 2.75rem;
+  .hero-content {
+    max-width: 680px;
   }
   .story-grid {
     grid-template-columns: 1fr;
     gap: 36px;
-  }
-  .team-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .pricing-cards-grid {
-    grid-template-columns: 1fr;
-  }
-  .pricing-card.popular {
-    transform: none;
   }
   .grade-cards-grid {
     grid-template-columns: 1fr;
@@ -1638,31 +1675,182 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
   .tab-pane.active {
     grid-template-columns: 1fr;
   }
+  .pricing-cards-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+  .age-level-overview-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
   .testimonials-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
   .footer-grid {
     grid-template-columns: 1fr 1fr;
+    gap: 36px;
   }
 }
 
 @media (max-width: 768px) {
+  .section {
+    padding: 56px 0;
+  }
+  .hero {
+    padding: 40px 0 60px;
+  }
+  .announcement-bar {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+  }
+  .announcement-inner {
+    gap: 6px;
+  }
+  .announcement-inner span:not(.announcement-tag) {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+  .navbar .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+  }
+  .brand-title {
+    font-size: 0.95rem;
+  }
+  .brand-subtitle {
+    font-size: 0.65rem;
+  }
+  .nav-actions {
+    gap: 8px;
+  }
+  .nav-actions .btn-secondary {
+    display: none;
+  }
+  .nav-actions .btn-primary span {
+    display: none;
+  }
+  .nav-actions .btn-primary {
+    padding: 8px 12px;
+  }
   .hero-headline {
-    font-size: 2.2rem;
+    font-size: 2.15rem;
+  }
+  .hero-subtitle {
+    font-size: 0.98rem;
+  }
+  .hero-visual {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .floating-pill-top {
+    top: -10px;
+    right: 8px;
+  }
+  .floating-pill-bottom {
+    bottom: -10px;
+    left: 8px;
+  }
+  .floating-pill {
+    padding: 6px 12px;
+    font-size: 0.75rem;
   }
   .hero-stats-row {
     grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
   }
   .team-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .section-title {
+    font-size: 1.85rem;
+  }
+  .section-desc {
+    font-size: 0.95rem;
+  }
+  .section-header {
+    margin-bottom: 36px;
+  }
+  .playground-section {
+    padding: 20px 16px;
+  }
+  .testimonials-grid {
     grid-template-columns: 1fr;
   }
   .footer-grid {
     grid-template-columns: 1fr;
+    gap: 28px;
   }
   .cta-banner {
-    padding: 38px 22px;
+    padding: 34px 20px;
+    border-radius: var(--radius-lg);
   }
   .cta-banner h2 {
-    font-size: 1.85rem;
+    font-size: 1.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-headline {
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+  .hero-cta-group {
+    flex-direction: column;
+    width: 100%;
+    gap: 10px;
+  }
+  .hero-cta-group .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .hero-image-banner {
+    height: 180px;
+  }
+  .hero-mini-code-box {
+    padding: 12px 14px;
+    font-size: 0.75rem;
+  }
+  .stat-number {
+    font-size: 1.35rem;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+  }
+  .nav-actions .btn-primary {
+    display: none;
+  }
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+  .pricing-cards-grid,
+  .age-level-overview-grid {
+    grid-template-columns: 1fr;
+  }
+  .package-card,
+  .age-level-card {
+    padding: 22px 18px;
+  }
+  .grade-card {
+    padding: 22px 18px;
+  }
+  .modal-box {
+    padding: 24px 18px;
+    border-radius: var(--radius-lg);
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-headline {
+    font-size: 1.55rem;
+  }
+  .stat-number {
+    font-size: 1.2rem;
+  }
+  .brand-title {
+    font-size: 0.88rem;
   }
 }

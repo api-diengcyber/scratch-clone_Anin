@@ -750,18 +750,53 @@
 
     if (!toggleBtn || !navMenu) return;
 
-    toggleBtn.addEventListener('click', () => {
-      navMenu.classList.toggle('mobile-open');
+    function openMenu() {
+      navMenu.classList.add('mobile-open');
+      toggleBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+      toggleBtn.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeMenu() {
+      navMenu.classList.remove('mobile-open');
+      toggleBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    toggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       const isOpen = navMenu.classList.contains('mobile-open');
-      toggleBtn.innerHTML = isOpen ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+      if (isOpen) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
+    });
+
+    // Prevent clicks inside the menu from bubbling to document
+    navMenu.addEventListener('click', (e) => {
+      e.stopPropagation();
     });
 
     // Close on click link
-    navMenu.querySelectorAll('.nav-link').forEach(link => {
+    navMenu.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => {
-        navMenu.classList.remove('mobile-open');
-        toggleBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+        closeMenu();
       });
+    });
+
+    // Close on click outside
+    document.addEventListener('click', () => {
+      if (navMenu.classList.contains('mobile-open')) {
+        closeMenu();
+      }
+    });
+
+    // Close on Esc key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navMenu.classList.contains('mobile-open')) {
+        closeMenu();
+      }
     });
   }
 
@@ -858,18 +893,24 @@
   }
 
   // ============================================================
-  // 11. INITIALIZATION
+  // 11. INITIALIZATION (SAFE BOOTSTRAP)
   // ============================================================
-  document.addEventListener('DOMContentLoaded', () => {
-    initTheme();
-    renderAgeLevelOverview();
-    initPricingControls();
-    initPlaygroundTabs();
-    initFaq();
-    initModal();
-    initMobileMenu();
-    initNavbarScroll();
-    initScrollSpy();
-  });
+  function bootstrap() {
+    try { initTheme(); } catch (e) { console.error('initTheme error:', e); }
+    try { renderAgeLevelOverview(); } catch (e) { console.error('renderAgeLevelOverview error:', e); }
+    try { initPricingControls(); } catch (e) { console.error('initPricingControls error:', e); }
+    try { initPlaygroundTabs(); } catch (e) { console.error('initPlaygroundTabs error:', e); }
+    try { initFaq(); } catch (e) { console.error('initFaq error:', e); }
+    try { initModal(); } catch (e) { console.error('initModal error:', e); }
+    try { initMobileMenu(); } catch (e) { console.error('initMobileMenu error:', e); }
+    try { initNavbarScroll(); } catch (e) { console.error('initNavbarScroll error:', e); }
+    try { initScrollSpy(); } catch (e) { console.error('initScrollSpy error:', e); }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrap);
+  } else {
+    bootstrap();
+  }
 
 })();
