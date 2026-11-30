@@ -271,6 +271,69 @@ async function main() {
     ok(inst.paymentUrl && inst.paymentUrl.includes("simulator"), "URL pembayaran simulator gateway tersedia");
   });
 
+  await t("gallery-moderation: admin dapat melihat list, mengubah status moderasi, dan menghapus proyek", async () => {
+    // 1. List admin dengan stats
+    const listRes = await api("GET", "/api/admin/gallery/projects", { token: adminToken });
+    eq(listRes.r.status, 200, "admin list 200");
+    ok(listRes.d.items.length > 0, "proyek ada di list admin");
+    ok(listRes.d.stats && listRes.d.stats.total > 0, "stats galeri terhitung");
+    const targetProj = listRes.d.items[0];
+
+    // 2. Moderasi status -> featured
+    const featRes = await api("PATCH", `/api/admin/gallery/projects/${targetProj.id}/status`, {
+      token: adminToken,
+      body: { status: "featured" }
+    });
+    eq(featRes.r.status, 200, "status update 200");
+    eq(featRes.d.status, "featured", "status featured");
+
+    // 3. Moderasi status -> hidden
+    const hideRes = await api("PATCH", `/api/admin/gallery/projects/${targetProj.id}/status`, {
+      token: adminToken,
+      body: { status: "hidden" }
+    });
+    eq(hideRes.r.status, 200, "status update 200");
+    eq(hideRes.d.status, "hidden", "status hidden");
+
+    // Pastikan tidak tampil di galeri publik
+    const pubList = await api("GET", "/api/gallery/projects");
+    ok(!pubList.d.items.some(p => p.id === targetProj.id), "proyek hidden tidak muncul di publik");
+
+    // 4. Admin hapus proyek
+    const delRes = await api("DELETE", `/api/admin/gallery/projects/${targetProj.id}`, { token: adminToken });
+    eq(delRes.r.status, 200, "delete status 200");
+    const checkDeleted = db.prepare("SELECT 1 FROM gallery_projects WHERE id = ?").get(targetProj.id);
+    ok(!checkDeleted, "proyek terhapus dari database");
+  });
+
+  await t("payment-simulation: simulator sandbox dapat melunasi invoice dan memancarkan status", async () => {
+    // Siapkan siswa baru agar memiliki invoice tersendiri
+    const simStudentSaltHash = auth.hashPassword("SimStudent123!");
+    const simStudentId = db.prepare(`
+      INSERT INTO users (username, email, password_hash, password_salt, role, status)
+      VALUES ('siswa_sim', 'siswa_sim@diengcyber.com', ?, ?, 'student', 'active')
+    `).run(simStudentSaltHash.hash, simStudentSaltHash.salt).lastInsertRowid;
+    const simStudentToken = auth.createSession(simStudentId);
+
+    const pkgRow = db.prepare("SELECT id FROM subscription_packages WHERE grade = 'SD' AND path_key = 'sd_basic'").get();
+    const simCheckout = await api("POST", "/api/subscription/checkout", {
+      token: simStudentToken,
+      body: { packageId: pkgRow.id, method: "QRIS" }
+    });
+    eq(simCheckout.r.status, 201, "checkout simulasi 201");
+    const simCode = simCheckout.d.item.code;
+
+    // Trigger simulator sandbox
+    const simRes = await api("POST", `/api/subscription/payments/${simCode}/simulate-pay`, {
+      body: { status: "paid" }
+    });
+    eq(simRes.r.status, 200, "simulate status 200");
+    eq(simRes.d.status, "paid", "simulated status paid");
+
+    const checkPaid = db.prepare("SELECT status FROM subscription_payments WHERE code = ?").get(simCode);
+    eq(checkPaid.status, "paid", "invoice database lunas via simulator");
+  });
+
   const passed = results.filter((r) => r[0] === "PASS").length;
   for (const [status, name] of results) console.log(`${status}  ${name}`);
   console.log(`\n${passed}/${results.length} lolos`);

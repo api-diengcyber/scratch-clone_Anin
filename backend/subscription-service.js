@@ -22,6 +22,7 @@ const reports = require("./reports");
 const paymentGateway = require("./payment-gateway");
 const { notifyAdmins } = require("./notifications");
 const { notifyStudent } = require("./student-notifications");
+const sseHub = require("./sse-hub");
 
 const MAX_MONTHS = reportDeliveries.MAX_MONTHS;
 const MAX_MONEY = 1_000_000_000;
@@ -919,6 +920,18 @@ function settlePayment(db, paymentId, options = {}) {
     tone: "emerald",
     dedupeKey: `subscription.active:${payment.id}`
   }));
+
+  // Pancarkan event SSE realtime langsung ke sesi browser siswa
+  safeNotify(() => {
+    sseHub.broadcastToUser(payment.student_user_id, "payment.settled", {
+      code: payment.code,
+      paymentId: payment.id,
+      status: "paid",
+      pathName: payment.path_name,
+      endsAt: activation.endsAt,
+      months: activation.months
+    });
+  });
 
   return {
     found: true,

@@ -349,6 +349,47 @@ function registerSubscriptionApi(app, deps) {
       receivedStatus: statusRaw
     }, "Webhook diterima.");
   }));
+
+  // Simulator pelunasan / sandbox trigger pembayaran (Dev / Non-Production / Admin only)
+  app.post("/api/subscription/payments/:code/simulate-pay", (req, res) => dataResponse(res, () => {
+    const isProduction = process.env.NODE_ENV === "production";
+    if (isProduction && (!req.headers.authorization || req.role !== "admin")) {
+      return sendApiError(res, 403, "Simulator hanya tersedia di environment non-production atau staff admin.", "FORBIDDEN");
+    }
+
+    const code = req.params.code;
+    const payment = db.prepare("SELECT * FROM subscription_payments WHERE code = ?").get(code);
+    if (!payment) {
+      return sendApiError(res, 404, `Invoice ${code} tidak ditemukan.`, "NOT_FOUND");
+    }
+
+    const body = req.body || {};
+    const simulateStatus = String(body.status || "paid").toLowerCase();
+
+    if (simulateStatus === "paid") {
+      const result = service.confirmPayment(db, payment.id, {
+        actorId: null,
+        actorUsername: "simulator:sandbox",
+        ip: req.ip || null,
+        source: "sandbox.simulator"
+      });
+      return sendApiSuccess(res, {
+        code,
+        status: "paid",
+        result
+      }, `Simulasi berhasil: Invoice ${code} kini lunas dan aktif.`);
+    }
+
+    if (simulateStatus === "failed") {
+      db.prepare("UPDATE subscription_payments SET status = 'failed', updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(payment.id);
+      return sendApiSuccess(res, {
+        code,
+        status: "failed"
+      }, `Simulasi berhasil: Invoice ${code} ditandai gagal.`);
+    }
+
+    return sendApiError(res, 400, "Status simulasi tidak valid (pilih 'paid' atau 'failed').", "VALIDATION_ERROR");
+  }));
 }
 
 module.exports = { registerSubscriptionApi };
