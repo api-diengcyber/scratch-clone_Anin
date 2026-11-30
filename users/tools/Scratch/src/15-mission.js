@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // MISI LEVEL, CEK OTOMATIS, DAN KOIN
 // ============================================================
 
@@ -47,22 +47,22 @@
   const MISSIONS = {
     sd: {
       1: { title: "Halo Coding!", challenge: "Buat karakter menyapa saat bendera hijau diklik.",
-        hint: "Ambil \"when 🚩 clicked\" dari Events, lalu \"say\" dari Looks, dan sambungkan di bawahnya.",
+        hint: "Ambil \"when ≡ƒÜ⌐ clicked\" dari Events, lalu \"say\" dari Looks, dan sambungkan di bawahnya.",
         goals: [
-          { text: "Pakai blok \"when 🚩 clicked\"", test: () => flagStacks().length > 0 },
+          { text: "Pakai blok \"when ≡ƒÜ⌐ clicked\"", test: () => flagStacks().length > 0 },
           { text: "Sambungkan blok \"say\" di bawahnya", test: () => someFlag(i => hasAny(i, ["say","say_for_secs"])) }
         ] },
       2: { title: "Karakter Bergerak", challenge: "Gerakkan karakter 10 langkah dan ubah arahnya.",
         hint: "Pakai \"move 10 steps\" dari Motion, lalu tambahkan \"turn\" untuk mengubah arah.",
         goals: [
-          { text: "Pakai blok \"when 🚩 clicked\"", test: () => flagStacks().length > 0 },
+          { text: "Pakai blok \"when ≡ƒÜ⌐ clicked\"", test: () => flagStacks().length > 0 },
           { text: "Pakai \"move 10 steps\" (isi angkanya 10)", test: () => someFlag(i => i.blocks.some(b => b.type === "move_steps" && Number(getBlockInputValue(b)) === 10)) },
           { text: "Ubah arah dengan \"turn\" atau \"point in direction\"", test: () => someFlag(i => hasAny(i, ["turn_right","turn_left","point_direction"])) }
         ] },
       3: { title: "Cerita Interaktif", challenge: "Buat karakter berbicara dan berpikir bergantian.",
-        hint: "Susun say → think → say (atau think → say → think) dalam satu rangkaian.",
+        hint: "Susun say ΓåÆ think ΓåÆ say (atau think ΓåÆ say ΓåÆ think) dalam satu rangkaian.",
         goals: [
-          { text: "Pakai blok \"when 🚩 clicked\"", test: () => flagStacks().length > 0 },
+          { text: "Pakai blok \"when ≡ƒÜ⌐ clicked\"", test: () => flagStacks().length > 0 },
           { text: "Ada blok \"say\"", test: () => someFlag(i => hasAny(i, ["say","say_for_secs"])) },
           { text: "Ada blok \"think\"", test: () => someFlag(i => hasAny(i, ["think","think_for_secs"])) },
           { text: "Susun bergantian (say, think, say atau sebaliknya)", test: () => someFlag(i => textSequence(i).length >= 3) }
@@ -70,7 +70,7 @@
       4: { title: "Suara Seru", challenge: "Tambahkan suara ketika karakter melakukan aksi.",
         hint: "Pasang blok dari Sound (misalnya \"start sound\") di rangkaian yang sama dengan blok gerak atau say.",
         goals: [
-          { text: "Pakai blok \"when 🚩 clicked\"", test: () => flagStacks().length > 0 },
+          { text: "Pakai blok \"when ≡ƒÜ⌐ clicked\"", test: () => flagStacks().length > 0 },
           { text: "Ada blok aksi (Motion atau Looks)", test: () => someFlag(i => hasAny(i, MOTION) || hasAny(i, LOOKS)) },
           { text: "Ada blok Sound di rangkaian yang sama", test: () => someFlag(i => (hasAny(i, MOTION) || hasAny(i, LOOKS)) && hasAny(i, SOUND)) }
         ] },
@@ -99,13 +99,13 @@
   };
   const GRADE_NAME = { sd: "SD", smp: "SMP", smak: "SMA/SMK" };
 
-  // ---------- SYARAT CEK OTOMATIS: TASK JALUR BELAJAR (Tahap 1 • Pembelajaran 1) ----------
+  // ---------- SYARAT CEK OTOMATIS: TASK JALUR BELAJAR (Tahap 1 ΓÇó Pembelajaran 1) ----------
   // Judul, deskripsi, dan petunjuk tiap task ada di jalur-belajar.js. Di sini hanya syarat bloknya.
   const BACKDROP_BLOCKS = ["switch_backdrop", "next_backdrop"];
   const TEXT_BLOCKS = ["say", "say_for_secs", "think", "think_for_secs"];
   const countText = (i) => i.types.filter(t => TEXT_BLOCKS.includes(t)).length;
-  const G_FLAG = { text: "Pakai blok \"when 🚩 clicked\"", test: () => flagStacks().length > 0 };
-  // ---- pembantu untuk syarat task Tahap 1 (p2–p5) dan Tahap 2 Game (g1) ----
+  const G_FLAG = { text: "Pakai blok \"when ≡ƒÜ⌐ clicked\"", test: () => flagStacks().length > 0 };
+  // ---- pembantu untuk syarat task Tahap 1 (p2ΓÇôp5) dan Tahap 2 Game (g1) ----
   const inside = (b) => { const o = []; (b.branches || []).forEach(br => flatBlocks(br, o)); return o; };
   const inVals = (b) => (b && b.element ? getOwnInputs(b.element).map(x => x.value) : []);
   const num = (b) => Number(getBlockInputValue(b));
@@ -154,27 +154,27 @@
       { text: "Ada blok suara (Sound)", test: () => someFlag(i => hasAny(i, SOUND)) },
       { text: "Semuanya digabung dalam satu rangkaian", test: () => someFlag(i => hasAny(i, MOTION) && hasAny(i, BACKDROP_BLOCKS) && countText(i) >= 1 && hasAny(i, SOUND)) }]
     ,
-    // ---------- Tahap 1 • Pembelajaran 2: Dongeng Interaktif ----------
+    // ---------- Tahap 1 ΓÇó Pembelajaran 2: Seni dari Komputer ----------
     "p2-t1": [G_FLAG,
-      { text: "Pakai blok \"when this sprite clicked\"", test: () => clickStacks().length > 0 },
-      { text: "Tersambung ke blok bicara (say/think) atau suara", test: () => clickStacks().some(i => countText(i) >= 1 || hasAny(i, SOUND)) }],
+      { text: "Ada minimal 2 blok color effect", test: () => someFlag(i => i.blocks.filter(b => COLOR_FX.includes(b.type)).length >= 2) },
+      { text: "Ada blok \"wait\" di rangkaian yang sama", test: () => someFlag(i => hasAny(i, COLOR_FX) && i.types.includes("wait_secs")) }],
     "p2-t2": [G_FLAG,
-      { text: "Ada blok \"hide\"", test: () => someFlag(i => hasAny(i, ["hide"])) },
-      { text: "Ada jeda \"wait\"", test: () => someFlag(i => i.types.includes("wait_secs")) },
-      { text: "Ada blok \"show\" setelah jeda", test: () => someFlag(i => hasAny(i, ["show"])) }],
+      { text: "Ada blok \"turn\" di dalam blok \"repeat\"", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["turn_right", "turn_left"]))) },
+      { text: "Putarannya sampai 360 derajat (ulangan ├ù sudut)", test: () => someFlag(i => loopsOf(i).some(l => l.type === "repeat" && num(l) * inside(l).filter(b => b.type === "turn_right" || b.type === "turn_left").reduce((a, b) => a + Math.abs(num(b) || 0), 0) >= 360)) }],
     "p2-t3": [G_FLAG,
-      { text: "Ada repeat atau perulangan", test: () => someFlag(i => loopsOf(i).length > 0) },
-      { text: "Di dalam repeat ada blok color effect atau size", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, COLOR_FX.concat(SIZE_FX)))) },
+      { text: "Ada blok \"repeat\"", test: () => someFlag(i => loopsOf(i).length > 0) },
+      { text: "Di dalam repeat ada blok color effect", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, COLOR_FX))) },
       { text: "Di dalam repeat ada blok \"wait\"", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["wait_secs"]))) }],
     "p2-t4": [G_FLAG,
-      { text: "Ada blok audio / play sound", test: () => someFlag(i => hasAny(i, SOUND)) },
-      { text: "Ada blok ganti latar (switch backdrop)", test: () => someFlag(i => hasAny(i, BACKDROP_BLOCKS)) }],
+      { text: "Ada minimal 3 blok \"glide\"", test: () => someFlag(i => i.blocks.filter(b => b.type === "glide_xy").length >= 3) },
+      { text: "Tujuan (x dan y) ketiganya berbeda", test: () => someFlag(i => new Set(i.blocks.filter(b => b.type === "glide_xy").map(b => inVals(b).slice(1, 3).join(","))).size >= 3) }],
     "p2-t5": [G_FLAG,
-      { text: "Ada interaksi klik sprite (when this sprite clicked)", test: () => clickStacks().length > 0 },
-      { text: "Ada perpindahan latar cerita", test: () => clickStacks().some(i => hasAny(i, BACKDROP_BLOCKS)) },
-      { text: "Ada teks dialog atau narasi", test: () => clickStacks().some(i => countText(i) >= 1) }],
+      { text: "Ada blok ganti latar", test: () => someFlag(i => hasAny(i, BACKDROP_BLOCKS)) },
+      { text: "Ada repeat berisi blok Motion", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, MOTION))) },
+      { text: "Di dalam repeat juga ada blok color effect atau size", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, COLOR_FX.concat(SIZE_FX)))) },
+      { text: "Ada blok bicara (say / think)", test: () => someFlag(i => countText(i) >= 1) }],
 
-    // ---------- Tahap 1 • Pembelajaran 3: Memahat Tanah Liat ----------
+    // ---------- Tahap 1 ΓÇó Pembelajaran 3: Memahat Tanah Liat ----------
     "p3-t1": [G_FLAG,
       { text: "Pakai blok \"when key pressed\"", test: () => keyStacks().length > 0 },
       { text: "Tersambung ke blok Motion", test: () => keyStacks().some(i => hasAny(i, MOTION)) }],
@@ -194,7 +194,7 @@
       { text: "Ada klik sprite yang mengubah tampilan (Looks)", test: () => clickStacks().some(i => hasAny(i, LOOKS)) },
       { text: "Ada blok Sound di salah satu rangkaian", test: () => keyStacks().concat(clickStacks()).some(i => hasAny(i, SOUND)) }],
 
-    // ---------- Tahap 1 • Pembelajaran 4: Mendesain Rumah ----------
+    // ---------- Tahap 1 ΓÇó Pembelajaran 4: Mendesain Rumah ----------
     "p4-t1": [G_FLAG,
       { text: "Ada blok \"set variable\" di bawah bendera", test: () => someFlag(i => i.types.includes("set_var")) },
       { text: "Nilainya ditampilkan (show variable, atau variabel di dalam say)", test: () => someFlag(i => i.types.includes("show_var") || i.blocks.some(b => SAY.includes(b.type) && reporterTypes(b).includes("var_reporter"))) }],
@@ -217,7 +217,7 @@
       { text: "Ada if yang membandingkan variabel", test: () => someFlag(i => i.blocks.some(b => IFS.includes(b.type) && reporterTypes(b).some(t => CMP.includes(t)) && reporterTypes(b).includes("var_reporter"))) },
       { text: "Ada blok bicara (say / think)", test: () => someFlag(i => countText(i) >= 1) }],
 
-    // ---------- Tahap 1 • Pembelajaran 5: Animasi ala Peppa Pig ----------
+    // ---------- Tahap 1 ΓÇó Pembelajaran 5: Animasi ala Peppa Pig ----------
     "p5-t1": [G_FLAG,
       { text: "Ada blok \"broadcast\" di bawah bendera", test: () => someFlag(i => sendsMsg(i).length > 0) },
       { text: "Ada \"when I receive\" dengan pesan yang sama", test: () => receivedFromFlag(() => true) },
@@ -241,79 +241,40 @@
       { text: "Ada blok Sound", test: () => recvStacks().some(r => hasAny(r, SOUND)) },
       { text: "Ada repeat", test: () => recvStacks().some(r => loopsOf(r).length > 0) }],
 
-    // ---------- Tahap 2 • Pembelajaran 1: Kontrol Gerak & Gravitasi 2D ----------
+    // ---------- Tahap 2 ΓÇó Game Development ----------
     "g1-t1": [G_FLAG,
-      { text: "Ada 4 tombol panah berbeda yang mengontrol gerak", test: () => distinctKeys(keyStacks().filter(i => hasAny(i, MOTION))) >= 4 },
-      { text: "Mengontrol posisi x dan y (change x / change y)", test: () => keyStacks().some(i => i.types.includes("change_x")) && keyStacks().some(i => i.types.includes("change_y")) }],
+      { text: "Ada blok \"repeat\" di bawah bendera", test: () => someFlag(i => loopsOf(i).length > 0) },
+      { text: "Di dalam repeat ada \"next costume\"", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["next_costume"]))) },
+      { text: "Di dalam repeat ada \"move\"", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["move_steps"]))) },
+      { text: "Di dalam repeat ada \"wait\"", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["wait_secs"]))) }],
     "g1-t2": [G_FLAG,
-      { text: "Ada perulangan (repeat/forever)", test: () => someFlag(i => loopsOf(i).length > 0) },
-      { text: "Posisi y berkurang ke bawah (change y by negatif)", test: () => someFlag(i => loopHas(i, ins => ins.some(b => b.type === "change_y" && num(b) < 0))) },
-      { text: "Posisi x acak (pick random)", test: () => someFlag(i => i.blocks.some(b => reporterTypes(b).includes("op_random"))) }],
+      { text: "Ada 4 tombol berbeda yang menggerakkan karakter", test: () => distinctKeys(keyStacks().filter(i => hasAny(i, MOTION))) >= 4 },
+      { text: "Ada tombol lompat (naik, wait, lalu turun)", test: () => keyStacks().some(i => { const t = i.blocks; const up = t.findIndex(b => b.type === "change_y" && num(b) > 0); if (up < 0) return false; const w = t.findIndex((b, k) => k > up && b.type === "wait_secs"); if (w < 0) return false; return t.some((b, k) => k > w && b.type === "change_y" && num(b) < 0); }) }],
     "g1-t3": [G_FLAG,
-      { text: "Ada sensor tabrakan (touching sprite)", test: () => someFlag(i => i.blocks.some(b => b.type === "touching")) },
-      { text: "Ada efek suara atau reset posisi saat tertangkap", test: () => someFlag(i => hasAny(i, SOUND) || hasAny(i, MOTION)) }],
-    "g1-t4": [G_FLAG,
       { text: "Skor diisi 0 saat bendera diklik (set variable)", test: () => someFlag(i => i.types.includes("set_var")) },
-      { text: "Skor bertambah saat tangkapan berhasil (change variable)", test: () => someFlag(i => i.types.includes("change_var")) }],
+      { text: "Skor ditampilkan (show variable)", test: () => someFlag(i => i.types.includes("show_var")) },
+      { text: "Saat sprite diklik, skor bertambah (change variable)", test: () => clickStacks().some(i => i.types.includes("change_var")) },
+      { text: "Sprite pindah ke posisi acak (go to random position)", test: () => clickStacks().some(i => i.types.includes("goto_random")) }],
+    "g1-t4": [G_FLAG,
+      { text: "Waktu diisi di awal (set variable)", test: () => someFlag(i => i.types.includes("set_var")) },
+      { text: "Di dalam repeat ada \"wait\"", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["wait_secs"]))) },
+      { text: "Di dalam repeat waktu berkurang (change variable angka negatif)", test: () => someFlag(i => loopHas(i, ins => ins.some(b => b.type === "change_var" && num(b) < 0))) },
+      { text: "Setelah repeat ada say atau stop", test: () => someFlag(i => loopsOf(i).some(l => { const idx = i.blocks.indexOf(l); return anyOf(i.blocks.slice(idx + 1 + inside(l).length), SAY.concat(["stop"])); })) }],
     "g1-t5": [G_FLAG,
-      { text: "Ada variabel waktu awal (set variable)", test: () => someFlag(i => i.types.includes("set_var")) },
-      { text: "Waktu berkurang di dalam perulangan dengan wait", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["wait_secs"]) && ins.some(b => b.type === "change_var" && num(b) < 0))) },
-      { text: "Ada penghentian permainan (stop all) atau pesan Game Over", test: () => someFlag(i => countText(i) >= 1 || i.types.includes("stop")) }],
-
-    // ---------- Tahap 2 • Pembelajaran 2: Labirin Petualangan ----------
-    "g2-t1": [G_FLAG,
-      { text: "Ada sensor menyentuh warna dinding (touching color)", test: () => someFlag(i => i.blocks.some(b => b.type.includes("touching_color") || b.type.includes("color"))) },
-      { text: "Ada pembalikan langkah saat menabrak", test: () => someFlag(i => hasAny(i, MOTION)) }],
-    "g2-t2": [G_FLAG,
-      { text: "Ada variabel kunci (set variable)", test: () => someFlag(i => i.types.includes("set_var")) },
-      { text: "Kunci berubah status saat disentuh pemain (wait until / touching)", test: () => someFlag(i => i.types.includes("change_var") || i.blocks.some(b => b.type === "touching")) }],
-    "g2-t3": [G_FLAG,
-      { text: "Ada gerakan patroli bolak-balik (glide atau loop move)", test: () => someFlag(i => i.blocks.some(b => b.type === "glide_xy") || loopHas(i, ins => anyOf(ins, MOTION))) }],
-    "g2-t4": [G_FLAG,
-      { text: "Ada variabel nyawa / lives", test: () => someFlag(i => i.types.includes("set_var")) },
-      { text: "Nyawa berkurang saat tersenggol musuh", test: () => someFlag(i => i.types.includes("change_var")) },
-      { text: "Karakter kembali ke posisi awal (go to x: y:)", test: () => someFlag(i => i.types.includes("goto_xy") || i.types.includes("goto_pos")) }],
-    "g2-t5": [G_FLAG,
-      { text: "Ada sensor mencapai garis finish", test: () => someFlag(i => i.blocks.some(b => b.type === "touching")) },
-      { text: "Ada pesan atau layar kemenangan", test: () => someFlag(i => countText(i) >= 1 || hasAny(i, BACKDROP_BLOCKS)) }],
-
-    // ---------- Tahap 3 • Pembelajaran 1: Space Defender Arcade ----------
-    "m1-t1": [G_FLAG,
-      { text: "Ada blok \"create clone of myself\"", test: () => stacksInfo().some(i => i.blocks.some(b => b.type === "clone_create" || b.type.includes("clone"))) },
-      { text: "Ada rangkaian \"when I start as a clone\" dengan gerak dan delete clone", test: () => stacksInfo().some(i => (i.hat === "when_clone" || i.types.some(t => t.includes("clone"))) && hasAny(i, MOTION)) }],
-    "m1-t2": [G_FLAG,
-      { text: "Ada pembuatan klon musuh/meteor otomatis di loop", test: () => someFlag(i => loopHas(i, ins => ins.some(b => b.type === "clone_create" || b.type.includes("clone")))) },
-      { text: "Posisi acak dengan pick random", test: () => stacksInfo().some(i => i.blocks.some(b => reporterTypes(b).includes("op_random"))) }],
-    "m1-t3": [G_FLAG,
-      { text: "Ada sensor tabrakan antar klon/sprite", test: () => stacksInfo().some(i => i.blocks.some(b => b.type === "touching")) },
-      { text: "Ada efek ledakan / skor bertambah / delete clone", test: () => stacksInfo().some(i => hasAny(i, SOUND) || i.types.includes("change_var") || i.types.some(t => t.includes("delete_clone") || t.includes("clone"))) }],
-    "m1-t4": [G_FLAG,
-      { text: "Ada variabel High Score atau pembanding skor tertinggi", test: () => someFlag(i => i.blocks.some(b => IFS.includes(b.type) && reporterTypes(b).some(t => CMP.includes(t)))) },
-      { text: "Ada pembaruan nilai variabel", test: () => someFlag(i => i.types.includes("set_var")) }],
-    "m1-t5": [G_FLAG,
-      { text: "Ada custom block (My Blocks) atau rangkaian tembakan super", test: () => stacksInfo().some(i => i.blocks.some(b => b.type.includes("custom") || b.type.includes("myblock") || b.type.includes("procedure")) || i.blocks.length >= 3) }],
-
-    // ---------- Tahap 3 • Pembelajaran 2: Boss Battle & Multi-Adegan ----------
-    "m2-t1": [G_FLAG,
-      { text: "Ada broadcast sinyal pergantian adegan (Menu ke Arena)", test: () => stacksInfo().some(i => sendsMsg(i).length > 0) },
-      { text: "Ada penerima sinyal (when I receive)", test: () => recvStacks().length > 0 },
-      { text: "Sprite merespons dengan show / hide / ganti latar", test: () => recvStacks().some(r => hasAny(r, BACKDROP_BLOCKS) || hasAny(r, ["show", "hide"])) }],
-    "m2-t2": [G_FLAG,
-      { text: "Ada blok \"point towards\" yang mengarahkan ke pemain", test: () => stacksInfo().some(i => i.blocks.some(b => b.type === "point_towards" || b.type.includes("point") || b.type.includes("distance"))) },
-      { text: "Ada loop pergerakan musuh mendekati pemain", test: () => stacksInfo().some(i => loopsOf(i).length > 0 && hasAny(i, MOTION)) }],
-    "m2-t3": [G_FLAG,
-      { text: "Ada minimal 2 variasi serangan atau kondisi pola serang", test: () => stacksInfo().some(i => i.blocks.filter(b => IFS.includes(b.type)).length >= 1 || i.blocks.some(b => reporterTypes(b).includes("op_random"))) }],
-    "m2-t4": [G_FLAG,
-      { text: "Ada variabel darah Boss (Boss HP)", test: () => someFlag(i => i.types.includes("set_var")) },
-      { text: "Darah berkurang saat diserang (change var negatif)", test: () => stacksInfo().some(i => i.types.includes("change_var")) }],
-    "m2-t5": [G_FLAG,
-      { text: "Ada sinyal kemenangan saat Boss kalah", test: () => stacksInfo().some(i => sendsMsg(i).length > 0) },
-      { text: "Ada panggung juara atau dialog ucapan selamat", test: () => recvStacks().some(r => countText(r) >= 1 || hasAny(r, BACKDROP_BLOCKS)) }]
+      { text: "Ada variabel skor dan waktu (2 blok set variable)", test: () => someFlag(i => i.blocks.filter(b => b.type === "set_var").length >= 2) },
+      { text: "Waktu berkurang di dalam repeat dengan wait", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["wait_secs"]) && ins.some(b => b.type === "change_var" && num(b) < 0))) },
+      { text: "Klik sprite menambah skor dan pindah posisi acak", test: () => clickStacks().some(i => i.types.includes("change_var") && i.types.includes("goto_random")) },
+      { text: "Ada if / if-else yang membandingkan skor, lalu say", test: () => someFlag(i => i.blocks.some(b => IFS.includes(b.type) && reporterTypes(b).some(t => CMP.includes(t)) && anyOf(inside(b), SAY))) }],
+    "g1-t6": [G_FLAG,
+      { text: "Ada blok ganti latar", test: () => someFlag(i => hasAny(i, BACKDROP_BLOCKS)) },
+      { text: "Ada blok ganti kostum", test: () => someFlag(i => hasAny(i, ["switch_costume", "next_costume"])) },
+      { text: "Ada blok ukuran (set size / change size)", test: () => someFlag(i => hasAny(i, SIZE_FX)) },
+      { text: "Ada blok \"wait\"", test: () => someFlag(i => i.types.includes("wait_secs")) }]
   };
 
   // ---------- PARAMETER URL ----------
-  // ?task=p1-t1        → task dari Jalur Belajar (baru)
-  // ?grade=sd&level=1  → level lama (tetap berfungsi)
+  // ?task=p1-t1        ΓåÆ task dari Jalur Belajar (baru)
+  // ?grade=sd&level=1  ΓåÆ level lama (tetap berfungsi)
   const params = new URLSearchParams(window.location.search);
   const taskId = params.get("task");
   const hasLP = typeof LP !== "undefined";
@@ -324,29 +285,20 @@
 
   if (taskId && hasLP) {
     const info = LP.find(taskId);
-    if (!info) return;
-    if (!LP.isUnlocked(taskId)) {               // task belum terbuka → balik ke jalur belajar
+    if (!info || !EDITOR_GOALS[taskId]) return;
+    if (!LP.isUnlocked(taskId)) {               // task belum terbuka ΓåÆ balik ke jalur belajar
       window.location.replace("/SD/belajar.html?task=" + taskId);   // halaman belajar menampilkan info "Masih terkunci"
       return;
     }
-    if (LP.materiTerkunciId && LP.materiTerkunciId(taskId)) {       // materi belum dibaca → balik ke halaman belajar & buka pop-up materi
-      window.location.replace("/SD/belajar.html?task=" + taskId);
-      return;
-    }
     const nxt = LP.next(taskId);
-    const goals = EDITOR_GOALS[taskId] || [
-      G_FLAG,
-      { text: "Susun blok koding sesuai misi", test: () => stacksInfo().some(i => i.blocks.length >= 2) },
-      { text: "Klik bendera hijau 🚩 untuk menjalankan karya kodingmu", test: () => true }
-    ];
-    mission = { title: info.task.title, challenge: info.task.desc, hint: info.task.hint, goals };
+    mission = { title: info.task.title, challenge: info.task.desc, hint: info.task.hint, goals: EDITOR_GOALS[taskId] };
     levelKey = taskId;
     if (LP.mulaiTask) LP.mulaiTask(taskId);   // mulai hitung waktu pengerjaan
-    tag = "🎯 TASK " + info.task.no + " • " + info.task.label;
-    nameLine = "Task " + info.task.no + " — " + info.task.title;
+    tag = "≡ƒÄ» TASK " + info.task.no + " ΓÇó " + info.task.label;
+    nameLine = "Task " + info.task.no + " ΓÇö " + info.task.title;
     doneTitle = "Hore, berhasil!";
     hasNext = !!nxt;
-    nextLabel = nxt && nxt.type === "project" ? "Lanjut ke Project Akhir 🏆" : "Task berikutnya →";
+    nextLabel = nxt && nxt.type === "project" ? "Lanjut ke Project Akhir ≡ƒÅå" : "Task berikutnya ΓåÆ";
     nextHref = nxt ? LP.href(nxt.id, true) : null;
     backHref = "/SD/belajar.html?p=" + info.pemb.id;
     backLabel = "Kembali ke jalur belajar";
@@ -355,11 +307,11 @@
   } else {
     if (!mission) return;                       // tanpa parameter = mode bebas
     levelKey = grade + "-" + level;
-    tag = "🎯 MISI • " + GRADE_NAME[grade] + " Level " + level;
-    nameLine = GRADE_NAME[grade] + " Level " + level + " — " + mission.title;
+    tag = "≡ƒÄ» MISI ΓÇó " + GRADE_NAME[grade] + " Level " + level;
+    nameLine = GRADE_NAME[grade] + " Level " + level + " ΓÇö " + mission.title;
     doneTitle = "Level selesai!";
     hasNext = !!(MISSIONS[grade] && MISSIONS[grade][level + 1]);
-    nextLabel = "Level berikutnya →";
+    nextLabel = "Level berikutnya ΓåÆ";
     nextHref = "index.html?grade=" + grade + "&level=" + (level + 1);
     backHref = DASHBOARD_URL;
     backLabel = "Kembali ke dashboard";
@@ -385,7 +337,7 @@
   card.innerHTML =
     '<div class="mission-head">' +
       '<span class="mission-tag"></span>' +
-      '<button type="button" class="mission-toggle" title="Ciutkan / buka">−</button>' +
+      '<button type="button" class="mission-toggle" title="Ciutkan / buka">ΓêÆ</button>' +
     '</div>' +
     '<div class="mission-body">' +
       '<div class="mission-title"></div>' +
@@ -400,17 +352,17 @@
   q(".mission-tag").textContent = tag;
   q(".mission-title").textContent = mission.title;
   q(".mission-challenge").textContent = mission.challenge;
-  q(".mission-hint").textContent = mission.hint ? "💡 " + mission.hint : "";
+  q(".mission-hint").textContent = mission.hint ? "≡ƒÆí " + mission.hint : "";
   q(".mission-toggle").addEventListener("click", () => {
     card.classList.toggle("collapsed");
-    q(".mission-toggle").textContent = card.classList.contains("collapsed") ? "+" : "−";
+    q(".mission-toggle").textContent = card.classList.contains("collapsed") ? "+" : "ΓêÆ";
   });
 
-  const goals = (mission.goals || []).concat([{ text: "Klik bendera hijau 🚩 untuk menjalankan", test: () => ranOk }]);
+  const goals = (mission.goals || []).concat([{ text: "Klik bendera hijau ≡ƒÜ⌐ untuk menjalankan", test: () => ranOk }]);
   const goalsEl = q(".mission-goals");
   const goalLis = goals.map(g => {
     const li = document.createElement("li");
-    li.innerHTML = '<span class="mission-check">☐</span><span></span>';
+    li.innerHTML = '<span class="mission-check">ΓÿÉ</span><span></span>';
     li.lastChild.textContent = g.text;
     goalsEl.appendChild(li);
     return li;
@@ -418,7 +370,7 @@
 
   const isLPTask = !!(hasLP && taskId && LP.find(taskId));
   const shownPoints = () => (isLPTask && LP.saldo) ? LP.saldo() : getPoints();   // sama dengan dashboard & halaman koin
-  function refreshPoints() { q(".mission-points").textContent = "⭐ " + shownPoints() + " koin"; }
+  function refreshPoints() { q(".mission-points").textContent = "Γ¡É " + shownPoints() + " koin"; }
   refreshPoints();
   if (isLPTask && LP.loadFromServer) LP.loadFromServer().then((ok) => { if (ok) refreshPoints(); }).catch(() => {});
 
@@ -426,13 +378,13 @@
     const back = document.createElement("a");
     back.className = "mission-back";
     back.href = backHref;
-    back.textContent = "← Jalur belajar";
+    back.textContent = "ΓåÉ Jalur belajar";
     q(".mission-foot").appendChild(back);
   }
   if (getCompleted()[levelKey]) {               // sudah pernah selesai
     const note = document.createElement("div");
     note.className = "mission-done-note";
-    note.textContent = "✅ Sudah selesai! Mengulang tidak memberi koin tambahan.";
+    note.textContent = "Γ£à Sudah selesai! Mengulang tidak memberi koin tambahan.";
     q(".mission-body").insertBefore(note, q(".mission-hint"));
   }
 
@@ -450,7 +402,7 @@
       let ok = false;
       try { ok = !!g.test(); } catch (e) {}
       goalLis[i].classList.toggle("done", ok);
-      goalLis[i].firstChild.textContent = ok ? "✅" : "☐";
+      goalLis[i].firstChild.textContent = ok ? "Γ£à" : "ΓÿÉ";
     });
   }
   setInterval(updateChecklist, 500);
@@ -494,7 +446,7 @@
     return result;
   };
 
-  // Popup "Belum berhasil!" — desain sama dengan popup berhasil
+  // Popup "Belum berhasil!" ΓÇö desain sama dengan popup berhasil
   function showFailPopup(n) {
     const old = document.querySelector(".mission-overlay");
     if (old) old.remove();
@@ -503,7 +455,7 @@
     ov.className = "mission-overlay";
     ov.innerHTML =
       '<div class="mission-popup fail">' +
-        '<div class="mp-emoji">❌</div>' +
+        '<div class="mp-emoji">Γ¥î</div>' +
         '<h2>Belum berhasil!</h2>' +
         '<p class="mp-info">Ini percobaan ke-' + n + '. Coba periksa lagi blok yang digunakan.</p>' +
         (unmet.length ? '<ul class="mp-unmet"><li>' + unmet.map(g => g.text).join('</li><li>') + '</li></ul>' : '') +
@@ -530,7 +482,7 @@
         const r = LP.complete(levelKey, !!(firstTry && mission.goals));
         if (r && r.blocked) {                   // gerbang materi: materi belum dibaca sampai selesai
           finished = false;
-          alert("📖 Baca materinya sampai selesai dulu ya, baru task ini bisa diselesaikan.");
+          alert("≡ƒôû Baca materinya sampai selesai dulu ya, baru task ini bisa diselesaikan.");
           return;
         }
         const s = await r.ready;                // koin & bonus dari jawaban server
@@ -558,20 +510,20 @@
       lines = '<p class="mp-info">Misi ini sudah selesai. Kamu boleh mencoba lagi, tetapi koin tidak bertambah.</p>';
     } else {
       lines = '<div class="mp-points"><b>+' + earned + '</b> koin</div>';
-      if (bonus) lines += '<div class="mp-bonus">⚡ Bonus percobaan pertama +' + bonus + '</div>';
-      lines += '<p class="mp-info">Koinmu sekarang: <b>⭐ ' + shownPoints() + '</b></p>';
+      if (bonus) lines += '<div class="mp-bonus">ΓÜí Bonus percobaan pertama +' + bonus + '</div>';
+      lines += '<p class="mp-info">Koinmu sekarang: <b>Γ¡É ' + shownPoints() + '</b></p>';
     }
 
     ov.innerHTML =
       '<div class="mission-popup">' +
-        '<div class="mp-emoji">' + (already ? "✅" : "🎉") + '</div>' +
+        '<div class="mp-emoji">' + (already ? "Γ£à" : "≡ƒÄë") + '</div>' +
         '<h2>' + (already ? "Sudah selesai!" : doneTitle) + '</h2>' +
         '<p class="mp-name">' + nameLine + '</p>' +
         lines +
         '<div class="mp-actions">' +
           (hasNext
             ? '<button type="button" class="mp-primary" data-act="next">' + nextLabel + '</button>'
-            : '<div class="mp-all">🏆 Semua level tingkat ' + GRADE_NAME[grade] + ' selesai!</div>') +
+            : '<div class="mp-all">≡ƒÅå Semua level tingkat ' + GRADE_NAME[grade] + ' selesai!</div>') +
           '<button type="button" class="mp-secondary" data-act="dash">' + backLabel + '</button>' +
           '<button type="button" class="mp-link" data-act="stay">Lanjut bereksperimen</button>' +
         '</div>' +
