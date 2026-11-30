@@ -176,6 +176,133 @@ function registerGalleryApi(app, deps) {
       return sendApiError(res, 500, "Gagal memproses apresiasi proyek.", "INTERNAL_ERROR");
     }
   });
+
+  // ------------------------------------------------------------
+  // MODERASI & KURASI GALERI OLEH ADMIN / INSTRUKTUR
+  // ------------------------------------------------------------
+  const adminGuard = [auth.requireAuth, auth.requireAdmin];
+
+  // 5. GET Semua Proyek untuk Moderasi Admin (termasuk hidden & draft)
+  app.get("/api/admin/gallery/projects", ...adminGuard, (req, res) => {
+    try {
+      const status = sanitizeString(req.query.status || "", 20);
+      const search = sanitizeString(req.query.search || "", 100);
+      const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+      const limit = Math.max(1, Math.min(100, Number.parseInt(req.query.limit, 10) || 25));
+      const offset = (page - 1) * limit;
+
+      const where = ["1=1"];
+      const params = [];
+
+      if (status && ["published", "hidden", "featured", "draft"].includes(status)) {
+        where.push("status = ?");
+        params.push(status);
+      }
+      if (search) {
+        where.push("(title LIKE ? OR author_name LIKE ?)");
+        params.push(`%${search}%`, `%${search}%`);
+      }
+
+      const whereClause = where.join(" AND ");
+      const total = db.prepare(`SELECT COUNT(*) AS count FROM gallery_projects WHERE ${whereClause}`).get(...params).count;
+
+      const items = db.prepare(`
+        SELECT id, title, description, instructions, category, grade, author_user_id, author_name,
+               thumbnail_url, views_count, likes_count, stars_count, status, created_at, updated_at
+        FROM gallery_projects
+        WHERE ${whereClause}
+        ORDER BY id DESC
+        LIMIT ? OFFSET ?
+      `).all(...params, limit, offset);
+
+      const stats = db.prepare(`
+        SELECT 
+          COUNT(*) AS total,
+          SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) AS published,
+          SUM(CASE WHEN status = 'hidden' THEN 1 ELSE 0 END) AS hidden,
+          SUM(CASE WHEN status = 'featured' THEN 1 ELSE 0 END) AS featured,
+          SUM(views_count) AS total_views,
+          SUM(likes_count) AS total_likes
+        FROM gallery_projects
+      `).get();
+
+      return sendApiSuccess(res, {
+        items,
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+        stats
+      });
+    } catch (err) {
+      console.error("[GALLERY] Gagal mengambil daftar moderasi galeri:", err);
+      return sendApiError(res, 500, "Gagal memuat moderasi galeri.", "INTERNAL_ERROR");
+    }
+  });
+
+  // 6. PATCH Ubah Status Moderasi (published, hidden, featured)
+  app.patch("/api/admin/gallery/projects/:id/status", ...adminGuard, (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isSafeInteger(id) || id < 1) {
+        return sendApiError(res, 400, "ID proyek tidak valid.", "VALIDATION_ERROR");
+      }
+
+      const body = req.body || {};
+      const status = String(body.status || "").toLowerCase();
+      if (!["published", "hidden", "featured", "draft"].includes(status)) {
+        return sendApiError(res, 400, "Status tidak valid (pilih: published, hidden, featured, draft).", "VALIDATION_ERROR");
+      }
+
+      const existing = db.prepare("SELECT id, title FROM gallery_projects WHERE id = ?").get(id);
+      if (!existing) {
+        return sendApiError(res, 404, "Proyek tidak ditemukan.", "NOT_FOUND");
+      }
+
+      db.prepare("UPDATE gallery_projects SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(status, id);
+
+      // Audit log admin
+      db.prepare(`
+        INSERT INTO admin_audit (actor_user_id, actor_username, action, target_type, target_id, details, ip)
+        VALUES (?, ?, 'gallery.moderate', 'gallery_project', ?, ?, ?)
+      `).run(req.userId, req.user || "admin", String(id), JSON.stringify({ oldTitle: existing.title, newStatus: status }), req.ip || null);
+
+      return sendApiSuccess(res, {
+        id,
+        status
+      }, `Status proyek diubah menjadi ${status}.`);
+    } catch (err) {
+      console.error("[GALLERY] Gagal mengubah status moderasi proyek:", err);
+      return sendApiError(res, 500, "Gagal memperbarui status proyek.", "INTERNAL_ERROR");
+    }
+  });
+
+  // 7. DELETE Hapus Proyek oleh Admin
+  app.delete("/api/admin/gallery/projects/:id", ...adminGuard, (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isSafeInteger(id) || id < 1) {
+        return sendApiError(res, 400, "ID proyek tidak valid.", "VALIDATION_ERROR");
+      }
+
+      const existing = db.prepare("SELECT id, title FROM gallery_projects WHERE id = ?").get(id);
+      if (!existing) {
+        return sendApiError(res, 404, "Proyek tidak ditemukan.", "NOT_FOUND");
+      }
+
+      db.prepare("DELETE FROM gallery_projects WHERE id = ?").run(id);
+
+      db.prepare(`
+        INSERT INTO admin_audit (actor_user_id, actor_username, action, target_type, target_id, details, ip)
+        VALUES (?, ?, 'gallery.delete', 'gallery_project', ?, ?, ?)
+      `).run(req.userId, req.user || "admin", String(id), JSON.stringify({ deletedTitle: existing.title }), req.ip || null);
+
+      return sendApiSuccess(res, { id }, "Proyek berhasil dihapus dari galeri.");
+    } catch (err) {
+      console.error("[GALLERY] Gagal menghapus proyek:", err);
+      return sendApiError(res, 500, "Gagal menghapus proyek galeri.", "INTERNAL_ERROR");
+    }
+  });
 }
 
 module.exports = { registerGalleryApi };
