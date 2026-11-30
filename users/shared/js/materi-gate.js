@@ -91,12 +91,42 @@
       var h = el && el.getAttribute("href");
       return h && SAFE_BACK.test(h) ? h : "";
     }
+
+    // Alamat langsung ke Editor (Text Editor atau 3D Editor) untuk SMP & SMA/SMK
+    function editorHref() {
+      try {
+        var path = location.pathname.toLowerCase();
+        var grade = /^\/smk\//i.test(path) ? "smk" : /^\/smp\//i.test(path) ? "smp" : "";
+        if (!grade) return "";
+
+        // Deteksi modul dan nomor task dari nama file atau data
+        var m = /\/([a-z0-9]+)-t(\d+)\.html$/i.exec(path);
+        var modulId = m ? m[1].toLowerCase() : "";
+        var taskNum = m ? Math.max(0, parseInt(m[2], 10) - 1) : 0;
+
+        if (!modulId) {
+          var kb = new URLSearchParams(location.search).get("kembali") || "";
+          var pMatch = /[?&]p=([a-z0-9_-]+)/i.exec(kb);
+          if (pMatch) modulId = pMatch[1].toLowerCase();
+        }
+
+        if (modulId) {
+          var is3D = /^(d\d|3d|roblox)/i.test(modulId) || path.indexOf("/3d/") > -1;
+          var edUrl = is3D ? "/tools/Editor3D/index.html" : "/tools/TextEditor/index.html";
+          return edUrl + "?smp=" + encodeURIComponent(modulId) + "&t=" + taskNum;
+        }
+      } catch (e) {}
+      return "";
+    }
+
     function selesaiUI() {
       bar.style.width = "100%";
       var h = backHref();
+      var ed = editorHref();
       pill.style.background = "#047857";
       pill.innerHTML = "<span>✅ Materi selesai dibaca! Task sudah terbuka.</span>" +
-        (h ? '<a href="' + h.replace(/"/g, "&quot;") + '" style="background:#fff;color:#047857;text-decoration:none;padding:5px 12px;border-radius:999px">Ke task →</a>' : "");
+        (ed ? '<a href="' + ed.replace(/"/g, "&quot;") + '" style="background:#10b981;color:#fff;font-weight:700;text-decoration:none;padding:5px 14px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2);display:inline-flex;align-items:center;gap:4px">🚀 Buka Editor & Kerjakan →</a>' : "") +
+        (h ? '<a href="' + h.replace(/"/g, "&quot;") + '" style="background:#fff;color:#047857;text-decoration:none;padding:5px 12px;border-radius:999px">' + (ed ? 'Kembali' : 'Ke task →') + '</a>' : "");
     }
 
     if (sudahDibaca()) { selesaiUI(); pill.firstChild.textContent = "✅ Materi sudah kamu baca"; return; }
