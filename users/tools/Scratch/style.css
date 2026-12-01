@@ -5756,7 +5756,7 @@ svg.control-shape .control-shape-arrow {
   width: 38px;
   height: 38px;
   border-radius: 8px;
-  background: #855cd6;
+  background: #059669;
   border: none;
   color: #ffffff;
   display: flex;
@@ -5764,11 +5764,11 @@ svg.control-shape .control-shape-arrow {
   justify-content: center;
   cursor: pointer;
   transition: all 0.15s ease;
-  box-shadow: 0 2px 4px rgba(133, 92, 214, 0.3);
+  box-shadow: 0 2px 4px rgba(5, 150, 105, 0.3);
 }
 
 .ext-picker-back:hover {
-  background: #734ec2;
+  background: #047857;
   transform: scale(1.05);
 }
 
@@ -5877,7 +5877,7 @@ svg.control-shape .control-shape-arrow {
   justify-content: space-between;
   border-top: 1px solid #f1f5f9;
   font-size: 11.5px;
-  color: #855cd6;
+  color: #059669;
   font-weight: 700;
 }
 
@@ -5893,8 +5893,8 @@ svg.control-shape .control-shape-arrow {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #eef2ff;
-  color: #0fbd8c;
+  background: #ecfdf5;
+  color: #059669;
   display: flex;
   align-items: center;
   justify-content: center;

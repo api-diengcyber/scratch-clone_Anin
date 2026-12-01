@@ -21,13 +21,13 @@
   // kalau ada halaman materi baru yang lupa memasangnya, gerbang ini memuatnya sendiri.
   if (!window.__authGuard) {
     var ag = document.createElement("script");
-    ag.src = "/shared/js/auth-guard.js?v=202612011359";
+    ag.src = "/shared/js/auth-guard.js?v=202612011403";
     document.head.appendChild(ag);
   }
   // Halaman materi juga diblokir bila data diri belum lengkap (profil-gate.js memeriksanya sendiri).
   if (!window.__profilGate) {
     var pg = document.createElement("script");
-    pg.src = "/shared/js/profil-gate.js?v=202612011359";
+    pg.src = "/shared/js/profil-gate.js?v=202612011403";
     document.head.appendChild(pg);
   }
 

@@ -11,7 +11,7 @@
 //                   (tidak bisa ditutup; pilihan: "Lengkapi Sekarang" atau "Kembali ke Dashboard").
 //
 // Cara pakai (SESUDAH jalur-belajar.js / LP dimuat, di akhir <body>):
-//   <script src="/shared/js/profil-gate.js?v=202612011359"></script>
+//   <script src="/shared/js/profil-gate.js?v=202612011403"></script>
 //   Di halaman dashboard tambahkan  data-mode="banner"  → lihat dashboard.html.
 //   (alternatif tanpa atribut: halaman yang alamatnya /dashboard.html otomatis memakai mode banner)
 //
