@@ -76,15 +76,31 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
 
   // ---------- HELPER ----------
   function drawCatThumb(canvasEl, costume) {
-    const c = canvasEl.getContext("2d");
-    const old = state.sprite.costume;
-    state.sprite.costume = costume;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, canvasEl.width, canvasEl.height);
-    c.translate(canvasEl.width / 2, canvasEl.height / 2 + 4);
-    c.scale(canvasEl.width / 100 * 1.7, canvasEl.width / 100 * 1.7);
-    try { drawCat(c, true); } catch (e) {}
-    state.sprite.costume = old;
+    if (!canvasEl) return;
+    const renderThumb = () => {
+      const c = canvasEl.getContext("2d");
+      const old = state.sprite.costume;
+      state.sprite.costume = costume;
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      c.translate(canvasEl.width / 2, canvasEl.height / 2 + 2);
+      c.scale(canvasEl.width / 100 * 1.15, canvasEl.width / 100 * 1.15);
+      try { drawCat(c, true); } catch (e) {}
+      state.sprite.costume = old;
+    };
+
+    renderThumb();
+
+    if (typeof getScratchCatSvg === "function" && typeof getArtImage === "function") {
+      const costumeName = costume === "costume2" ? "costume2" : "costume1";
+      const catSvg = getScratchCatSvg(costumeName);
+      if (catSvg) {
+        const img = getArtImage(catSvg);
+        if (img && (!img.complete || !img.naturalWidth)) {
+          img.addEventListener("load", renderThumb, { once: true });
+        }
+      }
+    }
   }
 
   // Expose drawCatThumb secara global agar bisa dipakai di modul lain

@@ -26,9 +26,9 @@
   };
 
   load(
-    "/kurikulum/data/jalur-data-smp.js?v=202612011403",
-    () => load("/kurikulum/data/jalur-data-smak.js?v=202612011403",
-      () => load("/shared/js/tugas-tambahan.js?v=202612011403", start))
+    "/kurikulum/data/jalur-data-smp.js?v=202612011406",
+    () => load("/kurikulum/data/jalur-data-smak.js?v=202612011406",
+      () => load("/shared/js/tugas-tambahan.js?v=202612011406", start))
   );
 
   function start() {
