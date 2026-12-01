@@ -5680,3 +5680,225 @@ svg.control-shape .control-shape-arrow {
     font-size: 12.5px;
   }
 }
+
+/* =========================================================
+   EKSTENSI ALA SCRATCH 3.0 (CHOOSE AN EXTENSION)
+   ========================================================= */
+
+/* Warna Kategori & Titik Sidebar Ekstensi */
+.block-pen,
+.block-music,
+.block-text2speech,
+.block-translate,
+.block-videosensing,
+.block-makeymakey,
+.block-microbit,
+.block-ev3,
+.block-boost,
+.block-wedo2,
+.block-godirect {
+  background-color: #0fbd8c !important;
+  color: #ffffff !important;
+}
+
+.dot-pen,
+.dot-music,
+.dot-text2speech,
+.dot-translate,
+.dot-videosensing,
+.dot-makeymakey,
+.dot-microbit,
+.dot-ev3,
+.dot-boost,
+.dot-wedo2,
+.dot-godirect {
+  background: #0fbd8c !important;
+}
+
+/* Modal Ekstensi Scratch 3.0 */
+.ext-picker-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  background: #f9f9f9;
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  user-select: none;
+}
+
+.ext-picker-modal.ext-hidden {
+  display: none !important;
+}
+
+.ext-picker-header {
+  height: 54px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.ext-picker-back {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: #855cd6;
+  border: none;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 4px rgba(133, 92, 214, 0.3);
+}
+
+.ext-picker-back:hover {
+  background: #734ec2;
+  transform: scale(1.05);
+}
+
+.ext-picker-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #575e75;
+}
+
+.ext-picker-spacer {
+  margin-left: auto;
+}
+
+.ext-picker-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 32px 48px;
+}
+
+.ext-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.ext-card {
+  background: #ffffff;
+  border: 2px solid #e9eef2;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+}
+
+.ext-card:hover {
+  border-color: #0fbd8c;
+  box-shadow: 0 6px 18px rgba(15, 189, 140, 0.2);
+  transform: translateY(-3px);
+}
+
+.ext-card.is-active {
+  border-color: #0fbd8c;
+  background: #fafffc;
+}
+
+.ext-card-banner {
+  height: 130px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ext-card-banner svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ext-card-active-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #ffffff;
+  color: #0fbd8c;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ext-card-info {
+  padding: 14px 16px 10px;
+  flex: 1;
+}
+
+.ext-card-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #2e3340;
+  margin-bottom: 4px;
+}
+
+.ext-card-desc {
+  font-size: 13px;
+  color: #575e75;
+  line-height: 1.4;
+}
+
+.ext-card-footer {
+  padding: 10px 16px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #f1f5f9;
+  font-size: 11.5px;
+  color: #855cd6;
+  font-weight: 700;
+}
+
+.ext-card-collab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.ext-card-tag-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #0fbd8c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .ext-picker-body {
+    padding: 14px;
+  }
+  .ext-picker-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+

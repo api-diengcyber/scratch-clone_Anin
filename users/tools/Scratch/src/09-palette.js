@@ -593,7 +593,9 @@ function initPalette() {
   if (!paletteScroll) return;
   closeAllDropdowns(true);
   paletteScroll.innerHTML = "";
-  const categories = ["motion","looks","sound","events","control","sensing","operators","variables","myblocks"];
+  const baseCategories = ["motion","looks","sound","events","control","sensing","operators","variables","myblocks"];
+  const extCategories = (typeof window.getActiveExtensionsList === "function") ? window.getActiveExtensionsList() : [];
+  const categories = [...baseCategories, ...extCategories];
   categories.forEach(cat => {
     const header = document.createElement("div"); header.className = "category-header"; header.innerText = cat.toUpperCase(); header.id = `cat-header-${cat}`; paletteScroll.appendChild(header);
 
@@ -641,6 +643,8 @@ function setupSidebarNavigation() {
 
   catItems.forEach(
     (item) => {
+      if (item._navBound) return;
+      item._navBound = true;
 
       item.addEventListener(
         "click",

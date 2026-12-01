@@ -4045,7 +4045,11 @@ function getCatCostumeObjects(costumeName = "costume1") {
     const addExtBtn = document.getElementById("add-extension-btn");
     if (addExtBtn) {
       addExtBtn.addEventListener("click", () => {
-        showScratchToast("Fitur Ekstensi Scratch segera hadir!", "🧩");
+        if (typeof window.openExtensionLibrary === "function") {
+          window.openExtensionLibrary();
+        } else {
+          showScratchToast("Fitur Ekstensi Scratch sedang dimuat...", "🧩");
+        }
       });
     }
 

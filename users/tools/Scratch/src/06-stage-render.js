@@ -806,6 +806,14 @@ function renderStage() {
 
   renderBackdrop();
 
+  if (typeof window.renderVideoCanvas === "function") {
+    window.renderVideoCanvas(ctx);
+  }
+
+  if (typeof window.renderPenCanvas === "function") {
+    window.renderPenCanvas(ctx);
+  }
+
   if (!state.sprite.visible) {
 
     if (sayBubble) {

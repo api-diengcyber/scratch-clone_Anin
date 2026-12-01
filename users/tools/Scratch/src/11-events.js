@@ -1547,6 +1547,10 @@ switch (
     break;
 }
 
+if (typeof window.executeExtensionBlock === "function") {
+  await window.executeExtensionBlock(blockObj, val0, val1, val2, selectedOption);
+}
+
 
 renderStage();
 

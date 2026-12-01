@@ -29,7 +29,40 @@ const categoryColors = {
     "#ff8c1a",
 
   myblocks:
-    "#ff6680"
+    "#ff6680",
+
+  pen:
+    "#0fbd8c",
+
+  music:
+    "#0fbd8c",
+
+  text2speech:
+    "#0fbd8c",
+
+  translate:
+    "#0fbd8c",
+
+  videosensing:
+    "#0fbd8c",
+
+  makeymakey:
+    "#0fbd8c",
+
+  microbit:
+    "#0fbd8c",
+
+  ev3:
+    "#0fbd8c",
+
+  boost:
+    "#0fbd8c",
+
+  wedo2:
+    "#0fbd8c",
+
+  godirect:
+    "#0fbd8c"
 };
 
 
@@ -60,6 +93,39 @@ const categoryTextColors = {
     "#ffffff",
 
   myblocks:
+    "#ffffff",
+
+  pen:
+    "#ffffff",
+
+  music:
+    "#ffffff",
+
+  text2speech:
+    "#ffffff",
+
+  translate:
+    "#ffffff",
+
+  videosensing:
+    "#ffffff",
+
+  makeymakey:
+    "#ffffff",
+
+  microbit:
+    "#ffffff",
+
+  ev3:
+    "#ffffff",
+
+  boost:
+    "#ffffff",
+
+  wedo2:
+    "#ffffff",
+
+  godirect:
     "#ffffff"
 };
 
