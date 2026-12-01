@@ -400,10 +400,27 @@
       { cat: "pen", type: "pen_stamp", text: "stamp" },
       { cat: "pen", type: "pen_down", text: "pen down" },
       { cat: "pen", type: "pen_up", text: "pen up" },
-      { cat: "pen", type: "pen_set_color", text: "set pen color to {#0000ff}", defaultVal: "#0000ff" },
-      { cat: "pen", type: "pen_change_color", text: "change pen color by {10}", defaultVal: 10 },
-      { cat: "pen", type: "pen_set_size", text: "set pen size to {1}", defaultVal: 1 },
-      { cat: "pen", type: "pen_change_size", text: "change pen size by {1}", defaultVal: 1 }
+      { cat: "pen", type: "pen_set_color", text: "set pen color to {#8cb830}", defaultVal: "#8cb830", inputTypes: ["color"] },
+      {
+        cat: "pen", type: "pen_change_param", text: "change pen [menu] by {10}", defaultVal: 10,
+        options: [
+          { label: "color", value: "color" },
+          { label: "saturation", value: "saturation" },
+          { label: "brightness", value: "brightness" },
+          { label: "transparency", value: "transparency" }
+        ]
+      },
+      {
+        cat: "pen", type: "pen_set_param", text: "set pen [menu] to {50}", defaultVal: 50,
+        options: [
+          { label: "color", value: "color" },
+          { label: "saturation", value: "saturation" },
+          { label: "brightness", value: "brightness" },
+          { label: "transparency", value: "transparency" }
+        ]
+      },
+      { cat: "pen", type: "pen_change_size", text: "change pen size by {1}", defaultVal: 1 },
+      { cat: "pen", type: "pen_set_size", text: "set pen size to {1}", defaultVal: 1 }
     ],
     music: [
       {
@@ -418,7 +435,7 @@
         ]
       },
       { cat: "music", type: "music_rest", text: "rest for {0.25} beats", defaultVal: 0.25 },
-      { cat: "music", type: "music_play_note", text: "play note {60} for {0.5} beats", defaultVals: [60, 0.5] },
+      { cat: "music", type: "music_play_note", text: "play note {60} for {0.25} beats", defaultVals: [60, 0.25] },
       {
         cat: "music", type: "music_set_instrument", text: "set instrument to [menu]",
         options: [
@@ -431,7 +448,7 @@
       },
       { cat: "music", type: "music_set_tempo", text: "set tempo to {60}", defaultVal: 60 },
       { cat: "music", type: "music_change_tempo", text: "change tempo by {20}", defaultVal: 20 },
-      { cat: "music", type: "music_get_tempo", text: "tempo" }
+      { cat: "music", type: "music_get_tempo", text: "tempo", isReporter: true, hasCheckbox: true }
     ],
     text2speech: [
       { cat: "text2speech", type: "tts_speak", text: "speak {hello}", defaultVal: "hello" },
@@ -448,19 +465,21 @@
       {
         cat: "text2speech", type: "tts_set_language", text: "set language to [menu]",
         options: [
-          { label: "Indonesian", value: "id" },
           { label: "English", value: "en" },
+          { label: "Indonesian", value: "id" },
           { label: "Japanese", value: "ja" },
           { label: "Spanish", value: "es" },
           { label: "French", value: "fr" },
-          { label: "German", value: "de" }
+          { label: "German", value: "de" },
+          { label: "Arabic", value: "ar" }
         ]
       }
     ],
     translate: [
       {
-        cat: "translate", type: "translate_text", text: "translate {hello} to [menu]", defaultVal: "hello",
+        cat: "translate", type: "translate_text", text: "translate {hello} to [menu]", defaultVal: "hello", isReporter: true,
         options: [
+          { label: "Swedish", value: "sv" },
           { label: "Indonesian", value: "id" },
           { label: "English", value: "en" },
           { label: "Spanish", value: "es" },
@@ -468,9 +487,21 @@
           { label: "Arabic", value: "ar" }
         ]
       },
-      { cat: "translate", type: "translate_lang", text: "language" }
+      { cat: "translate", type: "translate_lang", text: "language", isReporter: true, hasCheckbox: true }
     ],
     videosensing: [
+      { cat: "videosensing", type: "video_when_motion", text: "when video motion > {10}", defaultVal: 10, isHat: true },
+      {
+        cat: "videosensing", type: "video_motion", text: "video [menu] on [menu]", isReporter: true,
+        options: [
+          { label: "motion", value: "motion" },
+          { label: "direction", value: "direction" }
+        ],
+        options2: [
+          { label: "sprite", value: "sprite" },
+          { label: "stage", value: "stage" }
+        ]
+      },
       {
         cat: "videosensing", type: "video_toggle", text: "turn video [menu]",
         options: [
@@ -482,7 +513,6 @@
       { cat: "videosensing", type: "video_transparency", text: "set video transparency to {50}", defaultVal: 50 }
     ],
     facesensing: [
-      { cat: "facesensing", type: "face_when_detected", text: "when face detected", isHat: true },
       {
         cat: "facesensing", type: "face_goto_part", text: "go to [menu]",
         options: [
@@ -490,28 +520,38 @@
           { label: "mouth", value: "mouth" },
           { label: "left eye", value: "left_eye" },
           { label: "right eye", value: "right_eye" },
+          { label: "between eyes", value: "between_eyes" },
+          { label: "left ear", value: "left_ear" },
+          { label: "right ear", value: "right_ear" },
           { label: "top of head", value: "top_head" }
         ]
       },
       { cat: "facesensing", type: "face_point_tilt", text: "point in direction of face tilt" },
       { cat: "facesensing", type: "face_set_size", text: "set size to face size" },
       {
-        cat: "facesensing", type: "face_is_expression", text: "face is [menu]",
+        cat: "facesensing", type: "face_when_tilts", text: "when face tilts [menu]", isHat: true,
         options: [
-          { label: "smiling", value: "smiling" },
-          { label: "mouth open", value: "mouth_open" },
-          { label: "eyes closed", value: "eyes_closed" }
+          { label: "left", value: "left" },
+          { label: "right", value: "right" }
         ]
       },
       {
-        cat: "facesensing", type: "face_reporter", text: "face [menu]",
+        cat: "facesensing", type: "face_when_touches", text: "when this sprite touches a [menu]", isHat: true,
         options: [
-          { label: "x position", value: "x" },
-          { label: "y position", value: "y" },
-          { label: "size", value: "size" },
-          { label: "tilt", value: "tilt" }
+          { label: "nose", value: "nose" },
+          { label: "mouth", value: "mouth" },
+          { label: "left eye", value: "left_eye" },
+          { label: "right eye", value: "right_eye" },
+          { label: "between eyes", value: "between_eyes" },
+          { label: "left ear", value: "left_ear" },
+          { label: "right ear", value: "right_ear" },
+          { label: "top of head", value: "top_head" }
         ]
-      }
+      },
+      { cat: "facesensing", type: "face_when_detected", text: "when a face is detected", isHat: true },
+      { cat: "facesensing", type: "face_is_detected", text: "a face is detected?", isReporter: true, isBoolean: true },
+      { cat: "facesensing", type: "face_tilt", text: "face tilt", isReporter: true, hasCheckbox: true },
+      { cat: "facesensing", type: "face_size", text: "face size", isReporter: true, hasCheckbox: true }
     ],
     makeymakey: [
       {
@@ -521,7 +561,23 @@
           { label: "up arrow", value: "ArrowUp" },
           { label: "down arrow", value: "ArrowDown" },
           { label: "left arrow", value: "ArrowLeft" },
-          { label: "right arrow", value: "ArrowRight" }
+          { label: "right arrow", value: "ArrowRight" },
+          { label: "w", value: "w" },
+          { label: "a", value: "a" },
+          { label: "s", value: "s" },
+          { label: "d", value: "d" },
+          { label: "f", value: "f" },
+          { label: "g", value: "g" }
+        ]
+      },
+      {
+        cat: "makeymakey", type: "makey_when_order", text: "when [menu] pressed in order", isHat: true,
+        options: [
+          { label: "left up right", value: "left up right" },
+          { label: "up down left right", value: "up down left right" },
+          { label: "up up down down left right left right", value: "konami" },
+          { label: "left right", value: "left right" },
+          { label: "up down", value: "up down" }
         ]
       }
     ],
@@ -581,9 +637,11 @@
     } else if (type === "pen_up") {
       state.pen.isDown = false;
     } else if (type === "pen_set_color") {
-      state.pen.color = String(val0 || "#0000ff");
-    } else if (type === "pen_change_color") {
+      state.pen.color = String(val0 || "#8cb830");
+    } else if (type === "pen_change_color" || type === "pen_change_param") {
       state.pen.color = "#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, "0");
+    } else if (type === "pen_set_param") {
+      state.pen.color = "#4c97ff";
     } else if (type === "pen_set_size") {
       state.pen.size = Math.max(1, parseFloat(val0) || 1);
     } else if (type === "pen_change_size") {
@@ -637,6 +695,9 @@
         mouth: { x: 0, y: -35 },
         left_eye: { x: -35, y: 30 },
         right_eye: { x: 35, y: 30 },
+        between_eyes: { x: 0, y: 30 },
+        left_ear: { x: -65, y: 15 },
+        right_ear: { x: 65, y: 15 },
         top_head: { x: 0, y: 70 }
       };
       const pos = targetMap[part] || { x: 0, y: 0 };
@@ -645,15 +706,13 @@
     } else if (type === "face_point_tilt") {
       state.sprite.direction = 90;
     } else if (type === "face_set_size") {
-      state.sprite.size = 120;
-    } else if (type === "face_is_expression") {
-      blockObj.lastValue = true;
-    } else if (type === "face_reporter") {
-      const prop = selectedOption || "x";
-      if (prop === "x") blockObj.lastValue = 0;
-      else if (prop === "y") blockObj.lastValue = 0;
-      else if (prop === "size") blockObj.lastValue = 100;
-      else if (prop === "tilt") blockObj.lastValue = 0;
+      state.sprite.size = 100;
+    } else if (type === "face_is_detected") {
+      blockObj.lastValue = false;
+    } else if (type === "face_tilt") {
+      blockObj.lastValue = 0;
+    } else if (type === "face_size") {
+      blockObj.lastValue = 100;
     }
   };
 

@@ -9,7 +9,15 @@ function isEventHat(type) {
     "when_sprite_clicked",
     "when_backdrop_switches",
     "when_loudness_gt",
-    "when_receive"
+    "when_receive",
+    "face_when_tilts",
+    "face_when_touches",
+    "face_when_detected",
+    "video_when_motion",
+    "makey_when_key",
+    "makey_when_order",
+    "microbit_when_btn",
+    "godirect_when"
   ].includes(type);
 }
 
@@ -204,6 +212,13 @@ function evaluateBlockReporter(blockObj) {
         default: return n;
       }
     }
+    case "music_get_tempo": return (state.music && state.music.tempo) || 60;
+    case "translate_text": return `[${(option || "sv").toUpperCase()}] ${a || "hello"}`;
+    case "translate_lang": return (state.tts && state.tts.lang) || "Indonesian";
+    case "video_motion": return 0;
+    case "face_is_detected": return false;
+    case "face_tilt": return 0;
+    case "face_size": return 100;
     default: return getSensingValue(blockObj.type, option);
   }
 }

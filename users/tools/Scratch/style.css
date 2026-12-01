@@ -5717,6 +5717,13 @@ svg.control-shape .control-shape-arrow {
   background: #0fbd8c !important;
 }
 
+/* Hat block untuk Ekstensi (when face tilts, when video motion >, when key pressed, dll.) */
+.scratch-block.block-hat {
+  border-radius: 18px 18px 6px 6px !important;
+  padding-top: 12px !important;
+  margin-top: 6px;
+}
+
 /* Modal Ekstensi Scratch 3.0 */
 .ext-picker-modal {
   position: fixed;

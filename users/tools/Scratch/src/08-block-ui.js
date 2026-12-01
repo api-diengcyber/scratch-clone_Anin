@@ -194,7 +194,8 @@ const BOOLEAN_REPORTER_TYPES = [
   "op_gt", "op_lt", "op_eq", "op_and", "op_or", "op_not",
   "op_contains", "list_contains",
   "touching", "touching_color", "color_touching_color",
-  "key_pressed", "mouse_down", "online"
+  "key_pressed", "mouse_down", "online",
+  "face_is_detected"
 ];
 
 const BOOLEAN_INPUT_HOST_TYPES = ["op_and", "op_or", "op_not"];
@@ -582,7 +583,7 @@ function createBlockUI(
   const shapeClass =
     def.isReporter
       ? "block-reporter" + (isBooleanReporterType(def.type) ? " block-boolean" : "")
-      : "block-stack";
+      : ("block-stack" + (def.isHat ? " block-hat" : ""));
 
   div.className =
     `scratch-block block-${def.cat} ${shapeClass}`;
