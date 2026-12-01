@@ -1409,11 +1409,11 @@ function getCatCostumeObjects(costumeName = "costume1") {
             const img = getArtImage(c.svg);
             if (img && img.complete && img.naturalWidth) {
               ctx.drawImage(img, 6, 6, cv.width - 12, cv.height - 12);
-            } else {
-              img.onload = () => {
+            } else if (img) {
+              img.addEventListener("load", () => {
                 ctx.clearRect(0, 0, cv.width, cv.height);
                 ctx.drawImage(img, 6, 6, cv.width - 12, cv.height - 12);
-              };
+              }, { once: true });
             }
           } else if (typeof drawCatThumb === "function") {
             drawCatThumb(cv, c.name);
@@ -1666,16 +1666,44 @@ function getCatCostumeObjects(costumeName = "costume1") {
         }
       }
 
+      let waitingSvgLoad = false;
       if (!def.baseCanvas) {
         def.baseCanvas = document.createElement("canvas");
         def.baseCanvas.width = mainCanvas.width;
         def.baseCanvas.height = mainCanvas.height;
+
+        if (def.svg && def.name !== "costume1" && def.name !== "costume2" && typeof getArtImage === "function") {
+          const img = getArtImage(def.svg);
+          const drawSvgToBase = () => {
+            const bctx = def.baseCanvas.getContext("2d");
+            bctx.clearRect(0, 0, def.baseCanvas.width, def.baseCanvas.height);
+            const size = Math.min(def.baseCanvas.width, def.baseCanvas.height) - 80;
+            const x = (def.baseCanvas.width - size) / 2;
+            const y = (def.baseCanvas.height - size) / 2;
+            bctx.drawImage(img, x, y, size, size);
+            if (getActiveCostumeDef() === def) {
+              renderAll();
+              saveCurrentCanvasToCostume();
+              historyStack = [getHistorySnapshot()];
+              redoStack = [];
+              updateHistoryButtons();
+            }
+          };
+          if (img && img.complete && img.naturalWidth) {
+            drawSvgToBase();
+          } else if (img) {
+            waitingSvgLoad = true;
+            img.addEventListener("load", drawSvgToBase, { once: true });
+          }
+        }
       }
 
       selectedObj = null;
       selectedNodeIdx = -1;
       renderAll();
-      saveCurrentCanvasToCostume();
+      if (!waitingSvgLoad) {
+        saveCurrentCanvasToCostume();
+      }
       historyStack = [getHistorySnapshot()];
       redoStack = [];
       updateHistoryButtons();
