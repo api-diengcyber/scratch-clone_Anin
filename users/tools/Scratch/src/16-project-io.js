@@ -2841,19 +2841,48 @@ function getCatCostumeObjects(costumeName = "costume1") {
       }
 
       if (isCostumes) {
-        renderCostumesList();
-        loadCostumeToEditor();
+        if (typeof renderCostumesList === "function") renderCostumesList();
+        if (typeof loadCostumeToEditor === "function") loadCostumeToEditor();
       }
       if (isSounds && typeof renderSoundsTab === "function") {
         renderSoundsTab();
+        if (typeof requestAnimationFrame === "function") {
+          requestAnimationFrame(() => {
+            const wrap = document.querySelector(".trim-wrap");
+            if (wrap && typeof wrap._redraw === "function") wrap._redraw();
+          });
+        }
+        setTimeout(() => {
+          const wrap = document.querySelector(".trim-wrap");
+          if (wrap && typeof wrap._redraw === "function") wrap._redraw();
+        }, 50);
       } else if (!isSounds && typeof stopPreview === "function") {
         stopPreview();
       }
     };
 
-    tabCode.addEventListener("click", () => switchEditorTab("code"));
-    tabCostumes.addEventListener("click", () => switchEditorTab("costumes"));
-    tabSounds.addEventListener("click", () => switchEditorTab("sounds"));
+    window.renderCostumesList = renderCostumesList;
+    window.loadCostumeToEditor = loadCostumeToEditor;
+
+    function bindTabButtons() {
+      const tc = document.getElementById("tab-code");
+      const tcos = document.getElementById("tab-costumes");
+      const ts = document.getElementById("tab-sounds");
+      if (tc && !tc._boundTab) {
+        tc._boundTab = true;
+        tc.addEventListener("click", () => switchEditorTab("code"));
+      }
+      if (tcos && !tcos._boundTab) {
+        tcos._boundTab = true;
+        tcos.addEventListener("click", () => switchEditorTab("costumes"));
+      }
+      if (ts && !ts._boundTab) {
+        ts._boundTab = true;
+        ts.addEventListener("click", () => switchEditorTab("sounds"));
+      }
+    }
+    bindTabButtons();
+    window.bindTabButtons = bindTabButtons;
   }
 
   // ---------- SISTEM MULTI-BAHASA (I18N), THEME & COLOR MODE ----------
@@ -4062,11 +4091,19 @@ function getCatCostumeObjects(costumeName = "costume1") {
     initCostumesTab();
   }
 
-  // Jalankan saat DOM siap
+  // Jalankan segera bila elemen tab dan editor sudah ada di DOM (script di akhir body),
+  // sekaligus pasang listener DOMContentLoaded dan load sebagai jaring pengaman.
+  if (document.getElementById("tab-costumes")) {
+    initProjectUI();
+  }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initProjectUI);
   } else {
     initProjectUI();
   }
+  window.addEventListener("load", () => {
+    initProjectUI();
+    if (typeof window.bindTabButtons === "function") window.bindTabButtons();
+  });
 
 })();

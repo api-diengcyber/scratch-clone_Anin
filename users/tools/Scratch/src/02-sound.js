@@ -373,10 +373,26 @@ function getPeaks(buffer, cols) {
 
 function drawWave(canvas, buffer) {
   const dpr = window.devicePixelRatio || 1;
-  const w = Math.max(1, Math.round(canvas.clientWidth));
-  const h = Math.max(1, Math.round(canvas.clientHeight));
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
+  const parent = canvas.parentElement;
+  const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+  const parentRect = parent && parent.getBoundingClientRect ? parent.getBoundingClientRect() : null;
+  const w = Math.max(1, Math.round(
+    (rect && rect.width > 1 ? rect.width : 0) ||
+    canvas.clientWidth ||
+    (parentRect && parentRect.width > 1 ? parentRect.width : 0) ||
+    (parent && parent.clientWidth) ||
+    (canvas.closest && canvas.closest(".sounds-panel") ? canvas.closest(".sounds-panel").clientWidth - 260 : 0) ||
+    560
+  ));
+  const h = Math.max(1, Math.round(
+    (rect && rect.height > 1 ? rect.height : 0) ||
+    canvas.clientHeight ||
+    (parentRect && parentRect.height > 1 ? parentRect.height : 0) ||
+    (parent && parent.clientHeight) ||
+    120
+  ));
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
@@ -430,7 +446,11 @@ function createTrimmer(buffer, onChange) {
     handleL.setAttribute("aria-valuenow", (a * buffer.duration).toFixed(2));
     handleR.setAttribute("aria-valuenow", (b * buffer.duration).toFixed(2));
   }
-  function redraw() { drawWave(canvas, buffer); layout(); }
+  function redraw() {
+    drawWave(canvas, buffer);
+    layout();
+  }
+  wrap._redraw = redraw;
   function move(isLeft, f) {
     f = Math.min(1, Math.max(0, f));
     if (isLeft) a = Math.min(f, b - minGap());
@@ -462,6 +482,11 @@ function createTrimmer(buffer, onChange) {
   bind(handleR, false);
   if (window.ResizeObserver) new ResizeObserver(redraw).observe(wrap);
   layout();
+  redraw();
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(redraw);
+  }
+  setTimeout(redraw, 50);
 
   return {
     el: wrap,
@@ -971,6 +996,14 @@ function renderSoundEditor(editorEl) {
     });
     resetPlay = wirePreviewButton(btnPlay, snd.buffer, trimmer);
     editorEl.appendChild(trimmer.el);
+    if (typeof trimmer.redraw === "function") {
+      trimmer.redraw();
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(() => trimmer.redraw());
+      }
+      setTimeout(() => trimmer.redraw(), 50);
+      setTimeout(() => trimmer.redraw(), 200);
+    }
 
     // Toolbar 9 Efek Suara ala Scratch 3.0
     const SOUND_EFFECTS = [
@@ -1134,27 +1167,36 @@ function renderSoundEditor(editorEl) {
 }
 
 function initSoundsTab() {
-  const tabCode = document.getElementById("tab-code");
-  const tabSounds = document.getElementById("tab-sounds");
-  const panel = document.getElementById("sounds-panel");
-  const codeArea = document.getElementById("script-area");
   const recordBtn = document.getElementById("sounds-record-btn");
-  if (!tabCode || !tabSounds || !panel || !codeArea) return;
-
-  function showTab(which) {
-    const sounds = which === "sounds";
-    tabCode.classList.toggle("active", !sounds);
-    tabSounds.classList.toggle("active", sounds);
-    tabCode.setAttribute("aria-selected", String(!sounds));
-    tabSounds.setAttribute("aria-selected", String(sounds));
-    codeArea.style.display = sounds ? "none" : "";
-    panel.hidden = !sounds;
-    if (sounds) renderSoundsTab();
-    else stopPreview();
+  if (recordBtn && !recordBtn._soundBound) {
+    recordBtn._soundBound = true;
+    recordBtn.addEventListener("click", () => openSoundRecorder());
   }
-  tabCode.addEventListener("click", () => showTab("code"));
-  tabSounds.addEventListener("click", () => showTab("sounds"));
-  if (recordBtn) recordBtn.addEventListener("click", () => openSoundRecorder());
+
+  // Delegasi tab click sedini mungkin agar tab Code, Costumes, dan Sounds
+  // langsung responsif saat halaman baru pertama kali dimuat
+  const tabCode = document.getElementById("tab-code");
+  const tabCostumes = document.getElementById("tab-costumes");
+  const tabSounds = document.getElementById("tab-sounds");
+
+  if (tabCode && !tabCode._boundTab) {
+    tabCode._boundTab = true;
+    tabCode.addEventListener("click", () => {
+      if (typeof window.switchEditorTab === "function") window.switchEditorTab("code");
+    });
+  }
+  if (tabCostumes && !tabCostumes._boundTab) {
+    tabCostumes._boundTab = true;
+    tabCostumes.addEventListener("click", () => {
+      if (typeof window.switchEditorTab === "function") window.switchEditorTab("costumes");
+    });
+  }
+  if (tabSounds && !tabSounds._boundTab) {
+    tabSounds._boundTab = true;
+    tabSounds.addEventListener("click", () => {
+      if (typeof window.switchEditorTab === "function") window.switchEditorTab("sounds");
+    });
+  }
 }
 
 initSoundsTab();
