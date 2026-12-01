@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="/shared/js/theme.js?v=202612010923"></script>
+<script src="/shared/js/theme.js?v=202612011014"></script>
 <title>Laporan Saya • Ruang KKA</title>
 <meta name="description" content="Laporan belajar Ruang KKA: kecenderungan minat, rincian nilai per task, perkembangan tiap jalur, lencana, dan pesan dari mentor.">
   <link rel="icon" type="image/webp" href="/Assets/logo.webp">
@@ -46,12 +46,12 @@ textarea{width:100%;min-height:80px;margin-top:8px;border:2px solid #e3e9ff;bord
   <section class="card"><h3>🏅 Lencana</h3><p style="margin:0 0 12px;color:#6b7494;font-size:14px">Lencana didapat kalau <b>semua task</b> di satu jalur selesai <b>dan</b> Project Akhir / Capstone-nya juga selesai.</p><div id="badges"></div></section>
   <section class="card"><h3>💌 Pesan dari Kak Mentor</h3><div class="note" id="note"></div><button type="button" class="note-btn" id="noteBtn">✏️ Tulis / ubah pesan (untuk mentor)</button><div id="noteEdit" hidden><textarea id="noteTa" maxlength="400" placeholder="Tulis pesan untuk anak ini…"></textarea><button type="button" class="note-btn" id="noteSave">Simpan pesan</button></div></section>
 </main>
-<script src="/kurikulum/data/jalur-data.js?v=202612010923"></script>
-<script src="/kurikulum/core/jalur-belajar.js?v=202612010923"></script>
-<script src="/kurikulum/data/jalur-data-smp.js?v=202612010923"></script>
-<script src="/kurikulum/data/jalur-data-smak.js?v=202612010923"></script>
-<script src="/shared/js/utils.js?v=202612010923"></script>
-<script src="/shared/js/rekap-absen.js?v=202612010923"></script>
+<script src="/kurikulum/data/jalur-data.js?v=202612011014"></script>
+<script src="/kurikulum/core/jalur-belajar.js?v=202612011014"></script>
+<script src="/kurikulum/data/jalur-data-smp.js?v=202612011014"></script>
+<script src="/kurikulum/data/jalur-data-smak.js?v=202612011014"></script>
+<script src="/shared/js/utils.js?v=202612011014"></script>
+<script src="/shared/js/rekap-absen.js?v=202612011014"></script>
 <script>
 (function () {
   var n = ""; try { n = localStorage.getItem("username") || localStorage.getItem("scratch_user") || ""; } catch (e) {}
@@ -218,6 +218,6 @@ Promise.all([
 ]).then(() => { GRADE_BOLEH = LP.allowedGrades(); render(); });
 window.addEventListener("pageshow", (e) => { if (e.persisted) $("pts").textContent = LP.saldo ? LP.saldo() : LP.points(); });
 </script>
-  <script src="/shared/js/icons.js?v=202612010923"></script>
+  <script src="/shared/js/icons.js?v=202612011014"></script>
 </body>
 </html>

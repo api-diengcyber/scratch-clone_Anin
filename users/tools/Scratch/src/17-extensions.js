@@ -214,6 +214,34 @@
       </svg>`
     },
     {
+      id: "facesensing",
+      name: "Face Sensing",
+      desc: "Sense face parts and motion with the camera.",
+      cat: "facesensing",
+      color: "#0fbd8c",
+      icon: "fa-solid fa-face-smile",
+      badge: "AI / Camera",
+      badgeIcon: "fa-solid fa-camera",
+      bannerBg: "linear-gradient(135deg, #059669 0%, #10b981 100%)",
+      bannerSvg: `<svg viewBox="0 0 300 140" width="100%" height="100%">
+        <rect width="300" height="140" fill="#059669"/>
+        <ellipse cx="150" cy="70" rx="42" ry="50" fill="#ffffff" stroke="#a7f3d0" stroke-width="3"/>
+        <circle cx="132" cy="62" r="6" fill="#059669"/>
+        <circle cx="168" cy="62" r="6" fill="#059669"/>
+        <circle cx="150" cy="74" r="3.5" fill="#10b981"/>
+        <path d="M136 86 Q150 98 164 86" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="132" cy="52" r="2.5" fill="#34d399"/>
+        <circle cx="168" cy="52" r="2.5" fill="#34d399"/>
+        <circle cx="118" cy="70" r="2.5" fill="#34d399"/>
+        <circle cx="182" cy="70" r="2.5" fill="#34d399"/>
+        <circle cx="150" cy="112" r="2.5" fill="#34d399"/>
+        <path d="M85 30 L70 30 L70 45" fill="none" stroke="#a7f3d0" stroke-width="3" stroke-linecap="round"/>
+        <path d="M215 30 L230 30 L230 45" fill="none" stroke="#a7f3d0" stroke-width="3" stroke-linecap="round"/>
+        <path d="M85 110 L70 110 L70 95" fill="none" stroke="#a7f3d0" stroke-width="3" stroke-linecap="round"/>
+        <path d="M215 110 L230 110 L230 95" fill="none" stroke="#a7f3d0" stroke-width="3" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
       id: "text2speech",
       name: "Text to Speech",
       desc: "Make your projects talk.",
@@ -453,6 +481,38 @@
       },
       { cat: "videosensing", type: "video_transparency", text: "set video transparency to {50}", defaultVal: 50 }
     ],
+    facesensing: [
+      { cat: "facesensing", type: "face_when_detected", text: "when face detected", isHat: true },
+      {
+        cat: "facesensing", type: "face_goto_part", text: "go to [menu]",
+        options: [
+          { label: "nose", value: "nose" },
+          { label: "mouth", value: "mouth" },
+          { label: "left eye", value: "left_eye" },
+          { label: "right eye", value: "right_eye" },
+          { label: "top of head", value: "top_head" }
+        ]
+      },
+      { cat: "facesensing", type: "face_point_tilt", text: "point in direction of face tilt" },
+      { cat: "facesensing", type: "face_set_size", text: "set size to face size" },
+      {
+        cat: "facesensing", type: "face_is_expression", text: "face is [menu]",
+        options: [
+          { label: "smiling", value: "smiling" },
+          { label: "mouth open", value: "mouth_open" },
+          { label: "eyes closed", value: "eyes_closed" }
+        ]
+      },
+      {
+        cat: "facesensing", type: "face_reporter", text: "face [menu]",
+        options: [
+          { label: "x position", value: "x" },
+          { label: "y position", value: "y" },
+          { label: "size", value: "size" },
+          { label: "tilt", value: "tilt" }
+        ]
+      }
+    ],
     makeymakey: [
       {
         cat: "makeymakey", type: "makey_when_key", text: "when [menu] key pressed", isHat: true,
@@ -567,6 +627,33 @@
       if (typeof showScratchToast === "function") {
         showScratchToast(`Terjemahan: ${text} → ${blockObj.lastValue}`, "🌐");
       }
+    }
+
+    // Face Sensing
+    else if (type === "face_goto_part") {
+      const part = selectedOption || "nose";
+      const targetMap = {
+        nose: { x: 0, y: 0 },
+        mouth: { x: 0, y: -35 },
+        left_eye: { x: -35, y: 30 },
+        right_eye: { x: 35, y: 30 },
+        top_head: { x: 0, y: 70 }
+      };
+      const pos = targetMap[part] || { x: 0, y: 0 };
+      state.sprite.x = pos.x;
+      state.sprite.y = pos.y;
+    } else if (type === "face_point_tilt") {
+      state.sprite.direction = 90;
+    } else if (type === "face_set_size") {
+      state.sprite.size = 120;
+    } else if (type === "face_is_expression") {
+      blockObj.lastValue = true;
+    } else if (type === "face_reporter") {
+      const prop = selectedOption || "x";
+      if (prop === "x") blockObj.lastValue = 0;
+      else if (prop === "y") blockObj.lastValue = 0;
+      else if (prop === "size") blockObj.lastValue = 100;
+      else if (prop === "tilt") blockObj.lastValue = 0;
     }
   };
 

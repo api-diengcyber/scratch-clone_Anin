@@ -62,6 +62,9 @@ const categoryColors = {
     "#0fbd8c",
 
   godirect:
+    "#0fbd8c",
+
+  facesensing:
     "#0fbd8c"
 };
 
@@ -126,6 +129,9 @@ const categoryTextColors = {
     "#ffffff",
 
   godirect:
+    "#ffffff",
+
+  facesensing:
     "#ffffff"
 };
 
