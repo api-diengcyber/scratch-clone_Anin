@@ -193,6 +193,7 @@ async function main() {
     eq(d.item.grade, "SMK", "grade dari akun siswa");
     eq(d.item.total, 1000000, "total tanpa diskon");
     trxPending = d.item;
+    db.prepare("UPDATE finance_transactions SET created_at = '2026-11-05 10:00:00' WHERE id = ?").run(trxPending.id);
   });
 
   await t("finance: daftar transaksi bisa difilter dan dipaging", async () => {
