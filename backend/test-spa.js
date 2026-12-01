@@ -74,14 +74,33 @@ function ok(value, msg) {
   if (!value) throw new Error(msg);
 }
 
-// VIEWS pada frontend dibaca langsung dari kurikulum.js supaya tes ini gagal
-// bila ada view baru yang lupa didaftarkan di admin-views.js.
+// VIEWS pada frontend dibaca dari Admin/index.html (data-view) dan kurikulum.js
+// supaya tes ini memverifikasi seluruh view aktif frontend sudah terdaftar di admin-views.js.
 function frontendViews() {
-  const file = path.join(__dirname, "..", "Admin", "static", "kurikulum.js");
-  const src = fs.readFileSync(file, "utf8");
-  const m = src.match(/const VIEWS = \[([\s\S]*?)\];/);
-  ok(m, "VIEWS tidak ditemukan di kurikulum.js");
-  return [...m[1].matchAll(/'([^']+)'|"([^"]+)"/g)].map((x) => x[1] || x[2]);
+  const views = new Set();
+
+  const htmlFile = path.join(__dirname, "..", "Admin", "index.html");
+  if (fs.existsSync(htmlFile)) {
+    const html = fs.readFileSync(htmlFile, "utf8");
+    for (const match of html.matchAll(/data-view=["']([^"']+)["']/g)) {
+      if (match[1]) views.add(match[1]);
+    }
+  }
+
+  const jsFile = path.join(__dirname, "..", "Admin", "static", "kurikulum.js");
+  if (fs.existsSync(jsFile)) {
+    const src = fs.readFileSync(jsFile, "utf8");
+    const m = src.match(/const VIEWS = \[([\s\S]*?)\];/);
+    if (m) {
+      for (const match of m[1].matchAll(/'([^']+)'|"([^"]+)"/g)) {
+        const v = match[1] || match[2];
+        if (v) views.add(v);
+      }
+    }
+  }
+
+  ok(views.size > 0, "VIEWS frontend tidak ditemukan");
+  return [...views];
 }
 
 const LEGACY = new Set(["jadwal"]);
