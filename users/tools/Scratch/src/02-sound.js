@@ -1166,6 +1166,69 @@ function renderSoundEditor(editorEl) {
   editorEl.appendChild(actions);
 }
 
+// Fungsi switcher tab global yang siap dipakai kapanpun tombol tab diklik
+if (typeof window.switchEditorTab !== "function") {
+  window.switchEditorTab = function(tab) {
+    const isCode = tab === "code";
+    const isCostumes = tab === "costumes";
+    const isSounds = tab === "sounds";
+    const tabCode = document.getElementById("tab-code");
+    const tabCostumes = document.getElementById("tab-costumes");
+    const tabSounds = document.getElementById("tab-sounds");
+    if (tabCode) {
+      tabCode.classList.toggle("active", isCode);
+      tabCode.setAttribute("aria-selected", String(isCode));
+    }
+    if (tabCostumes) {
+      tabCostumes.classList.toggle("active", isCostumes);
+      tabCostumes.setAttribute("aria-selected", String(isCostumes));
+    }
+    if (tabSounds) {
+      tabSounds.classList.toggle("active", isSounds);
+      tabSounds.setAttribute("aria-selected", String(isSounds));
+    }
+    const codeTabContent = document.getElementById("code-tab-content");
+    const costumesPanel = document.getElementById("costumes-panel");
+    const soundsPanel = document.getElementById("sounds-panel");
+    const codeArea = document.getElementById("script-area");
+    const categoriesSidebar = document.querySelector(".sidebar-categories");
+    const palettePanel = document.getElementById("palette-scroll");
+
+    if (codeTabContent) {
+      codeTabContent.style.display = isCode ? "flex" : "none";
+    } else {
+      if (codeArea) codeArea.style.display = isCode ? "" : "none";
+      if (categoriesSidebar) categoriesSidebar.style.display = isCode ? "" : "none";
+      if (palettePanel) palettePanel.style.display = isCode ? "" : "none";
+    }
+    if (costumesPanel) costumesPanel.style.display = isCostumes ? "flex" : "none";
+    if (soundsPanel) {
+      soundsPanel.hidden = !isSounds;
+      soundsPanel.style.display = isSounds ? "flex" : "none";
+    }
+
+    if (isCostumes) {
+      if (typeof window.renderCostumesList === "function") window.renderCostumesList();
+      if (typeof window.loadCostumeToEditor === "function") window.loadCostumeToEditor();
+    }
+    if (isSounds && typeof renderSoundsTab === "function") {
+      renderSoundsTab();
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(() => {
+          const wrap = document.querySelector(".trim-wrap");
+          if (wrap && typeof wrap._redraw === "function") wrap._redraw();
+        });
+      }
+      setTimeout(() => {
+        const wrap = document.querySelector(".trim-wrap");
+        if (wrap && typeof wrap._redraw === "function") wrap._redraw();
+      }, 50);
+    } else if (!isSounds && typeof stopPreview === "function") {
+      stopPreview();
+    }
+  };
+}
+
 function initSoundsTab() {
   const recordBtn = document.getElementById("sounds-record-btn");
   if (recordBtn && !recordBtn._soundBound) {

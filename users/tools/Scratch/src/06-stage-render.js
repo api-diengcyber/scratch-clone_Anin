@@ -213,11 +213,12 @@ function drawCat(
   targetCtx,
   forceCat
 ) {
+  const costume = (state.sprite && state.sprite.costume) || "costume1";
 
   // Jika forceCat = true (misal saat menggambar thumbnail Kucing di sprite library / panel),
   // selalu gambar Kucing Scratch asli tanpa dipengaruhi oleh COSTUME_DEFINITIONS sprite lain (seperti kelelawar, dll).
   if (forceCat) {
-    const costumeName = state.sprite && state.sprite.costume === "costume2" ? "costume2" : "costume1";
+    const costumeName = costume === "costume2" ? "costume2" : "costume1";
     if (typeof getScratchCatSvg === "function") {
       const catSvg = getScratchCatSvg(costumeName);
       if (catSvg && typeof getArtImage === "function") {
@@ -230,9 +231,6 @@ function drawCat(
     }
     // Fallback: lanjutkan ke kanvas tubuh kucing bawaan di bawah (catColor = #FFAB19)
   } else {
-    const costume =
-      state.sprite.costume;
-
     const artDef =
       COSTUME_DEFINITIONS.find(c => c.name === costume) ||
       COSTUME_DEFINITIONS[0];
@@ -253,21 +251,14 @@ function drawCat(
     }
   }
 
-  let catColor =
-    "#FFAB19";
+  let catColor = "#FFAB19";
 
-  if (
-    costume === "costume2"
-  ) {
-    catColor =
-      "#FF4C4C";
+  if (costume === "costume2") {
+    catColor = "#FF4C4C";
   }
 
-  if (
-    costume === "costume3"
-  ) {
-    catColor =
-      "#4C97FF";
+  if (costume === "costume3") {
+    catColor = "#4C97FF";
   }
 
 
