@@ -162,6 +162,85 @@ function registerAdminApi(app, deps) {
     }
     return slug;
   }
+  function curriculumTaskId(value, field) {
+    const taskId = plainText(value, field, 128, true);
+    if (!/^[a-z0-9][a-z0-9_:-]{0,127}$/i.test(taskId)) {
+      curriculumError(`${field} hanya boleh huruf, angka, titik dua, garis bawah, atau strip.`, field);
+    }
+    return taskId;
+  }
+  function curriculumHeaderStyle(value, field) {
+    if (value === undefined || value === null) return "";
+    if (typeof value !== "string") curriculumError(`${field} harus berupa string.`, field);
+    const style = value.trim();
+    if (style.length > 500) curriculumError(`${field} maksimal 500 karakter.`, field);
+    if (/[<>"']/.test(style) || /\b(?:javascript|vbscript|expression)\s*[:(]/i.test(style) || /\burl\s*\(/i.test(style)) {
+      curriculumError(`${field} mengandung gaya CSS tidak aman.`, field);
+    }
+    return style;
+  }
+  function curriculumStringArray(value, field, maxItems = 30, maxLen = 300) {
+    if (value === undefined || value === null) return [];
+    if (!Array.isArray(value)) curriculumError(`${field} harus berupa array.`, field);
+    if (value.length > maxItems) curriculumError(`${field} maksimal ${maxItems} item.`, field);
+    return value.map((item, idx) => plainText(item, `${field}[${idx}]`, maxLen)).filter(Boolean);
+  }
+  function curriculumSdSlide(raw, field) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      curriculumError(`${field} harus berupa objek.`, field);
+    }
+    return {
+      title: plainText(raw.title, `${field}.title`, 160),
+      emoji: plainText(raw.emoji, `${field}.emoji`, 16) || "🎬",
+      desc: plainText(raw.desc, `${field}.desc`, 500),
+      materi: curriculumStringArray(raw.materi, `${field}.materi`, 30, 300),
+      hint: curriculumStringArray(raw.hint, `${field}.hint`, 30, 300),
+      sukses: curriculumStringArray(raw.sukses, `${field}.sukses`, 30, 300)
+    };
+  }
+  function curriculumGoal(raw, field) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      curriculumError(`${field} harus berupa objek.`, field);
+    }
+    const goal = {};
+    if (raw.text !== undefined && raw.text !== null) {
+      goal.text = plainText(raw.text, `${field}.text`, 200);
+    }
+    if (raw.anyStack !== undefined && raw.anyStack !== null) {
+      goal.anyStack = curriculumBoolean(raw.anyStack, `${field}.anyStack`);
+    }
+    if (raw.rule !== undefined && raw.rule !== null && raw.rule !== "") {
+      goal.rule = plainText(raw.rule, `${field}.rule`, 40);
+    }
+    if (raw.minBlocks !== undefined && raw.minBlocks !== null && raw.minBlocks !== "") {
+      goal.minBlocks = curriculumInteger(raw.minBlocks, `${field}.minBlocks`, 1, 1000);
+    }
+    if (raw.requireLoop !== undefined && raw.requireLoop !== null) {
+      goal.requireLoop = curriculumBoolean(raw.requireLoop, `${field}.requireLoop`);
+    }
+    if (raw.insideLoopBlocks !== undefined && raw.insideLoopBlocks !== null) {
+      goal.insideLoopBlocks = curriculumStringArray(raw.insideLoopBlocks, `${field}.insideLoopBlocks`, 40, 60);
+    }
+    if (raw.requireBlocks !== undefined && raw.requireBlocks !== null) {
+      goal.requireBlocks = curriculumStringArray(raw.requireBlocks, `${field}.requireBlocks`, 40, 60);
+    }
+    if (raw.requireAllBlocks !== undefined && raw.requireAllBlocks !== null) {
+      goal.requireAllBlocks = curriculumStringArray(raw.requireAllBlocks, `${field}.requireAllBlocks`, 40, 60);
+    }
+    if (raw.blockInput !== undefined && raw.blockInput !== null) {
+      if (typeof raw.blockInput !== "object" || Array.isArray(raw.blockInput)) {
+        curriculumError(`${field}.blockInput harus berupa objek.`, `${field}.blockInput`);
+      }
+      const bi = { type: plainText(raw.blockInput.type, `${field}.blockInput.type`, 60, true) };
+      if (raw.blockInput.value !== undefined && raw.blockInput.value !== null) {
+        bi.value = typeof raw.blockInput.value === "number"
+          ? raw.blockInput.value
+          : plainText(raw.blockInput.value, `${field}.blockInput.value`, 120);
+      }
+      goal.blockInput = bi;
+    }
+    return goal;
+  }
   function normalizeCurriculum(input) {
     if (!input || typeof input !== "object" || Array.isArray(input)) {
       curriculumError("Body kurikulum harus berupa objek.", "body");
@@ -224,7 +303,7 @@ function registerAdminApi(app, deps) {
         const materialId = curriculumSlug(m.id, `${mField}.id`);
         if (materialIds.has(materialId)) curriculumError(`${mField}.id duplikat: ${materialId}.`, `${mField}.id`);
         materialIds.add(materialId);
-        return {
+        const item = {
           id: materialId,
           judul: plainText(m.judul, `${mField}.judul`, 200, true),
           tipe: plainText(m.tipe, `${mField}.tipe`, 40) || "Materi",
@@ -234,8 +313,23 @@ function registerAdminApi(app, deps) {
           subjudul: plainText(m.subjudul, `${mField}.subjudul`, 200),
           html: curriculumHtml(m.html, `${mField}.html`)
         };
+        if (m.status !== undefined && m.status !== null && m.status !== "") {
+          const st = plainText(m.status, `${mField}.status`, 20).toLowerCase();
+          if (!["terbit", "draft"].includes(st)) {
+            curriculumError(`${mField}.status harus 'terbit' atau 'draft'.`, `${mField}.status`);
+          }
+          item.status = st;
+        }
+        if (typeof m.headerStyle === "string") {
+          item.headerStyle = curriculumHeaderStyle(m.headerStyle, `${mField}.headerStyle`);
+        }
+        if (m.sdSlide !== undefined && m.sdSlide !== null) {
+          item.sdSlide = curriculumSdSlide(m.sdSlide, `${mField}.sdSlide`);
+        }
+        return item;
       });
-      jalur.push({
+
+      const jalurEntry = {
         id,
         jenjang,
         tahap: tahapNo,
@@ -252,7 +346,39 @@ function registerAdminApi(app, deps) {
         meta: plainText(raw.meta, `${field}.meta`, 200),
         proyek: plainText(raw.proyek, `${field}.proyek`, 200),
         materi
-      });
+      };
+
+      if (raw.tasks !== undefined && raw.tasks !== null) {
+        if (!Array.isArray(raw.tasks)) curriculumError(`${field}.tasks harus array.`, `${field}.tasks`);
+        if (raw.tasks.length > 100) curriculumError(`${field}.tasks maksimal 100 item.`, `${field}.tasks`);
+        const taskIds = new Set();
+        jalurEntry.tasks = raw.tasks.map((t, taskIndex) => {
+          const tField = `${field}.tasks[${taskIndex}]`;
+          if (!t || typeof t !== "object" || Array.isArray(t)) curriculumError(`${tField} harus objek.`, tField);
+          const taskId = curriculumTaskId(t.id, `${tField}.id`);
+          if (taskIds.has(taskId)) curriculumError(`${tField}.id duplikat: ${taskId}.`, `${tField}.id`);
+          taskIds.add(taskId);
+          const rawGoals = t.goals === undefined || t.goals === null ? [] : t.goals;
+          if (!Array.isArray(rawGoals)) curriculumError(`${tField}.goals harus array.`, `${tField}.goals`);
+          if (rawGoals.length > 30) curriculumError(`${tField}.goals maksimal 30 item.`, `${tField}.goals`);
+          const goals = rawGoals.map((g, gIdx) => curriculumGoal(g, `${tField}.goals[${gIdx}]`));
+          const taskItem = {
+            id: taskId,
+            title: plainText(t.title, `${tField}.title`, 200, true),
+            label: plainText(t.label, `${tField}.label`, 60) || "Berkreasi",
+            desc: plainText(t.desc, `${tField}.desc`, 2000),
+            poin: curriculumInteger(t.poin === undefined || t.poin === null || t.poin === "" ? 10 : t.poin, `${tField}.poin`, 0, 10000),
+            hint: plainText(t.hint, `${tField}.hint`, 1000),
+            goals
+          };
+          if (t.type !== undefined && t.type !== null && t.type !== "") {
+            taskItem.type = plainText(t.type, `${tField}.type`, 40);
+          }
+          return taskItem;
+        });
+      }
+
+      jalur.push(jalurEntry);
     });
 
     return { tahap, jalur };
@@ -604,17 +730,51 @@ function registerAdminApi(app, deps) {
     }
     const nextVersion = currentVersion + 1;
     const payload = JSON.stringify(curriculum);
+    const ensureModuleStmt = db.prepare("INSERT OR IGNORE INTO modules (grade, module_id) VALUES (?, ?)");
+    const upsertTaskStmt = db.prepare(`
+      INSERT INTO tasks (grade, module_id, task_id, task_index, title, steps, is_project, requires_submission, points)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)
+      ON CONFLICT(task_id) DO UPDATE SET
+        grade = excluded.grade,
+        module_id = excluded.module_id,
+        task_index = excluded.task_index,
+        title = excluded.title,
+        points = excluded.points,
+        is_project = excluded.is_project
+    `);
+
     const tx = db.transaction(() => {
       db.prepare(`INSERT INTO curriculum_documents (id, version, payload_json, updated_by)
         VALUES ('default', ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET version = excluded.version, payload_json = excluded.payload_json,
           updated_by = excluded.updated_by, updated_at = CURRENT_TIMESTAMP`)
         .run(nextVersion, payload, req.userId);
+
+      for (const jalurItem of curriculum.jalur) {
+        if (!Array.isArray(jalurItem.tasks) || jalurItem.tasks.length === 0) continue;
+        ensureModuleStmt.run(jalurItem.jenjang, jalurItem.id);
+        jalurItem.tasks.forEach((taskItem, taskIndex) => {
+          const isProject = taskItem.type === "project" || String(taskItem.id).endsWith("-project") ? 1 : 0;
+          const stepsJson = JSON.stringify(taskItem.desc ? [taskItem.desc] : []);
+          upsertTaskStmt.run(
+            jalurItem.jenjang,
+            jalurItem.id,
+            taskItem.id,
+            taskIndex,
+            taskItem.title,
+            stepsJson,
+            isProject,
+            taskItem.poin
+          );
+        });
+      }
+
       audit(req, "curriculum.update", "curriculum", "default", {
         version: nextVersion,
         stages: curriculum.tahap.length,
         paths: curriculum.jalur.length,
-        materials: curriculum.jalur.reduce((sum, jalur) => sum + jalur.materi.length, 0)
+        materials: curriculum.jalur.reduce((sum, jalur) => sum + jalur.materi.length, 0),
+        tasks: curriculum.jalur.reduce((sum, jalur) => sum + (Array.isArray(jalur.tasks) ? jalur.tasks.length : 0), 0)
       });
     });
     tx();

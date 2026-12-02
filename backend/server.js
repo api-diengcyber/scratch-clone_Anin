@@ -456,6 +456,44 @@ app.get("/api/health", (req, res) => {
 });
 
 // ============================================================
+// PUBLIC CURRICULUM API
+// ============================================================
+
+// Mengembalikan dokumen kurikulum terbaru ({ exists, version, curriculum: { tahap, jalur } })
+// untuk portal siswa dan Scratch Studio. Materi berstatus 'draft' disaring.
+app.get("/api/curriculum", (req, res) => {
+    try {
+        const row = db.prepare("SELECT version, payload_json, updated_at FROM curriculum_documents WHERE id = 'default'").get();
+        if (!row) {
+            return sendApiSuccess(res, {
+                exists: false,
+                version: 0,
+                updatedAt: null,
+                curriculum: { tahap: [], jalur: [] }
+            });
+        }
+        let parsed;
+        try { parsed = JSON.parse(row.payload_json); } catch { parsed = null; }
+        const tahap = parsed && Array.isArray(parsed.tahap) ? parsed.tahap : [];
+        const rawJalur = parsed && Array.isArray(parsed.jalur) ? parsed.jalur : [];
+        const jalur = rawJalur.map((j) => ({
+            ...j,
+            materi: Array.isArray(j.materi) ? j.materi.filter((m) => m && m.status !== "draft") : []
+        }));
+
+        return sendApiSuccess(res, {
+            exists: true,
+            version: row.version,
+            updatedAt: row.updated_at,
+            curriculum: { tahap, jalur }
+        });
+    } catch (error) {
+        console.error("Gagal mengambil kurikulum publik:", error);
+        sendApiError(res, 500, "Gagal memuat data kurikulum", "INTERNAL_ERROR");
+    }
+});
+
+// ============================================================
 // MATERIALS API
 // ============================================================
 
