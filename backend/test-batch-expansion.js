@@ -334,6 +334,120 @@ async function main() {
     eq(checkPaid.status, "paid", "invoice database lunas via simulator");
   });
 
+  await t("curriculum-dynamic: GET /api/curriculum publik, status/headerStyle/sdSlide materi, tasks+goals, dan progres koin task dinamis", async () => {
+    // 1. Awal kosong sebelum disimpan
+    const emptyPub = await api("GET", "/api/curriculum");
+    eq(emptyPub.r.status, 200, "GET /api/curriculum awal 200");
+    eq(emptyPub.d.exists, false, "exists false");
+    eq(emptyPub.d.version, 0, "version 0");
+
+    // 2. Tolak headerStyle berbahaya
+    const badStyleRes = await api("PUT", "/api/admin/curriculum", {
+      token: adminToken,
+      body: {
+        version: 0,
+        tahap: [{ jenjang: "SD", no: 1, nama: "Basic", ikon: "fa-solid fa-seedling", warna: "#f59e0b" }],
+        jalur: [{
+          id: "sd-animasi",
+          jenjang: "SD",
+          tahap: 1,
+          nama: "Animasi Sederhana",
+          materi: [{
+            id: "m-xss",
+            judul: "Materi XSS",
+            headerStyle: "background:url(javascript:alert(1))",
+            html: "<p>Halo</p>"
+          }]
+        }]
+      }
+    });
+    eq(badStyleRes.r.status, 400, "headerStyle tidak aman ditolak 400");
+
+    // 3. Simpan kurikulum lengkap (status, headerStyle, sdSlide, tasks + declarative goals)
+    const putRes = await api("PUT", "/api/admin/curriculum", {
+      token: adminToken,
+      body: {
+        version: 0,
+        tahap: [{ jenjang: "SD", no: 1, nama: "Basic", ikon: "fa-solid fa-seedling", warna: "#f59e0b" }],
+        jalur: [{
+          id: "sd-animasi",
+          jenjang: "SD",
+          tahap: 1,
+          nama: "Animasi Sederhana",
+          materi: [
+            {
+              id: "m-terbit",
+              judul: "Materi Terbit",
+              status: "terbit",
+              headerStyle: "background: linear-gradient(135deg, #059669, #10b981);",
+              sdSlide: { title: "Slide 1", emoji: "🎬", desc: "Belajar animasi", materi: ["Langkah 1"], hint: ["Klik bendera"], sukses: ["Karakter jalan"] },
+              html: "<p>Terbit</p>"
+            },
+            {
+              id: "m-draft",
+              judul: "Materi Draft",
+              status: "draft",
+              headerStyle: "",
+              html: "<p>Draft</p>"
+            }
+          ],
+          tasks: [
+            {
+              id: "sd-animasi-t99-dyn",
+              title: "Misi Gerak Dinamis",
+              label: "Berkreasi",
+              desc: "Gerakkan karakter 10 langkah dalam loop.",
+              poin: 25,
+              hint: "Pakai blok forever dan move_steps.",
+              type: "interactive",
+              goals: [
+                { rule: "flag", text: "Pakai blok when flag clicked" },
+                { text: "Minimal 3 blok", minBlocks: 3 },
+                { text: "Gunakan perulangan berisi gerak", requireLoop: true, insideLoopBlocks: ["move_steps"] }
+              ]
+            }
+          ]
+        }]
+      }
+    });
+    eq(putRes.r.status, 200, "PUT /api/admin/curriculum 200");
+    eq(putRes.d.version, 1, "version naik menjadi 1");
+    const savedJalur = putRes.d.curriculum.jalur[0];
+    eq(savedJalur.materi[0].status, "terbit", "status materi terbit dipertahankan");
+    eq(savedJalur.materi[1].status, "draft", "status materi draft dipertahankan");
+    eq(savedJalur.materi[0].headerStyle, "background: linear-gradient(135deg, #059669, #10b981);", "headerStyle dipertahankan");
+    eq(savedJalur.materi[0].sdSlide.emoji, "🎬", "sdSlide dipertahankan");
+    eq(savedJalur.tasks.length, 1, "tasks tersimpan");
+    eq(savedJalur.tasks[0].goals.length, 3, "goals deklaratif tersimpan");
+
+    // 4. GET /api/curriculum publik menyaring draft dan mengembalikan tasks + goals
+    const pubRes = await api("GET", "/api/curriculum");
+    eq(pubRes.r.status, 200, "GET /api/curriculum 200");
+    eq(pubRes.d.exists, true, "exists true");
+    eq(pubRes.d.version, 1, "version 1");
+    const pubJalur = pubRes.d.curriculum.jalur[0];
+    eq(pubJalur.materi.length, 1, "materi draft tersaring dari endpoint publik");
+    eq(pubJalur.materi[0].id, "m-terbit", "hanya materi terbit yang muncul");
+    eq(pubJalur.tasks[0].id, "sd-animasi-t99-dyn", "task dinamis tampil di endpoint publik");
+    eq(pubJalur.tasks[0].goals[2].requireLoop, true, "goal requireLoop utuh");
+
+    // 5. Siswa menyelesaikan task dinamis & menerima koin sesuai poin task (25 + bonus 5 = 30)
+    const dynSaltHash = auth.hashPassword("DynStudent123!");
+    const dynUserId = db.prepare(`
+      INSERT INTO users (username, email, password_hash, password_salt, role, status, allowed_grades)
+      VALUES ('siswa_dyn', 'siswa_dyn@diengcyber.com', ?, ?, 'student', 'active', '["SD"]')
+    `).run(dynSaltHash.hash, dynSaltHash.salt).lastInsertRowid;
+    const dynToken = auth.createSession(dynUserId);
+
+    const progRes = await api("POST", "/api/progress/siswa_dyn", {
+      token: dynToken,
+      body: { taskId: "sd-animasi-t99-dyn", completed: true }
+    });
+    eq(progRes.r.status, 200, "POST progress task dinamis 200");
+    eq(progRes.d.points, 30, "poin siswa 25 + bonus 5 = 30");
+    eq(progRes.d.earned.base, 25, "base points sesuai kurikulum dinamis");
+  });
+
   const passed = results.filter((r) => r[0] === "PASS").length;
   for (const [status, name] of results) console.log(`${status}  ${name}`);
   console.log(`\n${passed}/${results.length} lolos`);

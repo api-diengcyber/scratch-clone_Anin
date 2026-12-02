@@ -273,8 +273,9 @@ Semua endpoint di bawah wajib role `admin` atau `instruktur` (dibatasi permissio
 | GET | `/api/admin/audit?action=&actor=&targetType=&targetId=&page=&limit=` | - | `{ entries, page, limit, total, pages }`; `details` sudah di-parse |
 | GET | `/api/admin/stats` | - | `{ students, content, plugins, activity, grades, curriculum }` |
 | GET | `/api/admin/activity?limit=5` | - | `{ entries: [{ completed_at, task_id, user_id, username, full_name, title, points }] }`; submisi selesai terbaru (limit maks. 100) |
+| GET | `/api/curriculum` | - | `{ exists, version, updatedAt, curriculum: { tahap, jalur } }`; publik (tanpa login) untuk portal siswa & Scratch Studio; materi berstatus `draft` disaring |
 | GET | `/api/admin/curriculum` | - | `{ exists, curriculum: { tahap, jalur }, version, updatedAt }` |
-| PUT | `/api/admin/curriculum` | `{ version, tahap, jalur }` | `{ exists, curriculum, version, updatedAt }`; `version` untuk optimistic concurrency |
+| PUT | `/api/admin/curriculum` | `{ version, tahap, jalur }` | `{ exists, curriculum, version, updatedAt }`; mendukung `status` (`terbit`/`draft`), `headerStyle`, `sdSlide` pada materi serta `tasks` + `goals` deklaratif pada jalur (otomatis di-upsert ke tabel `tasks` agar valid di `POST /api/progress/:username`); `version` untuk optimistic concurrency |
 | GET | `/api/admin/notifications?limit=20` | - | `{ notifications, unreadCount }`; notifikasi milik admin yang login |
 | POST | `/api/admin/notifications/:id/read` | - | `{ id, read, unreadCount }` |
 | POST | `/api/admin/notifications/read-all` | - | `{ updated, unreadCount: 0 }` |
