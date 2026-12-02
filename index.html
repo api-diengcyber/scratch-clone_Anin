@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <!-- Master Stylesheet (External + Inlined for Zero-Fail Rendering) -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20261130-burger-fix">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261202-scroll-reveal">
   <style>
 /* ============================================================
    RUANG KKA • DIENG CYBER CODING ACADEMY
@@ -2124,6 +2124,32 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
   }
 }
 
+/* ============================================================
+   SCROLL REVEAL (FADE-IN ON SCROLL)
+   ============================================================ */
+html.reveal-ready .reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+html.reveal-ready .reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.reveal-ready .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -2986,6 +3012,6 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
   </div>
 
   <!-- Master Frontend Script -->
-  <script src="assets/js/script.js?v=20261130-burger-fix"></script>
+  <script src="assets/js/script.js?v=20261202-scroll-reveal"></script>
 </body>
 </html>

@@ -893,7 +893,84 @@
   }
 
   // ============================================================
-  // 11. INITIALIZATION (SAFE BOOTSTRAP)
+  // 11. FADE-IN ON SCROLL (INTERSECTION OBSERVER)
+  // ============================================================
+  let scrollRevealObserver = null;
+
+  function registerScrollRevealElements(root = document) {
+    const groups = [
+      '.hero-content, .hero-visual',
+      '.section-header',
+      '.story-card',
+      '.mentor-card',
+      '.grade-card',
+      '.playground-container',
+      '.age-level-card',
+      '.package-card',
+      '.testimonial-card',
+      '.faq-item',
+      '.pricing-controls-bar',
+      '.footer-grid > div'
+    ];
+
+    groups.forEach(selector => {
+      const els = root.querySelectorAll(selector);
+      els.forEach((el, idx) => {
+        if (!el.classList.contains('reveal-on-scroll')) {
+          el.classList.add('reveal-on-scroll');
+          const isSingle =
+            selector === '.section-header' ||
+            selector === '.playground-container' ||
+            selector === '.pricing-controls-bar';
+          if (!isSingle && idx > 0) {
+            el.style.setProperty('--reveal-delay', `${Math.min(idx * 70, 350)}ms`);
+          }
+        }
+        if (scrollRevealObserver && !el.classList.contains('is-visible')) {
+          scrollRevealObserver.observe(el);
+        }
+      });
+    });
+  }
+
+  function initScrollReveal() {
+    document.documentElement.classList.add('reveal-ready');
+
+    if (!('IntersectionObserver' in window)) {
+      registerScrollRevealElements();
+      document.querySelectorAll('.reveal-on-scroll').forEach(el => el.classList.add('is-visible'));
+      return;
+    }
+
+    scrollRevealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.08,
+      rootMargin: '0px 0px -36px 0px'
+    });
+
+    registerScrollRevealElements();
+
+    const dynamicContainers = [
+      document.getElementById('ageLevelOverviewGrid'),
+      document.getElementById('pricingCardsGrid')
+    ].filter(Boolean);
+
+    dynamicContainers.forEach(container => {
+      const mo = new MutationObserver(() => {
+        registerScrollRevealElements(container.parentElement || document);
+      });
+      mo.observe(container, { childList: true });
+    });
+  }
+
+  // ============================================================
+  // 12. INITIALIZATION (SAFE BOOTSTRAP)
   // ============================================================
   function bootstrap() {
     try { initTheme(); } catch (e) { console.error('initTheme error:', e); }
@@ -905,6 +982,7 @@
     try { initMobileMenu(); } catch (e) { console.error('initMobileMenu error:', e); }
     try { initNavbarScroll(); } catch (e) { console.error('initNavbarScroll error:', e); }
     try { initScrollSpy(); } catch (e) { console.error('initScrollSpy error:', e); }
+    try { initScrollReveal(); } catch (e) { console.error('initScrollReveal error:', e); }
   }
 
   if (document.readyState === 'loading') {
