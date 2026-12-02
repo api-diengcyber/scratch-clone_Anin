@@ -901,15 +901,18 @@
     const groups = [
       '.hero-content, .hero-visual',
       '.section-header',
-      '.story-card',
-      '.mentor-card',
+      '.story-content-col',
+      '.story-value-card',
+      '.team-card',
       '.grade-card',
-      '.playground-container',
+      '.playground-section',
+      '.pricing-controls',
       '.age-level-card',
       '.package-card',
+      '.table-responsive',
       '.testimonial-card',
       '.faq-item',
-      '.pricing-controls-bar',
+      '.cta-banner',
       '.footer-grid > div'
     ];
 
@@ -920,10 +923,13 @@
           el.classList.add('reveal-on-scroll');
           const isSingle =
             selector === '.section-header' ||
-            selector === '.playground-container' ||
-            selector === '.pricing-controls-bar';
+            selector === '.story-content-col' ||
+            selector === '.playground-section' ||
+            selector === '.pricing-controls' ||
+            selector === '.table-responsive' ||
+            selector === '.cta-banner';
           if (!isSingle && idx > 0) {
-            el.style.setProperty('--reveal-delay', `${Math.min(idx * 70, 350)}ms`);
+            el.style.setProperty('--reveal-delay', `${Math.min(idx * 80, 320)}ms`);
           }
         }
         if (scrollRevealObserver && !el.classList.contains('is-visible')) {
@@ -950,8 +956,8 @@
         }
       });
     }, {
-      threshold: 0.08,
-      rootMargin: '0px 0px -36px 0px'
+      threshold: 0.12,
+      rootMargin: '0px 0px -60px 0px'
     });
 
     registerScrollRevealElements();

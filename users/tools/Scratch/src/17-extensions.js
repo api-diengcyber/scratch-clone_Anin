@@ -8,6 +8,198 @@
   state.pen = state.pen || { isDown: false, color: "#0000ff", size: 1 };
   state.music = state.music || { tempo: 60, instrument: 1 };
   state.tts = state.tts || { voice: "alto", lang: "id" };
+  state.physics = state.physics || {
+    enabled: false,
+    gravity: 1,
+    vx: 0,
+    vy: 0,
+    bounce: 0.4,
+    groundY: -120
+  };
+  state.aiVision = state.aiVision || {
+    cameraOn: false,
+    voiceOn: false,
+    gesture: "none",
+    handX: 0,
+    handY: 0,
+    lastSpeech: ""
+  };
+
+  // ---------- AI VISION (CAMERA + HAND GESTURE + VOICE COMMAND) ----------
+  let aiStream = null;
+  let aiSpeechRec = null;
+  let aiWidgetEl = null;
+
+  function ensureAiWidget() {
+    if (aiWidgetEl) return aiWidgetEl;
+    const stageWrapper = document.querySelector(".stage-wrapper");
+    if (!stageWrapper) return null;
+
+    aiWidgetEl = document.createElement("div");
+    aiWidgetEl.id = "ai-vision-widget";
+    aiWidgetEl.className = "ai-vision-widget";
+    aiWidgetEl.innerHTML = `
+      <div class="ai-cam-box" id="ai-cam-box" style="display:none;">
+        <video id="ai-cam-video" autoplay playsinline muted></video>
+        <div class="ai-cam-gestures">
+          <button type="button" data-g="open" title="Open Palm">✋</button>
+          <button type="button" data-g="fist" title="Fist">✊</button>
+          <button type="button" data-g="peace" title="Peace">✌️</button>
+          <button type="button" data-g="thumbs" title="Thumbs Up">👍</button>
+        </div>
+      </div>
+      <div class="ai-voice-box" id="ai-voice-box" style="display:none;">
+        <span class="ai-voice-dot"></span>
+        <span id="ai-voice-status">Listening...</span>
+      </div>
+    `;
+    stageWrapper.appendChild(aiWidgetEl);
+
+    aiWidgetEl.querySelectorAll(".ai-cam-gestures button").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const g = btn.dataset.g;
+        if (typeof window.triggerAiGesture === "function") window.triggerAiGesture(g);
+      });
+    });
+
+    const camBox = aiWidgetEl.querySelector("#ai-cam-box");
+    camBox.addEventListener("pointermove", (e) => {
+      const r = camBox.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / r.width) * 480 - 240;
+      const ny = 180 - ((e.clientY - r.top) / r.height) * 360;
+      state.aiVision.handX = Math.round(nx);
+      state.aiVision.handY = Math.round(ny);
+    });
+
+    return aiWidgetEl;
+  }
+
+  window.startAiCamera = async function() {
+    state.aiVision.cameraOn = true;
+    const w = ensureAiWidget();
+    if (!w) return;
+    const camBox = w.querySelector("#ai-cam-box");
+    const vid = w.querySelector("#ai-cam-video");
+    if (camBox) camBox.style.display = "flex";
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && vid) {
+      try {
+        aiStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 }, audio: false });
+        vid.srcObject = aiStream;
+      } catch (err) {
+        // Fallback: tetap tampilkan box gestur simulasi jika kamera tidak tersedia
+      }
+    }
+  };
+
+  window.stopAiCamera = function() {
+    state.aiVision.cameraOn = false;
+    if (aiStream) {
+      aiStream.getTracks().forEach(t => t.stop());
+      aiStream = null;
+    }
+    if (aiWidgetEl) {
+      const camBox = aiWidgetEl.querySelector("#ai-cam-box");
+      if (camBox) camBox.style.display = "none";
+    }
+  };
+
+  window.startAiVoice = function() {
+    state.aiVision.voiceOn = true;
+    const w = ensureAiWidget();
+    if (w) {
+      const vb = w.querySelector("#ai-voice-box");
+      if (vb) vb.style.display = "flex";
+    }
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec || aiSpeechRec) return;
+    try {
+      aiSpeechRec = new SpeechRec();
+      aiSpeechRec.lang = "id-ID";
+      aiSpeechRec.continuous = true;
+      aiSpeechRec.interimResults = false;
+      aiSpeechRec.onresult = (ev) => {
+        const res = ev.results[ev.results.length - 1];
+        if (res && res[0]) {
+          const text = res[0].transcript || "";
+          const st = document.getElementById("ai-voice-status");
+          if (st) st.textContent = `"${text.trim()}"`;
+          if (typeof window.triggerAiVoice === "function") window.triggerAiVoice(text);
+        }
+      };
+      aiSpeechRec.onerror = () => {};
+      aiSpeechRec.onend = () => {
+        if (state.aiVision.voiceOn && aiSpeechRec) {
+          try { aiSpeechRec.start(); } catch (e) {}
+        }
+      };
+      aiSpeechRec.start();
+    } catch (e) {}
+  };
+
+  window.stopAiVoice = function() {
+    state.aiVision.voiceOn = false;
+    if (aiSpeechRec) {
+      try { aiSpeechRec.stop(); } catch (e) {}
+      aiSpeechRec = null;
+    }
+    if (aiWidgetEl) {
+      const vb = aiWidgetEl.querySelector("#ai-voice-box");
+      if (vb) vb.style.display = "none";
+    }
+  };
+
+  // ---------- PHYSICS ENGINE LOOP (PLATFORMER / GRAVITY) ----------
+  let physicsTimer = null;
+
+  window.startPhysicsLoop = function() {
+    state.physics.enabled = true;
+    if (physicsTimer) return;
+    physicsTimer = setInterval(() => {
+      if (!state.physics || !state.physics.enabled || !state.sprite) return;
+      const p = state.physics;
+      p.vy -= (Number(p.gravity) || 0);
+      state.sprite.x += (Number(p.vx) || 0);
+      state.sprite.y += p.vy;
+
+      // Batas lantai (groundY)
+      const gy = typeof p.groundY === "number" ? p.groundY : -120;
+      if (state.sprite.y <= gy) {
+        state.sprite.y = gy;
+        if (Math.abs(p.vy) > 1.5 && p.bounce > 0) {
+          p.vy = Math.abs(p.vy) * p.bounce;
+        } else {
+          p.vy = 0;
+        }
+      }
+      // Batas langit & dinding samping panggung
+      if (state.sprite.y > 165) {
+        state.sprite.y = 165;
+        if (p.vy > 0) p.vy = 0;
+      }
+      if (state.sprite.x < -220) {
+        state.sprite.x = -220;
+        if (p.vx < 0) p.vx = -p.vx * (p.bounce || 0);
+      } else if (state.sprite.x > 220) {
+        state.sprite.x = 220;
+        if (p.vx > 0) p.vx = -p.vx * (p.bounce || 0);
+      }
+
+      if (typeof renderStage === "function") renderStage();
+    }, 33);
+  };
+
+  window.stopPhysicsLoop = function() {
+    if (state.physics) {
+      state.physics.enabled = false;
+      state.physics.vx = 0;
+      state.physics.vy = 0;
+    }
+    if (physicsTimer) {
+      clearInterval(physicsTimer);
+      physicsTimer = null;
+    }
+  };
 
   // ---------- OFF-SCREEN PEN CANVAS ----------
   let penCanvas = document.createElement("canvas");
@@ -145,8 +337,47 @@
     window.speechSynthesis.speak(utt);
   }
 
-  // ---------- DAFTAR 11 EKSTENSI ALA SCRATCH 3.0 ----------
+  // ---------- DAFTAR EKSTENSI ALA SCRATCH 3.0 + UNGGULAN ----------
   const EXTENSIONS_LIST = [
+    {
+      id: "physics",
+      name: "Physics",
+      desc: "Gravity, jump, bounce & platformer game physics.",
+      cat: "physics",
+      color: "#059669",
+      icon: "fa-solid fa-apple-whole",
+      badge: "Game Engine",
+      badgeIcon: "fa-solid fa-bolt",
+      bannerBg: "linear-gradient(135deg, #059669 0%, #047857 100%)",
+      bannerSvg: `<svg viewBox="0 0 300 140" width="100%" height="100%">
+        <rect width="300" height="140" fill="#059669"/>
+        <rect x="35" y="102" width="230" height="18" rx="6" fill="#34d399"/>
+        <circle cx="110" cy="52" r="24" fill="#ef4444"/>
+        <path d="M110 28 Q116 14 128 18" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+        <path d="M150 32 L150 86 M140 74 L150 86 L160 74" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M185 96 Q205 28 235 96" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="6,5" stroke-linecap="round"/>
+        <circle cx="235" cy="84" r="14" fill="#fbbf24"/>
+      </svg>`
+    },
+    {
+      id: "aivision",
+      name: "AI Vision & Voice",
+      desc: "Control sprites with hand gestures & voice commands.",
+      cat: "aivision",
+      color: "#059669",
+      icon: "fa-solid fa-hand-sparkles",
+      badge: "AI / KKA",
+      badgeIcon: "fa-solid fa-wand-magic-sparkles",
+      bannerBg: "linear-gradient(135deg, #047857 0%, #10b981 100%)",
+      bannerSvg: `<svg viewBox="0 0 300 140" width="100%" height="100%">
+        <rect width="300" height="140" fill="#047857"/>
+        <circle cx="95" cy="72" r="36" fill="rgba(255,255,255,0.16)" stroke="#a7f3d0" stroke-width="3" stroke-dasharray="6,4"/>
+        <path d="M84 82 L84 52 M94 80 L94 44 M104 82 L104 48 M113 86 L113 58" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+        <rect x="76" y="74" width="42" height="26" rx="10" fill="#ffffff"/>
+        <path d="M175 72 Q195 40 215 72 T255 72" fill="none" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="195" cy="72" r="14" fill="#34d399"/>
+      </svg>`
+    },
     {
       id: "music",
       name: "Music",
@@ -614,7 +845,62 @@
       {
         cat: "godirect", type: "godirect_when", text: "when [menu] gesture", isHat: true,
         options: [{ label: "shaken", value: "shaken" }, { label: "tilted", value: "tilted" }]
-      }
+      },
+      {
+        cat: "godirect", type: "godirect_when_force", text: "when force sensor [menu]", isHat: true,
+        options: [{ label: "pushed", value: "pushed" }, { label: "pulled", value: "pulled" }]
+      },
+      { cat: "godirect", type: "godirect_force", text: "force", isReporter: true },
+      {
+        cat: "godirect", type: "godirect_is_tilted", text: "is [menu]?", isReporter: true, isBoolean: true,
+        options: [{ label: "tilted", value: "tilted" }, { label: "shaken", value: "shaken" }]
+      },
+      {
+        cat: "godirect", type: "godirect_tilt", text: "tilt angle [menu]", isReporter: true,
+        options: [{ label: "up", value: "up" }, { label: "down", value: "down" }, { label: "left", value: "left" }, { label: "right", value: "right" }]
+      },
+      {
+        cat: "godirect", type: "godirect_accel", text: "acceleration [menu]", isReporter: true,
+        options: [{ label: "x", value: "x" }, { label: "y", value: "y" }, { label: "z", value: "z" }]
+      },
+      { cat: "godirect", type: "godirect_is_falling", text: "is falling?", isReporter: true, isBoolean: true }
+    ],
+    aivision: [
+      { cat: "aivision", type: "ai_start_camera", text: "start AI camera" },
+      { cat: "aivision", type: "ai_stop_camera", text: "stop AI camera" },
+      {
+        cat: "aivision", type: "ai_when_gesture", text: "when hand gesture [menu]", isHat: true,
+        options: [
+          { label: "open palm ✋", value: "open" },
+          { label: "fist ✊", value: "fist" },
+          { label: "peace ✌️", value: "peace" },
+          { label: "thumbs up 👍", value: "thumbs" }
+        ]
+      },
+      {
+        cat: "aivision", type: "ai_gesture_is", text: "hand gesture is [menu]?", isReporter: true, isBoolean: true,
+        options: [
+          { label: "open palm ✋", value: "open" },
+          { label: "fist ✊", value: "fist" },
+          { label: "peace ✌️", value: "peace" },
+          { label: "thumbs up 👍", value: "thumbs" }
+        ]
+      },
+      { cat: "aivision", type: "ai_hand_x", text: "hand x", isReporter: true },
+      { cat: "aivision", type: "ai_hand_y", text: "hand y", isReporter: true },
+      { cat: "aivision", type: "ai_start_voice", text: "listen for voice" },
+      { cat: "aivision", type: "ai_when_hear", text: "when I hear {lompat}", isHat: true, defaultVal: "lompat" },
+      { cat: "aivision", type: "ai_last_speech", text: "last spoken word", isReporter: true }
+    ],
+    physics: [
+      { cat: "physics", type: "phys_enable", text: "enable gravity {1}", defaultVal: 1 },
+      { cat: "physics", type: "phys_disable", text: "disable physics" },
+      { cat: "physics", type: "phys_jump", text: "jump power {12}", defaultVal: 12 },
+      { cat: "physics", type: "phys_set_vx", text: "set velocity x {0} y {0}", defaultVals: [0, 0] },
+      { cat: "physics", type: "phys_set_bounce", text: "set bounce {0.4}", defaultVal: 0.4 },
+      { cat: "physics", type: "phys_set_floor", text: "set ground y {-120}", defaultVal: -120 },
+      { cat: "physics", type: "phys_vy", text: "velocity y", isReporter: true },
+      { cat: "physics", type: "phys_on_ground", text: "on ground?", isReporter: true, isBoolean: true }
     ]
   };
 
@@ -713,6 +999,51 @@
       blockObj.lastValue = 0;
     } else if (type === "face_size") {
       blockObj.lastValue = 100;
+    }
+    // Physics Engine
+    else if (type === "phys_enable") {
+      const g = parseFloat(val0);
+      state.physics.gravity = Number.isFinite(g) ? g : 1;
+      window.startPhysicsLoop();
+    } else if (type === "phys_disable") {
+      window.stopPhysicsLoop();
+    } else if (type === "phys_jump") {
+      const pwr = parseFloat(val0);
+      state.physics.vy = Number.isFinite(pwr) ? pwr : 12;
+      if (!state.physics.enabled) window.startPhysicsLoop();
+    } else if (type === "phys_set_vx") {
+      const vx = parseFloat(val0);
+      const vy = parseFloat(val1);
+      state.physics.vx = Number.isFinite(vx) ? vx : 0;
+      if (Number.isFinite(vy)) state.physics.vy = vy;
+      if (!state.physics.enabled) window.startPhysicsLoop();
+    } else if (type === "phys_set_bounce") {
+      const b = parseFloat(val0);
+      state.physics.bounce = Number.isFinite(b) ? Math.max(0, Math.min(1, b)) : 0.4;
+    } else if (type === "phys_set_floor") {
+      const gy = parseFloat(val0);
+      state.physics.groundY = Number.isFinite(gy) ? gy : -120;
+    } else if (type === "phys_vy") {
+      blockObj.lastValue = Math.round(((state.physics && state.physics.vy) || 0) * 10) / 10;
+    } else if (type === "phys_on_ground") {
+      const gy = (state.physics && typeof state.physics.groundY === "number") ? state.physics.groundY : -120;
+      blockObj.lastValue = !!(state.sprite && state.sprite.y <= gy + 1);
+    }
+    // AI Vision & Voice
+    else if (type === "ai_start_camera") {
+      window.startAiCamera();
+    } else if (type === "ai_stop_camera") {
+      window.stopAiCamera();
+    } else if (type === "ai_start_voice") {
+      window.startAiVoice();
+    } else if (type === "ai_gesture_is") {
+      blockObj.lastValue = !!(state.aiVision && state.aiVision.gesture === (selectedOption || "open"));
+    } else if (type === "ai_hand_x") {
+      blockObj.lastValue = (state.aiVision && state.aiVision.handX) || 0;
+    } else if (type === "ai_hand_y") {
+      blockObj.lastValue = (state.aiVision && state.aiVision.handY) || 0;
+    } else if (type === "ai_last_speech") {
+      blockObj.lastValue = (state.aiVision && state.aiVision.lastSpeech) || "";
     }
   };
 

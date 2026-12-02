@@ -32,7 +32,7 @@
     var siap = window.LP && typeof window.LP.materiTerkunci === "function" && (sdId || (window.LP_SMP && window.LP_SMAK));
     if (siap) return periksa();
     if (++tries === 8 && window.LP && nid) {            // data SMP/SMAK belum ada → muat sendiri
-      load("/kurikulum/data/jalur-data-smp.js?v=202612011408", function () { load("/kurikulum/data/jalur-data-smak.js?v=202612011408", tunggu); });
+      load("/kurikulum/data/jalur-data-smp.js?v=202612021424", function () { load("/kurikulum/data/jalur-data-smak.js?v=202612021424", tunggu); });
       return;
     }
     if (tries < 16) setTimeout(tunggu, 250);

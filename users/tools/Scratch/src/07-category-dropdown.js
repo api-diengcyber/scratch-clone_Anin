@@ -65,6 +65,12 @@ const categoryColors = {
     "#0fbd8c",
 
   facesensing:
+    "#0fbd8c",
+
+  physics:
+    "#0fbd8c",
+
+  aivision:
     "#0fbd8c"
 };
 
@@ -132,6 +138,12 @@ const categoryTextColors = {
     "#ffffff",
 
   facesensing:
+    "#ffffff",
+
+  physics:
+    "#ffffff",
+
+  aivision:
     "#ffffff"
 };
 

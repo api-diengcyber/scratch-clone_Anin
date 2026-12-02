@@ -17,7 +17,10 @@ function isEventHat(type) {
     "makey_when_key",
     "makey_when_order",
     "microbit_when_btn",
-    "godirect_when"
+    "godirect_when",
+    "godirect_when_force",
+    "ai_when_gesture",
+    "ai_when_hear"
   ].includes(type);
 }
 
@@ -219,6 +222,20 @@ function evaluateBlockReporter(blockObj) {
     case "face_is_detected": return false;
     case "face_tilt": return 0;
     case "face_size": return 100;
+    case "phys_vy": return Math.round(((state.physics && state.physics.vy) || 0) * 10) / 10;
+    case "phys_on_ground": {
+      const gy = (state.physics && typeof state.physics.groundY === "number") ? state.physics.groundY : -120;
+      return !!(state.sprite && state.sprite.y <= gy + 1);
+    }
+    case "godirect_force": return 0;
+    case "godirect_tilt": return 0;
+    case "godirect_accel": return 0;
+    case "godirect_is_tilted": return false;
+    case "godirect_is_falling": return false;
+    case "ai_gesture_is": return !!(state.aiVision && state.aiVision.gesture === (option || "open"));
+    case "ai_hand_x": return (state.aiVision && typeof state.aiVision.handX === "number") ? state.aiVision.handX : 0;
+    case "ai_hand_y": return (state.aiVision && typeof state.aiVision.handY === "number") ? state.aiVision.handY : 0;
+    case "ai_last_speech": return (state.aiVision && state.aiVision.lastSpeech) || "";
     default: return getSensingValue(blockObj.type, option);
   }
 }
@@ -2001,6 +2018,34 @@ function pollSensorEventHats() {
 }
 
 setInterval(pollSensorEventHats, 100);
+
+window.triggerAiGesture = function(gesture) {
+  if (!state.aiVision) state.aiVision = { gesture: "none", handX: 0, handY: 0, lastSpeech: "" };
+  state.aiVision.gesture = gesture;
+  state.stacks.forEach((stack) => {
+    const firstBlock = getFirstBlock(stack);
+    if (!firstBlock || firstBlock.type !== "ai_when_gesture") return;
+    const expected = getBlockDropdownValue(firstBlock) || "open";
+    if (expected === gesture) {
+      runEventStack(stack);
+    }
+  });
+};
+
+window.triggerAiVoice = function(transcript) {
+  const spoken = String(transcript || "").trim().toLowerCase();
+  if (!spoken) return;
+  if (!state.aiVision) state.aiVision = { gesture: "none", handX: 0, handY: 0, lastSpeech: "" };
+  state.aiVision.lastSpeech = spoken;
+  state.stacks.forEach((stack) => {
+    const firstBlock = getFirstBlock(stack);
+    if (!firstBlock || firstBlock.type !== "ai_when_hear") return;
+    const target = String(getBlockInputValue(firstBlock) || "").trim().toLowerCase();
+    if (target && spoken.includes(target)) {
+      runEventStack(stack);
+    }
+  });
+};
 
 // ============================================================
 // BROADCAST

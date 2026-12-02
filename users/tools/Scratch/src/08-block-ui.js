@@ -195,7 +195,11 @@ const BOOLEAN_REPORTER_TYPES = [
   "op_contains", "list_contains",
   "touching", "touching_color", "color_touching_color",
   "key_pressed", "mouse_down", "online",
-  "face_is_detected"
+  "face_is_detected",
+  "phys_on_ground",
+  "godirect_is_tilted",
+  "godirect_is_falling",
+  "ai_gesture_is"
 ];
 
 const BOOLEAN_INPUT_HOST_TYPES = ["op_and", "op_or", "op_not"];

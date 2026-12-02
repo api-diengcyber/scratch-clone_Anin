@@ -229,6 +229,8 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
 
     renderSpriteList();
     redraw();
+    if (typeof window.renderCostumesList === "function") window.renderCostumesList();
+    if (typeof window.loadCostumeToEditor === "function") window.loadCostumeToEditor();
   }
 
   function chooseBackdrop(entry) {

@@ -120,8 +120,22 @@
     const f = $('#dcpFrame');
     statusChip($('#dcpStatus'), terbit);
     $('#dcPreview').classList.remove('hidden');
+    if (d && d.srcdoc) {
+      f.onload = null;
+      f.removeAttribute('src');
+      f.srcdoc = d.srcdoc;
+      return;
+    }
+    if (d && d.iframeUrl) {
+      f.onload = null;
+      f.removeAttribute('srcdoc');
+      f.src = d.iframeUrl;
+      return;
+    }
+    f.removeAttribute('src');
     f.onload = async () => { // media (foto/video/file) diambil dari IndexedDB
       const r = f.contentDocument;
+      if (!r) return;
       for (const el of r.querySelectorAll('[data-mid]')) {
         const rec = await getMedia(el.dataset.mid).catch(() => null);
         if (!rec) { el.setAttribute('title', 'Media tidak ditemukan di browser ini'); continue; }
@@ -131,7 +145,13 @@
     };
     f.srcdoc = pvTpl(d);
   }
-  const closePreview = () => { $('#dcPreview').classList.add('hidden'); pvUrls.forEach((u) => URL.revokeObjectURL(u)); pvUrls = []; };
+  const closePreview = () => {
+    $('#dcPreview').classList.add('hidden');
+    const f = $('#dcpFrame');
+    if (f) { f.removeAttribute('srcdoc'); f.src = 'about:blank'; }
+    pvUrls.forEach((u) => URL.revokeObjectURL(u));
+    pvUrls = [];
+  };
   $('#dcpClose').addEventListener('click', closePreview);
   $('#dcPreview').addEventListener('click', (e) => { const b = e.target.closest('[data-dcp-w]'); if (b) $('#dcpFrame').style.width = b.dataset.dcpW; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#dcPreview').classList.contains('hidden')) closePreview(); });

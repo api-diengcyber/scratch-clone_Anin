@@ -235,9 +235,15 @@ function drawCat(
       COSTUME_DEFINITIONS.find(c => c.name === costume) ||
       COSTUME_DEFINITIONS[0];
 
-    if (artDef && artDef.canvas) {
+    if (artDef && artDef.canvas && (artDef.isEdited || !artDef.svg)) {
       try {
-        targetCtx.drawImage(artDef.canvas, -42, -42, 84, 84);
+        const w = artDef.canvas.width || 480;
+        const h = artDef.canvas.height || 360;
+        const baseRef = Math.min(w, h) - 80;
+        const drawScale = 84 / (baseRef > 0 ? baseRef : 280);
+        const dw = w * drawScale;
+        const dh = h * drawScale;
+        targetCtx.drawImage(artDef.canvas, -dw / 2, -dh / 2, dw, dh);
         return;
       } catch (e) {}
     }

@@ -9,7 +9,7 @@
   <title>Scratch Studio • Ruang KKA</title>
   <meta name="description" content="Editor blok ala Scratch di Ruang KKA: susun blok, jalankan skrip, dan buat animasi atau game sederhana langsung di browser.">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=202612011408">
+  <link rel="stylesheet" href="style.css?v=202612021424">
 </head>
 
 <body>
@@ -532,6 +532,10 @@
                   <i class="fa-solid fa-magnifying-glass"></i>
                   <span>Pilih Kostum</span>
                 </button>
+                <button type="button" id="btn-costume-surprise" class="popover-btn" title="Kostum Kejutan Acak">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  <span>Kejutan</span>
+                </button>
                 <button type="button" id="btn-costume-paint" class="popover-btn" title="Lukis Kostum Baru">
                   <i class="fa-solid fa-paintbrush"></i>
                   <span>Lukis Baru</span>
@@ -603,18 +607,62 @@
 
               <!-- Baris 2: Fill, Outline & Thickness, Copy/Paste/Delete, Flip H/V -->
               <div class="paint-bar-row paint-bar-row-2">
-                <!-- Fill Color Picker -->
-                <div class="paint-group paint-picker-group">
+                <!-- Fill Color Picker (Scratch 3.0 CSB + Gradient) -->
+                <div class="paint-group paint-picker-group" id="paint-fill-picker-group">
                   <span class="paint-picker-label">Fill</span>
                   <div class="paint-color-swatch-box" id="paint-fill-box" title="Pilih Warna Isi (Fill)">
                     <span class="paint-color-swatch" id="paint-fill-swatch" style="background-color: #855cd6;"></span>
                     <i class="fa-solid fa-chevron-down swatch-arrow"></i>
-                    <input type="color" id="paint-fill-color-input" value="#855cd6" class="paint-native-color-picker" />
+                    <input type="color" id="paint-fill-color-input" value="#855cd6" class="paint-native-color-picker" tabindex="-1" />
+                  </div>
+                  <div class="paint-csb-popover" id="paint-fill-popover">
+                    <div class="csb-modes">
+                      <button type="button" class="csb-mode-btn active" data-mode="solid" title="Warna Solid">
+                        <span class="csb-mode-preview" id="csb-prev-solid" style="background:#64748b;"></span>
+                      </button>
+                      <button type="button" class="csb-mode-btn" data-mode="horizontal" title="Gradien Horizontal">
+                        <span class="csb-mode-preview" id="csb-prev-horiz" style="background:linear-gradient(to right,#855cd6,#ffffff);"></span>
+                      </button>
+                      <button type="button" class="csb-mode-btn" data-mode="vertical" title="Gradien Vertikal">
+                        <span class="csb-mode-preview" id="csb-prev-vert" style="background:linear-gradient(to bottom,#000000,#ffffff);"></span>
+                      </button>
+                      <button type="button" class="csb-mode-btn" data-mode="radial" title="Gradien Radial">
+                        <span class="csb-mode-preview" id="csb-prev-rad" style="background:radial-gradient(circle,#000000 0%,#ffffff 75%);"></span>
+                      </button>
+                    </div>
+                    <div class="csb-swap-row" id="csb-swap-row">
+                      <div class="csb-stop-swatch active" id="csb-stop-1" title="Warna 1"></div>
+                      <button type="button" class="csb-swap-btn" id="csb-swap-btn" title="Tukar Warna">
+                        <i class="fa-solid fa-right-left"></i>
+                        <span>Swap</span>
+                      </button>
+                      <div class="csb-stop-swatch" id="csb-stop-2" title="Warna 2"></div>
+                    </div>
+                    <div class="csb-slider-row">
+                      <div class="csb-slider-head"><span>Color</span><span id="csb-val-c">75</span></div>
+                      <input type="range" min="0" max="100" value="75" class="csb-range" id="csb-range-c" />
+                    </div>
+                    <div class="csb-slider-row">
+                      <div class="csb-slider-head"><span>Saturation</span><span id="csb-val-s">57</span></div>
+                      <input type="range" min="0" max="100" value="57" class="csb-range" id="csb-range-s" />
+                    </div>
+                    <div class="csb-slider-row">
+                      <div class="csb-slider-head"><span>Brightness</span><span id="csb-val-b">84</span></div>
+                      <input type="range" min="0" max="100" value="84" class="csb-range" id="csb-range-b" />
+                    </div>
+                    <div class="csb-footer">
+                      <button type="button" class="csb-action-btn" id="csb-no-fill-btn" title="Tanpa Warna (Transparan)">
+                        <span class="csb-no-fill-line"></span>
+                      </button>
+                      <button type="button" class="csb-action-btn" id="csb-eyedropper-btn" title="Ambil Warna dari Kanvas (Eyedropper)">
+                        <i class="fa-solid fa-eye-dropper"></i>
+                      </button>
+                    </div>
                   </div>
                 </div>
 
                 <!-- Outline Color & Stroke Width -->
-                <div class="paint-group paint-picker-group">
+                <div class="paint-group paint-picker-group paint-outline-group">
                   <span class="paint-picker-label">Outline</span>
                   <div class="paint-color-swatch-box" id="paint-outline-box" title="Pilih Warna Garis Luar (Outline)">
                     <span class="paint-color-swatch" id="paint-outline-swatch" style="background-color: #000000;"></span>
@@ -819,6 +867,9 @@
         </div>
 
         <div class="stage-controls-right">
+          <button id="stage-gamepad-toggle" class="stage-layout-btn" title="Virtual Gamepad (Kontrol HP / Layar Sentuh)" type="button">
+            <i class="fa-solid fa-gamepad"></i>
+          </button>
           <button id="stage-size-small" class="stage-layout-btn" title="Panggung Kecil" type="button">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="2" y="5" width="8" height="14" rx="2" fill="currentColor" opacity="0.4"/>
@@ -830,7 +881,10 @@
               <rect x="3" y="5" width="18" height="14" rx="2" fill="currentColor" opacity="0.2"/>
             </svg>
           </button>
-          <button id="stage-size-full" class="stage-layout-btn" title="Layar Penuh" type="button">
+          <button id="stage-arcade-btn" class="stage-layout-btn" title="Mode Arcade (Main Layar Penuh)" type="button">
+            <i class="fa-solid fa-expand"></i>
+          </button>
+          <button id="stage-size-full" class="stage-layout-btn" title="Layar Penuh Browser" type="button" style="display:none;">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
             </svg>
@@ -850,6 +904,19 @@
           id="say-bubble"
           class="say-bubble"
         ></div>
+
+        <!-- VIRTUAL GAMEPAD OVERLAY (MOBILE / ARCADE CONTROLLER) -->
+        <div id="virtual-gamepad-overlay" class="virtual-gamepad-overlay" aria-label="Kontrol Gamepad Virtual">
+          <div class="vpad-dpad">
+            <button type="button" class="vpad-btn vpad-up" data-key="ArrowUp" data-code="ArrowUp" aria-label="Atas">▲</button>
+            <button type="button" class="vpad-btn vpad-left" data-key="ArrowLeft" data-code="ArrowLeft" aria-label="Kiri">◀</button>
+            <button type="button" class="vpad-btn vpad-right" data-key="ArrowRight" data-code="ArrowRight" aria-label="Kanan">▶</button>
+            <button type="button" class="vpad-btn vpad-down" data-key="ArrowDown" data-code="ArrowDown" aria-label="Bawah">▼</button>
+          </div>
+          <div class="vpad-actions">
+            <button type="button" class="vpad-btn vpad-action-a" data-key=" " data-code="Space" aria-label="Tombol Spasi / Lompat">A</button>
+          </div>
+        </div>
 
         <div class="variable-monitor">
           <span class="var-title">
@@ -960,13 +1027,13 @@
   <!-- =====================================================
        JAVASCRIPT
        ===================================================== -->
-  <script src="/kurikulum/data/jalur-data.js?v=202612011408"></script>
-  <script src="/kurikulum/core/jalur-belajar.js?v=202612011408"></script>
-  <script src="/shared/js/profil-gate.js?v=202612011408"></script>
-  <script src="/shared/js/task-celebration.js?v=202612011408"></script>
-  <script src="script.bundle.js?v=202612011408"></script>
-  <script src="/shared/js/utils.js?v=202612011408"></script>
-  <script src="/shared/js/materi-guard.js?v=202612011408"></script>
+  <script src="/kurikulum/data/jalur-data.js?v=202612021424"></script>
+  <script src="/kurikulum/core/jalur-belajar.js?v=202612021424"></script>
+  <script src="/shared/js/profil-gate.js?v=202612021424"></script>
+  <script src="/shared/js/task-celebration.js?v=202612021424"></script>
+  <script src="script.bundle.js?v=202612021424"></script>
+  <script src="/shared/js/utils.js?v=202612021424"></script>
+  <script src="/shared/js/materi-guard.js?v=202612021424"></script>
 
 </body>
 </html>

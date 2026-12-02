@@ -96,6 +96,9 @@ if (stopBtn) {
     () => {
 
       stopAllSounds();
+      if (typeof window.stopPhysicsLoop === "function") window.stopPhysicsLoop();
+      if (typeof window.stopAiCamera === "function") window.stopAiCamera();
+      if (typeof window.stopAiVoice === "function") window.stopAiVoice();
 
       state.isRunning =
         false;

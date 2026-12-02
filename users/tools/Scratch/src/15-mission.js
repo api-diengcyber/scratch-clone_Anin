@@ -47,22 +47,22 @@
   const MISSIONS = {
     sd: {
       1: { title: "Halo Coding!", challenge: "Buat karakter menyapa saat bendera hijau diklik.",
-        hint: "Ambil \"when ≡ƒÜ⌐ clicked\" dari Events, lalu \"say\" dari Looks, dan sambungkan di bawahnya.",
+        hint: "Ambil \"when 🚩 clicked\" dari Events, lalu \"say\" dari Looks, dan sambungkan di bawahnya.",
         goals: [
-          { text: "Pakai blok \"when ≡ƒÜ⌐ clicked\"", test: () => flagStacks().length > 0 },
+          { text: "Pakai blok \"when 🚩 clicked\"", test: () => flagStacks().length > 0 },
           { text: "Sambungkan blok \"say\" di bawahnya", test: () => someFlag(i => hasAny(i, ["say","say_for_secs"])) }
         ] },
       2: { title: "Karakter Bergerak", challenge: "Gerakkan karakter 10 langkah dan ubah arahnya.",
         hint: "Pakai \"move 10 steps\" dari Motion, lalu tambahkan \"turn\" untuk mengubah arah.",
         goals: [
-          { text: "Pakai blok \"when ≡ƒÜ⌐ clicked\"", test: () => flagStacks().length > 0 },
+          { text: "Pakai blok \"when 🚩 clicked\"", test: () => flagStacks().length > 0 },
           { text: "Pakai \"move 10 steps\" (isi angkanya 10)", test: () => someFlag(i => i.blocks.some(b => b.type === "move_steps" && Number(getBlockInputValue(b)) === 10)) },
           { text: "Ubah arah dengan \"turn\" atau \"point in direction\"", test: () => someFlag(i => hasAny(i, ["turn_right","turn_left","point_direction"])) }
         ] },
       3: { title: "Cerita Interaktif", challenge: "Buat karakter berbicara dan berpikir bergantian.",
-        hint: "Susun say ΓåÆ think ΓåÆ say (atau think ΓåÆ say ΓåÆ think) dalam satu rangkaian.",
+        hint: "Susun say → think → say (atau think → say → think) dalam satu rangkaian.",
         goals: [
-          { text: "Pakai blok \"when ≡ƒÜ⌐ clicked\"", test: () => flagStacks().length > 0 },
+          { text: "Pakai blok \"when 🚩 clicked\"", test: () => flagStacks().length > 0 },
           { text: "Ada blok \"say\"", test: () => someFlag(i => hasAny(i, ["say","say_for_secs"])) },
           { text: "Ada blok \"think\"", test: () => someFlag(i => hasAny(i, ["think","think_for_secs"])) },
           { text: "Susun bergantian (say, think, say atau sebaliknya)", test: () => someFlag(i => textSequence(i).length >= 3) }
@@ -70,7 +70,7 @@
       4: { title: "Suara Seru", challenge: "Tambahkan suara ketika karakter melakukan aksi.",
         hint: "Pasang blok dari Sound (misalnya \"start sound\") di rangkaian yang sama dengan blok gerak atau say.",
         goals: [
-          { text: "Pakai blok \"when ≡ƒÜ⌐ clicked\"", test: () => flagStacks().length > 0 },
+          { text: "Pakai blok \"when 🚩 clicked\"", test: () => flagStacks().length > 0 },
           { text: "Ada blok aksi (Motion atau Looks)", test: () => someFlag(i => hasAny(i, MOTION) || hasAny(i, LOOKS)) },
           { text: "Ada blok Sound di rangkaian yang sama", test: () => someFlag(i => (hasAny(i, MOTION) || hasAny(i, LOOKS)) && hasAny(i, SOUND)) }
         ] },
@@ -99,13 +99,13 @@
   };
   const GRADE_NAME = { sd: "SD", smp: "SMP", smak: "SMA/SMK" };
 
-  // ---------- SYARAT CEK OTOMATIS: TASK JALUR BELAJAR (Tahap 1 ΓÇó Pembelajaran 1) ----------
+  // ---------- SYARAT CEK OTOMATIS: TASK JALUR BELAJAR (Tahap 1 • Pembelajaran 1) ----------
   // Judul, deskripsi, dan petunjuk tiap task ada di jalur-belajar.js. Di sini hanya syarat bloknya.
   const BACKDROP_BLOCKS = ["switch_backdrop", "next_backdrop"];
   const TEXT_BLOCKS = ["say", "say_for_secs", "think", "think_for_secs"];
   const countText = (i) => i.types.filter(t => TEXT_BLOCKS.includes(t)).length;
-  const G_FLAG = { text: "Pakai blok \"when ≡ƒÜ⌐ clicked\"", test: () => flagStacks().length > 0 };
-  // ---- pembantu untuk syarat task Tahap 1 (p2ΓÇôp5) dan Tahap 2 Game (g1) ----
+  const G_FLAG = { text: "Pakai blok \"when 🚩 clicked\"", test: () => flagStacks().length > 0 };
+  // ---- pembantu untuk syarat task Tahap 1 (p2–p5) dan Tahap 2 Game (g1) ----
   const inside = (b) => { const o = []; (b.branches || []).forEach(br => flatBlocks(br, o)); return o; };
   const inVals = (b) => (b && b.element ? getOwnInputs(b.element).map(x => x.value) : []);
   const num = (b) => Number(getBlockInputValue(b));
@@ -154,7 +154,7 @@
       { text: "Ada blok suara (Sound)", test: () => someFlag(i => hasAny(i, SOUND)) },
       { text: "Semuanya digabung dalam satu rangkaian", test: () => someFlag(i => hasAny(i, MOTION) && hasAny(i, BACKDROP_BLOCKS) && countText(i) >= 1 && hasAny(i, SOUND)) }]
     ,
-    // ---------- Tahap 1 ΓÇó Pembelajaran 2: Seni dari Komputer ----------
+    // ---------- Tahap 1 • Pembelajaran 2: Seni dari Komputer ----------
     "p2-t1": [G_FLAG,
       { text: "Ada minimal 2 blok color effect", test: () => someFlag(i => i.blocks.filter(b => COLOR_FX.includes(b.type)).length >= 2) },
       { text: "Ada blok \"wait\" di rangkaian yang sama", test: () => someFlag(i => hasAny(i, COLOR_FX) && i.types.includes("wait_secs")) }],
@@ -174,7 +174,7 @@
       { text: "Di dalam repeat juga ada blok color effect atau size", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, COLOR_FX.concat(SIZE_FX)))) },
       { text: "Ada blok bicara (say / think)", test: () => someFlag(i => countText(i) >= 1) }],
 
-    // ---------- Tahap 1 ΓÇó Pembelajaran 3: Memahat Tanah Liat ----------
+    // ---------- Tahap 1 • Pembelajaran 3: Memahat Tanah Liat ----------
     "p3-t1": [G_FLAG,
       { text: "Pakai blok \"when key pressed\"", test: () => keyStacks().length > 0 },
       { text: "Tersambung ke blok Motion", test: () => keyStacks().some(i => hasAny(i, MOTION)) }],
@@ -194,7 +194,7 @@
       { text: "Ada klik sprite yang mengubah tampilan (Looks)", test: () => clickStacks().some(i => hasAny(i, LOOKS)) },
       { text: "Ada blok Sound di salah satu rangkaian", test: () => keyStacks().concat(clickStacks()).some(i => hasAny(i, SOUND)) }],
 
-    // ---------- Tahap 1 ΓÇó Pembelajaran 4: Mendesain Rumah ----------
+    // ---------- Tahap 1 • Pembelajaran 4: Mendesain Rumah ----------
     "p4-t1": [G_FLAG,
       { text: "Ada blok \"set variable\" di bawah bendera", test: () => someFlag(i => i.types.includes("set_var")) },
       { text: "Nilainya ditampilkan (show variable, atau variabel di dalam say)", test: () => someFlag(i => i.types.includes("show_var") || i.blocks.some(b => SAY.includes(b.type) && reporterTypes(b).includes("var_reporter"))) }],
@@ -217,7 +217,7 @@
       { text: "Ada if yang membandingkan variabel", test: () => someFlag(i => i.blocks.some(b => IFS.includes(b.type) && reporterTypes(b).some(t => CMP.includes(t)) && reporterTypes(b).includes("var_reporter"))) },
       { text: "Ada blok bicara (say / think)", test: () => someFlag(i => countText(i) >= 1) }],
 
-    // ---------- Tahap 1 ΓÇó Pembelajaran 5: Animasi ala Peppa Pig ----------
+    // ---------- Tahap 1 • Pembelajaran 5: Animasi ala Peppa Pig ----------
     "p5-t1": [G_FLAG,
       { text: "Ada blok \"broadcast\" di bawah bendera", test: () => someFlag(i => sendsMsg(i).length > 0) },
       { text: "Ada \"when I receive\" dengan pesan yang sama", test: () => receivedFromFlag(() => true) },
@@ -241,7 +241,7 @@
       { text: "Ada blok Sound", test: () => recvStacks().some(r => hasAny(r, SOUND)) },
       { text: "Ada repeat", test: () => recvStacks().some(r => loopsOf(r).length > 0) }],
 
-    // ---------- Tahap 2 ΓÇó Game Development ----------
+    // ---------- Tahap 2 • Game Development ----------
     "g1-t1": [G_FLAG,
       { text: "Ada blok \"repeat\" di bawah bendera", test: () => someFlag(i => loopsOf(i).length > 0) },
       { text: "Di dalam repeat ada \"next costume\"", test: () => someFlag(i => loopHas(i, ins => anyOf(ins, ["next_costume"]))) },
@@ -272,9 +272,53 @@
       { text: "Ada blok \"wait\"", test: () => someFlag(i => i.types.includes("wait_secs")) }]
   };
 
+  // ---------- COMPILER GOALS DEKLARATIF (JSON DARI ADMIN / KURIKULUM DINAMIS) ----------
+  function compileDeclarativeGoals(rawGoals) {
+    if (!Array.isArray(rawGoals) || !rawGoals.length) return null;
+    const pool = (anyStack) => (anyStack ? stacksInfo() : flagStacks());
+    return rawGoals.map(g => {
+      if (g && typeof g.test === "function") return g;
+      const text = (g && g.text) || "Syarat tugas";
+      const any = !!(g && g.anyStack);
+      if (g && g.rule === "flag") {
+        return { text, test: () => flagStacks().length > 0 };
+      }
+      if (g && Array.isArray(g.requireBlocks) && g.requireBlocks.length) {
+        return { text, test: () => pool(any).some(i => hasAny(i, g.requireBlocks)) };
+      }
+      if (g && Array.isArray(g.requireAllBlocks) && g.requireAllBlocks.length) {
+        return { text, test: () => pool(any).some(i => g.requireAllBlocks.every(t => i.types.includes(t))) };
+      }
+      if (g && g.blockInput && g.blockInput.type) {
+        const expected = g.blockInput.value;
+        return {
+          text,
+          test: () => pool(any).some(i => i.blocks.some(b =>
+            b.type === g.blockInput.type &&
+            (expected === undefined || String(getBlockInputValue(b)) === String(expected))
+          ))
+        };
+      }
+      if (g && g.requireLoop) {
+        const insideList = Array.isArray(g.insideLoopBlocks) ? g.insideLoopBlocks : null;
+        return {
+          text,
+          test: () => pool(any).some(i => {
+            if (!loopsOf(i).length) return false;
+            return insideList ? loopHas(i, ins => anyOf(ins, insideList)) : true;
+          })
+        };
+      }
+      if (g && typeof g.minBlocks === "number") {
+        return { text, test: () => pool(any).some(i => i.blocks.length >= g.minBlocks) };
+      }
+      return { text, test: () => pool(any).length > 0 };
+    });
+  }
+
   // ---------- PARAMETER URL ----------
-  // ?task=p1-t1        ΓåÆ task dari Jalur Belajar (baru)
-  // ?grade=sd&level=1  ΓåÆ level lama (tetap berfungsi)
+  // ?task=p1-t1        → task dari Jalur Belajar (baru)
+  // ?grade=sd&level=1  → level lama (tetap berfungsi)
   const params = new URLSearchParams(window.location.search);
   const taskId = params.get("task");
   const hasLP = typeof LP !== "undefined";
@@ -285,20 +329,21 @@
 
   if (taskId && hasLP) {
     const info = LP.find(taskId);
-    if (!info || !EDITOR_GOALS[taskId]) return;
-    if (!LP.isUnlocked(taskId)) {               // task belum terbuka ΓåÆ balik ke jalur belajar
+    if (!info) return;
+    if (!LP.isUnlocked(taskId)) {               // task belum terbuka → balik ke jalur belajar
       window.location.replace("/SD/belajar.html?task=" + taskId);   // halaman belajar menampilkan info "Masih terkunci"
       return;
     }
     const nxt = LP.next(taskId);
-    mission = { title: info.task.title, challenge: info.task.desc, hint: info.task.hint, goals: EDITOR_GOALS[taskId] };
+    const resolvedGoals = compileDeclarativeGoals(info.task.goals) || EDITOR_GOALS[taskId] || null;
+    mission = { title: info.task.title, challenge: info.task.desc, hint: info.task.hint, goals: resolvedGoals };
     levelKey = taskId;
     if (LP.mulaiTask) LP.mulaiTask(taskId);   // mulai hitung waktu pengerjaan
-    tag = "≡ƒÄ» TASK " + info.task.no + " ΓÇó " + info.task.label;
-    nameLine = "Task " + info.task.no + " ΓÇö " + info.task.title;
+    tag = "🎯 TASK " + info.task.no + " • " + info.task.label;
+    nameLine = "Task " + info.task.no + " — " + info.task.title;
     doneTitle = "Hore, berhasil!";
     hasNext = !!nxt;
-    nextLabel = nxt && nxt.type === "project" ? "Lanjut ke Project Akhir ≡ƒÅå" : "Task berikutnya ΓåÆ";
+    nextLabel = nxt && nxt.type === "project" ? "Lanjut ke Project Akhir 🏆" : "Task berikutnya →";
     nextHref = nxt ? LP.href(nxt.id, true) : null;
     backHref = "/SD/belajar.html?p=" + info.pemb.id;
     backLabel = "Kembali ke jalur belajar";
@@ -307,11 +352,11 @@
   } else {
     if (!mission) return;                       // tanpa parameter = mode bebas
     levelKey = grade + "-" + level;
-    tag = "≡ƒÄ» MISI ΓÇó " + GRADE_NAME[grade] + " Level " + level;
-    nameLine = GRADE_NAME[grade] + " Level " + level + " ΓÇö " + mission.title;
+    tag = "🎯 MISI • " + GRADE_NAME[grade] + " Level " + level;
+    nameLine = GRADE_NAME[grade] + " Level " + level + " — " + mission.title;
     doneTitle = "Level selesai!";
     hasNext = !!(MISSIONS[grade] && MISSIONS[grade][level + 1]);
-    nextLabel = "Level berikutnya ΓåÆ";
+    nextLabel = "Level berikutnya →";
     nextHref = "index.html?grade=" + grade + "&level=" + (level + 1);
     backHref = DASHBOARD_URL;
     backLabel = "Kembali ke dashboard";
@@ -337,7 +382,7 @@
   card.innerHTML =
     '<div class="mission-head">' +
       '<span class="mission-tag"></span>' +
-      '<button type="button" class="mission-toggle" title="Ciutkan / buka">ΓêÆ</button>' +
+      '<button type="button" class="mission-toggle" title="Ciutkan / buka">−</button>' +
     '</div>' +
     '<div class="mission-body">' +
       '<div class="mission-title"></div>' +
@@ -352,17 +397,17 @@
   q(".mission-tag").textContent = tag;
   q(".mission-title").textContent = mission.title;
   q(".mission-challenge").textContent = mission.challenge;
-  q(".mission-hint").textContent = mission.hint ? "≡ƒÆí " + mission.hint : "";
+  q(".mission-hint").textContent = mission.hint ? "💡 " + mission.hint : "";
   q(".mission-toggle").addEventListener("click", () => {
     card.classList.toggle("collapsed");
-    q(".mission-toggle").textContent = card.classList.contains("collapsed") ? "+" : "ΓêÆ";
+    q(".mission-toggle").textContent = card.classList.contains("collapsed") ? "+" : "−";
   });
 
-  const goals = (mission.goals || []).concat([{ text: "Klik bendera hijau ≡ƒÜ⌐ untuk menjalankan", test: () => ranOk }]);
+  const goals = (mission.goals || []).concat([{ text: "Klik bendera hijau 🚩 untuk menjalankan", test: () => ranOk }]);
   const goalsEl = q(".mission-goals");
   const goalLis = goals.map(g => {
     const li = document.createElement("li");
-    li.innerHTML = '<span class="mission-check">ΓÿÉ</span><span></span>';
+    li.innerHTML = '<span class="mission-check">☐</span><span></span>';
     li.lastChild.textContent = g.text;
     goalsEl.appendChild(li);
     return li;
@@ -370,7 +415,7 @@
 
   const isLPTask = !!(hasLP && taskId && LP.find(taskId));
   const shownPoints = () => (isLPTask && LP.saldo) ? LP.saldo() : getPoints();   // sama dengan dashboard & halaman koin
-  function refreshPoints() { q(".mission-points").textContent = "Γ¡É " + shownPoints() + " koin"; }
+  function refreshPoints() { q(".mission-points").textContent = "⭐ " + shownPoints() + " koin"; }
   refreshPoints();
   if (isLPTask && LP.loadFromServer) LP.loadFromServer().then((ok) => { if (ok) refreshPoints(); }).catch(() => {});
 
@@ -378,13 +423,13 @@
     const back = document.createElement("a");
     back.className = "mission-back";
     back.href = backHref;
-    back.textContent = "ΓåÉ Jalur belajar";
+    back.textContent = "← Jalur belajar";
     q(".mission-foot").appendChild(back);
   }
   if (getCompleted()[levelKey]) {               // sudah pernah selesai
     const note = document.createElement("div");
     note.className = "mission-done-note";
-    note.textContent = "Γ£à Sudah selesai! Mengulang tidak memberi koin tambahan.";
+    note.textContent = "✅ Sudah selesai! Mengulang tidak memberi koin tambahan.";
     q(".mission-body").insertBefore(note, q(".mission-hint"));
   }
 
@@ -402,7 +447,7 @@
       let ok = false;
       try { ok = !!g.test(); } catch (e) {}
       goalLis[i].classList.toggle("done", ok);
-      goalLis[i].firstChild.textContent = ok ? "Γ£à" : "ΓÿÉ";
+      goalLis[i].firstChild.textContent = ok ? "✅" : "☐";
     });
   }
   setInterval(updateChecklist, 500);
@@ -446,7 +491,7 @@
     return result;
   };
 
-  // Popup "Belum berhasil!" ΓÇö desain sama dengan popup berhasil
+  // Popup "Belum berhasil!" — desain sama dengan popup berhasil
   function showFailPopup(n) {
     const old = document.querySelector(".mission-overlay");
     if (old) old.remove();
@@ -455,7 +500,7 @@
     ov.className = "mission-overlay";
     ov.innerHTML =
       '<div class="mission-popup fail">' +
-        '<div class="mp-emoji">Γ¥î</div>' +
+        '<div class="mp-emoji">❌</div>' +
         '<h2>Belum berhasil!</h2>' +
         '<p class="mp-info">Ini percobaan ke-' + n + '. Coba periksa lagi blok yang digunakan.</p>' +
         (unmet.length ? '<ul class="mp-unmet"><li>' + unmet.map(g => g.text).join('</li><li>') + '</li></ul>' : '') +
@@ -482,7 +527,7 @@
         const r = LP.complete(levelKey, !!(firstTry && mission.goals));
         if (r && r.blocked) {                   // gerbang materi: materi belum dibaca sampai selesai
           finished = false;
-          alert("≡ƒôû Baca materinya sampai selesai dulu ya, baru task ini bisa diselesaikan.");
+          alert("📖 Baca materinya sampai selesai dulu ya, baru task ini bisa diselesaikan.");
           return;
         }
         const s = await r.ready;                // koin & bonus dari jawaban server
@@ -510,20 +555,20 @@
       lines = '<p class="mp-info">Misi ini sudah selesai. Kamu boleh mencoba lagi, tetapi koin tidak bertambah.</p>';
     } else {
       lines = '<div class="mp-points"><b>+' + earned + '</b> koin</div>';
-      if (bonus) lines += '<div class="mp-bonus">ΓÜí Bonus percobaan pertama +' + bonus + '</div>';
-      lines += '<p class="mp-info">Koinmu sekarang: <b>Γ¡É ' + shownPoints() + '</b></p>';
+      if (bonus) lines += '<div class="mp-bonus">⚡ Bonus percobaan pertama +' + bonus + '</div>';
+      lines += '<p class="mp-info">Koinmu sekarang: <b>⭐ ' + shownPoints() + '</b></p>';
     }
 
     ov.innerHTML =
       '<div class="mission-popup">' +
-        '<div class="mp-emoji">' + (already ? "Γ£à" : "≡ƒÄë") + '</div>' +
+        '<div class="mp-emoji">' + (already ? "✅" : "🎉") + '</div>' +
         '<h2>' + (already ? "Sudah selesai!" : doneTitle) + '</h2>' +
         '<p class="mp-name">' + nameLine + '</p>' +
         lines +
         '<div class="mp-actions">' +
           (hasNext
             ? '<button type="button" class="mp-primary" data-act="next">' + nextLabel + '</button>'
-            : '<div class="mp-all">≡ƒÅå Semua level tingkat ' + GRADE_NAME[grade] + ' selesai!</div>') +
+            : '<div class="mp-all">🏆 Semua level tingkat ' + GRADE_NAME[grade] + ' selesai!</div>') +
           '<button type="button" class="mp-secondary" data-act="dash">' + backLabel + '</button>' +
           '<button type="button" class="mp-link" data-act="stay">Lanjut bereksperimen</button>' +
         '</div>' +

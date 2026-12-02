@@ -1307,6 +1307,14 @@ function getCatCostumeObjects(costumeName = "costume1") {
     const fillBox = document.getElementById("paint-fill-box");
     const fillSwatch = document.getElementById("paint-fill-swatch");
     const fillColorInput = document.getElementById("paint-fill-color-input");
+    const fillPopover = document.getElementById("paint-fill-popover");
+    let fillConfig = { mode: "solid", c1: "#855cd6", c2: "#ffffff", activeStop: 1 };
+    let isEyedropperActive = false;
+
+    function getActiveFillValue() {
+      if (fillConfig.mode === "solid") return fillConfig.c1;
+      return { mode: fillConfig.mode, c1: fillConfig.c1, c2: fillConfig.c2 };
+    }
     const outlineBox = document.getElementById("paint-outline-box");
     const outlineSwatch = document.getElementById("paint-outline-swatch");
     const outlineColorInput = document.getElementById("paint-outline-color-input");
@@ -1318,6 +1326,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
     const addCostumeBtn = document.getElementById("add-costume-btn");
     const costumePopover = document.getElementById("costume-add-popover");
     const btnFromLib = document.getElementById("btn-costume-from-lib");
+    const btnSurprise = document.getElementById("btn-costume-surprise");
     const btnPaint = document.getElementById("btn-costume-paint");
     const btnDuplicate = document.getElementById("btn-costume-duplicate");
     const btnUpload = document.getElementById("btn-costume-upload");
@@ -1354,9 +1363,10 @@ function getCatCostumeObjects(costumeName = "costume1") {
       if (btnRedo) btnRedo.disabled = redoStack.length === 0;
     }
 
-    function saveCurrentCanvasToCostume() {
+    function saveCurrentCanvasToCostume(markEdited = true) {
       const def = getActiveCostumeDef();
       if (!def || !mainCanvas) return;
+      if (markEdited) def.isEdited = true;
       if (!def.canvas) {
         def.canvas = document.createElement("canvas");
         def.canvas.width = mainCanvas.width;
@@ -1403,8 +1413,13 @@ function getCatCostumeObjects(costumeName = "costume1") {
         if (cv) {
           const ctx = cv.getContext("2d");
           ctx.clearRect(0, 0, cv.width, cv.height);
-          if (c.canvas) {
-            ctx.drawImage(c.canvas, 0, 0, cv.width, cv.height);
+          if (c.canvas && (c.isEdited || !c.svg)) {
+            const cw = c.canvas.width || 480;
+            const ch = c.canvas.height || 360;
+            const scale = Math.min(cv.width / cw, cv.height / ch) * 1.15;
+            const dw = cw * scale;
+            const dh = ch * scale;
+            ctx.drawImage(c.canvas, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
           } else if (c.svg && typeof getArtImage === "function") {
             const img = getArtImage(c.svg);
             if (img && img.complete && img.naturalWidth) {
@@ -1582,6 +1597,33 @@ function getCatCostumeObjects(costumeName = "costume1") {
       }
     }
 
+    function resolveCanvasFillStyle(ctx, fillVal, obj) {
+      if (!fillVal || fillVal === "none") return "transparent";
+      if (typeof fillVal === "string") return fillVal;
+      if (typeof fillVal === "object" && fillVal.mode) {
+        const box = getBox(obj) || { x: 0, y: 0, w: 100, h: 100 };
+        const w = Math.max(1, box.w);
+        const h = Math.max(1, box.h);
+        let grad;
+        if (fillVal.mode === "horizontal") {
+          grad = ctx.createLinearGradient(box.x, box.y, box.x + w, box.y);
+        } else if (fillVal.mode === "vertical") {
+          grad = ctx.createLinearGradient(box.x, box.y, box.x, box.y + h);
+        } else if (fillVal.mode === "radial") {
+          const cx = box.x + w / 2;
+          const cy = box.y + h / 2;
+          const r = Math.max(w, h) / 2;
+          grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        } else {
+          return fillVal.c1 || "#855cd6";
+        }
+        grad.addColorStop(0, fillVal.c1 === "none" ? "rgba(0,0,0,0)" : (fillVal.c1 || "#855cd6"));
+        grad.addColorStop(1, fillVal.c2 === "none" ? "rgba(0,0,0,0)" : (fillVal.c2 || "#ffffff"));
+        return grad;
+      }
+      return "#855cd6";
+    }
+
     function renderAll(clearOverlay = true) {
       const def = getActiveCostumeDef();
       if (!def || !mainCanvas || !mainCtx) return;
@@ -1598,7 +1640,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
           mainCtx.save();
           if (obj.type === "text") {
             mainCtx.font = `bold ${obj.fontSize || 28}px 'Plus Jakarta Sans', Arial, sans-serif`;
-            mainCtx.fillStyle = obj.fill || fillColor;
+            mainCtx.fillStyle = resolveCanvasFillStyle(mainCtx, obj.fill || fillColor, obj);
             mainCtx.textBaseline = "top";
             mainCtx.fillText(obj.text, obj.x, obj.y);
           } else if (obj.points && obj.points.length >= 2) {
@@ -1608,7 +1650,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
             drawSmoothPath(mainCtx, obj.points, isClosed, isRect);
 
             if (isClosed && obj.fill && obj.fill !== "none") {
-              mainCtx.fillStyle = obj.fill;
+              mainCtx.fillStyle = resolveCanvasFillStyle(mainCtx, obj.fill, obj);
               mainCtx.fill();
             }
             if (obj.strokeWidth > 0 && obj.stroke && obj.stroke !== "none") {
@@ -1649,6 +1691,284 @@ function getCatCostumeObjects(costumeName = "costume1") {
       }
     }
 
+    function parseSvgToVectorObjects(svgStr, canvasW, canvasH) {
+      if (!svgStr || typeof DOMParser === "undefined") return [];
+      try {
+        const doc = new DOMParser().parseFromString(svgStr, "image/svg+xml");
+        const svgEl = doc.querySelector("svg");
+        if (!svgEl) return [];
+
+        let minX = 0, minY = 0, vbW = 100, vbH = 100;
+        const vbAttr = svgEl.getAttribute("viewBox");
+        if (vbAttr) {
+          const nums = vbAttr.trim().split(/[\s,]+/).map(Number);
+          if (nums.length === 4 && nums.every(Number.isFinite)) {
+            [minX, minY, vbW, vbH] = nums;
+          }
+        } else {
+          const wAttr = parseFloat(svgEl.getAttribute("width"));
+          const hAttr = parseFloat(svgEl.getAttribute("height"));
+          if (Number.isFinite(wAttr) && wAttr > 0) vbW = wAttr;
+          if (Number.isFinite(hAttr) && hAttr > 0) vbH = hAttr;
+        }
+
+        const targetSize = Math.min(canvasW, canvasH) - 80;
+        const scale = targetSize / Math.max(vbW || 100, vbH || 100);
+        const offsetX = (canvasW - vbW * scale) / 2;
+        const offsetY = (canvasH - vbH * scale) / 2;
+
+        const mulMat = (m1, m2) => [
+          m1[0] * m2[0] + m1[2] * m2[1],
+          m1[1] * m2[0] + m1[3] * m2[1],
+          m1[0] * m2[2] + m1[2] * m2[3],
+          m1[1] * m2[2] + m1[3] * m2[3],
+          m1[0] * m2[4] + m1[2] * m2[5] + m1[4],
+          m1[1] * m2[4] + m1[3] * m2[5] + m1[5]
+        ];
+
+        const parseTransform = (str) => {
+          let m = [1, 0, 0, 1, 0, 0];
+          if (!str) return m;
+          const re = /([a-zA-Z]+)\s*\(([^)]*)\)/g;
+          let match;
+          while ((match = re.exec(str)) !== null) {
+            const fn = match[1].toLowerCase();
+            const args = match[2].trim().split(/[\s,]+/).map(Number).filter(Number.isFinite);
+            if (fn === "translate") {
+              m = mulMat(m, [1, 0, 0, 1, args[0] || 0, args[1] || 0]);
+            } else if (fn === "scale") {
+              const sx = args[0] ?? 1;
+              const sy = args[1] ?? sx;
+              m = mulMat(m, [sx, 0, 0, sy, 0, 0]);
+            } else if (fn === "rotate") {
+              const rad = ((args[0] || 0) * Math.PI) / 180;
+              const cos = Math.cos(rad), sin = Math.sin(rad);
+              const cx = args[1] || 0, cy = args[2] || 0;
+              let r = [cos, sin, -sin, cos, 0, 0];
+              if (cx || cy) {
+                r = mulMat([1, 0, 0, 1, cx, cy], mulMat(r, [1, 0, 0, 1, -cx, -cy]));
+              }
+              m = mulMat(m, r);
+            } else if (fn === "matrix" && args.length >= 6) {
+              m = mulMat(m, args.slice(0, 6));
+            }
+          }
+          return m;
+        };
+
+        const toCanvasPt = (x, y, mat, pointed = false) => {
+          const tx = mat[0] * x + mat[2] * y + mat[4];
+          const ty = mat[1] * x + mat[3] * y + mat[5];
+          const pt = {
+            x: Math.round((offsetX + (tx - minX) * scale) * 10) / 10,
+            y: Math.round((offsetY + (ty - minY) * scale) * 10) / 10
+          };
+          if (pointed) pt.pointed = true;
+          return pt;
+        };
+
+        const resolvePaint = (val, fallback) => {
+          if (!val) return fallback;
+          const v = val.trim();
+          if (v === "none" || v === "transparent") return "none";
+          const urlMatch = v.match(/^url\(#([^)]+)\)$/);
+          if (urlMatch) {
+            const grad = doc.getElementById(urlMatch[1]);
+            const stop = grad && grad.querySelector("stop");
+            const sc = stop && stop.getAttribute("stop-color");
+            return sc || fallback || "#cccccc";
+          }
+          return v;
+        };
+
+        const objects = [];
+
+        const walk = (el, parentMat, parentStyle) => {
+          const tag = (el.tagName || "").toLowerCase();
+          if (tag === "defs" || tag === "clippath" || tag === "radialgradient" || tag === "lineargradient" || tag === "stop") {
+            return;
+          }
+
+          const mat = mulMat(parentMat, parseTransform(el.getAttribute("transform")));
+          const style = {
+            fill: el.hasAttribute("fill") ? resolvePaint(el.getAttribute("fill"), parentStyle.fill) : parentStyle.fill,
+            stroke: el.hasAttribute("stroke") ? resolvePaint(el.getAttribute("stroke"), parentStyle.stroke) : parentStyle.stroke,
+            strokeWidth: el.hasAttribute("stroke-width") ? parseFloat(el.getAttribute("stroke-width")) : parentStyle.strokeWidth
+          };
+
+          const strokeWidthScaled = style.stroke && style.stroke !== "none"
+            ? Math.max(1, Math.round((Number.isFinite(style.strokeWidth) ? style.strokeWidth : 1) * scale * 10) / 10)
+            : 0;
+
+          if (tag === "circle" || tag === "ellipse") {
+            const cx = parseFloat(el.getAttribute("cx")) || 0;
+            const cy = parseFloat(el.getAttribute("cy")) || 0;
+            const rx = tag === "circle" ? (parseFloat(el.getAttribute("r")) || 0) : (parseFloat(el.getAttribute("rx")) || 0);
+            const ry = tag === "circle" ? rx : (parseFloat(el.getAttribute("ry")) || 0);
+            if (rx > 0 && ry > 0) {
+              const pts = [];
+              for (let i = 0; i < 8; i++) {
+                const a = (i * Math.PI * 2) / 8;
+                pts.push(toCanvasPt(cx + rx * Math.cos(a), cy + ry * Math.sin(a), mat));
+              }
+              objects.push({
+                type: "circle",
+                isClosed: true,
+                fill: style.fill === undefined ? "#000000" : style.fill,
+                stroke: style.stroke || "none",
+                strokeWidth: strokeWidthScaled,
+                points: pts
+              });
+            }
+          } else if (tag === "rect") {
+            const x = parseFloat(el.getAttribute("x")) || 0;
+            const y = parseFloat(el.getAttribute("y")) || 0;
+            const w = parseFloat(el.getAttribute("width")) || 0;
+            const h = parseFloat(el.getAttribute("height")) || 0;
+            if (w > 0 && h > 0) {
+              objects.push({
+                type: "rectangle",
+                isClosed: true,
+                fill: style.fill === undefined ? "#000000" : style.fill,
+                stroke: style.stroke || "none",
+                strokeWidth: strokeWidthScaled,
+                points: [
+                  toCanvasPt(x, y, mat, true),
+                  toCanvasPt(x + w, y, mat, true),
+                  toCanvasPt(x + w, y + h, mat, true),
+                  toCanvasPt(x, y + h, mat, true)
+                ]
+              });
+            }
+          } else if (tag === "polygon") {
+            const raw = (el.getAttribute("points") || "").trim().split(/[\s,]+/).map(Number).filter(Number.isFinite);
+            const pts = [];
+            for (let i = 0; i + 1 < raw.length; i += 2) {
+              pts.push(toCanvasPt(raw[i], raw[i + 1], mat, true));
+            }
+            if (pts.length >= 2) {
+              objects.push({
+                type: "path",
+                isClosed: true,
+                fill: style.fill === undefined ? "#000000" : style.fill,
+                stroke: style.stroke || "none",
+                strokeWidth: strokeWidthScaled,
+                points: pts
+              });
+            }
+          } else if (tag === "path") {
+            const d = el.getAttribute("d") || "";
+            const tokens = d.match(/[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+)(?:[eE][-+]?\d+)?/g) || [];
+            let i = 0;
+            let cmd = "";
+            let curX = 0, curY = 0, startX = 0, startY = 0;
+            let subPts = [];
+            let hasZ = false;
+
+            const flushSubpath = () => {
+              if (subPts.length >= 2) {
+                const closed = hasZ || (style.fill && style.fill !== "none");
+                objects.push({
+                  type: "path",
+                  isClosed: !!closed,
+                  fill: style.fill === undefined ? "#000000" : style.fill,
+                  stroke: style.stroke || "none",
+                  strokeWidth: strokeWidthScaled,
+                  points: subPts
+                });
+              }
+              subPts = [];
+              hasZ = false;
+            };
+
+            const nextNum = () => parseFloat(tokens[i++]) || 0;
+            while (i < tokens.length) {
+              if (/^[a-zA-Z]$/.test(tokens[i])) {
+                cmd = tokens[i++];
+                if (cmd === "Z" || cmd === "z") {
+                  hasZ = true;
+                  curX = startX;
+                  curY = startY;
+                  flushSubpath();
+                }
+                continue;
+              }
+              const isRel = cmd === cmd.toLowerCase();
+              const C = cmd.toUpperCase();
+              if (C === "M") {
+                const nx = nextNum() + (isRel ? curX : 0);
+                const ny = nextNum() + (isRel ? curY : 0);
+                if (subPts.length) flushSubpath();
+                curX = startX = nx;
+                curY = startY = ny;
+                subPts.push(toCanvasPt(curX, curY, mat, true));
+                cmd = isRel ? "l" : "L";
+              } else if (C === "L") {
+                curX = nextNum() + (isRel ? curX : 0);
+                curY = nextNum() + (isRel ? curY : 0);
+                subPts.push(toCanvasPt(curX, curY, mat, true));
+              } else if (C === "H") {
+                curX = nextNum() + (isRel ? curX : 0);
+                subPts.push(toCanvasPt(curX, curY, mat, true));
+              } else if (C === "V") {
+                curY = nextNum() + (isRel ? curY : 0);
+                subPts.push(toCanvasPt(curX, curY, mat, true));
+              } else if (C === "Q") {
+                const qx = nextNum() + (isRel ? curX : 0);
+                const qy = nextNum() + (isRel ? curY : 0);
+                const ex = nextNum() + (isRel ? curX : 0);
+                const ey = nextNum() + (isRel ? curY : 0);
+                if (subPts.length) subPts[subPts.length - 1].pointed = false;
+                const mx = 0.25 * curX + 0.5 * qx + 0.25 * ex;
+                const my = 0.25 * curY + 0.5 * qy + 0.25 * ey;
+                subPts.push(toCanvasPt(mx, my, mat, false));
+                curX = ex; curY = ey;
+                subPts.push(toCanvasPt(curX, curY, mat, false));
+              } else if (C === "C") {
+                const x1 = nextNum() + (isRel ? curX : 0);
+                const y1 = nextNum() + (isRel ? curY : 0);
+                const x2 = nextNum() + (isRel ? curX : 0);
+                const y2 = nextNum() + (isRel ? curY : 0);
+                const ex = nextNum() + (isRel ? curX : 0);
+                const ey = nextNum() + (isRel ? curY : 0);
+                if (subPts.length) subPts[subPts.length - 1].pointed = false;
+                const mx = 0.125 * curX + 0.375 * x1 + 0.375 * x2 + 0.125 * ex;
+                const my = 0.125 * curY + 0.375 * y1 + 0.375 * y2 + 0.125 * ey;
+                subPts.push(toCanvasPt(mx, my, mat, false));
+                curX = ex; curY = ey;
+                subPts.push(toCanvasPt(curX, curY, mat, false));
+              } else if (C === "S" || C === "T") {
+                if (C === "S") { nextNum(); nextNum(); }
+                const ex = nextNum() + (isRel ? curX : 0);
+                const ey = nextNum() + (isRel ? curY : 0);
+                if (subPts.length) subPts[subPts.length - 1].pointed = false;
+                curX = ex; curY = ey;
+                subPts.push(toCanvasPt(curX, curY, mat, false));
+              } else if (C === "A") {
+                nextNum(); nextNum(); nextNum(); nextNum(); nextNum();
+                const ex = nextNum() + (isRel ? curX : 0);
+                const ey = nextNum() + (isRel ? curY : 0);
+                curX = ex; curY = ey;
+                subPts.push(toCanvasPt(curX, curY, mat, false));
+              } else {
+                i++;
+              }
+            }
+            flushSubpath();
+          }
+
+          if (el.children) {
+            Array.from(el.children).forEach(child => walk(child, mat, style));
+          }
+        };
+
+        walk(svgEl, [1, 0, 0, 1, 0, 0], { fill: undefined, stroke: "none", strokeWidth: 0 });
+        return objects;
+      } catch (e) {
+        return [];
+      }
+    }
+
     function loadCostumeToEditor() {
       const def = getActiveCostumeDef();
       if (!def || !mainCanvas || !mainCtx) return;
@@ -1657,10 +1977,12 @@ function getCatCostumeObjects(costumeName = "costume1") {
         costumeNameInput.value = def.name;
       }
 
-      // Inisialisasi Kucing Scratch sebagai objek vektor utuh jika belum ada
+      // Inisialisasi objek vektor utuh (Kucing Scratch maupun sprite SVG dari library) jika belum ada
       if (!def.objects || def.objects.length === 0) {
-        if (def.name === "costume1" || def.name === "costume2") {
+        if (!def.isBlank && !def.svg && (def.name === "costume1" || def.name === "costume2")) {
           def.objects = getCatCostumeObjects(def.name);
+        } else if (!def.isBlank && def.svg) {
+          def.objects = parseSvgToVectorObjects(def.svg, mainCanvas.width, mainCanvas.height);
         } else {
           def.objects = [];
         }
@@ -1672,7 +1994,8 @@ function getCatCostumeObjects(costumeName = "costume1") {
         def.baseCanvas.width = mainCanvas.width;
         def.baseCanvas.height = mainCanvas.height;
 
-        if (def.svg && def.name !== "costume1" && def.name !== "costume2" && typeof getArtImage === "function") {
+        // Fallback raster hanya jika SVG tidak menghasilkan objek vektor
+        if ((!def.objects || def.objects.length === 0) && def.svg && def.name !== "costume1" && def.name !== "costume2" && typeof getArtImage === "function") {
           const img = getArtImage(def.svg);
           const drawSvgToBase = () => {
             const bctx = def.baseCanvas.getContext("2d");
@@ -1683,7 +2006,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
             bctx.drawImage(img, x, y, size, size);
             if (getActiveCostumeDef() === def) {
               renderAll();
-              saveCurrentCanvasToCostume();
+              saveCurrentCanvasToCostume(false);
               historyStack = [getHistorySnapshot()];
               redoStack = [];
               updateHistoryButtons();
@@ -1702,8 +2025,9 @@ function getCatCostumeObjects(costumeName = "costume1") {
       selectedNodeIdx = -1;
       renderAll();
       if (!waitingSvgLoad) {
-        saveCurrentCanvasToCostume();
+        saveCurrentCanvasToCostume(false);
       }
+      if (typeof syncPaintModeUI === "function") syncPaintModeUI(def);
       historyStack = [getHistorySnapshot()];
       redoStack = [];
       updateHistoryButtons();
@@ -1901,6 +2225,24 @@ function getCatCostumeObjects(costumeName = "costume1") {
         lastX = pos.x;
         lastY = pos.y;
 
+        // Mode EYEDROPPER: ambil warna piksel dari kanvas
+        if (isEyedropperActive) {
+          isEyedropperActive = false;
+          mainCanvas.style.cursor = "";
+          const eyeBtn = document.getElementById("csb-eyedropper-btn");
+          if (eyeBtn) eyeBtn.classList.remove("active");
+          const px = Math.max(0, Math.min(mainCanvas.width - 1, Math.round(pos.x)));
+          const py = Math.max(0, Math.min(mainCanvas.height - 1, Math.round(pos.y)));
+          const d = mainCtx.getImageData(px, py, 1, 1).data;
+          if (d[3] > 0) {
+            const hex = "#" + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, "0")).join("");
+            if (typeof window.__applyPickedFillHex === "function") {
+              window.__applyPickedFillHex(hex);
+            }
+          }
+          return;
+        }
+
         // Mode SELECT: klik pada kanvas untuk memilih objek
         if (currentTool === "select") {
           const hit = hitTestObject(pos);
@@ -1978,11 +2320,20 @@ function getCatCostumeObjects(costumeName = "costume1") {
           baseCtx.restore();
           renderAll();
         } else if (currentTool === "fill") {
-          baseCtx.save();
-          baseCtx.fillStyle = fillColor;
-          baseCtx.fillRect(0, 0, def.baseCanvas.width, def.baseCanvas.height);
-          baseCtx.restore();
           isDrawing = false;
+          const activeFill = getActiveFillValue();
+          if (!def.isBitmap && def.objects && def.objects.length) {
+            const hit = hitTestObject(pos);
+            if (hit) {
+              hit.fill = activeFill;
+              renderAll();
+              pushHistory();
+              saveCurrentCanvasToCostume();
+              return;
+            }
+          }
+          // Flood fill pada piksel kanvas (mode Bitmap atau area raster)
+          floodFillCanvas(def.baseCanvas, startX, startY, activeFill);
           renderAll();
           pushHistory();
           saveCurrentCanvasToCostume();
@@ -2634,19 +2985,298 @@ function getCatCostumeObjects(costumeName = "costume1") {
       });
     }
 
-    // Fill Color Picker
-    if (fillBox && fillColorInput) {
-      fillBox.addEventListener("click", () => fillColorInput.click());
-      fillColorInput.addEventListener("input", (e) => {
-        fillColor = e.target.value;
-        if (fillSwatch) fillSwatch.style.backgroundColor = fillColor;
+    function hexToRgbaArr(hex) {
+      if (!hex || hex === "none" || hex === "transparent") return [0, 0, 0, 0];
+      const h = hex.replace("#", "");
+      if (h.length === 3) {
+        return [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16), 255];
+      }
+      return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0, 255];
+    }
+
+    function floodFillCanvas(canvas, sx, sy, fillVal) {
+      if (!canvas) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      const x0 = Math.max(0, Math.min(w - 1, Math.round(sx)));
+      const y0 = Math.max(0, Math.min(h - 1, Math.round(sy)));
+      const ctx = canvas.getContext("2d");
+      const img = ctx.getImageData(0, 0, w, h);
+      const data = img.data;
+      const idx0 = (y0 * w + x0) * 4;
+      const sr = data[idx0], sg = data[idx0 + 1], sb = data[idx0 + 2], sa = data[idx0 + 3];
+
+      const isObjFill = typeof fillVal === "object" && fillVal && fillVal.mode;
+      const c1Arr = hexToRgbaArr(isObjFill ? fillVal.c1 : fillVal);
+      const c2Arr = hexToRgbaArr(isObjFill ? fillVal.c2 : fillVal);
+      if (!isObjFill && sr === c1Arr[0] && sg === c1Arr[1] && sb === c1Arr[2] && sa === c1Arr[3]) return;
+
+      const tol = 36;
+      const matchStart = (p) => {
+        const dr = Math.abs(data[p] - sr);
+        const dg = Math.abs(data[p + 1] - sg);
+        const db = Math.abs(data[p + 2] - sb);
+        const da = Math.abs(data[p + 3] - sa);
+        return dr <= tol && dg <= tol && db <= tol && da <= tol;
+      };
+
+      const visited = new Uint8Array(w * h);
+      const filled = [];
+      let minX = x0, maxX = x0, minY = y0, maxY = y0;
+      const stack = [x0, y0];
+      while (stack.length) {
+        const y = stack.pop();
+        const x = stack.pop();
+        const off = y * w + x;
+        if (visited[off]) continue;
+        if (!matchStart(off * 4)) continue;
+        visited[off] = 1;
+        filled.push(off);
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        if (x > 0) stack.push(x - 1, y);
+        if (x < w - 1) stack.push(x + 1, y);
+        if (y > 0) stack.push(x, y - 1);
+        if (y < h - 1) stack.push(x, y + 1);
+      }
+
+      const bw = Math.max(1, maxX - minX);
+      const bh = Math.max(1, maxY - minY);
+      for (let i = 0; i < filled.length; i++) {
+        const off = filled[i];
+        const px = off % w;
+        const py = (off - px) / w;
+        let t = 0;
+        if (isObjFill) {
+          if (fillVal.mode === "horizontal") t = (px - minX) / bw;
+          else if (fillVal.mode === "vertical") t = (py - minY) / bh;
+          else if (fillVal.mode === "radial") {
+            const dx = px - (minX + bw / 2);
+            const dy = py - (minY + bh / 2);
+            t = Math.min(1, Math.hypot(dx, dy) / (Math.max(bw, bh) / 2 || 1));
+          }
+        }
+        const p = off * 4;
+        data[p] = Math.round(c1Arr[0] + (c2Arr[0] - c1Arr[0]) * t);
+        data[p + 1] = Math.round(c1Arr[1] + (c2Arr[1] - c1Arr[1]) * t);
+        data[p + 2] = Math.round(c1Arr[2] + (c2Arr[2] - c1Arr[2]) * t);
+        data[p + 3] = Math.round(c1Arr[3] + (c2Arr[3] - c1Arr[3]) * t);
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    // Fill Color Picker (Scratch 3.0 CSB + Gradient Popover)
+    (function initCsbFillPicker() {
+      if (!fillBox || !fillPopover) return;
+      const rangeC = document.getElementById("csb-range-c");
+      const rangeS = document.getElementById("csb-range-s");
+      const rangeB = document.getElementById("csb-range-b");
+      const valC = document.getElementById("csb-val-c");
+      const valS = document.getElementById("csb-val-s");
+      const valB = document.getElementById("csb-val-b");
+      const swapRow = document.getElementById("csb-swap-row");
+      const stop1El = document.getElementById("csb-stop-1");
+      const stop2El = document.getElementById("csb-stop-2");
+      const swapBtn = document.getElementById("csb-swap-btn");
+      const noFillBtn = document.getElementById("csb-no-fill-btn");
+      const eyeBtn = document.getElementById("csb-eyedropper-btn");
+      const modeBtns = fillPopover.querySelectorAll(".csb-mode-btn");
+      const prevSolid = document.getElementById("csb-prev-solid");
+      const prevHoriz = document.getElementById("csb-prev-horiz");
+      const prevVert = document.getElementById("csb-prev-vert");
+      const prevRad = document.getElementById("csb-prev-rad");
+
+      const hsbToHex = (c, s, b) => {
+        const h = (c / 100) * 360;
+        const sat = s / 100;
+        const val = b / 100;
+        const k = (n) => (n + h / 60) % 6;
+        const f = (n) => val * (1 - sat * Math.max(0, Math.min(k(n), 4 - k(n), 1)));
+        const r = Math.round(f(5) * 255);
+        const g = Math.round(f(3) * 255);
+        const bl = Math.round(f(1) * 255);
+        return "#" + [r, g, bl].map(v => v.toString(16).padStart(2, "0")).join("");
+      };
+
+      const hexToHsb = (hex) => {
+        if (!hex || hex === "none") return { c: 0, s: 0, b: 100 };
+        const [r0, g0, b0] = hexToRgbaArr(hex);
+        const r = r0 / 255, g = g0 / 255, b = b0 / 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const d = max - min;
+        let h = 0;
+        if (d !== 0) {
+          if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+          else if (max === g) h = ((b - r) / d + 2) / 6;
+          else h = ((r - g) / d + 4) / 6;
+        }
+        return {
+          c: Math.round(h * 100),
+          s: Math.round((max === 0 ? 0 : d / max) * 100),
+          b: Math.round(max * 100)
+        };
+      };
+
+      const syncSlidersFromHex = (hex) => {
+        const { c, s, b } = hexToHsb(hex);
+        if (rangeC) rangeC.value = c;
+        if (rangeS) rangeS.value = s;
+        if (rangeB) rangeB.value = b;
+        updateSliderTracks(c, s, b);
+      };
+
+      const updateSliderTracks = (c, s, b) => {
+        if (valC) valC.textContent = c;
+        if (valS) valS.textContent = s;
+        if (valB) valB.textContent = b;
+        if (rangeC) {
+          rangeC.style.background = `linear-gradient(to right,
+            ${hsbToHex(0, s, b)}, ${hsbToHex(17, s, b)}, ${hsbToHex(33, s, b)},
+            ${hsbToHex(50, s, b)}, ${hsbToHex(67, s, b)}, ${hsbToHex(83, s, b)}, ${hsbToHex(100, s, b)})`;
+        }
+        if (rangeS) {
+          rangeS.style.background = `linear-gradient(to right, ${hsbToHex(c, 0, b)}, ${hsbToHex(c, 100, b)})`;
+        }
+        if (rangeB) {
+          rangeB.style.background = `linear-gradient(to right, #000000, ${hsbToHex(c, s, 100)})`;
+        }
+      };
+
+      const applyVisualPreviews = () => {
+        const c1 = fillConfig.c1 === "none" ? "transparent" : fillConfig.c1;
+        const c2 = fillConfig.c2 === "none" ? "transparent" : fillConfig.c2;
+        if (stop1El) stop1El.style.background = fillConfig.c1 === "none" ? "#fff" : fillConfig.c1;
+        if (stop2El) stop2El.style.background = fillConfig.c2 === "none" ? "#fff" : fillConfig.c2;
+        if (prevSolid) prevSolid.style.background = c1;
+        if (prevHoriz) prevHoriz.style.background = `linear-gradient(to right, ${c1}, ${c2})`;
+        if (prevVert) prevVert.style.background = `linear-gradient(to bottom, ${c1}, ${c2})`;
+        if (prevRad) prevRad.style.background = `radial-gradient(circle, ${c1} 0%, ${c2} 75%)`;
+
+        if (fillSwatch) {
+          fillSwatch.classList.toggle("is-none", fillConfig.mode === "solid" && fillConfig.c1 === "none");
+          if (fillConfig.mode === "solid") {
+            fillSwatch.style.background = fillConfig.c1 === "none" ? "#ffffff" : fillConfig.c1;
+          } else if (fillConfig.mode === "horizontal") {
+            fillSwatch.style.background = `linear-gradient(to right, ${c1}, ${c2})`;
+          } else if (fillConfig.mode === "vertical") {
+            fillSwatch.style.background = `linear-gradient(to bottom, ${c1}, ${c2})`;
+          } else if (fillConfig.mode === "radial") {
+            fillSwatch.style.background = `radial-gradient(circle, ${c1} 0%, ${c2} 75%)`;
+          }
+        }
+        fillColor = fillConfig.c1 === "none" ? "#ffffff" : fillConfig.c1;
+      };
+
+      const commitFillToSelected = () => {
+        applyVisualPreviews();
         if (selectedObj) {
-          selectedObj.fill = fillColor;
+          selectedObj.fill = getActiveFillValue();
           renderAll();
           saveCurrentCanvasToCostume();
         }
+      };
+
+      const onSliderInput = () => {
+        const c = parseInt(rangeC.value, 10) || 0;
+        const s = parseInt(rangeS.value, 10) || 0;
+        const b = parseInt(rangeB.value, 10) || 0;
+        updateSliderTracks(c, s, b);
+        const hex = hsbToHex(c, s, b);
+        if (fillConfig.activeStop === 2 && fillConfig.mode !== "solid") {
+          fillConfig.c2 = hex;
+        } else {
+          fillConfig.c1 = hex;
+        }
+        commitFillToSelected();
+      };
+
+      [rangeC, rangeS, rangeB].forEach(r => r && r.addEventListener("input", onSliderInput));
+
+      modeBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          fillConfig.mode = btn.dataset.mode || "solid";
+          modeBtns.forEach(b => b.classList.toggle("active", b === btn));
+          if (swapRow) swapRow.classList.toggle("visible", fillConfig.mode !== "solid");
+          if (fillConfig.mode === "solid") fillConfig.activeStop = 1;
+          commitFillToSelected();
+        });
       });
-    }
+
+      if (stop1El) {
+        stop1El.addEventListener("click", () => {
+          fillConfig.activeStop = 1;
+          stop1El.classList.add("active");
+          if (stop2El) stop2El.classList.remove("active");
+          syncSlidersFromHex(fillConfig.c1);
+        });
+      }
+      if (stop2El) {
+        stop2El.addEventListener("click", () => {
+          fillConfig.activeStop = 2;
+          stop2El.classList.add("active");
+          if (stop1El) stop1El.classList.remove("active");
+          syncSlidersFromHex(fillConfig.c2);
+        });
+      }
+      if (swapBtn) {
+        swapBtn.addEventListener("click", () => {
+          const tmp = fillConfig.c1;
+          fillConfig.c1 = fillConfig.c2;
+          fillConfig.c2 = tmp;
+          syncSlidersFromHex(fillConfig.activeStop === 2 ? fillConfig.c2 : fillConfig.c1);
+          commitFillToSelected();
+        });
+      }
+      if (noFillBtn) {
+        noFillBtn.addEventListener("click", () => {
+          if (fillConfig.activeStop === 2 && fillConfig.mode !== "solid") {
+            fillConfig.c2 = "none";
+          } else {
+            fillConfig.c1 = "none";
+          }
+          commitFillToSelected();
+        });
+      }
+      if (eyeBtn) {
+        eyeBtn.addEventListener("click", () => {
+          isEyedropperActive = !isEyedropperActive;
+          eyeBtn.classList.toggle("active", isEyedropperActive);
+          if (mainCanvas) mainCanvas.style.cursor = isEyedropperActive ? "crosshair" : "";
+          fillPopover.classList.remove("open");
+        });
+      }
+
+      window.__applyPickedFillHex = (hex) => {
+        if (fillConfig.activeStop === 2 && fillConfig.mode !== "solid") {
+          fillConfig.c2 = hex;
+        } else {
+          fillConfig.c1 = hex;
+        }
+        syncSlidersFromHex(hex);
+        commitFillToSelected();
+      };
+
+      fillBox.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !fillPopover.classList.contains("open");
+        fillPopover.classList.toggle("open", willOpen);
+        if (willOpen) {
+          syncSlidersFromHex(fillConfig.activeStop === 2 ? fillConfig.c2 : fillConfig.c1);
+          applyVisualPreviews();
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!fillPopover.contains(e.target) && !fillBox.contains(e.target)) {
+          fillPopover.classList.remove("open");
+        }
+      });
+
+      syncSlidersFromHex(fillConfig.c1);
+      applyVisualPreviews();
+    })();
 
     // Outline Color Picker & Stroke Width
     if (outlineBox && outlineColorInput) {
@@ -2697,12 +3327,72 @@ function getCatCostumeObjects(costumeName = "costume1") {
       });
     }
 
+    function syncPaintModeUI(def) {
+      const isBitmap = !!(def && def.isBitmap);
+      const panel = document.getElementById("costumes-panel");
+      if (panel) {
+        panel.classList.toggle("bitmap-mode", isBitmap);
+      }
+      if (btnConvert) {
+        btnConvert.innerHTML = isBitmap
+          ? `<i class="fa-regular fa-image"></i> <span>Convert to Vector</span>`
+          : `<span>Convert to Bitmap</span>`;
+      }
+      if (isBitmap && currentTool === "reshape") {
+        const brushBtn = document.querySelector('.paint-tool-btn[data-tool="brush"]');
+        if (brushBtn) brushBtn.click();
+      }
+    }
+
     // Convert to Bitmap / Vector
     if (btnConvert) {
       btnConvert.addEventListener("click", () => {
-        const isVector = btnConvert.textContent.includes("Vector");
-        btnConvert.innerHTML = `<span>${isVector ? "Convert to Bitmap" : "Convert to Vector"}</span>`;
-        showScratchToast(`Mode beralih ke format ${isVector ? "Bitmap" : "Vector"}.`, "🎨");
+        const def = getActiveCostumeDef();
+        if (!def || !mainCanvas) return;
+
+        if (!def.isBitmap) {
+          // Vector -> Bitmap: ratakan seluruh objek vektor ke piksel nyata (pixelated ala Scratch 3.0)
+          renderAll();
+          if (!def.baseCanvas) {
+            def.baseCanvas = document.createElement("canvas");
+            def.baseCanvas.width = mainCanvas.width;
+            def.baseCanvas.height = mainCanvas.height;
+          }
+          const lowW = Math.max(1, Math.round(mainCanvas.width / 2));
+          const lowH = Math.max(1, Math.round(mainCanvas.height / 2));
+          const tmpCanvas = document.createElement("canvas");
+          tmpCanvas.width = lowW;
+          tmpCanvas.height = lowH;
+          const tctx = tmpCanvas.getContext("2d");
+          tctx.imageSmoothingEnabled = false;
+          tctx.drawImage(mainCanvas, 0, 0, lowW, lowH);
+
+          const bctx = def.baseCanvas.getContext("2d");
+          bctx.clearRect(0, 0, def.baseCanvas.width, def.baseCanvas.height);
+          bctx.imageSmoothingEnabled = false;
+          bctx.drawImage(tmpCanvas, 0, 0, def.baseCanvas.width, def.baseCanvas.height);
+          bctx.imageSmoothingEnabled = true;
+
+          def.objects = [];
+          def.isBitmap = true;
+          selectedObj = null;
+          selectedNodeIdx = -1;
+          updateSelectionBox();
+          renderReshapeNodes();
+          renderAll();
+          saveCurrentCanvasToCostume();
+          pushHistory();
+          syncPaintModeUI(def);
+          showScratchToast("Kostum dikonversi ke mode Bitmap!", "🖼️");
+        } else {
+          // Bitmap -> Vector: aktifkan kembali lapisan vektor di atas kanvas
+          def.isBitmap = false;
+          renderAll();
+          saveCurrentCanvasToCostume();
+          pushHistory();
+          syncPaintModeUI(def);
+          showScratchToast("Kostum dikonversi ke mode Vector!", "🎨");
+        }
       });
     }
 
@@ -2729,14 +3419,66 @@ function getCatCostumeObjects(costumeName = "costume1") {
       });
     }
 
+    // Popover: Kejutan (Kostum Acak dari Pustaka)
+    if (btnSurprise) {
+      btnSurprise.addEventListener("click", () => {
+        if (costumePopover) costumePopover.classList.remove("open");
+        const pool = [];
+        if (typeof ASSET_LIBRARY !== "undefined" && Array.isArray(ASSET_LIBRARY.sprites)) {
+          ASSET_LIBRARY.sprites.forEach(sp => {
+            (sp.costumes || []).forEach(c => {
+              if (c && c.svg) pool.push({ name: c.name || sp.name || "kejutan", svg: c.svg });
+            });
+          });
+        }
+        if (!pool.length) {
+          showScratchToast("Pustaka kostum acak tidak tersedia.", "⚠️");
+          return;
+        }
+        const filtered = pool.filter(p => p.name !== state.sprite.costume);
+        const candidates = filtered.length ? filtered : pool;
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+
+        let uniqueName = pick.name;
+        let suffix = 2;
+        while (COSTUME_DEFINITIONS.some(c => c.name === uniqueName)) {
+          uniqueName = `${pick.name}${suffix++}`;
+        }
+
+        const newCostume = {
+          name: uniqueName,
+          color: "#FFAB19",
+          width: 95,
+          height: 101,
+          svg: pick.svg
+        };
+
+        COSTUME_DEFINITIONS.push(newCostume);
+        if (typeof costumeList !== "undefined" && !costumeList.includes(uniqueName)) {
+          costumeList.push(uniqueName);
+        }
+        state.sprite.costume = uniqueName;
+        if (typeof refreshAssetBlockOptions === "function") refreshAssetBlockOptions();
+        if (typeof renderStage === "function") renderStage();
+        renderCostumesList();
+        loadCostumeToEditor();
+        showScratchToast(`Kostum kejutan "${uniqueName}" ditambahkan!`, "✨");
+      });
+    }
+
     // Popover: Lukis Baru (Kostum Kosong)
     if (btnPaint) {
       btnPaint.addEventListener("click", () => {
         if (costumePopover) costumePopover.classList.remove("open");
-        const newIdx = COSTUME_DEFINITIONS.length + 1;
-        const newName = `costume${newIdx}`;
+        let newIdx = COSTUME_DEFINITIONS.length + 1;
+        let newName = `costume${newIdx}`;
+        while (COSTUME_DEFINITIONS.some(c => c.name === newName)) {
+          newIdx++;
+          newName = `costume${newIdx}`;
+        }
         const newCostume = {
           name: newName,
+          isBlank: true,
           color: "#855cd6",
           width: 95,
           height: 101,
@@ -2746,6 +3488,9 @@ function getCatCostumeObjects(costumeName = "costume1") {
         newCostume.canvas.height = 360;
 
         COSTUME_DEFINITIONS.push(newCostume);
+        if (typeof costumeList !== "undefined" && !costumeList.includes(newName)) {
+          costumeList.push(newName);
+        }
         state.sprite.costume = newName;
         if (typeof refreshAssetBlockOptions === "function") refreshAssetBlockOptions();
         if (typeof renderStage === "function") renderStage();
@@ -4026,6 +4771,10 @@ function getCatCostumeObjects(costumeName = "costume1") {
 
     if (btnTutorials) {
       btnTutorials.addEventListener("click", () => {
+        if (typeof window.openTutorialLibrary === "function") {
+          window.openTutorialLibrary();
+          return;
+        }
         if (!tutorialCard) return;
         if (tutorialCard.style.display === "none") {
           openTutorialCard();
@@ -4115,6 +4864,90 @@ function getCatCostumeObjects(costumeName = "costume1") {
           });
         } else {
           document.exitFullscreen();
+        }
+      });
+    }
+
+    // 8b. Virtual Gamepad (Mobile Controller) & Arcade Fullscreen Mode
+    const btnGamepad = document.getElementById("stage-gamepad-toggle");
+    const btnArcade = document.getElementById("stage-arcade-btn");
+    const stageWrapperEl = document.querySelector(".stage-wrapper");
+    const vpadOverlay = document.getElementById("virtual-gamepad-overlay");
+
+    if (btnGamepad && stageWrapperEl) {
+      btnGamepad.addEventListener("click", () => {
+        const active = stageWrapperEl.classList.toggle("show-gamepad");
+        btnGamepad.classList.toggle("active", active);
+      });
+    }
+
+    if (vpadOverlay) {
+      const keyAlias = (k) => {
+        if (k === " ") return [" ", "space"];
+        if (k === "ArrowUp") return ["ArrowUp", "up arrow"];
+        if (k === "ArrowDown") return ["ArrowDown", "down arrow"];
+        if (k === "ArrowLeft") return ["ArrowLeft", "left arrow"];
+        if (k === "ArrowRight") return ["ArrowRight", "right arrow"];
+        return [k];
+      };
+
+      vpadOverlay.querySelectorAll(".vpad-btn").forEach(btn => {
+        const key = btn.dataset.key || " ";
+        const code = btn.dataset.code || "Space";
+        let isHeld = false;
+
+        const press = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (isHeld) return;
+          isHeld = true;
+          btn.classList.add("pressed");
+          if (window.__keys && typeof window.__keys.add === "function") {
+            keyAlias(key).forEach(a => window.__keys.add(a));
+          }
+          window.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true }));
+        };
+
+        const release = (e) => {
+          if (!isHeld) return;
+          if (e) e.stopPropagation();
+          isHeld = false;
+          btn.classList.remove("pressed");
+          if (window.__keys && typeof window.__keys.delete === "function") {
+            keyAlias(key).forEach(a => window.__keys.delete(a));
+          }
+          window.dispatchEvent(new KeyboardEvent("keyup", { key, code, bubbles: true }));
+        };
+
+        btn.addEventListener("pointerdown", press);
+        btn.addEventListener("pointerup", release);
+        btn.addEventListener("pointerleave", release);
+        btn.addEventListener("pointercancel", release);
+      });
+    }
+
+    if (btnArcade && stagePanel) {
+      const setArcadeMode = (on) => {
+        stagePanel.classList.toggle("arcade-mode", on);
+        btnArcade.classList.toggle("active", on);
+        btnArcade.innerHTML = on
+          ? `<i class="fa-solid fa-compress"></i>`
+          : `<i class="fa-solid fa-expand"></i>`;
+        btnArcade.title = on ? "Keluar Mode Arcade (Esc)" : "Mode Arcade (Main Layar Penuh)";
+        if (on && window.matchMedia && window.matchMedia("(pointer: coarse)").matches && stageWrapperEl) {
+          stageWrapperEl.classList.add("show-gamepad");
+          if (btnGamepad) btnGamepad.classList.add("active");
+        }
+        if (typeof renderStage === "function") renderStage();
+      };
+
+      btnArcade.addEventListener("click", () => {
+        setArcadeMode(!stagePanel.classList.contains("arcade-mode"));
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && stagePanel.classList.contains("arcade-mode")) {
+          setArcadeMode(false);
         }
       });
     }

@@ -17,16 +17,16 @@
   };
   const TAHAP_PALET = ['#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#ef4444', '#84cc16'];
   const TAHAP_WARNA = new Proxy({}, { get: (_, t) => TAHAP_PALET[(((Number(t) || 1) - 1) % TAHAP_PALET.length + TAHAP_PALET.length) % TAHAP_PALET.length] });
-  // Judul & ikon tiap tahap (header grup: "SMP ΓÇó TAHAP 1  Python Start")
+  // Judul & ikon tiap tahap (header grup: "SMP • TAHAP 1  Python Start")
   const TAHAP_INFO = {
     'SD|1': { nama: 'Basic', ikon: 'fa-solid fa-seedling', warna: '#f59e0b' },
     'SD|2': { nama: 'Explore', ikon: 'fa-solid fa-compass', warna: '#0ea5e9' },
     'SMP|1': { nama: 'Python Start', ikon: 'fa-brands fa-python', warna: '#2563eb' },
     'SMP|2': { nama: 'AI & Creative Tech', ikon: 'fa-solid fa-robot', warna: '#8f6bff' },
     'SMP|3': { nama: 'Game Dev 3D Lanjutan', ikon: 'fa-solid fa-cube', warna: '#f97316' },
-    'SMK|1': { nama: 'Python Lanjutan & Algoritma', ikon: 'fa-brands fa-python', warna: '#0f9b8e', meta: 'Usia 15ΓÇô18 tahun ┬╖ 36 Pertemuan ┬╖ 90 Menit/Sesi' },
-    'SMK|2': { nama: 'Web Development Advanced', ikon: 'fa-brands fa-html5', warna: '#e11d48', meta: 'Usia 15ΓÇô18 tahun ┬╖ 36 Pertemuan ┬╖ 90 Menit/Sesi' },
-    'SMK|3': { nama: 'Data & AI Terapan', ikon: 'fa-solid fa-brain', warna: '#7c3aed', meta: 'Usia 15ΓÇô18 tahun ┬╖ 36 Pertemuan ┬╖ 90 Menit/Sesi' },
+    'SMK|1': { nama: 'Python Lanjutan & Algoritma', ikon: 'fa-brands fa-python', warna: '#0f9b8e', meta: 'Usia 15–18 tahun · 36 Pertemuan · 90 Menit/Sesi' },
+    'SMK|2': { nama: 'Web Development Advanced', ikon: 'fa-brands fa-html5', warna: '#e11d48', meta: 'Usia 15–18 tahun · 36 Pertemuan · 90 Menit/Sesi' },
+    'SMK|3': { nama: 'Data & AI Terapan', ikon: 'fa-solid fa-brain', warna: '#7c3aed', meta: 'Usia 15–18 tahun · 36 Pertemuan · 90 Menit/Sesi' },
   };
   const IKON_DEFAULT = 'fa-solid fa-cube';
 
@@ -35,22 +35,22 @@
   // Lencana didapat kalau SEMUA task selesai DAN Project Akhir / Capstone selesai (lihat laporan/laporan.html).
   const LENCANA_USER = {
     jalur: {
-      'SD|Animasi Sederhana': '≡ƒÄ¼ Lencana Animator', 'SD|Seni dari Komputer': '≡ƒÄ¿ Lencana Seniman Digital',
-      'SD|Memahat Tanah Liat': '≡ƒÅ║ Lencana Pemahat Cilik', 'SD|Mendesain Rumah': '≡ƒÅá Lencana Arsitek Cilik',
-      'SD|Animasi ala Peppa Pig': '≡ƒÉ╖ Lencana Sutradara Cilik', 'SD|Game Development': '≡ƒÄ« Lencana Game Developer',
-      'SD|3D & Roblox': '≡ƒºè Lencana Pembangun 3D', 'SD|Website Development': '≡ƒîÉ Lencana Web Developer',
+      'SD|Animasi Sederhana': '🎬 Lencana Animator', 'SD|Seni dari Komputer': '🎨 Lencana Seniman Digital',
+      'SD|Memahat Tanah Liat': '🏺 Lencana Pemahat Cilik', 'SD|Mendesain Rumah': '🏠 Lencana Arsitek Cilik',
+      'SD|Animasi ala Peppa Pig': '🐷 Lencana Sutradara Cilik', 'SD|Game Development': '🎮 Lencana Game Developer',
+      'SD|3D & Roblox': '🧊 Lencana Pembangun 3D', 'SD|Website Development': '🌐 Lencana Web Developer',
     },
     tahap: {
-      'SMP|Python Start': '≡ƒÉì Lencana Programmer Python', 'SMP|AI & Creative Tech': '≡ƒñû Lencana Kreator AI',
-      'SMP|Game Dev 3D Lanjutan': '≡ƒÄ« Lencana Game Developer 3D',
-      'SMK|Python Lanjutan & Algoritma': '≡ƒº« Lencana Master Algoritma', 'SMK|Web Development Advanced': '≡ƒîÉ Lencana Web Developer Pro',
-      'SMK|Data & AI Terapan': '≡ƒôè Lencana Data & AI Explorer',
+      'SMP|Python Start': '🐍 Lencana Programmer Python', 'SMP|AI & Creative Tech': '🤖 Lencana Kreator AI',
+      'SMP|Game Dev 3D Lanjutan': '🎮 Lencana Game Developer 3D',
+      'SMK|Python Lanjutan & Algoritma': '🧮 Lencana Master Algoritma', 'SMK|Web Development Advanced': '🌐 Lencana Web Developer Pro',
+      'SMK|Data & AI Terapan': '📊 Lencana Data & AI Explorer',
     },
   };
   // Cadangan menurut nomor tahap (portal siswa): dipakai kalau nama tahap di server berbeda/belum diganti.
   const LENCANA_NO = {
-    'SMP|1': '≡ƒÉì Lencana Programmer Python', 'SMP|2': '≡ƒñû Lencana Kreator AI', 'SMP|3': '≡ƒÄ« Lencana Game Developer 3D',
-    'SMK|1': '≡ƒº« Lencana Master Algoritma', 'SMK|2': '≡ƒîÉ Lencana Web Developer Pro', 'SMK|3': '≡ƒôè Lencana Data & AI Explorer',
+    'SMP|1': '🐍 Lencana Programmer Python', 'SMP|2': '🤖 Lencana Kreator AI', 'SMP|3': '🎮 Lencana Game Developer 3D',
+    'SMK|1': '🧮 Lencana Master Algoritma', 'SMK|2': '🌐 Lencana Web Developer Pro', 'SMK|3': '📊 Lencana Data & AI Explorer',
   };
   // Isi lencana yang masih kosong dengan data portal siswa (hanya di memori, baru tersimpan bila admin menyimpan).
   function fillLencana(d) {
@@ -80,17 +80,11 @@
     mk('SD', 2, '3D & Roblox', '#0ea5e9', 'fa-solid fa-cube'),
     mk('SD', 2, 'Website Development', '#0ea5e9', 'fa-solid fa-globe'),
 
-    // ===== SMP ┬╖ Tahap 1 ΓÇö Python Start =====
+    // ===== SMP · Tahap 1 — Python Start =====
     mk('SMP', 1, 'Dasar Python & Variabel', '#2563eb', 'fa-brands fa-python',
       'Sintaks `print()` pertama, manajemen variabel memori, tipe data primitif, dan interaktivitas `input()`.',
       { tags: ['Syntax', 'Variables', 'Data Types'], lab: 8, durasi: '3.5 Jam', siswa: 420,
-        meta: '36 Pertemuan ┬╖ 90 Menit/Sesi',
-        materi: [
-          lab('Pengenalan Lingkungan Coding', 'Hands-on', '15 Mnt'),
-          lab('Variabel & Penamaan Identifier', 'Live Compiler', '25 Mnt'),
-          lab('Tipe Data String, Int & Float', 'Evaluasi Otomatis', '30 Mnt'),
-          lab('Tantangan Logika Mini: Kalkulator Umur', 'Quiz Praktikum', '40 Mnt', true),
-        ] }),
+        meta: '36 Pertemuan · 90 Menit/Sesi' }),
     mk('SMP', 1, 'Struktur Kontrol', '#2563eb', 'fa-solid fa-code-branch',
       'Logika percabangan kompleks `if/elif/else`, operator boolean, serta looping `for` dan `while`.',
       { tags: ['If-Else', 'Loops', 'Logic Flow'], lab: 8, durasi: '4.0 Jam', siswa: 388 }),
@@ -107,7 +101,7 @@
       'Proyek tim penutup Tahap 1: tantangan coding nyata secara kolaboratif dengan Git dan presentasi kode.',
       { tags: ['Teamwork', 'Portfolio', 'Review'], capstone: true, durasi: '6.0 Jam', siswa: 260, proyek: 'Karya tim' }),
 
-    // ===== SMP ┬╖ Tahap 2 ΓÇö AI & Creative Tech (sama dengan portal siswa) =====
+    // ===== SMP · Tahap 2 — AI & Creative Tech (sama dengan portal siswa) =====
     mk('SMP', 2, 'Prompt Engineering', '#8f6bff', 'fa-solid fa-comments', 'Menulis prompt yang jelas dan terarah.'),
     mk('SMP', 2, 'Web HTML/CSS via AI', '#8f6bff', 'fa-brands fa-html5', 'Dasar HTML/CSS dan memeriksa kode AI.'),
     mk('SMP', 2, '14 Tools AI', '#8f6bff', 'fa-solid fa-toolbox', 'Audio, video, dan gambar dengan AI.'),
@@ -115,7 +109,7 @@
     mk('SMP', 2, 'Game & Storytelling', '#8f6bff', 'fa-solid fa-book-open', 'Board game dan cerita bercabang.'),
     mk('SMP', 2, 'Portofolio Web', '#8f6bff', 'fa-solid fa-globe', 'Website portofolio online.', { capstone: true, proyek: 'Portofolio website online' }),
 
-    // ===== SMP ┬╖ Tahap 3 ΓÇö Game Dev 3D Lanjutan =====
+    // ===== SMP · Tahap 3 — Game Dev 3D Lanjutan =====
     mk('SMP', 3, 'World Building & Transformasi', '#f97316', 'fa-solid fa-earth-asia', 'Membangun dunia 3D dan memindah/memutar objek.'),
     mk('SMP', 3, 'Kontrol Karakter', '#f97316', 'fa-solid fa-person-running', 'Menggerakkan karakter dengan keyboard dan mouse.'),
     mk('SMP', 3, 'Fisika & Raycast', '#f97316', 'fa-solid fa-atom', 'Gravitasi, tabrakan, dan raycast.'),
@@ -123,21 +117,21 @@
     mk('SMP', 3, 'Optimasi Performa', '#f97316', 'fa-solid fa-gauge-high', 'Membuat game 3D tetap lancar.'),
     mk('SMP', 3, '3D Game Showcase', '#f97316', 'fa-solid fa-trophy', 'Pameran game 3D akhir tahap.', { capstone: true, proyek: 'Game 3D showcase' }),
 
-    // ===== SMA/SMK (usia 15-18) ┬╖ Tahap 1 ΓÇö Python Lanjutan & Algoritma =====
+    // ===== SMA/SMK (usia 15-18) · Tahap 1 — Python Lanjutan & Algoritma =====
     mk('SMK', 1, 'Struktur Data: List, Dict & Set', '#0f9b8e', 'fa-solid fa-box', 'List, tuple, dict, set, dan kapan memakainya.'),
     mk('SMK', 1, 'Algoritma Pencarian & Pengurutan', '#0f9b8e', 'fa-solid fa-magnifying-glass', 'Linear search, binary search, bubble sort.'),
     mk('SMK', 1, 'Fungsi Lanjut & Rekursi', '#0f9b8e', 'fa-solid fa-repeat', 'Parameter default, lambda, comprehension, rekursi.'),
     mk('SMK', 1, 'File, JSON & Penanganan Error', '#0f9b8e', 'fa-solid fa-floppy-disk', 'Membaca dan menulis file, JSON, try/except.'),
     mk('SMK', 1, 'OOP Lanjutan', '#0f9b8e', 'fa-solid fa-cubes', 'Enkapsulasi, polimorfisme, method khusus.'),
     mk('SMK', 1, 'Capstone: Aplikasi Python', '#0f9b8e', 'fa-solid fa-trophy', 'Aplikasi lengkap dari rencana sampai presentasi.', { capstone: true }),
-    // ===== SMA/SMK ┬╖ Tahap 2 ΓÇö Web Development Advanced =====
+    // ===== SMA/SMK · Tahap 2 — Web Development Advanced =====
     mk('SMK', 2, 'HTML Semantik & Layout CSS', '#e11d48', 'fa-solid fa-compass', 'Header, main, section, flexbox, grid.'),
     mk('SMK', 2, 'Responsif & Aksesibilitas', '#e11d48', 'fa-solid fa-mobile-screen-button', 'Media query, ukuran relatif, web untuk semua orang.'),
     mk('SMK', 2, 'JavaScript Dasar & DOM', '#e11d48', 'fa-solid fa-bolt', 'Variabel, fungsi, mengubah halaman lewat kode.'),
     mk('SMK', 2, 'JavaScript Interaktif & Data', '#e11d48', 'fa-solid fa-note-sticky', 'Event, array, localStorage, dan data JSON.'),
     mk('SMK', 2, 'Web App Mini & Kerapian Kode', '#e11d48', 'fa-solid fa-puzzle-piece', 'Menyatukan HTML, CSS, JS jadi aplikasi yang rapi.'),
     mk('SMK', 2, 'Capstone: Aplikasi Web', '#e11d48', 'fa-solid fa-rocket', 'Aplikasi web interaktif dari rancangan sampai demo.', { capstone: true }),
-    // ===== SMA/SMK ┬╖ Tahap 3 ΓÇö Data & AI Terapan =====
+    // ===== SMA/SMK · Tahap 3 — Data & AI Terapan =====
     mk('SMK', 3, 'Berpikir dengan Data', '#7c3aed', 'fa-solid fa-magnifying-glass-chart', 'Mengumpulkan, merapikan, dan membaca data.'),
     mk('SMK', 3, 'Statistik Dasar dengan Python', '#7c3aed', 'fa-solid fa-chart-line', 'Rata-rata, median, modus, dan sebaran.'),
     mk('SMK', 3, 'Visualisasi & Bercerita dengan Data', '#7c3aed', 'fa-solid fa-chart-pie', 'Memilih grafik yang tepat dan menceritakannya.'),
@@ -156,6 +150,169 @@
   let loadPromise = null;
   let saveChain = Promise.resolve(true);
 
+  const TASKS_CACHE_KEY = 'dc_kurikulum_tasks_v1';
+  function loadTasksCache() {
+    try { return JSON.parse(localStorage.getItem(TASKS_CACHE_KEY) || '{}') || {}; } catch (_) { return {}; }
+  }
+  function saveTasksCache(list) {
+    try {
+      const map = loadTasksCache();
+      (list || []).forEach((j) => { if (Array.isArray(j.tasks)) map[j.id] = j.tasks; });
+      localStorage.setItem(TASKS_CACHE_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
+  function findUserNode(j) {
+    if (!j) return null;
+    const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const ALIAS = { 'game 2d python': 'game 2d' };
+    const rawName = norm(j.nama);
+    const targetName = ALIAS[rawName] || rawName;
+    if (j.jenjang === 'SD') {
+      const jd = window.LP_DATA;
+      if (!jd || !Array.isArray(jd.tahap)) return null;
+      for (const th of jd.tahap) {
+        for (const pb of (th.pembelajaran || [])) {
+          if (norm(pb.judul) === targetName) return { kind: 'sd', data: pb, root: jd };
+        }
+      }
+      return null;
+    }
+    const list = j.jenjang === 'SMP' ? window.LP_SMP : (j.jenjang === 'SMK' ? window.LP_SMAK : null);
+    if (!Array.isArray(list)) return null;
+    for (const st of list) {
+      for (const nd of (st.nodes || [])) {
+        if (norm(nd.title) === targetName) return { kind: 'node', data: nd, stage: st };
+      }
+    }
+    return null;
+  }
+
+  function seedTasksFromUserData(j) {
+    const found = findUserNode(j);
+    if (!found) return [];
+    if (found.kind === 'sd') {
+      const pb = found.data;
+      const jd = found.root;
+      const labels = Array.isArray(jd.LABEL) ? jd.LABEL : ['Kenalan', 'Mencoba', 'Berkreasi', 'Mengembangkan', 'Menggabungkan'];
+      const list = (pb.tasks || []).map((t, idx) => ({
+        id: `${pb.id}-t${idx + 1}`,
+        title: t.title || `Task ${idx + 1}`,
+        label: t.label || labels[idx] || 'Berkreasi',
+        desc: t.desc || '',
+        poin: Number(t.poin) || Number(jd.POIN_TASK) || 10,
+        hint: t.hint || '',
+        type: t.type || 'interactive',
+        goals: Array.isArray(t.goals) ? t.goals : [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }]
+      }));
+      if (pb.project) {
+        list.push({
+          id: `${pb.id}-project`,
+          title: pb.project.title || 'Project Akhir',
+          label: 'Project Akhir',
+          desc: pb.project.desc || '',
+          poin: Number(pb.project.poin) || Number(jd.POIN_PROJECT) || 50,
+          hint: pb.project.hint || '',
+          type: 'project',
+          goals: []
+        });
+      }
+      return list;
+    }
+    const nd = found.data;
+    return (nd.tasks || []).map((t, idx) => ({
+      id: `${nd.id}-t${idx + 1}`,
+      title: t.judul || `Task ${idx + 1}`,
+      label: t.project ? 'Project Akhir' : (nd.level || 'Praktik'),
+      desc: Array.isArray(t.langkah) ? t.langkah.join(' · ') : (nd.deskripsi || ''),
+      poin: t.project ? 50 : 10,
+      hint: nd.ringkasan || '',
+      type: t.project ? 'project' : 'interactive',
+      goals: []
+    }));
+  }
+
+  function seedMateriFromUserData(j) {
+    const found = findUserNode(j);
+    if (!found) return [];
+    if (found.kind === 'sd') {
+      const pb = found.data;
+      const jd = found.root;
+      const labels = Array.isArray(jd.LABEL) ? jd.LABEL : ['Kenalan', 'Mencoba', 'Berkreasi', 'Mengembangkan', 'Menggabungkan'];
+      const items = (pb.tasks || []).map((t, idx) => {
+        const arr = (v) => (v ? [].concat(v).filter(Boolean) : []);
+        const topik = arr(t.materi);
+        const hintArr = arr(t.hint).length ? arr(t.hint) : arr(t.steps);
+        const suksesArr = arr(t.sukses);
+        const listHtml = topik.length
+          ? `<ul>${topik.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`
+          : '';
+        const linkHtml = t.halamanMateri
+          ? `<p><a href="${esc(t.halamanMateri)}" target="_blank">Buka Halaman Materi</a></p>`
+          : '';
+        return {
+          id: `${pb.id}-m${idx + 1}`,
+          judul: t.title || `Materi ${idx + 1}`,
+          tipe: t.halamanMateri ? 'Halaman Materi' : 'Video & Slide Interaktif',
+          durasi: '15 Mnt',
+          tes: false,
+          status: 'terbit',
+          badge: t.label || labels[idx] || 'Materi',
+          subjudul: t.desc || '',
+          sourceUrl: t.halamanMateri || `/SD/materi/sd.html?task=${pb.id}-t${idx + 1}`,
+          sdSlide: t.halamanMateri ? null : {
+            title: t.title || `Materi ${idx + 1}`,
+            emoji: pb.emoji || '🎬',
+            desc: t.desc || '',
+            materi: topik,
+            hint: hintArr,
+            sukses: suksesArr
+          },
+          html: `<p>${esc(t.desc || '')}</p>${listHtml}${linkHtml}`
+        };
+      });
+      if (pb.project) {
+        const steps = Array.isArray(pb.project.steps) ? pb.project.steps : [];
+        const stepsHtml = steps.length ? `<ol>${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : '';
+        items.push({
+          id: `${pb.id}-m-project`,
+          judul: pb.project.title || 'Project Akhir',
+          tipe: 'Project Akhir',
+          durasi: '45 Mnt',
+          tes: false,
+          status: 'terbit',
+          badge: 'Project Akhir',
+          subjudul: pb.project.desc || '',
+          html: `<p>${esc(pb.project.desc || '')}</p>${stepsHtml}`
+        });
+      }
+      return items;
+    }
+    const nd = found.data;
+    const teoriHtml = Array.isArray(nd.teori) && nd.teori.length
+      ? `<ul>${nd.teori.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
+      : '';
+    const materiTags = Array.isArray(nd.materi) && nd.materi.length
+      ? `<p><b>Topik:</b> ${esc(nd.materi.join(', '))}</p>`
+      : '';
+    return (nd.tasks || []).map((t, idx) => {
+      const steps = Array.isArray(t.langkah) ? t.langkah : [];
+      const stepsHtml = steps.length ? `<ol>${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : '';
+      return {
+        id: `${nd.id}-m${idx + 1}`,
+        judul: t.judul || `Materi ${idx + 1}`,
+        tipe: t.project ? 'Project Akhir' : (nd.level || 'Praktik'),
+        durasi: nd.pertemuan ? `Pertemuan ${nd.pertemuan}` : '20 Mnt',
+        tes: false,
+        status: 'terbit',
+        badge: nd.level || 'Materi',
+        subjudul: nd.ringkasan || nd.deskripsi || '',
+        sourceUrl: t.halamanMateri || '',
+        html: `<p>${esc(nd.ringkasan || nd.deskripsi || '')}</p>${teoriHtml}${materiTags}${stepsHtml}`
+      };
+    });
+  }
+
   function client() {
     if (!window.DCAdminApi) throw new Error('Klien API Admin belum dimuat.');
     return window.DCAdminApi;
@@ -165,7 +322,31 @@
     doc.exists = Boolean(data.exists);
     doc.version = Number(data.version) || 0;
     doc.tahap = Array.isArray(curriculum.tahap) ? curriculum.tahap : [];
-    doc.jalur = Array.isArray(curriculum.jalur) ? curriculum.jalur : [];
+    const cachedTasks = loadTasksCache();
+    doc.jalur = (Array.isArray(curriculum.jalur) ? curriculum.jalur : []).map((j) => {
+      const hasServerTasks = Array.isArray(j.tasks) && j.tasks.length > 0;
+      const hasCacheTasks = Array.isArray(cachedTasks[j.id]) && cachedTasks[j.id].length > 0;
+      const isLegacyDummy = Array.isArray(j.materi) && j.materi.length === 4 && j.materi[0]?.judul === 'Pengenalan Lingkungan Coding';
+      const allEmptyHtml = Array.isArray(j.materi) && j.materi.length > 0 && j.materi.every((m) => !String(m.html || '').trim());
+      const hasServerMateri = Array.isArray(j.materi) && j.materi.length > 0 && !isLegacyDummy && !allEmptyHtml;
+      const seededMateri = seedMateriFromUserData(j);
+      let materiList = hasServerMateri ? j.materi : seededMateri;
+      if (hasServerMateri && seededMateri.length) {
+        const byId = new Map(seededMateri.map((sm) => [sm.id, sm]));
+        materiList = j.materi.map((m) => {
+          const sm = byId.get(m.id);
+          if (sm && sm.sourceUrl && !m.sourceUrl && !String(m.html || '').includes('section-title')) {
+            return { ...m, sourceUrl: sm.sourceUrl };
+          }
+          return m;
+        });
+      }
+      return {
+        ...j,
+        materi: materiList,
+        tasks: hasServerTasks ? j.tasks : (hasCacheTasks ? cachedTasks[j.id] : seedTasksFromUserData(j))
+      };
+    });
     fillLencana(doc);
     doc.loaded = true;
     if (doc.exists) {
@@ -208,6 +389,7 @@
     return loadPromise;
   }
   async function persistDocument(jalurList, tahapListData) {
+    saveTasksCache(jalurList);
     await loadDocument();
     const run = saveChain.then(async () => {
       try {
@@ -298,7 +480,7 @@
         <p class="text-2xl font-extrabold text-slate-900 dark:text-white ${m.text} transition-colors"><span data-key="${m.key}" data-count="${m.value}">${m.value.toLocaleString('id-ID')}</span> <span class="text-xs font-normal text-slate-400">${m.unit}</span></p>
         <div class="mt-1 flex items-center justify-between text-[11px] font-mono">
           <span class="text-slate-500 dark:text-slate-400">${m.note}</span>
-          <span class="${m.active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} text-sky-600 dark:text-sky-400 font-bold transition-opacity">${m.active ? 'Aktif Γ£ò' : m.hint + ' ΓåÆ'}</span>
+          <span class="${m.active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} text-sky-600 dark:text-sky-400 font-bold transition-opacity">${m.active ? 'Aktif ✕' : m.hint + ' →'}</span>
         </div>
       </div>`;
     (document.getElementById('kurStats') || document.createElement('div')).innerHTML =
@@ -326,9 +508,9 @@
       ? `<div class="flex flex-wrap gap-1.5 pt-1">${j.tags.map((t) => `<span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${esc(t)}</span>`).join('')}</div>` : '';
     const n = labCount(j);
     const metrics = [
-      j.capstone ? ['PROYEK', '1 Akhir', ''] : ['MATERI', n ? `${n} Lab` : 'ΓÇö', ''],
-      ['DURASI', j.durasi || 'ΓÇö', ''],
-      [j.capstone ? 'TIM' : 'SISWA', j.siswa ? `${j.siswa.toLocaleString('id-ID')} ${j.capstone ? 'Tim' : 'Aktif'}` : 'ΓÇö', `style="color:${c}"`],
+      j.capstone ? ['PROYEK', '1 Akhir', ''] : ['MATERI', n ? `${n} Lab` : '—', ''],
+      ['DURASI', j.durasi || '—', ''],
+      [j.capstone ? 'TIM' : 'SISWA', j.siswa ? `${j.siswa.toLocaleString('id-ID')} ${j.capstone ? 'Tim' : 'Aktif'}` : '—', `style="color:${c}"`],
     ];
     return `
     <div class="module-card group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between overflow-hidden" style="--c:${c}">
@@ -337,7 +519,7 @@
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-lg shadow-xs" style="${tint}"><i class="${esc(j.ikon || IKON_DEFAULT)}"></i></div>
             <div class="min-w-0">
-              <span class="inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded-md" style="${tint}">${esc(j.jenjang)} ΓÇó ${j.capstone ? 'Capstone' : 'Tahap ' + tahapOf(j)}</span>
+              <span class="inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded-md" style="${tint}">${esc(j.jenjang)} • ${j.capstone ? 'Capstone' : 'Tahap ' + tahapOf(j)}</span>
               <h3 class="mc-title font-bold text-slate-900 dark:text-white text-base mt-0.5 leading-snug transition-colors">${esc(j.nama)}</h3>
             </div>
           </div>
@@ -373,10 +555,10 @@
     return `
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
         <div class="flex items-center gap-2.5">
-          <span class="px-2.5 py-1 rounded-md font-mono text-[11px] font-bold uppercase tracking-wider" style="background:${c}1f;color:${c}">${esc(label)} ΓÇó TAHAP ${tahap}</span>
+          <span class="px-2.5 py-1 rounded-md font-mono text-[11px] font-bold uppercase tracking-wider" style="background:${c}1f;color:${c}">${esc(label)} • TAHAP ${tahap}</span>
           ${info ? `<h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider font-mono flex items-center gap-2"><i class="${esc(info.ikon || IKON_DEFAULT)}" style="color:${c}"></i>${esc(info.nama)}</h2>` : ''}
         </div>
-        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${rows.length} Modul${totalLab ? ` ΓÇó ${totalLab} Materi` : ''}${info && info.meta ? ` ΓÇó ${esc(info.meta)}` : ''}</span>
+        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${rows.length} Modul${totalLab ? ` • ${totalLab} Materi` : ''}${info && info.meta ? ` • ${esc(info.meta)}` : ''}</span>
       </div>`;
   }
 
@@ -406,23 +588,46 @@
   }
 
   // ---------- PRATINJAU SILABUS & LAB ----------
+  let prevTab = 'materi';
+  function switchPrevTab(tab) {
+    prevTab = tab === 'tasks' ? 'tasks' : 'materi';
+    const isTask = prevTab === 'tasks';
+    $('#prevList')?.classList.toggle('hidden', isTask);
+    $('#prevTaskList')?.classList.toggle('hidden', !isTask);
+    $('#btnPrevNewMateri')?.classList.toggle('hidden', isTask);
+    $('#btnPrevNewTask')?.classList.toggle('hidden', !isTask);
+    document.querySelectorAll('#prevTabs [data-prevtab]').forEach((b) => {
+      const on = b.dataset.prevtab === prevTab;
+      b.classList.toggle('border-emerald-600', on);
+      b.classList.toggle('text-emerald-700', on);
+      b.classList.toggle('dark:text-emerald-400', on);
+      b.classList.toggle('font-bold', on);
+      b.classList.toggle('border-transparent', !on);
+      b.classList.toggle('text-slate-500', !on);
+    });
+    renderPreview();
+  }
+
   function renderPreview() {
     const j = jalur.find((x) => x.id === previewId);
     if (!j) return;
     const c = hex(j.warna);
     const badge = $('#prevBadge');
-    badge.textContent = `${j.jenjang === 'SMK' ? 'SMA/SMK' : j.jenjang} ΓÇó ${j.capstone ? 'Capstone' : 'Tahap ' + tahapOf(j)}`;
+    badge.textContent = `${j.jenjang === 'SMK' ? 'SMA/SMK' : j.jenjang} • ${j.capstone ? 'Capstone' : 'Tahap ' + tahapOf(j)}`;
     badge.style.cssText = `background:${c}1f;color:${c}`;
     $('#prevTitle').textContent = j.nama;
-    $('#prevSub').textContent = [j.lencana, j.meta, j.proyek && 'Proyek: ' + j.proyek].filter(Boolean).join(' ΓÇó ') || 'Ruang KKA Runner Test Aktif';
+    $('#prevSub').textContent = [j.lencana, j.meta, j.proyek && 'Proyek: ' + j.proyek].filter(Boolean).join(' • ') || 'Ruang KKA Runner Test Aktif';
     const list = j.materi || [];
+    const tasks = j.tasks || [];
+    if ($('#prevTaskCount')) $('#prevTaskCount').textContent = tasks.length;
+
     $('#prevList').innerHTML = list.length ? list.map((m, i) => `
       <div class="group p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <span class="w-6 h-6 shrink-0 rounded-lg font-mono font-bold text-xs flex items-center justify-center" style="background:${c}1f;color:${c}">${i + 1}</span>
           <div class="min-w-0">
             <p class="font-bold text-slate-900 dark:text-white truncate">${esc(m.judul)}</p>
-            <span class="text-[11px] text-slate-400 font-mono">${esc([m.tipe, m.durasi].filter(Boolean).join(' ΓÇó '))}</span>
+            <span class="text-[11px] text-slate-400 font-mono">${esc([m.tipe, m.durasi].filter(Boolean).join(' • '))}</span>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
@@ -434,14 +639,35 @@
           <button data-delmat="${esc(j.id)}|${esc(m.id)}" class="dc-ib dc-ib-danger" title="Hapus materi" aria-label="Hapus materi ${esc(m.judul)}"><i class="fa-solid fa-trash-can"></i></button>
         </div>
       </div>`).join('')
-      : '<div class="text-center text-slate-400 py-8">Belum ada materi di modul ini.<br>Klik ΓÇ£Tambah MateriΓÇ¥ untuk menambahkan.</div>';
+      : '<div class="text-center text-slate-400 py-8">Belum ada materi di modul ini.<br>Klik “Tambah Materi” untuk menambahkan.</div>';
+
+    if ($('#prevTaskList')) {
+      $('#prevTaskList').innerHTML = tasks.length ? tasks.map((t, i) => `
+        <div class="group p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-6 h-6 shrink-0 rounded-lg font-mono font-bold text-xs flex items-center justify-center bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">T${i + 1}</span>
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900 dark:text-white truncate">${esc(t.title)}</p>
+              <span class="text-[11px] text-slate-400 font-mono">${esc(t.label || 'Berkreasi')} • ⭐ ${Number(t.poin) || 0} koin • ${(t.goals || []).length} syarat</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-etask="${esc(j.id)}|${esc(t.id)}" class="dc-ib dc-ib-edit" title="Edit Task Scratch"><i class="fa-solid fa-pen"></i></button>
+            <button data-deltask="${esc(j.id)}|${esc(t.id)}" class="dc-ib dc-ib-danger" title="Hapus Task Scratch"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        </div>`).join('')
+        : '<div class="text-center text-slate-400 py-8">Belum ada Task Scratch tambahan di modul ini.<br>Klik <b>+ Tambah Task</b> untuk membuat tantangan & cek blok otomatis.</div>';
+    }
+
     const nTerbit = list.filter(isTerbit).length;
-    $('#prevFoot').textContent = `${list.length} materi ┬╖ ${nTerbit} tersedia ┬╖ ${list.length - nTerbit} draft${j.lab && j.lab > list.length ? ` (target ${j.lab} materi)` : ''}`;
+    $('#prevFoot').textContent = prevTab === 'tasks'
+      ? `${tasks.length} task Scratch`
+      : `${list.length} materi · ${nTerbit} tersedia · ${list.length - nTerbit} draft${j.lab && j.lab > list.length ? ` (target ${j.lab} materi)` : ''}`;
   }
 
   function openPreview(id) {
     previewId = id;
-    renderPreview();
+    switchPrevTab('materi');
     $('#modalPreview').classList.remove('hidden');
   }
 
@@ -584,7 +810,7 @@
     if (selected) nos.add(Number(selected));
     const arr = [...nos].sort((a, b) => a - b);
     f.tahap.innerHTML = arr.length
-      ? arr.map((n) => { const t = tahapInfo(jn, n); return `<option value="${n}">${n}${t ? ' ┬╖ ' + esc(t.nama) : ''}</option>`; }).join('')
+      ? arr.map((n) => { const t = tahapInfo(jn, n); return `<option value="${n}">${n}${t ? ' · ' + esc(t.nama) : ''}</option>`; }).join('')
       : '<option value="">Belum ada tahap (buat di Kelola Tahap)</option>';
     if (selected) f.tahap.value = String(selected);
   }
@@ -648,7 +874,7 @@
             <div class="min-w-0">
               <div class="text-[11px] font-mono font-bold uppercase tracking-wider" style="color:${c}">Tahap ${t.no}</div>
               <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${esc(t.nama)}</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">${n} jalur${t.meta ? ' ΓÇó ' + esc(t.meta) : ''}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${n} jalur${t.meta ? ' • ' + esc(t.meta) : ''}</div>
               ${t.lencana ? `<div class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 truncate">${esc(t.lencana)}</div>` : ''}
             </div>
           </div>
@@ -729,7 +955,7 @@
     const t = tahapList.find((x) => tahapKey(x) === key); if (!t) return;
     const n = jalur.filter((j) => j.jenjang === t.jenjang && tahapOf(j) === t.no).length;
     if (n) return showToast(`Tahap ${t.no} masih dipakai ${n} jalur. Pindahkan atau hapus jalurnya dulu.`);
-    if (!(await dcConfirm({ title: 'Hapus tahap ini?', message: 'Tahap akan dihapus permanen dan tidak bisa dikembalikan.', detail: `Tahap ${t.no} ┬╖ ${t.nama}`, confirmText: 'Ya, hapus', tone: 'danger' }))) return;
+    if (!(await dcConfirm({ title: 'Hapus tahap ini?', message: 'Tahap akan dihapus permanen dan tidak bisa dikembalikan.', detail: `Tahap ${t.no} · ${t.nama}`, confirmText: 'Ya, hapus', tone: 'danger' }))) return;
     tahapList = tahapList.filter((x) => tahapKey(x) !== key);
     if (!(await api.saveTahap(tahapList))) return;
     render();
@@ -750,14 +976,41 @@
   const jenjangLabel = (j) => (j.jenjang === 'SMK' ? 'SMA/SMK' : j.jenjang);
 
   // Tambah materi baru / edit materi yang sudah ada (editor WYSIWYG: static/editor.js)
-  function openMateri(preselect, materiId) {
+  async function hydrateMateriFromSource(m) {
+    if (!m || !m.sourceUrl || m._loadedFromSource || m.sourceUrl.includes('/SD/materi/sd.html')) return m;
+    try {
+      const res = await fetch(m.sourceUrl, { cache: 'no-store' });
+      if (!res.ok) return m;
+      const htmlText = await res.text();
+      const parsed = new DOMParser().parseFromString(htmlText, 'text/html');
+      const hdr = parsed.querySelector('.header');
+      const badge = hdr?.querySelector('.badge')?.textContent?.trim();
+      const judul = hdr?.querySelector('h1')?.textContent?.trim();
+      const subjudul = hdr?.querySelector('p')?.textContent?.trim();
+      const content = parsed.querySelector('.content')?.innerHTML?.trim();
+      if (content) {
+        if (badge) m.badge = badge;
+        if (judul) m.judul = judul;
+        if (subjudul) m.subjudul = subjudul;
+        m.html = content;
+        m._loadedFromSource = true;
+      }
+    } catch (_) {}
+    return m;
+  }
+
+  async function openMateri(preselect, materiId, forceWysiwyg) {
     if (!jalur.length) return showToast('Buat jalur belajar dulu.');
     const first = jalur.find((x) => x.id === preselect) || jalur[0];
     const cur = materiId ? first.materi.find((m) => m.id === materiId) : null;
+    if (!forceWysiwyg && first.jenjang === 'SD' && (!cur || cur.sdSlide || cur.tipe === 'Video & Slide Interaktif' || (cur.sourceUrl && cur.sourceUrl.includes('/SD/materi/sd.html')))) {
+      return openMateriSD(first.id, cur ? cur.id : '');
+    }
+    if (cur) await hydrateMateriFromSource(cur);
     DCEditor.open({
       jalur: first.id,
       data: cur || null,
-      jalurOptions: jalur.map((j) => ({ value: j.id, label: `${j.nama} (${jenjangLabel(j)} ┬╖ Tahap ${tahapOf(j)})` })),
+      jalurOptions: jalur.map((j) => ({ value: j.id, label: `${j.nama} (${jenjangLabel(j)} · Tahap ${tahapOf(j)})` })),
       onSave: async (d) => {
         const target = jalur.find((x) => x.id === d.jalur);
         if (!target) return;
@@ -774,13 +1027,278 @@
     });
   }
 
+  // ---------- BUILDER MATERI VIDEO SLIDE (SD) ----------
+  function buildSdSlideSrcdoc(slide) {
+    const title = slide?.title || 'Materi';
+    const emoji = slide?.emoji || '🎬';
+    const desc = slide?.desc || '';
+    const arr = (v) => (Array.isArray(v) ? v : String(v || '').split(/\r?\n/)).map((s) => String(s).trim()).filter(Boolean);
+    const learn = arr(slide?.materi);
+    const steps = arr(slide?.hint);
+    const ok = arr(slide?.sukses);
+    const sc = [
+      { h: title, e: emoji, say: 'Halo! Hari ini kita belajar ' + title + '. ' + desc },
+      { h: 'Yang Akan Kamu Pelajari', l: learn.length ? learn : ['Memahami konsep dasar ' + title], say: 'Ini yang akan kamu pelajari: ' + (learn.length ? learn.join('. ') : title) + '.' }
+    ];
+    if (steps.length) sc.push({ h: 'Cara Mengerjakan', l: steps, say: 'Ikuti langkah ini ya. ' + steps.join('. ') });
+    if (ok.length) sc.push({ h: 'Tandanya Berhasil', l: ok, g: 1, say: 'Kamu berhasil kalau: ' + ok.join('. ') });
+    sc.push({ h: 'Kamu Siap! 🎉', e: '🚀', go: 1, say: 'Kamu sudah siap! Klik tombol hijau untuk mulai mengerjakan ' + title + '.' });
+    const scenesHtml = sc.map((s) => `<section class="scene"><h2>${esc(s.h)}</h2>${s.e ? `<div class="big">${s.e}</div>` : ''}${s.l ? `<ul class="list${s.g ? ' g' : ''}">${s.l.map((x, i) => `<li style="animation-delay:${0.6 + i * 1.4}s">${esc(x)}</li>`).join('')}</ul>` : ''}${s.go ? `<span class="go">Mulai Task 🚀</span>` : ''}</section>`).join('');
+    return `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><style>*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:"Trebuchet MS","Nunito",Arial,sans-serif;color:#2b3350;background:linear-gradient(180deg,#e8f4ff,#fff8e8);display:flex;flex-direction:column;align-items:center;padding:12px}.top{width:min(860px,100%);display:flex;align-items:center;gap:10px;margin-bottom:8px}.top img{width:34px;height:34px;object-fit:contain}.top h1{flex:1;margin:0;font-size:18px}.player{width:min(860px,100%);flex:1;max-height:560px;min-height:380px;background:#fff;border-radius:24px;box-shadow:0 8px 24px rgba(60,80,140,.15);overflow:hidden;display:flex;flex-direction:column}.bar{height:6px;background:#e3e9ff}.bar i{display:block;height:100%;width:0;background:#6d7eea}.bar i.run{animation:fill 8s linear forwards}@keyframes fill{to{width:100%}}.scene{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}.scene.on{display:flex}h2{margin:0;font-size:clamp(22px,4vw,32px);color:#5a6bd8}.big{font-size:84px;animation:bob 1.2s infinite alternate}@keyframes bob{to{transform:translateY(-14px) rotate(4deg)}}.list{list-style:none;padding:0;margin:0;display:grid;gap:10px;width:min(560px,92%)}.list li{background:#fff4d6;color:#8a5a00;font-weight:bold;font-size:clamp(15px,2.2vw,18px);padding:10px 16px;border-radius:16px;opacity:0;transform:scale(.6);text-align:left}.scene.on .list li{animation:pop .5s forwards}@keyframes pop{to{opacity:1;transform:scale(1)}}.list.g li{background:#e6f8ee;color:#1e8f52}.go{display:inline-block;background:#34c06f;color:#fff;font-weight:bold;font-size:18px;padding:12px 26px;border-radius:18px;box-shadow:0 4px 0 rgba(0,0,0,.15)}.cap{padding:12px 20px;background:#f3f5fd;font-size:clamp(15px,2.2vw,18px);min-height:68px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.45}.ctl{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;background:#fff;flex-wrap:wrap}.ctl button{border:0;background:#eef1ff;color:#5a6bd8;font:inherit;font-weight:bold;padding:9px 14px;border-radius:12px;cursor:pointer}.ctl button.on{background:#6d7eea;color:#fff}.dots{display:flex;gap:6px;margin:0 8px}.dots i{width:10px;height:10px;border-radius:50%;background:#d6dcf5}.dots i.on{background:#6d7eea}</style></head><body><div class="top"><img src="${location.origin}/Assets/logo.webp" alt=""><h1>${esc(emoji + ' Materi • ' + title)}</h1></div><div class="player"><div class="bar"><i id="fill"></i></div><div id="scenes" style="flex:1;display:flex;flex-direction:column">${scenesHtml}</div><div class="cap" id="cap"></div><div class="ctl"><button type="button" id="prev">◀</button><button type="button" id="play" class="on">⏸ Jeda</button><button type="button" id="next">▶</button><span class="dots" id="dots"></span><button type="button" id="voice">🔇 Suara</button></div></div><script>(function(){var sc=${JSON.stringify(sc.map((s) => s.say))},box=document.getElementById("scenes"),S=[].slice.call(box.children),cap=document.getElementById("cap"),fill=document.getElementById("fill"),dots=document.getElementById("dots"),i=0,tm,playing=true,voice=false;S.forEach(function(){dots.appendChild(document.createElement("i"))});function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,k){s.classList.toggle("on",k===i)});[].forEach.call(dots.children,function(d,k){d.classList.toggle("on",k===i)});cap.textContent=sc[i]||"";clearTimeout(tm);fill.classList.remove("run");void fill.offsetWidth;if(playing&&i<S.length-1){fill.classList.add("run");tm=setTimeout(function(){go(i+1)},8000)}if("speechSynthesis" in window){speechSynthesis.cancel();if(voice){var u=new SpeechSynthesisUtterance(sc[i]||"");u.lang="id-ID";u.rate=.95;speechSynthesis.speak(u)}}}document.getElementById("prev").addEventListener("click",function(){go(i-1)});document.getElementById("next").addEventListener("click",function(){go(i+1)});document.getElementById("play").addEventListener("click",function(){playing=!playing;this.textContent=playing?"⏸ Jeda":"▶ Putar";this.classList.toggle("on",playing);go(i)});document.getElementById("voice").addEventListener("click",function(){voice=!voice;this.textContent=voice?"🔊 Suara":"🔇 Suara";this.classList.toggle("on",voice);go(i)});go(0);})();<\/script></body></html>`;
+  }
+
+  function openMateriSD(jalurId, materiId) {
+    const j = jalur.find((x) => x.id === (jalurId || previewId)) || jalur[0];
+    if (!j) return showToast('Buat atau pilih jalur belajar terlebih dahulu.');
+    const m = materiId ? (j.materi || []).find((x) => x.id === materiId) : null;
+    const f = $('#formMateriSD');
+    if (!f) return;
+    f.reset();
+    f.id.value = m ? m.id : '';
+    f.jalurId.value = j.id;
+    const sd = m?.sdSlide || {};
+    f.title.value = sd.title || m?.judul || '';
+    f.emoji.value = sd.emoji || '🎬';
+    f.desc.value = sd.desc || m?.subjudul || '';
+    f.materiLines.value = Array.isArray(sd.materi) ? sd.materi.join('\n') : '';
+    f.hintLines.value = Array.isArray(sd.hint) ? sd.hint.join('\n') : '';
+    f.suksesLines.value = Array.isArray(sd.sukses) ? sd.sukses.join('\n') : '';
+    f.publish.checked = m ? isTerbit(m) : true;
+    $('#modalMateriSDTitle').textContent = m ? 'Edit Materi Video Slide (SD)' : 'Tambah Materi Video Slide (SD)';
+    $('#modalMateriSDSub').textContent = `Modul: ${j.nama}`;
+    toggleModal('modalMateriSD');
+  }
+
+  function readMateriSDForm() {
+    const f = $('#formMateriSD');
+    const lines = (v) => String(v || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    return {
+      title: f.title.value.trim(),
+      emoji: f.emoji.value.trim() || '🎬',
+      desc: f.desc.value.trim(),
+      materi: lines(f.materiLines.value),
+      hint: lines(f.hintLines.value),
+      sukses: lines(f.suksesLines.value)
+    };
+  }
+
+  $('#btnPreviewMateriSD')?.addEventListener('click', () => {
+    const sd = readMateriSDForm();
+    if (!sd.title) return showToast('Isi Judul Materi terlebih dahulu untuk pratinjau.');
+    DCEditor.preview({ srcdoc: buildSdSlideSrcdoc(sd), judul: sd.title }, Boolean($('#formMateriSD')?.publish?.checked));
+  });
+
+  $('#btnMateriSDToEditor')?.addEventListener('click', () => {
+    const f = $('#formMateriSD');
+    const jid = f?.jalurId?.value || '';
+    const mid = f?.id?.value || '';
+    toggleModal('modalMateriSD');
+    openMateri(jid, mid, true);
+  });
+
+  $('#formMateriSD')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const j = jalur.find((x) => x.id === f.jalurId.value);
+    if (!j) return;
+    const sd = readMateriSDForm();
+    const listHtml = sd.materi.length ? `<ul>${sd.materi.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+    const hintHtml = sd.hint.length ? `<ol>${sd.hint.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : '';
+    const rec = {
+      judul: sd.title,
+      tipe: 'Video & Slide Interaktif',
+      badge: 'Slide SD',
+      subjudul: sd.desc,
+      status: f.publish.checked ? 'terbit' : 'draft',
+      sdSlide: sd,
+      html: `<p>${esc(sd.desc)}</p>${listHtml}${hintHtml}`
+    };
+    const cur = f.id.value ? (j.materi || []).find((x) => x.id === f.id.value) : null;
+    if (cur) Object.assign(cur, rec);
+    else j.materi.push({ id: `${j.id}-m-${Date.now().toString(36)}`, durasi: '15 Mnt', tes: false, ...rec });
+    if (!(await api.saveAll(jalur))) return;
+    toggleModal('modalMateriSD');
+    render();
+    if (typeof renderPreview === 'function' && !$('#modalPreview').classList.contains('hidden')) renderPreview();
+    showToast(f.publish.checked ? 'Materi Video Slide SD diterbitkan.' : 'Materi Video Slide SD disimpan sebagai draft.');
+  });
+
+  // ---------- TASK SCRATCH BUILDER (TAMBAH / EDIT TASK + GOALS JSON) ----------
+  const BLOCK_PRESETS = [
+    ['say,say_for_secs,think,think_for_secs', 'Blok Bicara / Berpikir (say / think)'],
+    ['say,say_for_secs', 'Blok Bicara (say)'],
+    ['think,think_for_secs', 'Blok Berpikir (think)'],
+    ['move_steps,turn_right,turn_left,goto_xy,glide_xy,change_x,change_y', 'Blok Gerak (Motion)'],
+    ['next_costume,switch_costume', 'Blok Kostum (next/switch costume)'],
+    ['start_sound,play_sound_until_done', 'Blok Suara (start/play sound)'],
+    ['wait_secs', 'Blok Tunggu (wait)'],
+    ['set_var,change_var,show_var', 'Blok Variabel (Skor/Waktu)'],
+    ['phys_enable,phys_jump', 'Blok Physics (Gravitasi/Lompat)'],
+    ['ai_start_camera,ai_when_gesture,ai_start_voice,ai_when_hear', 'Blok AI Vision & Voice']
+  ];
+
+  function addTaskGoalRow(g) {
+    const wrap = $('#taskGoalsBuilder');
+    if (!wrap) return;
+    const row = document.createElement('div');
+    row.className = 'task-goal-row p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-slate-700 space-y-2';
+    const rule = g?.requireLoop ? 'loop' : (typeof g?.minBlocks === 'number' ? 'min' : 'blocks');
+    const blocksVal = Array.isArray(g?.requireBlocks) ? g.requireBlocks.join(',') : (Array.isArray(g?.insideLoopBlocks) ? g.insideLoopBlocks.join(',') : BLOCK_PRESETS[0][0]);
+    const presetMatch = BLOCK_PRESETS.some(([v]) => v === blocksVal);
+    row.innerHTML = `
+      <div class="flex items-center gap-2">
+        <select class="tg-rule px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <option value="blocks" ${rule === 'blocks' ? 'selected' : ''}>Wajib pakai blok</option>
+          <option value="loop" ${rule === 'loop' ? 'selected' : ''}>Wajib pakai Loop (repeat/forever)</option>
+          <option value="min" ${rule === 'min' ? 'selected' : ''}>Minimal jumlah blok</option>
+        </select>
+        <select class="tg-preset flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 ${rule === 'min' ? 'hidden' : ''}">
+          ${BLOCK_PRESETS.map(([v, l]) => `<option value="${esc(v)}" ${v === blocksVal ? 'selected' : ''}>${esc(l)}</option>`).join('')}
+          ${!presetMatch && blocksVal ? `<option value="${esc(blocksVal)}" selected>Custom (${esc(blocksVal)})</option>` : ''}
+        </select>
+        <input type="number" min="1" max="50" value="${Number(g?.minBlocks) || 3}" class="tg-min w-20 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 ${rule === 'min' ? '' : 'hidden'}" />
+        <button type="button" class="tg-del dc-ib dc-ib-danger" title="Hapus syarat"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="text" class="tg-text w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" placeholder="Teks checklist (contoh: Pakai 2 blok bicara atau lebih)" value="${esc(g?.text || '')}" />
+    `;
+    const ruleSel = row.querySelector('.tg-rule');
+    const presetSel = row.querySelector('.tg-preset');
+    const minInp = row.querySelector('.tg-min');
+    const txtInp = row.querySelector('.tg-text');
+    const syncTextPlaceholder = () => {
+      if (txtInp.value.trim()) return;
+      if (ruleSel.value === 'loop') txtInp.value = 'Gunakan blok perulangan (repeat / forever)';
+      else if (ruleSel.value === 'min') txtInp.value = `Susun minimal ${minInp.value || 3} blok`;
+      else txtInp.value = 'Pakai ' + (presetSel.options[presetSel.selectedIndex]?.text || 'blok yang diminta');
+    };
+    ruleSel.addEventListener('change', () => {
+      const isMin = ruleSel.value === 'min';
+      presetSel.classList.toggle('hidden', isMin);
+      minInp.classList.toggle('hidden', !isMin);
+      txtInp.value = '';
+      syncTextPlaceholder();
+    });
+    presetSel.addEventListener('change', () => { txtInp.value = ''; syncTextPlaceholder(); });
+    row.querySelector('.tg-del').addEventListener('click', () => row.remove());
+    if (!g?.text) syncTextPlaceholder();
+    wrap.appendChild(row);
+  }
+
+  function openTaskModal(jalurId, taskId) {
+    const j = jalur.find((x) => x.id === (jalurId || previewId)) || jalur[0];
+    if (!j) return showToast('Buat atau pilih jalur belajar terlebih dahulu.');
+    const t = taskId ? (j.tasks || []).find((x) => x.id === taskId) : null;
+    const f = $('#formTask');
+    if (!f) return;
+    f.reset();
+    f.id.value = t ? t.id : '';
+    f.jalurId.value = j.id;
+    f.title.value = t ? t.title : '';
+    f.label.value = t ? (t.label || 'Berkreasi') : 'Berkreasi';
+    f.desc.value = t ? (t.desc || '') : '';
+    f.poin.value = t ? (Number(t.poin) || 15) : 15;
+    f.hint.value = t ? (t.hint || '') : '';
+    $('#modalTaskTitle').textContent = t ? 'Edit Task Scratch' : 'Tambah Task Scratch';
+    $('#modalTaskSub').textContent = `Modul: ${j.nama}`;
+
+    const goals = Array.isArray(t?.goals) ? t.goals : [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }];
+    const hasFlag = goals.some((g) => g.rule === 'flag');
+    $('#taskGoalFlag').checked = hasFlag;
+    $('#taskGoalsBuilder').innerHTML = '';
+    goals.filter((g) => g.rule !== 'flag').forEach((g) => addTaskGoalRow(g));
+    toggleModal('modalTask');
+  }
+
+  $('#btnAddTaskGoal')?.addEventListener('click', () => addTaskGoalRow(null));
+  $('#formTask')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const j = jalur.find((x) => x.id === f.jalurId.value);
+    if (!j) return;
+    j.tasks = Array.isArray(j.tasks) ? j.tasks : [];
+
+    const goals = [];
+    if ($('#taskGoalFlag')?.checked) {
+      goals.push({ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' });
+    }
+    document.querySelectorAll('#taskGoalsBuilder .task-goal-row').forEach((row) => {
+      const rule = row.querySelector('.tg-rule').value;
+      const text = row.querySelector('.tg-text').value.trim() || 'Syarat tugas';
+      if (rule === 'min') {
+        goals.push({ text, minBlocks: Math.max(1, parseInt(row.querySelector('.tg-min').value, 10) || 3) });
+      } else if (rule === 'loop') {
+        const blks = row.querySelector('.tg-preset').value.split(',').filter(Boolean);
+        goals.push({ text, requireLoop: true, insideLoopBlocks: blks });
+      } else {
+        const blks = row.querySelector('.tg-preset').value.split(',').filter(Boolean);
+        goals.push({ text, requireBlocks: blks });
+      }
+    });
+
+    const rec = {
+      id: f.id.value || (j.id + '-t' + (j.tasks.length + 1) + '-' + Date.now().toString(36).slice(-3)),
+      title: f.title.value.trim(),
+      label: f.label.value,
+      desc: f.desc.value.trim(),
+      poin: Math.max(0, parseInt(f.poin.value, 10) || 0),
+      hint: f.hint.value.trim(),
+      goals
+    };
+
+    const idx = f.id.value ? j.tasks.findIndex((x) => x.id === f.id.value) : -1;
+    if (idx >= 0) j.tasks[idx] = rec;
+    else j.tasks.push(rec);
+
+    saveTasksCache(jalur);
+    await api.saveAll(jalur);
+    toggleModal('modalTask');
+    renderPreview();
+    showToast(idx >= 0 ? 'Task Scratch diperbarui.' : 'Task Scratch ditambahkan.');
+  });
+
   function findMateri(key) {
     const [jid, mid] = key.split('|'), j = jalur.find((x) => x.id === jid);
     return { j, m: j && j.materi.find((x) => x.id === mid) };
   }
   // Lihat materi persis seperti tampilan siswa
-  function previewMateri(key) {
+  async function previewMateri(key) {
     const { m } = findMateri(key); if (!m) return;
+    if (m.sdSlide) {
+      return DCEditor.preview({ srcdoc: buildSdSlideSrcdoc(m.sdSlide), judul: m.judul }, isTerbit(m));
+    }
+    if (m.sourceUrl && m.sourceUrl.includes('/SD/materi/sd.html')) {
+      const u = new URL(m.sourceUrl, location.origin);
+      const taskId = u.searchParams.get('task') || '';
+      const jd = window.LP_DATA;
+      let taskObj = null, jlObj = null;
+      if (jd && Array.isArray(jd.tahap)) {
+        for (const th of jd.tahap) {
+          for (const pb of (th.pembelajaran || [])) {
+            (pb.tasks || []).forEach((x, idx) => {
+              const xid = x.id || `${pb.id}-t${idx + 1}`;
+              if (xid === taskId) { taskObj = x; jlObj = pb; }
+            });
+          }
+        }
+      }
+      if (taskObj && jlObj) {
+        const arr = (v) => (v ? [].concat(v).filter(Boolean) : []);
+        const learn = arr(taskObj.materi);
+        const steps = arr(taskObj.hint).length ? arr(taskObj.hint) : arr(taskObj.steps);
+        const ok = arr(taskObj.sukses);
+        const sc = [
+          { h: taskObj.title, e: jlObj.emoji || '🎬', say: 'Halo! Hari ini kita belajar ' + taskObj.title + '. ' + (taskObj.desc || '') },
+          { h: 'Yang Akan Kamu Pelajari', l: learn, say: 'Ini yang akan kamu pelajari: ' + learn.join('. ') + '.' }
+        ];
+        if (steps.length) sc.push({ h: 'Cara Mengerjakan', l: steps, say: 'Ikuti langkah ini ya. ' + steps.join('. ') });
+        if (ok.length) sc.push({ h: 'Tandanya Berhasil', l: ok, g: 1, say: 'Kamu berhasil kalau: ' + ok.join('. ') });
+        sc.push({ h: 'Kamu Siap! 🎉', e: '🚀', go: 1, say: 'Kamu sudah siap! Klik tombol hijau untuk mulai mengerjakan ' + taskObj.title + '.' });
+        const scenesHtml = sc.map((s) => `<section class="scene"><h2>${esc(s.h)}</h2>${s.e ? `<div class="big">${s.e}</div>` : ''}${s.l ? `<ul class="list${s.g ? ' g' : ''}">${s.l.map((x, i) => `<li style="animation-delay:${0.6 + i * 1.4}s">${esc(x)}</li>`).join('')}</ul>` : ''}${s.go ? `<span class="go">Mulai Task 🚀</span>` : ''}</section>`).join('');
+        const srcdoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><style>*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:"Trebuchet MS","Nunito",Arial,sans-serif;color:#2b3350;background:linear-gradient(180deg,#e8f4ff,#fff8e8);display:flex;flex-direction:column;align-items:center;padding:12px}.top{width:min(860px,100%);display:flex;align-items:center;gap:10px;margin-bottom:8px}.top img{width:34px;height:34px;object-fit:contain}.top h1{flex:1;margin:0;font-size:18px}.player{width:min(860px,100%);flex:1;max-height:560px;min-height:380px;background:#fff;border-radius:24px;box-shadow:0 8px 24px rgba(60,80,140,.15);overflow:hidden;display:flex;flex-direction:column}.bar{height:6px;background:#e3e9ff}.bar i{display:block;height:100%;width:0;background:#6d7eea}.bar i.run{animation:fill 8s linear forwards}@keyframes fill{to{width:100%}}.scene{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}.scene.on{display:flex}h2{margin:0;font-size:clamp(22px,4vw,32px);color:#5a6bd8}.big{font-size:84px;animation:bob 1.2s infinite alternate}@keyframes bob{to{transform:translateY(-14px) rotate(4deg)}}.list{list-style:none;padding:0;margin:0;display:grid;gap:10px;width:min(560px,92%)}.list li{background:#fff4d6;color:#8a5a00;font-weight:bold;font-size:clamp(15px,2.2vw,18px);padding:10px 16px;border-radius:16px;opacity:0;transform:scale(.6);text-align:left}.scene.on .list li{animation:pop .5s forwards}@keyframes pop{to{opacity:1;transform:scale(1)}}.list.g li{background:#e6f8ee;color:#1e8f52}.go{display:inline-block;background:#34c06f;color:#fff;font-weight:bold;font-size:18px;padding:12px 26px;border-radius:18px;box-shadow:0 4px 0 rgba(0,0,0,.15)}.cap{padding:12px 20px;background:#f3f5fd;font-size:clamp(15px,2.2vw,18px);min-height:68px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.45}.ctl{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;background:#fff;flex-wrap:wrap}.ctl button{border:0;background:#eef1ff;color:#5a6bd8;font:inherit;font-weight:bold;padding:9px 14px;border-radius:12px;cursor:pointer}.ctl button.on{background:#6d7eea;color:#fff}.dots{display:flex;gap:6px;margin:0 8px}.dots i{width:10px;height:10px;border-radius:50%;background:#d6dcf5}.dots i.on{background:#6d7eea}</style></head><body><div class="top"><img src="${location.origin}/Assets/logo.webp" alt=""><h1>${esc((jlObj.emoji || '🎬') + ' Materi • ' + taskObj.title)}</h1></div><div class="player"><div class="bar"><i id="fill"></i></div><div id="scenes" style="flex:1;display:flex;flex-direction:column">${scenesHtml}</div><div class="cap" id="cap"></div><div class="ctl"><button type="button" id="prev">◀</button><button type="button" id="play" class="on">⏸ Jeda</button><button type="button" id="next">▶</button><span class="dots" id="dots"></span><button type="button" id="voice">🔇 Suara</button></div></div><script>(function(){var sc=${JSON.stringify(sc.map((s) => s.say))},box=document.getElementById("scenes"),S=[].slice.call(box.children),cap=document.getElementById("cap"),fill=document.getElementById("fill"),dots=document.getElementById("dots"),i=0,tm,playing=true,voice=false;S.forEach(function(){dots.appendChild(document.createElement("i"))});function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,k){s.classList.toggle("on",k===i)});[].forEach.call(dots.children,function(d,k){d.classList.toggle("on",k===i)});cap.textContent=sc[i]||"";clearTimeout(tm);fill.classList.remove("run");void fill.offsetWidth;if(playing&&i<S.length-1){fill.classList.add("run");tm=setTimeout(function(){go(i+1)},8000)}if("speechSynthesis" in window){speechSynthesis.cancel();if(voice){var u=new SpeechSynthesisUtterance(sc[i]||"");u.lang="id-ID";u.rate=.95;speechSynthesis.speak(u)}}}document.getElementById("prev").addEventListener("click",function(){go(i-1)});document.getElementById("next").addEventListener("click",function(){go(i+1)});document.getElementById("play").addEventListener("click",function(){playing=!playing;this.textContent=playing?"⏸ Jeda":"▶ Putar";this.classList.toggle("on",playing);go(i)});document.getElementById("voice").addEventListener("click",function(){voice=!voice;this.textContent=voice?"🔊 Suara":"🔇 Suara";this.classList.toggle("on",voice);go(i)});go(0);})();<\/script></body></html>`;
+        return DCEditor.preview({ srcdoc, judul: m.judul }, isTerbit(m));
+      }
+    }
+    await hydrateMateriFromSource(m);
     if (!m.html) return showToast('Materi ini belum punya isi. Klik ikon pensil untuk menulisnya.');
     DCEditor.preview({ badge: m.badge, judul: m.judul, subjudul: m.subjudul, html: m.html, headerStyle: m.headerStyle }, isTerbit(m));
   }
@@ -813,7 +1331,13 @@
   const ON = ['text-sky-700', 'dark:text-sky-300', 'bg-sky-50', 'dark:bg-sky-500/10', 'font-semibold', 'is-active'];
   const OFF = ['text-slate-600', 'dark:text-slate-400', 'font-medium'];
   // URL bersih: /admin/dashboard, /admin/siswa, dst. (server harus mengarahkan path ini ke index.html)
-  const VIEWS = ['dashboard', 'kurikulum', 'materi', 'tahap', 'plugin', 'siswa', 'badge', 'tugas', 'jadwal', 'pengaturan', 'akses', 'profil'];
+  const VIEWS = [
+    'dashboard', 'kurikulum', 'materi', 'tahap', 'plugin', 'siswa', 'badge', 'tugas',
+    'instruktur', 'finance', 'finance-siswa', 'finance-bayar', 'finance-invoice',
+    'finance-paket', 'finance-promo', 'finance-pemasukan', 'finance-pengeluaran',
+    'finance-payroll', 'finance-anggaran', 'finance-setting',
+    'jadwal', 'pengaturan', 'akses', 'profil'
+  ];
   const BASE = ((location.pathname.match(/^(.*?\/admin)(?:\/|$)/) || [])[1] || '/admin') + '/';
   function viewFromUrl() {
     const seg = location.pathname.slice(BASE.length).split('/')[0];
@@ -827,7 +1351,13 @@
     $('#view-tahap').classList.toggle('hidden', name !== 'tahap');
     const vPlugin = $('#view-plugin'); if (vPlugin) vPlugin.classList.toggle('hidden', name !== 'plugin');
     const vSiswa = $('#view-siswa'); if (vSiswa) vSiswa.classList.toggle('hidden', name !== 'siswa');
-    ['badge', 'tugas', 'materi', 'jadwal', 'pengaturan', 'akses', 'profil'].forEach((n) => { const el = $('#view-' + n); if (el) el.classList.toggle('hidden', name !== n); });
+    [
+      'badge', 'tugas', 'materi', 'instruktur',
+      'finance', 'finance-siswa', 'finance-bayar', 'finance-invoice',
+      'finance-paket', 'finance-promo', 'finance-pemasukan', 'finance-pengeluaran',
+      'finance-payroll', 'finance-anggaran', 'finance-setting',
+      'jadwal', 'pengaturan', 'akses', 'profil'
+    ].forEach((n) => { const el = $('#view-' + n); if (el) el.classList.toggle('hidden', name !== n); });
     document.querySelectorAll('[data-view]').forEach((a) => {
       const active = a.dataset.view === name;
       a.classList.remove(...(active ? OFF : ON)); a.classList.add(...(active ? ON : OFF));
@@ -842,6 +1372,7 @@
     const v = e.target.closest('[data-view]'); if (v) { e.preventDefault(); return showView(v.dataset.view); }
     const io = e.target.closest('[data-ikon-open]'); if (io) return openIkon(io.closest('form'));
     const ip = e.target.closest('[data-ikon-pick]'); if (ip) return pickIkon(ip.dataset.ikonPick);
+    const pt = e.target.closest('[data-prevtab]'); if (pt) return switchPrevTab(pt.dataset.prevtab);
     const a = e.target.closest('[data-act]');
     if (a) {
       const act = a.dataset.act;
@@ -853,6 +1384,18 @@
         if (inPreview) toggleModal('modalPreview');
         return openMateri(inPreview ? previewId : '');
       }
+      if (act === 'new-task') return openTaskModal(previewId, '');
+    }
+    const et = e.target.closest('[data-etask]');
+    if (et) { const [jid, tid] = et.dataset.etask.split('|'); return openTaskModal(jid, tid); }
+    const dt = e.target.closest('[data-deltask]');
+    if (dt) {
+      const [jid, tid] = dt.dataset.deltask.split('|');
+      const j = jalur.find((x) => x.id === jid);
+      const t = j && (j.tasks || []).find((x) => x.id === tid);
+      if (t) dcConfirm({ title: 'Hapus Task Scratch?', message: 'Task ini akan dihapus dari modul.', detail: t.title, confirmText: 'Ya, hapus', tone: 'danger' })
+        .then(async (ok) => { if (!ok) return; j.tasks = j.tasks.filter((x) => x.id !== tid); saveTasksCache(jalur); await api.saveAll(jalur); renderPreview(); showToast('Task Scratch dihapus.'); });
+      return;
     }
     const pv = e.target.closest('[data-prev]'); if (pv) return openPreview(pv.dataset.prev);
     const te = e.target.closest('[data-tedit]'); if (te) return openTahap(te.dataset.tedit);

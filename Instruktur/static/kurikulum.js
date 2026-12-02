@@ -17,16 +17,16 @@
   };
   const TAHAP_PALET = ['#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#ef4444', '#84cc16'];
   const TAHAP_WARNA = new Proxy({}, { get: (_, t) => TAHAP_PALET[(((Number(t) || 1) - 1) % TAHAP_PALET.length + TAHAP_PALET.length) % TAHAP_PALET.length] });
-  // Judul & ikon tiap tahap (header grup: "SMP ΓÇó TAHAP 1  Python Start")
+  // Judul & ikon tiap tahap (header grup: "SMP • TAHAP 1  Python Start")
   const TAHAP_INFO = {
     'SD|1': { nama: 'Basic', ikon: 'fa-solid fa-seedling', warna: '#f59e0b' },
     'SD|2': { nama: 'Explore', ikon: 'fa-solid fa-compass', warna: '#0ea5e9' },
     'SMP|1': { nama: 'Python Start', ikon: 'fa-brands fa-python', warna: '#2563eb' },
     'SMP|2': { nama: 'AI & Creative Tech', ikon: 'fa-solid fa-robot', warna: '#8f6bff' },
     'SMP|3': { nama: 'Game Dev 3D Lanjutan', ikon: 'fa-solid fa-cube', warna: '#f97316' },
-    'SMK|1': { nama: 'Python Lanjutan & Algoritma', ikon: 'fa-brands fa-python', warna: '#0f9b8e', meta: 'Usia 15ΓÇô18 tahun ┬╖ 36 Pertemuan ┬╖ 90 Menit/Sesi' },
-    'SMK|2': { nama: 'Web Development Advanced', ikon: 'fa-brands fa-html5', warna: '#e11d48', meta: 'Usia 15ΓÇô18 tahun ┬╖ 36 Pertemuan ┬╖ 90 Menit/Sesi' },
-    'SMK|3': { nama: 'Data & AI Terapan', ikon: 'fa-solid fa-brain', warna: '#7c3aed', meta: 'Usia 15ΓÇô18 tahun ┬╖ 36 Pertemuan ┬╖ 90 Menit/Sesi' },
+    'SMK|1': { nama: 'Python Lanjutan & Algoritma', ikon: 'fa-brands fa-python', warna: '#0f9b8e', meta: 'Usia 15–18 tahun · 36 Pertemuan · 90 Menit/Sesi' },
+    'SMK|2': { nama: 'Web Development Advanced', ikon: 'fa-brands fa-html5', warna: '#e11d48', meta: 'Usia 15–18 tahun · 36 Pertemuan · 90 Menit/Sesi' },
+    'SMK|3': { nama: 'Data & AI Terapan', ikon: 'fa-solid fa-brain', warna: '#7c3aed', meta: 'Usia 15–18 tahun · 36 Pertemuan · 90 Menit/Sesi' },
   };
   const IKON_DEFAULT = 'fa-solid fa-cube';
 
@@ -35,22 +35,22 @@
   // Lencana didapat kalau SEMUA task selesai DAN Project Akhir / Capstone selesai (lihat laporan/laporan.html).
   const LENCANA_USER = {
     jalur: {
-      'SD|Animasi Sederhana': '≡ƒÄ¼ Lencana Animator', 'SD|Seni dari Komputer': '≡ƒÄ¿ Lencana Seniman Digital',
-      'SD|Memahat Tanah Liat': '≡ƒÅ║ Lencana Pemahat Cilik', 'SD|Mendesain Rumah': '≡ƒÅá Lencana Arsitek Cilik',
-      'SD|Animasi ala Peppa Pig': '≡ƒÉ╖ Lencana Sutradara Cilik', 'SD|Game Development': '≡ƒÄ« Lencana Game Developer',
-      'SD|3D & Roblox': '≡ƒºè Lencana Pembangun 3D', 'SD|Website Development': '≡ƒîÉ Lencana Web Developer',
+      'SD|Animasi Sederhana': '🎬 Lencana Animator', 'SD|Seni dari Komputer': '🎨 Lencana Seniman Digital',
+      'SD|Memahat Tanah Liat': '🏺 Lencana Pemahat Cilik', 'SD|Mendesain Rumah': '🏠 Lencana Arsitek Cilik',
+      'SD|Animasi ala Peppa Pig': '🐷 Lencana Sutradara Cilik', 'SD|Game Development': '🎮 Lencana Game Developer',
+      'SD|3D & Roblox': '🧊 Lencana Pembangun 3D', 'SD|Website Development': '🌐 Lencana Web Developer',
     },
     tahap: {
-      'SMP|Python Start': '≡ƒÉì Lencana Programmer Python', 'SMP|AI & Creative Tech': '≡ƒñû Lencana Kreator AI',
-      'SMP|Game Dev 3D Lanjutan': '≡ƒÄ« Lencana Game Developer 3D',
-      'SMK|Python Lanjutan & Algoritma': '≡ƒº« Lencana Master Algoritma', 'SMK|Web Development Advanced': '≡ƒîÉ Lencana Web Developer Pro',
-      'SMK|Data & AI Terapan': '≡ƒôè Lencana Data & AI Explorer',
+      'SMP|Python Start': '🐍 Lencana Programmer Python', 'SMP|AI & Creative Tech': '🤖 Lencana Kreator AI',
+      'SMP|Game Dev 3D Lanjutan': '🎮 Lencana Game Developer 3D',
+      'SMK|Python Lanjutan & Algoritma': '🧮 Lencana Master Algoritma', 'SMK|Web Development Advanced': '🌐 Lencana Web Developer Pro',
+      'SMK|Data & AI Terapan': '📊 Lencana Data & AI Explorer',
     },
   };
   // Cadangan menurut nomor tahap (portal siswa): dipakai kalau nama tahap di server berbeda/belum diganti.
   const LENCANA_NO = {
-    'SMP|1': '≡ƒÉì Lencana Programmer Python', 'SMP|2': '≡ƒñû Lencana Kreator AI', 'SMP|3': '≡ƒÄ« Lencana Game Developer 3D',
-    'SMK|1': '≡ƒº« Lencana Master Algoritma', 'SMK|2': '≡ƒîÉ Lencana Web Developer Pro', 'SMK|3': '≡ƒôè Lencana Data & AI Explorer',
+    'SMP|1': '🐍 Lencana Programmer Python', 'SMP|2': '🤖 Lencana Kreator AI', 'SMP|3': '🎮 Lencana Game Developer 3D',
+    'SMK|1': '🧮 Lencana Master Algoritma', 'SMK|2': '🌐 Lencana Web Developer Pro', 'SMK|3': '📊 Lencana Data & AI Explorer',
   };
   // Isi lencana yang masih kosong dengan data portal siswa (hanya di memori, baru tersimpan bila admin menyimpan).
   function fillLencana(d) {
@@ -80,11 +80,11 @@
     mk('SD', 2, '3D & Roblox', '#0ea5e9', 'fa-solid fa-cube'),
     mk('SD', 2, 'Website Development', '#0ea5e9', 'fa-solid fa-globe'),
 
-    // ===== SMP ┬╖ Tahap 1 ΓÇö Python Start =====
+    // ===== SMP · Tahap 1 — Python Start =====
     mk('SMP', 1, 'Dasar Python & Variabel', '#2563eb', 'fa-brands fa-python',
       'Sintaks `print()` pertama, manajemen variabel memori, tipe data primitif, dan interaktivitas `input()`.',
       { tags: ['Syntax', 'Variables', 'Data Types'], lab: 8, durasi: '3.5 Jam', siswa: 420,
-        meta: '36 Pertemuan ┬╖ 90 Menit/Sesi',
+        meta: '36 Pertemuan · 90 Menit/Sesi',
         materi: [
           lab('Pengenalan Lingkungan Coding', 'Hands-on', '15 Mnt'),
           lab('Variabel & Penamaan Identifier', 'Live Compiler', '25 Mnt'),
@@ -107,7 +107,7 @@
       'Proyek tim penutup Tahap 1: tantangan coding nyata secara kolaboratif dengan Git dan presentasi kode.',
       { tags: ['Teamwork', 'Portfolio', 'Review'], capstone: true, durasi: '6.0 Jam', siswa: 260, proyek: 'Karya tim' }),
 
-    // ===== SMP ┬╖ Tahap 2 ΓÇö AI & Creative Tech (sama dengan portal siswa) =====
+    // ===== SMP · Tahap 2 — AI & Creative Tech (sama dengan portal siswa) =====
     mk('SMP', 2, 'Prompt Engineering', '#8f6bff', 'fa-solid fa-comments', 'Menulis prompt yang jelas dan terarah.'),
     mk('SMP', 2, 'Web HTML/CSS via AI', '#8f6bff', 'fa-brands fa-html5', 'Dasar HTML/CSS dan memeriksa kode AI.'),
     mk('SMP', 2, '14 Tools AI', '#8f6bff', 'fa-solid fa-toolbox', 'Audio, video, dan gambar dengan AI.'),
@@ -115,7 +115,7 @@
     mk('SMP', 2, 'Game & Storytelling', '#8f6bff', 'fa-solid fa-book-open', 'Board game dan cerita bercabang.'),
     mk('SMP', 2, 'Portofolio Web', '#8f6bff', 'fa-solid fa-globe', 'Website portofolio online.', { capstone: true, proyek: 'Portofolio website online' }),
 
-    // ===== SMP ┬╖ Tahap 3 ΓÇö Game Dev 3D Lanjutan =====
+    // ===== SMP · Tahap 3 — Game Dev 3D Lanjutan =====
     mk('SMP', 3, 'World Building & Transformasi', '#f97316', 'fa-solid fa-earth-asia', 'Membangun dunia 3D dan memindah/memutar objek.'),
     mk('SMP', 3, 'Kontrol Karakter', '#f97316', 'fa-solid fa-person-running', 'Menggerakkan karakter dengan keyboard dan mouse.'),
     mk('SMP', 3, 'Fisika & Raycast', '#f97316', 'fa-solid fa-atom', 'Gravitasi, tabrakan, dan raycast.'),
@@ -123,21 +123,21 @@
     mk('SMP', 3, 'Optimasi Performa', '#f97316', 'fa-solid fa-gauge-high', 'Membuat game 3D tetap lancar.'),
     mk('SMP', 3, '3D Game Showcase', '#f97316', 'fa-solid fa-trophy', 'Pameran game 3D akhir tahap.', { capstone: true, proyek: 'Game 3D showcase' }),
 
-    // ===== SMA/SMK (usia 15-18) ┬╖ Tahap 1 ΓÇö Python Lanjutan & Algoritma =====
+    // ===== SMA/SMK (usia 15-18) · Tahap 1 — Python Lanjutan & Algoritma =====
     mk('SMK', 1, 'Struktur Data: List, Dict & Set', '#0f9b8e', 'fa-solid fa-box', 'List, tuple, dict, set, dan kapan memakainya.'),
     mk('SMK', 1, 'Algoritma Pencarian & Pengurutan', '#0f9b8e', 'fa-solid fa-magnifying-glass', 'Linear search, binary search, bubble sort.'),
     mk('SMK', 1, 'Fungsi Lanjut & Rekursi', '#0f9b8e', 'fa-solid fa-repeat', 'Parameter default, lambda, comprehension, rekursi.'),
     mk('SMK', 1, 'File, JSON & Penanganan Error', '#0f9b8e', 'fa-solid fa-floppy-disk', 'Membaca dan menulis file, JSON, try/except.'),
     mk('SMK', 1, 'OOP Lanjutan', '#0f9b8e', 'fa-solid fa-cubes', 'Enkapsulasi, polimorfisme, method khusus.'),
     mk('SMK', 1, 'Capstone: Aplikasi Python', '#0f9b8e', 'fa-solid fa-trophy', 'Aplikasi lengkap dari rencana sampai presentasi.', { capstone: true }),
-    // ===== SMA/SMK ┬╖ Tahap 2 ΓÇö Web Development Advanced =====
+    // ===== SMA/SMK · Tahap 2 — Web Development Advanced =====
     mk('SMK', 2, 'HTML Semantik & Layout CSS', '#e11d48', 'fa-solid fa-compass', 'Header, main, section, flexbox, grid.'),
     mk('SMK', 2, 'Responsif & Aksesibilitas', '#e11d48', 'fa-solid fa-mobile-screen-button', 'Media query, ukuran relatif, web untuk semua orang.'),
     mk('SMK', 2, 'JavaScript Dasar & DOM', '#e11d48', 'fa-solid fa-bolt', 'Variabel, fungsi, mengubah halaman lewat kode.'),
     mk('SMK', 2, 'JavaScript Interaktif & Data', '#e11d48', 'fa-solid fa-note-sticky', 'Event, array, localStorage, dan data JSON.'),
     mk('SMK', 2, 'Web App Mini & Kerapian Kode', '#e11d48', 'fa-solid fa-puzzle-piece', 'Menyatukan HTML, CSS, JS jadi aplikasi yang rapi.'),
     mk('SMK', 2, 'Capstone: Aplikasi Web', '#e11d48', 'fa-solid fa-rocket', 'Aplikasi web interaktif dari rancangan sampai demo.', { capstone: true }),
-    // ===== SMA/SMK ┬╖ Tahap 3 ΓÇö Data & AI Terapan =====
+    // ===== SMA/SMK · Tahap 3 — Data & AI Terapan =====
     mk('SMK', 3, 'Berpikir dengan Data', '#7c3aed', 'fa-solid fa-magnifying-glass-chart', 'Mengumpulkan, merapikan, dan membaca data.'),
     mk('SMK', 3, 'Statistik Dasar dengan Python', '#7c3aed', 'fa-solid fa-chart-line', 'Rata-rata, median, modus, dan sebaran.'),
     mk('SMK', 3, 'Visualisasi & Bercerita dengan Data', '#7c3aed', 'fa-solid fa-chart-pie', 'Memilih grafik yang tepat dan menceritakannya.'),
@@ -298,7 +298,7 @@
         <p class="text-2xl font-extrabold text-slate-900 dark:text-white ${m.text} transition-colors"><span data-key="${m.key}" data-count="${m.value}">${m.value.toLocaleString('id-ID')}</span> <span class="text-xs font-normal text-slate-400">${m.unit}</span></p>
         <div class="mt-1 flex items-center justify-between text-[11px] font-mono">
           <span class="text-slate-500 dark:text-slate-400">${m.note}</span>
-          <span class="${m.active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} text-sky-600 dark:text-sky-400 font-bold transition-opacity">${m.active ? 'Aktif Γ£ò' : m.hint + ' ΓåÆ'}</span>
+          <span class="${m.active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} text-sky-600 dark:text-sky-400 font-bold transition-opacity">${m.active ? 'Aktif ✕' : m.hint + ' →'}</span>
         </div>
       </div>`;
     (document.getElementById('kurStats') || document.createElement('div')).innerHTML =
@@ -326,9 +326,9 @@
       ? `<div class="flex flex-wrap gap-1.5 pt-1">${j.tags.map((t) => `<span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${esc(t)}</span>`).join('')}</div>` : '';
     const n = labCount(j);
     const metrics = [
-      j.capstone ? ['PROYEK', '1 Akhir', ''] : ['MATERI', n ? `${n} Lab` : 'ΓÇö', ''],
-      ['DURASI', j.durasi || 'ΓÇö', ''],
-      [j.capstone ? 'TIM' : 'SISWA', j.siswa ? `${j.siswa.toLocaleString('id-ID')} ${j.capstone ? 'Tim' : 'Aktif'}` : 'ΓÇö', `style="color:${c}"`],
+      j.capstone ? ['PROYEK', '1 Akhir', ''] : ['MATERI', n ? `${n} Lab` : '—', ''],
+      ['DURASI', j.durasi || '—', ''],
+      [j.capstone ? 'TIM' : 'SISWA', j.siswa ? `${j.siswa.toLocaleString('id-ID')} ${j.capstone ? 'Tim' : 'Aktif'}` : '—', `style="color:${c}"`],
     ];
     return `
     <div class="module-card group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between overflow-hidden" style="--c:${c}">
@@ -337,7 +337,7 @@
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-lg shadow-xs" style="${tint}"><i class="${esc(j.ikon || IKON_DEFAULT)}"></i></div>
             <div class="min-w-0">
-              <span class="inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded-md" style="${tint}">${esc(j.jenjang)} ΓÇó ${j.capstone ? 'Capstone' : 'Tahap ' + tahapOf(j)}</span>
+              <span class="inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded-md" style="${tint}">${esc(j.jenjang)} • ${j.capstone ? 'Capstone' : 'Tahap ' + tahapOf(j)}</span>
               <h3 class="mc-title font-bold text-slate-900 dark:text-white text-base mt-0.5 leading-snug transition-colors">${esc(j.nama)}</h3>
             </div>
           </div>
@@ -373,10 +373,10 @@
     return `
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
         <div class="flex items-center gap-2.5">
-          <span class="px-2.5 py-1 rounded-md font-mono text-[11px] font-bold uppercase tracking-wider" style="background:${c}1f;color:${c}">${esc(label)} ΓÇó TAHAP ${tahap}</span>
+          <span class="px-2.5 py-1 rounded-md font-mono text-[11px] font-bold uppercase tracking-wider" style="background:${c}1f;color:${c}">${esc(label)} • TAHAP ${tahap}</span>
           ${info ? `<h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider font-mono flex items-center gap-2"><i class="${esc(info.ikon || IKON_DEFAULT)}" style="color:${c}"></i>${esc(info.nama)}</h2>` : ''}
         </div>
-        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${rows.length} Modul${totalLab ? ` ΓÇó ${totalLab} Materi` : ''}${info && info.meta ? ` ΓÇó ${esc(info.meta)}` : ''}</span>
+        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${rows.length} Modul${totalLab ? ` • ${totalLab} Materi` : ''}${info && info.meta ? ` • ${esc(info.meta)}` : ''}</span>
       </div>`;
   }
 
@@ -411,10 +411,10 @@
     if (!j) return;
     const c = hex(j.warna);
     const badge = $('#prevBadge');
-    badge.textContent = `${j.jenjang === 'SMK' ? 'SMA/SMK' : j.jenjang} ΓÇó ${j.capstone ? 'Capstone' : 'Tahap ' + tahapOf(j)}`;
+    badge.textContent = `${j.jenjang === 'SMK' ? 'SMA/SMK' : j.jenjang} • ${j.capstone ? 'Capstone' : 'Tahap ' + tahapOf(j)}`;
     badge.style.cssText = `background:${c}1f;color:${c}`;
     $('#prevTitle').textContent = j.nama;
-    $('#prevSub').textContent = [j.lencana, j.meta, j.proyek && 'Proyek: ' + j.proyek].filter(Boolean).join(' ΓÇó ') || 'Ruang KKA Runner Test Aktif';
+    $('#prevSub').textContent = [j.lencana, j.meta, j.proyek && 'Proyek: ' + j.proyek].filter(Boolean).join(' • ') || 'Ruang KKA Runner Test Aktif';
     const list = j.materi || [];
     $('#prevList').innerHTML = list.length ? list.map((m, i) => `
       <div class="group p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3">
@@ -422,7 +422,7 @@
           <span class="w-6 h-6 shrink-0 rounded-lg font-mono font-bold text-xs flex items-center justify-center" style="background:${c}1f;color:${c}">${i + 1}</span>
           <div class="min-w-0">
             <p class="font-bold text-slate-900 dark:text-white truncate">${esc(m.judul)}</p>
-            <span class="text-[11px] text-slate-400 font-mono">${esc([m.tipe, m.durasi].filter(Boolean).join(' ΓÇó '))}</span>
+            <span class="text-[11px] text-slate-400 font-mono">${esc([m.tipe, m.durasi].filter(Boolean).join(' • '))}</span>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
@@ -434,9 +434,9 @@
           <button data-delmat="${esc(j.id)}|${esc(m.id)}" class="dc-ib dc-ib-danger" title="Hapus materi" aria-label="Hapus materi ${esc(m.judul)}"><i class="fa-solid fa-trash-can"></i></button>
         </div>
       </div>`).join('')
-      : '<div class="text-center text-slate-400 py-8">Belum ada materi di modul ini.<br>Klik ΓÇ£Tambah MateriΓÇ¥ untuk menambahkan.</div>';
+      : '<div class="text-center text-slate-400 py-8">Belum ada materi di modul ini.<br>Klik “Tambah Materi” untuk menambahkan.</div>';
     const nTerbit = list.filter(isTerbit).length;
-    $('#prevFoot').textContent = `${list.length} materi ┬╖ ${nTerbit} tersedia ┬╖ ${list.length - nTerbit} draft${j.lab && j.lab > list.length ? ` (target ${j.lab} materi)` : ''}`;
+    $('#prevFoot').textContent = `${list.length} materi · ${nTerbit} tersedia · ${list.length - nTerbit} draft${j.lab && j.lab > list.length ? ` (target ${j.lab} materi)` : ''}`;
   }
 
   function openPreview(id) {
@@ -584,7 +584,7 @@
     if (selected) nos.add(Number(selected));
     const arr = [...nos].sort((a, b) => a - b);
     f.tahap.innerHTML = arr.length
-      ? arr.map((n) => { const t = tahapInfo(jn, n); return `<option value="${n}">${n}${t ? ' ┬╖ ' + esc(t.nama) : ''}</option>`; }).join('')
+      ? arr.map((n) => { const t = tahapInfo(jn, n); return `<option value="${n}">${n}${t ? ' · ' + esc(t.nama) : ''}</option>`; }).join('')
       : '<option value="">Belum ada tahap (buat di Kelola Tahap)</option>';
     if (selected) f.tahap.value = String(selected);
   }
@@ -648,7 +648,7 @@
             <div class="min-w-0">
               <div class="text-[11px] font-mono font-bold uppercase tracking-wider" style="color:${c}">Tahap ${t.no}</div>
               <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${esc(t.nama)}</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">${n} jalur${t.meta ? ' ΓÇó ' + esc(t.meta) : ''}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${n} jalur${t.meta ? ' • ' + esc(t.meta) : ''}</div>
               ${t.lencana ? `<div class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 truncate">${esc(t.lencana)}</div>` : ''}
             </div>
           </div>
@@ -729,7 +729,7 @@
     const t = tahapList.find((x) => tahapKey(x) === key); if (!t) return;
     const n = jalur.filter((j) => j.jenjang === t.jenjang && tahapOf(j) === t.no).length;
     if (n) return showToast(`Tahap ${t.no} masih dipakai ${n} jalur. Pindahkan atau hapus jalurnya dulu.`);
-    if (!(await dcConfirm({ title: 'Hapus tahap ini?', message: 'Tahap akan dihapus permanen dan tidak bisa dikembalikan.', detail: `Tahap ${t.no} ┬╖ ${t.nama}`, confirmText: 'Ya, hapus', tone: 'danger' }))) return;
+    if (!(await dcConfirm({ title: 'Hapus tahap ini?', message: 'Tahap akan dihapus permanen dan tidak bisa dikembalikan.', detail: `Tahap ${t.no} · ${t.nama}`, confirmText: 'Ya, hapus', tone: 'danger' }))) return;
     tahapList = tahapList.filter((x) => tahapKey(x) !== key);
     if (!(await api.saveTahap(tahapList))) return;
     render();
@@ -757,7 +757,7 @@
     DCEditor.open({
       jalur: first.id,
       data: cur || null,
-      jalurOptions: jalur.map((j) => ({ value: j.id, label: `${j.nama} (${jenjangLabel(j)} ┬╖ Tahap ${tahapOf(j)})` })),
+      jalurOptions: jalur.map((j) => ({ value: j.id, label: `${j.nama} (${jenjangLabel(j)} · Tahap ${tahapOf(j)})` })),
       onSave: async (d) => {
         const target = jalur.find((x) => x.id === d.jalur);
         if (!target) return;
