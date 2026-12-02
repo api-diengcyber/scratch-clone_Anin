@@ -895,7 +895,26 @@
   // ============================================================
   // 11. FADE-IN ON SCROLL (INTERSECTION OBSERVER)
   // ============================================================
-  let scrollRevealObserver = null;
+  let revealRaf = 0;
+
+  function updateScrollReveal() {
+    revealRaf = 0;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    const els = document.querySelectorAll('.reveal-on-scroll');
+    els.forEach(el => {
+      const r = el.getBoundingClientRect();
+      // Benar-benar di luar layar (atas atau bawah) -> reset agar siap fade-in lagi
+      if (r.bottom <= 0 || r.top >= vh) {
+        el.classList.remove('is-visible');
+      } else if (r.top < vh - 40 && r.bottom > 40) {
+        el.classList.add('is-visible');
+      }
+    });
+  }
+
+  function scheduleScrollReveal() {
+    if (!revealRaf) revealRaf = requestAnimationFrame(updateScrollReveal);
+  }
 
   function registerScrollRevealElements(root = document) {
     const groups = [
@@ -932,35 +951,17 @@
             el.style.setProperty('--reveal-delay', `${Math.min(idx * 80, 320)}ms`);
           }
         }
-        if (scrollRevealObserver && !el.classList.contains('is-visible')) {
-          scrollRevealObserver.observe(el);
-        }
       });
     });
+    scheduleScrollReveal();
   }
 
   function initScrollReveal() {
     document.documentElement.classList.add('reveal-ready');
-
-    if (!('IntersectionObserver' in window)) {
-      registerScrollRevealElements();
-      document.querySelectorAll('.reveal-on-scroll').forEach(el => el.classList.add('is-visible'));
-      return;
-    }
-
-    scrollRevealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, {
-      threshold: 0.12,
-      rootMargin: '0px 0px -60px 0px'
-    });
-
     registerScrollRevealElements();
+    updateScrollReveal();
+    window.addEventListener('scroll', scheduleScrollReveal, { passive: true });
+    window.addEventListener('resize', scheduleScrollReveal, { passive: true });
 
     const dynamicContainers = [
       document.getElementById('ageLevelOverviewGrid'),
