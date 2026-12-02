@@ -337,6 +337,16 @@ publik.
 Kalau plugin belum dipakai, runtime tidak perlu dijalankan dan
 `PLUGIN_DEVELOPER_USER_IDS` boleh kosong.
 
+## 1.10 Migrasi Database, Pembayaran QRIS & Galeri
+
+- **Migrasi otomatis**: saat `node server.js` dijalankan, migrasi di `migrations/` (`0001_query_indexes` hingga `0007_gallery_projects`) otomatis diterapkan ke SQLite secara idempoten.
+- **Konfigurasi Pembayaran & QRIS Dinamis**: setelah login ke portal Admin, buka `/admin/finance-setting` untuk mengatur rekening bank, payload/NMID QRIS dinamis, dan kredensial gateway (`manual`, `midtrans`, `xendit`, `tripay`). Pengaturan disimpan di DB (`admin_settings.payment_settings`).
+- **Keamanan Simulator Sandbox**: endpoint `POST /api/subscription/payments/:code/simulate-pay` otomatis diblokir untuk publik ketika `NODE_ENV=production` (hanya diizinkan untuk `admin`).
+- **Verifikasi cepat pasca-deploy**:
+  - `GET /api/payment/methods` → `200` (tanpa membocorkan secret key).
+  - `GET /api/gallery/projects` → `200` (katalog galeri komunitas).
+  - `POST /api/subscription/payments/SUB-TEST/simulate-pay` tanpa token → `403`.
+
 ## 2. Login: Firebase vs database
 
 Backend mendukung **dua jalur**:

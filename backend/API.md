@@ -420,11 +420,16 @@ Paket harga disimpan per `path_key` (`Jenjang|Nama jalur`, atau `|Semua jalur` u
 | GET | `/api/subscription/payments/:id` | - | `{ item }`; hanya invoice milik siswa itu (`404` bila bukan) |
 | POST | `/api/subscription/payments/:id/proof` | `{ image, name? }` | `{ item }`; `image` = data URL base64 PNG/JPEG/WEBP/PDF maks. 600 KB; hanya invoice `pending` milik siswa; `409` bila status lain |
 | POST | `/api/subscription/payments/:id/cancel` | `{ reason? }` | `{ item }`; hanya status `pending` |
+| GET | `/api/payment/methods` | - | `{ methods: { bank, qris, gateway } }`; publik (tanpa token), tidak menyertakan secret key |
+| POST | `/api/subscription/payments/webhook` | `{ order_id \| external_id \| merchant_ref \| code, transaction_status \| status, provider?, fraud_status? }` | `{ orderId, status, result? }`; webhook callback gateway; status lunas (`settlement`/`capture`/`paid`/`completed`/`success`) memicu konfirmasi otomatis & event SSE `payment.settled`; status gagal (`deny`/`cancel`/`expire`/`failed`) menandai `failed` |
+| POST | `/api/subscription/payments/:code/simulate-pay` | `{ status?: "paid" \| "failed" }` | `{ code, status, result? }`; simulator sandbox pelunasan/gagal instan; di `NODE_ENV=production` dibatasi khusus `admin` (`403 FORBIDDEN` untuk non-admin) |
 
 ### Endpoint admin
 
 | Method | Alamat | Isi (body) | Hasil |
 |---|---|---|---|
+| GET | `/api/admin/finance/payment-settings` | - | `{ settings }`; konfigurasi metode bank, QRIS (statis/dinamis), dan kredensial gateway yang tersimpan di DB (`admin_settings`) |
+| PUT | `/api/admin/finance/payment-settings` | `{ bankActive?, bankName?, bankAccount?, bankHolder?, bankNote?, qrisActive?, qrisMode?, qrisMerchantName?, qrisNmid?, qrisPayload?, qrisImageUrl?, gatewayProvider?, gatewayEnvironment?, gatewayServerKey?, gatewayClientKey?, gatewayMerchantId?, gatewayWebhookSecret?, autoConfirmPaid? }` | `{ settings }`; menyimpan konfigurasi pembayaran (menerima payload langsung atau terbungkus `{ settings }`) |
 | GET | `/api/admin/subscription/packages?grade=` | - | `{ items, total }`; termasuk paket nonaktif |
 | PUT | `/api/admin/subscription/packages` | `{ key, months, price, aktif? }` | `{ item }` 201/200; **upsert** per `key` + `months` |
 | DELETE | `/api/admin/subscription/packages/:id` | - | `{ id }`; invoice lama menyimpan salinan nama/harga, jadi riwayat tetap utuh |
@@ -451,7 +456,31 @@ Perilaku penting:
 - Invoice kedaluwarsa diperiksa saat endpoint dibaca dan lewat sapuan tiap jam di server (`expirePending`), sehingga status tetap benar walau tidak ada akses. Invoice yang sudah `expired`/`failed` masih bisa dikonfirmasi admin bila uangnya benar-benar diterima.
 - Sapuan yang sama mengirim pengingat `subscription.expiring` sekali per siklus bila langganan berakhir dalam `SUBSCRIPTION_REMINDER_DAYS` hari (default 7, maks. 30). `dedupeKey` memakai tanggal berakhir, jadi pengingat tidak berulang setiap jam tetapi muncul lagi pada siklus berikutnya.
 - `GET /api/profile` dan `PUT /api/profile` menyertakan `subscription` untuk siswa agar frontend bisa menampilkan status tanpa panggilan tambahan.
-- Gateway dipilih lewat `SUBSCRIPTION_GATEWAY` (default `manual`). Nilai provider yang belum dikenal otomatis kembali ke `manual`. Titik sambungnya ada di `payment-gateway.js`: provider baru cukup mengisi `paymentUrl`/`redirectUrl` dan memanggil konfirmasi yang sama dari webhook.
+- Gateway dipilih lewat pengaturan DB (`admin_settings.payment_settings`) dengan fallback ke env `SUBSCRIPTION_GATEWAY` (default `manual`). `payment-gateway.js` mendukung QRIS dinamis berbasis kalkulasi EMVCo (mengembalikan `qrisPayload` & `qrisBarcodeUrl` pada `instructions` checkout) serta integrasi provider (`midtrans`, `xendit`, `tripay`, `manual`).
+- Pelunasan invoice (baik lewat admin `confirm`, hook Finance, webhook gateway, maupun simulator sandbox) memancarkan event SSE realtime `payment.settled` ke sesi browser siswa dengan payload `{ code, paymentId, status, pathName, endsAt, months }`.
+
+## Galeri Karya Scratch Komunitas
+
+Modul `gallery-api.js` menyediakan katalog karya Scratch siswa yang dapat dilihat publik, diberi apresiasi (`like`), dan dimoderasi oleh admin.
+
+### Endpoint publik & siswa
+
+| Method | Alamat | Isi (body) | Hasil |
+|---|---|---|---|
+| GET | `/api/gallery/projects?category=&grade=&search=&page=&limit=` | - | `{ items, page, limit, total, totalPages }`; hanya proyek berstatus `published`; `category` = `All` \| `Animations` \| `Art` \| `Games` \| `Music` \| `Stories` \| `Tutorials` |
+| GET | `/api/gallery/projects/:id` | - | `{ item }`; termasuk `project_data_json`; otomatis menambah `views_count` |
+| POST | `/api/gallery/projects` | `{ title, category?, description?, instructions?, projectData \| projectDataJson?, thumbnailUrl? }` | `{ id, title, category, authorName }`; wajib login (`requireAuth`); `grade` diambil dari profil siswa |
+| POST | `/api/gallery/projects/:id/like` | - | `{ id, liked, likesCount }`; wajib login (`requireAuth`); toggle like/unlike per user (`gallery_project_likes`) |
+
+### Endpoint moderasi admin
+
+Semua endpoint `/api/admin/gallery/*` memerlukan `requireAuth` + `requireAdmin`.
+
+| Method | Alamat | Isi (body) | Hasil |
+|---|---|---|---|
+| GET | `/api/admin/gallery/projects?status=&search=&page=&limit=` | - | `{ items, page, limit, total, totalPages, stats }`; memuat semua status (`published`, `hidden`, `featured`, `draft`) beserta ringkasan statistik |
+| PATCH | `/api/admin/gallery/projects/:id/status` | `{ status }` | `{ id, status }`; status valid: `published`, `hidden`, `featured`, `draft`; dicatat di `admin_audit` (`gallery.moderate`) |
+| DELETE | `/api/admin/gallery/projects/:id` | - | `{ id }`; menghapus proyek permanen dan mencatat `gallery.delete` di `admin_audit` |
 
 ## Laporan Wali (publik)
 
