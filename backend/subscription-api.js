@@ -72,6 +72,88 @@ function registerSubscriptionApi(app, deps) {
     ? rateLimitMiddleware(30)
     : (_req, _res, next) => next();
 
+  // Endpoint publik daftar paket harga untuk sinkronisasi Landing Page
+  app.get("/api/packages", publicLimit, (req, res) => dataResponse(res, () => {
+    const gradeFilter = req.query.grade ? String(req.query.grade).trim().toUpperCase() : "";
+    const map = new Map();
+
+    const subRows = db.prepare(`
+      SELECT * FROM subscription_packages
+      WHERE months = 1
+      ORDER BY (grade = '') ASC, grade ASC, path_name COLLATE NOCASE ASC
+    `).all();
+    for (const r of subRows) {
+      const key = String(r.path_key || "");
+      const grade = String(r.grade || "").toUpperCase();
+      if (gradeFilter && grade && grade !== gradeFilter) continue;
+      map.set(key, {
+        id: Number(r.id),
+        key,
+        grade,
+        pathName: r.path_name || "",
+        name: r.path_name || "",
+        months: 1,
+        price: Number(r.price || 0),
+        harga: Number(r.price || 0),
+        active: Number(r.aktif) === 1,
+        aktif: Number(r.aktif) === 1
+      });
+    }
+
+    const finRows = db.prepare(`
+      SELECT * FROM finance_packages
+      ORDER BY path_key COLLATE NOCASE ASC
+    `).all();
+    for (const r of finRows) {
+      const key = String(r.path_key || "");
+      const [rawGrade, rawPath] = key.split("|");
+      const grade = String(rawGrade || "").trim().toUpperCase();
+      const pathName = String(rawPath || "").trim();
+      if (gradeFilter && grade && grade !== gradeFilter) continue;
+      map.set(key, {
+        id: Number(r.id),
+        key,
+        grade,
+        pathName,
+        name: pathName,
+        months: 1,
+        price: Number(r.harga || 0),
+        harga: Number(r.harga || 0),
+        active: Number(r.aktif) === 1,
+        aktif: Number(r.aktif) === 1
+      });
+    }
+
+    const items = Array.from(map.values());
+    return sendApiSuccess(res, { items, total: items.length });
+  }));
+
+  // Endpoint publik daftar promo aktif untuk Landing Page & Checkout
+  app.get("/api/subscription/promos", publicLimit, (req, res) => dataResponse(res, () => {
+    const todayWib = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const rows = db.prepare(`
+      SELECT id, kode, nama, tipe, nilai, jenjang, mulai, selesai, kuota, aktif
+      FROM finance_promos
+      WHERE aktif = 1
+        AND (mulai IS NULL OR mulai = '' OR mulai <= ?)
+        AND (selesai IS NULL OR selesai = '' OR selesai >= ?)
+      ORDER BY id DESC
+    `).all(todayWib, todayWib);
+    const items = rows.map((r) => ({
+      id: Number(r.id),
+      kode: r.kode,
+      nama: r.nama || "",
+      tipe: r.tipe === "nominal" ? "nominal" : "persen",
+      nilai: Number(r.nilai || 0),
+      jenjang: r.jenjang || "",
+      mulai: r.mulai || "",
+      selesai: r.selesai || "",
+      kuota: r.kuota === null || r.kuota === undefined ? null : Number(r.kuota),
+      aktif: true
+    }));
+    return sendApiSuccess(res, { items, total: items.length });
+  }));
+
   // Endpoint publik verifikasi status invoice tanpa token (untuk UI checkout/WhatsApp)
   app.get("/api/subscription/invoices/public/:code", publicLimit, (req, res) => dataResponse(res, () => {
     const item = service.getPublicInvoiceStatus(db, req.params.code);

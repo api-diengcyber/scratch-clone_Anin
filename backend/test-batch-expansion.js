@@ -534,6 +534,33 @@ async function main() {
     eq(markDone.d.item.status, "selesai", "status menjadi selesai");
   });
 
+  await t("public-packages-and-promos: GET /api/packages & GET /api/subscription/promos tanpa login", async () => {
+    const todayWib = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    // Tambahkan override paket dari finance_packages & 1 promo aktif + 1 promo nonaktif
+    db.prepare(`
+      INSERT INTO finance_packages (path_key, harga, aktif)
+      VALUES ('SD|Semua jalur', 199000, 1)
+      ON CONFLICT(path_key) DO UPDATE SET harga = excluded.harga, aktif = excluded.aktif
+    `).run();
+    db.prepare(`
+      INSERT INTO finance_promos (kode, nama, tipe, nilai, jenjang, mulai, selesai, aktif)
+      VALUES
+        ('PUBAKTIF10', 'Promo Publik 10%', 'persen', 10, 'SD', ?, ?, 1),
+        ('PUBNONAKTIF', 'Promo Nonaktif', 'persen', 50, '', ?, ?, 0)
+    `).run(todayWib, todayWib, todayWib, todayWib);
+
+    const pkgRes = await api("GET", "/api/packages");
+    eq(pkgRes.r.status, 200, "GET /api/packages 200");
+    const sdPkg = pkgRes.d.items.find((x) => x.key === "SD|Semua jalur");
+    ok(sdPkg, "paket SD|Semua jalur muncul di GET /api/packages");
+    eq(sdPkg.harga, 199000, "harga sinkron dengan finance_packages");
+
+    const promoRes = await api("GET", "/api/subscription/promos");
+    eq(promoRes.r.status, 200, "GET /api/subscription/promos 200");
+    ok(promoRes.d.items.some((x) => x.kode === "PUBAKTIF10"), "promo aktif muncul");
+    ok(!promoRes.d.items.some((x) => x.kode === "PUBNONAKTIF"), "promo nonaktif tidak bocor");
+  });
+
   const passed = results.filter((r) => r[0] === "PASS").length;
   for (const [status, name] of results) console.log(`${status}  ${name}`);
   console.log(`\n${passed}/${results.length} lolos`);

@@ -145,7 +145,12 @@ Sumber data portal `/instruktur` (tugas tambahan, ujian kelulusan, jadwal Zoom).
 
 | Method | Alamat | Izin | Hasil |
 |---|---|---|---|
-| GET | `/api/instruktur/me` | login | `{ role, name, username, grades }` |
+| GET | `/api/instruktur/me` | login | `{ role, name, username, grades, assignments }` |
+| GET | `/api/instruktur/pertanyaan` | login staf | `{ items }`; daftar pertanyaan siswa yang masuk scope jenjang/tahap binaan instruktur (admin melihat semua) |
+| PATCH | `/api/instruktur/pertanyaan/:id` | login staf | `{ item }`; `{ status?, balasan?, teks? }`; membalas atau mengubah status pertanyaan siswa (`403` jika di luar scope) |
+| GET | `/api/pertanyaan` | login | `{ items }`; daftar pertanyaan Tanya Mentor milik siswa yang login |
+| POST | `/api/pertanyaan` | login | `{ item }` 201; `{ judul, isi, grade?, tahapNo?, learningPathName?, taskName?, lampiran? }` |
+| PATCH | `/api/pertanyaan/:id` | login | `{ item }`; `{ status?: "belum"\|"selesai", balasan?, teks? }`; hanya pemilik pertanyaan |
 | GET | `/api/instruktur/tugas?grade=&limit=` | `tugas.kelola` | `{ items, total }` |
 | POST | `/api/instruktur/tugas` | `tugas.kelola` | `{ item }`; `201` |
 | PATCH | `/api/instruktur/tugas/:id` | `tugas.kelola` | `{ item }` |
@@ -416,6 +421,8 @@ Paket harga disimpan per `path_key` (`Jenjang|Nama jalur`, atau `|Semua jalur` u
 | Method | Alamat | Isi (body) | Hasil |
 |---|---|---|---|
 | GET | `/api/subscription` | - | `{ subscription, pendingPayment, instructions, payments }`; `subscription` = `{ startedAt, months, endsAt, active, daysLeft, firstReportDueDate, lastReportDueDate }`; `instructions` = instruksi transfer untuk invoice `pending` (null bila tidak ada) |
+| GET | `/api/packages?grade=` | - | `{ items, total }`; publik (tanpa token), menggabungkan paket `subscription_packages` (`months = 1`) dan override `finance_packages` untuk sinkronisasi Landing Page |
+| GET | `/api/subscription/promos` | - | `{ items, total }`; publik (tanpa token), daftar promo aktif yang berlaku hari ini (WIB) |
 | GET | `/api/subscription/packages?grade=` | - | `{ items, total }`; hanya paket aktif, item `{ id, key, pathName, grade, months, price, active, createdAt, updatedAt }`; `grade` menyertakan paket `\|Semua jalur` |
 | POST | `/api/subscription/checkout` | `{ packageId }` atau `{ key, months }` | `{ item, instructions, reused }`; `201` invoice baru, `200` bila invoice pending untuk paket yang sama masih berlaku; `instructions` = `{ provider, method, code, total, expiresOn, bankName, accountNumber, accountHolder, note, paymentUrl, redirectUrl }` |
 | GET | `/api/subscription/payments/:id` | - | `{ item }`; hanya invoice milik siswa itu (`404` bila bukan) |
