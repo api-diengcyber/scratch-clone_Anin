@@ -1456,44 +1456,23 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
   transform: translateX(4px);
 }
 
-.select-package-btn.btn-primary {
+.select-package-btn.btn-primary,
+.select-package-btn.btn-outline {
+  background: transparent;
+  color: #059669;
+  border: 1.5px solid #059669;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.08);
+}
+
+.select-package-btn.btn-primary:hover,
+.select-package-btn.btn-outline:hover,
+.pricing-card:hover .select-package-btn.btn-outline,
+.pricing-card:hover .select-package-btn.btn-primary {
   background: linear-gradient(135deg, #059669 0%, #10b981 100%);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28);
-}
-
-.select-package-btn.btn-primary:hover {
-  background: linear-gradient(135deg, #047857 0%, #059669 100%);
-  box-shadow: 0 8px 24px rgba(5, 150, 105, 0.4);
-  transform: translateY(-2px);
-}
-
-.select-package-btn.btn-outline {
-  background: var(--bg-surface-soft);
-  color: var(--text-main);
-  border: 1.5px solid var(--border-light);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-}
-
-.select-package-btn.btn-outline:hover {
-  background: #059669;
-  color: #ffffff;
   border-color: #059669;
-  box-shadow: 0 6px 18px rgba(5, 150, 105, 0.3);
+  box-shadow: 0 8px 24px rgba(5, 150, 105, 0.35);
   transform: translateY(-2px);
-}
-
-.pricing-card:hover .select-package-btn.btn-outline {
-  background: #059669;
-  color: #ffffff;
-  border-color: #059669;
-  box-shadow: 0 6px 18px rgba(5, 150, 105, 0.3);
-}
-
-.pricing-card:hover .select-package-btn.btn-primary {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(5, 150, 105, 0.45);
 }
 
 /* ============================================================
@@ -3013,6 +2992,6 @@ html.reveal-ready .reveal-on-scroll.is-visible {
   </div>
 
   <!-- Master Frontend Script -->
-  <script src="assets/js/script.js?v=20261202-scroll-reveal-v5"></script>
+  <script src="assets/js/script.js?v=20261203-packages-sync-v2"></script>
 </body>
 </html>

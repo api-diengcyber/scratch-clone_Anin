@@ -7,11 +7,17 @@
 (function () {
   'use strict';
   const PAKET = {
-    'SD|Animasi Sederhana': 350000, 'SD|Seni dari Komputer': 350000, 'SD|Memahat Tanah Liat': 400000,
-    'SD|Mendesain Rumah': 400000, 'SD|Animasi ala Peppa Pig': 400000, 'SD|Game Development': 450000,
-    'SD|3D & Roblox': 450000, 'SD|Website Development': 450000,
-    'SMP|Python Start': 650000, 'SMP|AI & Creative Tech': 750000, 'SMP|Game Dev 3D Lanjutan': 800000,
-    'SMK|Python Lanjutan & Algoritma': 900000, 'SMK|Web Development Advanced': 1000000, 'SMK|Data & AI Terapan': 1100000
+    'SD|SD Basic': 350000,
+    'SD|SD Explore': 450000,
+    'SD|SD All-in-One (Semua Paket)': 600000,
+    'SMP|Python Start': 550000,
+    'SMP|AI & Creative Tech': 600000,
+    'SMP|Game Dev 3D Lanjutan': 650000,
+    'SMP|Semua Learning Path': 850000,
+    'SMK|Python Lanjutan & Algoritma': 750000,
+    'SMK|Web Development': 800000,
+    'SMK|Data & AI Terapan': 850000,
+    'SMK|Semua Learning Path': 1150000
   };
   let seed = 11;
   const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;

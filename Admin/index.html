@@ -538,9 +538,14 @@
           <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Kelola Tahap</h1>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Atur tahap belajar tiap jenjang. Tahap yang dibuat di sini bisa dipilih saat menambah jalur belajar.</p>
         </div>
-        <button data-act="new-tahap" class="dc-btn dc-btn-pri self-start md:self-auto">
-          <i class="fa-solid fa-plus text-xs"></i><span>Tambah Tahap</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+          <button data-act="new-jenjang" class="dc-btn dc-btn-sec">
+            <i class="fa-solid fa-layer-group text-xs"></i><span>Tambah Jenjang</span>
+          </button>
+          <button data-act="new-tahap" class="dc-btn dc-btn-pri">
+            <i class="fa-solid fa-plus text-xs"></i><span>Tambah Tahap</span>
+          </button>
+        </div>
       </div>
       <div id="tahapList" class="space-y-8"></div>
     </div>
@@ -651,6 +656,39 @@
           Tutup Detail
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah / Edit Jenjang -->
+  <div id="jenjangModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl">
+      <div class="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="jenjangModalTitle" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-layer-group text-sky-500"></i> Tambah Jenjang Belajar
+        </h3>
+        <button onclick="toggleModal('jenjangModal')" class="dc-close"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="jenjangForm" class="space-y-3.5 pt-4 text-xs">
+        <input type="hidden" name="oldKode" />
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Kode Jenjang <span class="text-rose-500">*</span></label>
+            <input name="kode" required maxlength="8" placeholder="INTER" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white uppercase font-mono" />
+          </div>
+          <div class="col-span-2">
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Tampilan Jenjang <span class="text-rose-500">*</span></label>
+            <input name="label" required placeholder="Intermediate (Menengah)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Warna Identitas</label>
+          <input name="dot" type="color" value="#10b981" class="w-full h-10 p-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 cursor-pointer" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="toggleModal('jenjangModal')" class="dc-btn dc-btn-ghost">Batal</button>
+          <button type="submit" class="dc-btn dc-btn-pri">Simpan Jenjang</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -901,26 +939,26 @@
 <script src="static/dashboard.js?v=1"></script>
 <script src="static/admin.js?v=62"></script>
 <script src="static/common.js?v=2"></script>
-<script src="static/dialog.js?v=3"></script>
+<script src="static/dialog.js?v=4"></script>
 <script src="static/editor.js?v=13"></script>
 <script src="/kurikulum/data/jalur-data.js"></script>
 <script src="/kurikulum/data/jalur-data-smp.js"></script>
 <script src="/kurikulum/data/jalur-data-smak.js"></script>
-<script src="static/kurikulum.js?v=63"></script>
+<script src="static/kurikulum.js?v=66"></script>
 <script src="static/plugins.js?v=2"></script>
    <script src="static/rekap-absen.js?v=3"></script>
    <script src="static/siswa.js?v=12"></script>
    <script src="static/avatar-frame.js?v=1"></script>
    <script src="static/badge-tugas.js?v=16"></script>
-   <script src="static/pengaturan-akses.js?v=12"></script>
+   <script src="static/pengaturan-akses.js?v=13"></script>
    <script src="static/profil.js?v=10"></script>
    <script src="static/materi.js?v=2"></script>
    <script src="static/instruktur-admin.js?v=2"></script>
-<script src="static/finance-data.js?v=62"></script>
+<script src="static/finance-data.js?v=63"></script>
 <script src="static/finance-store.js?v=1"></script>
 <script src="static/finance-audit.js?v=1"></script>
 <script src="static/finance-calc.js?v=1"></script>
-<script src="static/finance.js?v=63"></script>
+<script src="static/finance.js?v=69"></script>
 <script src="static/finance-company.js?v=63"></script>
 <script src="static/finance-payroll.js?v=63"></script>
 <script src="static/finance-payment-setting.js?v=1"></script>

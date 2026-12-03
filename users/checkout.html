@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="/shared/js/theme.js?v=202612021424"></script>
+  <script src="/shared/js/theme.js?v=202612031046"></script>
   <title>Pembayaran & Pendaftaran Paket • Ruang KKA Dieng Cyber</title>
   <meta name="description" content="Checkout paket belajar koding dan AI resmi Ruang KKA Dieng Cyber. Buat akun, pilih metode pembayaran, dan mulai belajar bersama mentor.">
   <link rel="icon" type="image/webp" href="/Assets/logo.webp">
@@ -773,6 +773,7 @@
             <button type="button" id="btnApplyPromo" class="btn-pay-now" style="width: auto; padding: 0 18px; height: 46px; font-size: 0.88rem;">Terapkan</button>
           </div>
           <div id="promoMessage" style="font-size: 0.8rem; margin-top: 4px; display: none;"></div>
+          <div id="promoHints" style="font-size: 0.78rem; margin-top: 8px; display: none; flex-wrap: wrap; gap: 6px; align-items: center;"></div>
         </div>
 
       </div>
@@ -824,6 +825,10 @@
           <div class="price-row discount" id="rowDurationDiscount">
             <span>Diskon Durasi (<span id="calcDiscountPercent">10%</span>)</span>
             <span id="calcDiscountVal">-Rp 135.000</span>
+          </div>
+          <div class="price-row discount" id="rowAutoDiscount" style="display: none;">
+            <span id="calcAutoDiscLabel">Diskon Otomatis</span>
+            <span id="calcAutoDiscVal">-Rp 0</span>
           </div>
           <div class="price-row discount" id="rowPromoDiscount" style="display: none;">
             <span>Potongan Kupon Promo</span>
@@ -1088,6 +1093,18 @@
         6: 0.20,
         12: 0.25
       };
+      try {
+        const savedBc = JSON.parse(localStorage.getItem('dc-finance-billing-cycles') || '{}');
+        [1, 3, 6, 12].forEach((m) => {
+          if (savedBc[m] != null) DISCOUNTS[m] = Math.max(0, Math.min(80, Number(savedBc[m]) || 0)) / 100;
+        });
+      } catch (_) {}
+      document.querySelectorAll('.cycle-btn[data-months]').forEach((btn) => {
+        const m = parseInt(btn.getAttribute('data-months'), 10);
+        const pct = Math.round((DISCOUNTS[m] || 0) * 100);
+        const lbl = m === 1 ? '1 Bulan' : (m === 12 ? '1 Thn' : `${m} Bln`);
+        btn.textContent = pct > 0 ? `${lbl} (-${pct}%)` : lbl;
+      });
 
       const PROMO_CODES = {
         'HEMAT10': { type: 'percent', val: 0.10, label: 'Diskon 10%' },
@@ -1513,17 +1530,32 @@
         const subtotal = baseMonthly * selectedDuration;
         const discRate = DISCOUNTS[selectedDuration] || 0;
         const durDiscount = subtotal * discRate;
+        const afterDur = Math.max(0, subtotal - durDiscount);
+
+        // Diskon otomatis tanpa kode (dari Admin Finance)
+        let autoDiscObj = null;
+        let autoDiscount = 0;
+        try {
+          const savedAd = JSON.parse(localStorage.getItem('dc-finance-auto-discounts') || '[]');
+          const todayIso = new Date().toISOString().slice(0, 10);
+          const matching = savedAd.filter(d => d && d.aktif && (!d.mulai || d.mulai <= todayIso) && (!d.selesai || d.selesai >= todayIso) && (!d.jenjang || String(d.jenjang).toUpperCase() === String(selectedPackage.grade || '').toUpperCase()));
+          matching.forEach(d => {
+            const cut = d.tipe === 'persen' ? (afterDur * (Number(d.nilai) || 0) / 100) : Math.min(afterDur, (Number(d.nilai) || 0) * selectedDuration);
+            if (cut > autoDiscount) { autoDiscount = cut; autoDiscObj = d; }
+          });
+        } catch (_) {}
+        const afterAuto = Math.max(0, afterDur - autoDiscount);
 
         let promoDiscount = 0;
         if (activePromo) {
           if (activePromo.type === 'percent') {
-            promoDiscount = (subtotal - durDiscount) * activePromo.val;
+            promoDiscount = afterAuto * activePromo.val;
           } else {
-            promoDiscount = Math.min(subtotal - durDiscount, activePromo.val);
+            promoDiscount = Math.min(afterAuto, activePromo.val);
           }
         }
 
-        const finalTotal = Math.max(0, subtotal - durDiscount - promoDiscount);
+        const finalTotal = Math.max(0, afterAuto - promoDiscount);
 
         calcDurationText.textContent = `${selectedDuration} Bulan`;
         calcSubtotal.textContent = formatRupiah(subtotal);
@@ -1534,6 +1566,17 @@
           calcDiscountVal.textContent = `-${formatRupiah(durDiscount)}`;
         } else {
           rowDurationDiscount.style.display = 'none';
+        }
+
+        const rowAutoDiscount = document.getElementById('rowAutoDiscount');
+        const calcAutoDiscLabel = document.getElementById('calcAutoDiscLabel');
+        const calcAutoDiscVal = document.getElementById('calcAutoDiscVal');
+        if (rowAutoDiscount && autoDiscObj && autoDiscount > 0) {
+          rowAutoDiscount.style.display = 'flex';
+          calcAutoDiscLabel.textContent = `Diskon: ${autoDiscObj.nama}${autoDiscObj.tipe === 'persen' ? ` (${autoDiscObj.nilai}%)` : ''}`;
+          calcAutoDiscVal.textContent = `-${formatRupiah(autoDiscount)}`;
+        } else if (rowAutoDiscount) {
+          rowAutoDiscount.style.display = 'none';
         }
 
         if (activePromo && promoDiscount > 0) {
@@ -1549,13 +1592,94 @@
       updateCalculations();
       validateAgeAndUI();
 
-      // Apply Promo
-      btnApplyPromo.addEventListener('click', () => {
+      // Muat info promo aktif (dari server jika tersedia, atau cache Admin lokal)
+      async function loadPromoHints() {
+        const box = document.getElementById('promoHints');
+        if (!box) return;
+        let list = [];
+        const token = localStorage.getItem('authToken') || localStorage.getItem('dc_token');
+        if (token) {
+          try {
+            const r = await fetch('/api/subscription/promos', { headers: { Authorization: 'Bearer ' + token } });
+            if (r.ok) {
+              const d = await r.json();
+              list = Array.isArray(d.items) ? d.items : (d.data?.items || []);
+            }
+          } catch (_) {}
+        }
+        if (!list.length) {
+          try {
+            const local = JSON.parse(localStorage.getItem('dc-finance-promo') || '[]');
+            const todayIso = new Date().toISOString().slice(0, 10);
+            list = local.filter((p) => p && p.aktif && (!p.mulai || p.mulai <= todayIso) && (!p.selesai || p.selesai >= todayIso));
+          } catch (_) {}
+        }
+        const grade = selectedPackage?.grade || '';
+        const matching = list.filter((p) => !p.jenjang || !grade || String(p.jenjang).toUpperCase() === grade.toUpperCase()).slice(0, 4);
+        if (!matching.length) { box.style.display = 'none'; return; }
+        box.innerHTML = '<span style="color:#64748b;font-weight:600;">Promo tersedia:</span>' + matching.map((p) => {
+          const valLabel = p.tipe === 'persen' ? `${p.nilai}%` : formatRupiah(p.nilai);
+          return `<button type="button" data-use-promo="${p.kode}" style="padding:3px 9px;border-radius:999px;border:1px dashed #10b981;background:#ecfdf5;color:#047857;font-weight:700;cursor:pointer;font-size:0.75rem;">${p.kode} (-${valLabel})</button>`;
+        }).join('');
+        box.style.display = 'flex';
+        box.querySelectorAll('[data-use-promo]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            promoCodeInput.value = btn.getAttribute('data-use-promo');
+            btnApplyPromo.click();
+          });
+        });
+      }
+      loadPromoHints();
+      const initialPromoParam = (params.get('promo') || '').trim().toUpperCase();
+      if (initialPromoParam && promoCodeInput) {
+        promoCodeInput.value = initialPromoParam;
+        setTimeout(() => btnApplyPromo.click(), 120);
+      }
+
+      // Apply Promo (validasi realtime ke server, fallback ke PROMO_CODES lokal)
+      btnApplyPromo.addEventListener('click', async () => {
         const code = promoCodeInput.value.trim().toUpperCase();
         if (!code) return;
 
+        const baseMonthly = selectedPackage.monthlyPrice;
+        const subtotal = baseMonthly * selectedDuration;
+        const discRate = DISCOUNTS[selectedDuration] || 0;
+        const basePrice = Math.max(0, Math.round(subtotal - (subtotal * discRate)));
+        const token = localStorage.getItem('authToken') || localStorage.getItem('dc_token');
+
+        if (token) {
+          try {
+            const url = `/api/subscription/promos/validate?code=${encodeURIComponent(code)}&price=${basePrice}&grade=${encodeURIComponent(selectedPackage.grade || '')}`;
+            const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
+            const payload = await res.json().catch(() => ({}));
+            if (res.ok) {
+              const d = payload.data || payload;
+              const isPct = d.tipe === 'persen';
+              activePromo = {
+                code: d.code || code,
+                type: isPct ? 'percent' : 'fixed',
+                val: isPct ? (Number(d.nilai) / 100) : Number(d.nilai),
+                label: d.name || (isPct ? `Diskon ${d.nilai}%` : `Potongan ${formatRupiah(d.nilai)}`)
+              };
+              promoMessage.style.color = '#059669';
+              promoMessage.textContent = `✓ Kupon ${activePromo.code} berhasil dipasang: ${activePromo.label}`;
+              promoMessage.style.display = 'block';
+              updateCalculations();
+              return;
+            }
+            if (res.status === 400) {
+              activePromo = null;
+              promoMessage.style.color = '#dc2626';
+              promoMessage.textContent = `✗ ${payload.message || `Kupon ${code} tidak valid atau kedaluwarsa.`}`;
+              promoMessage.style.display = 'block';
+              updateCalculations();
+              return;
+            }
+          } catch (_) {}
+        }
+
         if (PROMO_CODES[code]) {
-          activePromo = PROMO_CODES[code];
+          activePromo = { code, ...PROMO_CODES[code] };
           promoMessage.style.color = '#059669';
           promoMessage.textContent = `✓ Kupon ${code} berhasil dipasang: ${activePromo.label}`;
           promoMessage.style.display = 'block';
@@ -1754,7 +1878,8 @@
             },
             body: JSON.stringify({
               key: `${selectedPackage.grade}|${selectedPackage.name}`,
-              months: selectedDuration
+              months: selectedDuration,
+              promoCode: activePromo ? (activePromo.code || promoCodeInput.value.trim().toUpperCase()) : ''
             })
           });
 

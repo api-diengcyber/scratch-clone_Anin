@@ -15,6 +15,19 @@
   const missing = (e) => e && [0, 404, 405, 501].includes(e.status);
   const req = (p, o) => window.DCAdminApi.request(p, o);
   const GRADES = { SD: 'SD', SMP: 'SMP', SMK: 'SMA/SMK' };
+  const CUSTOM_GRADES_KEY = 'dc_settings_custom_grades_v1';
+  function getDynamicGrades() {
+    const out = { ...GRADES };
+    try {
+      const saved = JSON.parse(localStorage.getItem('dc_kurikulum_jenjang_v1') || '{}');
+      Object.entries(saved).forEach(([k, v]) => {
+        if (!k || !v) return;
+        if (v._deleted) delete out[k];
+        else if (v.label) out[k] = v.label;
+      });
+    } catch (_) {}
+    return out;
+  }
   const GHOST_BTN = 'dc-btn dc-btn-ghost';
   const BTN_OFF = ' disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100';
 
@@ -109,9 +122,10 @@
     SMP: ['HTML/CSS/JS', 'peer-checked:border-sky-500 peer-checked:bg-sky-50 peer-checked:text-sky-800 dark:peer-checked:bg-sky-500/10 dark:peer-checked:text-sky-300', 'text-sky-600 dark:text-sky-400'],
     SMK: ['Fullstack Dev', 'peer-checked:border-purple-500 peer-checked:bg-purple-50 peer-checked:text-purple-800 dark:peer-checked:bg-purple-500/10 dark:peer-checked:text-purple-300', 'text-purple-600 dark:text-purple-400']
   };
-  const gradeCards = (sel) => `<div class="grid grid-cols-3 gap-3">${Object.entries(GRADES).map(([k, l]) => `<label class="relative cursor-pointer"><input type="checkbox" name="grades" value="${k}" ${sel.includes(k) ? 'checked' : ''} class="peer sr-only">
-    <span class="flex flex-col items-center justify-center p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 ${GRADE_UI[k][1]} peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500/50 hover:shadow-sm transition"><span class="text-xs font-bold uppercase tracking-wider">${l}</span><span class="text-[10px] mt-0.5 opacity-80">${GRADE_UI[k][0]}</span></span>
-    <i class="fa-solid fa-circle-check absolute top-1.5 right-1.5 text-[11px] opacity-0 peer-checked:opacity-100 transition ${GRADE_UI[k][2]}"></i></label>`).join('')}</div>`;
+  const GRADE_UI_DEFAULT = ['Jenjang Tambahan', 'peer-checked:border-teal-500 peer-checked:bg-teal-50 peer-checked:text-teal-800 dark:peer-checked:bg-teal-500/10 dark:peer-checked:text-teal-300', 'text-teal-600 dark:text-teal-400'];
+  const gradeCards = (sel) => `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${Object.entries(getDynamicGrades()).map(([k, l]) => { const ui = GRADE_UI[k] || GRADE_UI_DEFAULT; return `<label class="relative cursor-pointer"><input type="checkbox" name="grades" value="${esc(k)}" ${sel.includes(k) ? 'checked' : ''} class="peer sr-only">
+    <span class="flex flex-col items-center justify-center text-center p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 ${ui[1]} peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500/50 hover:shadow-sm transition"><span class="text-xs font-bold uppercase tracking-wider">${esc(l)}</span><span class="text-[10px] mt-0.5 opacity-80">${ui[0]}</span></span>
+    <i class="fa-solid fa-circle-check absolute top-1.5 right-1.5 text-[11px] opacity-0 peer-checked:opacity-100 transition ${ui[2]}"></i></label>`; }).join('')}</div>`;
   const initialsOf = (n) => (String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('') || 'DC').toUpperCase();
   const logoBox = (logo, name) => logo
     ? `<img src="${esc(logo)}" alt="Logo instansi" class="w-16 h-16 rounded-2xl object-contain p-1 bg-white border border-slate-200 dark:border-slate-700">`
@@ -153,6 +167,12 @@
 
   async function renderSettings() {
     try { saved = await settings.get(); } catch (e) { return toast(e.message || 'Gagal memuat pengaturan.', 'error'); }
+    try {
+      const customGrades = JSON.parse(localStorage.getItem(CUSTOM_GRADES_KEY) || '[]');
+      const dyn = getDynamicGrades();
+      const base = Array.isArray(saved.grades) ? saved.grades : [];
+      saved.grades = Array.from(new Set([...base, ...customGrades])).filter((g) => dyn[g]);
+    } catch (_) {}
     const v = saved, yr = (String(v.year).match(/\d{4}/) || [new Date().getFullYear()])[0];
     vSet.innerHTML = `
       <div class="space-y-6">
@@ -229,7 +249,14 @@
     const v = readSettings(), err = $('#stErr'), msg = validateSettings(v);
     if (msg) { err.textContent = msg; err.classList.remove('hidden'); err.scrollIntoView({ block: 'nearest' }); return; }
     err.classList.add('hidden'); b.disabled = true;
-    try { await settings.put(v); saved = v; toast('Pengaturan disimpan.'); syncSettingsUi(); }
+    try {
+      const customGrades = (v.grades || []).filter((g) => !GRADES[g]);
+      localStorage.setItem(CUSTOM_GRADES_KEY, JSON.stringify(customGrades));
+      const payload = { ...v, grades: (v.grades || []).filter((g) => GRADES[g]) };
+      if (!payload.grades.length) payload.grades = ['SD'];
+      await settings.put(payload);
+      saved = v; toast('Pengaturan disimpan.'); syncSettingsUi();
+    }
     catch (ex) { b.disabled = false; err.textContent = ex.message || 'Gagal menyimpan pengaturan.'; err.classList.remove('hidden'); }
   });
 

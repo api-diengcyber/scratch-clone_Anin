@@ -380,10 +380,21 @@
       failed: T.filter((x) => x.status === 'failed').length,
       refunded: T.filter((x) => x.status === 'refunded').length
     };
-    const byJ = ['SD', 'SMP', 'SMK'].map((grade) => ({
+    const byJ = allGradeKeys().map((grade) => ({
       grade,
       total: sum(paid.filter((x) => x.jenjang === grade), (x) => Number(x.total) || 0)
     }));
+    const bestSellers = allGradeKeys().map((grade) => {
+      const counts = new Map();
+      paid.filter((x) => x.jenjang === grade && x.jalur).forEach((x) => {
+        const cur = counts.get(x.jalur) || { jalur: x.jalur, count: 0, total: 0 };
+        cur.count += 1;
+        cur.total += Number(x.total) || 0;
+        counts.set(x.jalur, cur);
+      });
+      const top = Array.from(counts.values()).sort((a, b) => b.count - a.count || b.total - a.total)[0] || null;
+      return { grade, top };
+    });
     const categoryTotals = {};
     E.forEach((x) => {
       const k = x.kategori || 'Lainnya';
@@ -411,7 +422,12 @@
       '<div class="grid grid-cols-2 xl:grid-cols-4 gap-3">' + card('Total pemasukan', rp(inc), 'text-emerald-500', 'fa-arrow-trend-up') + card('Total pengeluaran', rp(out), 'text-rose-500', 'fa-arrow-trend-down') +
       card('Laba bersih', (laba < 0 ? '−' : '') + rp(Math.abs(laba)), laba < 0 ? 'text-rose-500' : 'text-jade-600', 'fa-scale-balanced') + card('Pembayaran menunggu', rp(sum(pend, (x) => x.total)) + ' <span class="text-sm font-semibold text-slate-400">(' + pend.length + ')</span>', 'text-amber-500', 'fa-hourglass-half') + '</div>' +
       '<div class="grid lg:grid-cols-3 gap-3"><div class="' + CARD + ' p-4 lg:col-span-2"><div class="flex items-center justify-between mb-2"><h2 class="font-bold text-slate-800 dark:text-white">Pemasukan dan pengeluaran</h2><span class="text-xs text-slate-500"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-500 mr-1"></span>Masuk <span class="inline-block w-2.5 h-2.5 rounded-sm bg-rose-400 ml-3 mr-1"></span>Keluar</span></div>' + (bad ? '' : chartBuckets(r, masuk, keluar)) + '</div>' +
-      '<div class="' + CARD + ' p-4"><h2 class="font-bold text-slate-800 dark:text-white mb-3">Sumber pemasukan per jenjang</h2>' + dist(byJ.map((q) => [GRADE[q.grade], q.total]).concat([['Pemasukan lain', otherIncome]]), inc, '#10b981') + '</div></div>' +
+      '<div class="' + CARD + ' p-4"><h2 class="font-bold text-slate-800 dark:text-white mb-3">Sumber pemasukan per jenjang</h2>' + dist(byJ.map((q) => [gradeLabel(q.grade), q.total]).concat([['Pemasukan lain', otherIncome]]), inc, '#10b981') + '</div></div>' +
+      '<div class="' + CARD + ' p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><h2 class="font-bold text-slate-800 dark:text-white"><i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i>Paket Best Seller per Jenjang</h2><p class="text-xs text-slate-500 dark:text-slate-400">Paket paling banyak dibeli (transaksi Lunas) pada periode terpilih — acuan untuk menandai Paket Populer.</p></div><a href="#" data-view="finance-paket" class="text-sm font-semibold text-jade-600 hover:underline">Kelola Paket &amp; Harga →</a></div>' +
+      '<div class="grid grid-cols-1 md:grid-cols-3 gap-3">' + bestSellers.map(({ grade, top }) => '<div class="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 flex flex-col justify-between gap-2">' +
+      '<div class="flex items-center justify-between gap-2"><span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">' + esc(gradeLabel(grade)) + '</span>' + (top ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">Best Seller</span>' : '') + '</div>' +
+      (top ? '<div><div class="text-base font-extrabold text-slate-900 dark:text-white">' + esc(top.jalur) + '</div><div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">' + top.count + ' transaksi lunas • ' + rp(top.total) + '</div></div>' : '<div class="text-xs text-slate-400 py-1">Belum ada transaksi lunas pada periode ini.</div>') +
+      '</div>').join('') + '</div></div>' +
       '<div class="grid md:grid-cols-2 gap-3"><div class="' + CARD + ' p-4"><h2 class="font-bold text-slate-800 dark:text-white mb-3">Student Finance</h2><dl class="grid grid-cols-2 gap-y-2 text-sm"><dt class="text-slate-500">Transaksi</dt><dd class="font-semibold text-right">' + trxSum.total + '</dd><dt class="text-slate-500">Lunas</dt><dd class="font-semibold text-right">' + trxSum.paid + '</dd><dt class="text-slate-500">Menunggu</dt><dd class="font-semibold text-right">' + trxSum.pending + '</dd><dt class="text-slate-500">Gagal / dikembalikan</dt><dd class="font-semibold text-right">' + (trxSum.failed + trxSum.refunded) + '</dd><dt class="text-slate-500">Total diskon (lunas)</dt><dd class="font-semibold text-right">' + rp(sum(paid, (x) => x.diskon)) + '</dd></dl></div>' +
       '<div class="' + CARD + ' p-4"><h2 class="font-bold text-slate-800 dark:text-white mb-3">Company Finance: pengeluaran per kategori</h2>' + dist(byK, out, '#fb7185') + '</div></div>' +
       '<div class="' + CARD + ' p-4"><div class="flex items-center justify-between mb-3"><h2 class="font-bold text-slate-800 dark:text-white">Transaksi terbaru</h2><a href="#" data-view="finance-siswa" class="text-sm font-semibold text-jade-600">Lihat semua</a></div><div class="overflow-x-auto"><table class="w-full text-sm min-w-[640px]"><thead><tr class="text-left text-slate-500"><th class="py-2 pr-3 font-semibold">ID</th><th class="pr-3 font-semibold">Tanggal</th><th class="pr-3 font-semibold">Nama</th><th class="pr-3 font-semibold">Keterangan</th><th class="pr-3 font-semibold">Kategori</th><th class="pr-3 font-semibold text-right">Nominal</th><th class="font-semibold">Status</th></tr></thead><tbody>' +
@@ -645,18 +661,57 @@
   // Learning Path berasal dari kurikulum (kunci "Jenjang|Nama jalur"); halaman ini hanya mengatur
   // harga & status. Transaksi lama menyimpan harga saat dibeli, jadi mengubah harga tidak
   // mengubah riwayat.
-  const PK_KEY = 'dc-finance-paket', P2 = { q: '', jenjang: '' };
+  const PK_KEY = 'dc-finance-paket', PK_META_KEY = 'dc-finance-paket-meta', P2 = { q: '', jenjang: '' };
   let PK = (function () { try { return JSON.parse(localStorage.getItem(PK_KEY)) || {}; } catch (_) { return {}; } })();
+  let PK_META = (function () { try { return JSON.parse(localStorage.getItem(PK_META_KEY)) || {}; } catch (_) { return {}; } })();
   const savePk = () => { try { localStorage.setItem(PK_KEY, JSON.stringify(PK)); } catch (_) {} };
+  const savePkMeta = () => { try { localStorage.setItem(PK_META_KEY, JSON.stringify(PK_META)); } catch (_) {} };
   const PK_DEF = (D && D.paket) || {};
+  const CUR_DATA = { tahap: [], jalur: [] };
+  const gradeLabel = (g) => GRADE[g] || g || 'Lainnya';
 
   // Harga/status dari server menimpa cache lokal. Bila API gagal, cache lokal
   // (atau harga kurikulum) tetap dipakai seperti sebelumnya.
   let pkServer = false;
+  async function refreshCurriculumRef() {
+    if (window.DCAdminApi) {
+      try {
+        const res = await api('/api/admin/curriculum');
+        const c = res?.curriculum || res || {};
+        CUR_DATA.tahap = Array.isArray(c.tahap) ? c.tahap : [];
+        CUR_DATA.jalur = Array.isArray(c.jalur) ? c.jalur : [];
+      } catch (_) {}
+    }
+    try {
+      const baseGrade = { SD: 'SD', SMP: 'SMP', SMK: 'SMA / SMK' };
+      Object.keys(GRADE).forEach((k) => delete GRADE[k]);
+      Object.assign(GRADE, baseGrade);
+      const customJn = JSON.parse(localStorage.getItem('dc_kurikulum_jenjang_v1') || '{}');
+      Object.entries(customJn).forEach(([k, v]) => {
+        if (!k || !v) return;
+        if (v._deleted) delete GRADE[k];
+        else if (v.label) GRADE[k] = v.label;
+      });
+      const customCur = JSON.parse(localStorage.getItem('dc_kurikulum_custom_items_v1') || '{}');
+      if (Array.isArray(customCur.tahap)) {
+        customCur.tahap.forEach((ct) => {
+          if (ct && !CUR_DATA.tahap.some((t) => t.jenjang === ct.jenjang && Number(t.no) === Number(ct.no))) CUR_DATA.tahap.push(ct);
+        });
+      }
+      if (Array.isArray(customCur.jalur)) {
+        customCur.jalur.forEach((cj) => {
+          if (cj && !CUR_DATA.jalur.some((j) => j.id === cj.id)) CUR_DATA.jalur.push(cj);
+        });
+      }
+    } catch (_) {}
+  }
   async function refreshPaket() {
     if (!window.DCAdminApi) return false;
     try {
-      const r = await api('/api/admin/finance/packages');
+      const [r] = await Promise.all([
+        api('/api/admin/finance/packages'),
+        refreshCurriculumRef()
+      ]);
       const map = {};
       (r.items || []).forEach((x) => {
         map[x.key] = { id: x.id, harga: Number(x.harga || 0), aktif: x.aktif !== false,
@@ -672,39 +727,280 @@
   const pkReady = refreshPaket();
   const pkBadge = (on) => { const d = BD[on ? 'paid' : 'refunded']; return '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold whitespace-nowrap ' + d[1] + '"><span class="w-1.5 h-1.5 rounded-full ' + d[2] + '"></span>' + (on ? 'Aktif' : 'Nonaktif') + '</span>'; };
   const trxCount = (key) => trx.filter((x) => x.jalur === key.split('|')[1] && (!x.jenjang || !key.split('|')[0] || x.jenjang === key.split('|')[0])).length;
-  function paketList() {
-    return Object.keys(PK_DEF).map((key) => { const o = PK[key] || {}, def = PK_DEF[key];
-      return { key, jenjang: key.split('|')[0], jalur: key.split('|')[1], def, harga: o.harga != null ? o.harga : def, aktif: o.aktif !== false, at: o.at || '', n: trxCount(key) }; });
+  function allPaketKeys() {
+    const set = new Set(Object.keys(PK_DEF));
+    Object.keys(PK).forEach((k) => set.add(k));
+    Object.keys(PK_META).forEach((k) => set.add(k));
+    return Array.from(set);
   }
+  function allGradeKeys() {
+    const set = new Set(Object.keys(GRADE));
+    allPaketKeys().forEach((k) => { const g = k.split('|')[0]; if (g) set.add(g); });
+    return Array.from(set);
+  }
+  function paketList() {
+    return allPaketKeys().map((key) => {
+      const o = PK[key] || {}, meta = PK_META[key] || {}, def = PK_DEF[key] != null ? PK_DEF[key] : (o.harga || 0);
+      return {
+        key,
+        jenjang: key.split('|')[0],
+        jalur: key.split('|')[1] || key,
+        def,
+        isCustom: PK_DEF[key] == null,
+        harga: o.harga != null ? o.harga : def,
+        aktif: o.aktif !== false,
+        at: o.at || '',
+        n: trxCount(key),
+        meta
+      };
+    });
+  }
+  // ================= PENGATURAN DISKON DURASI =================
+  const BILLING_KEY = 'dc-finance-billing-cycles';
+  const BILLING_DEF = { 1: 0, 3: 10, 6: 20, 12: 25 };
+  function getBillingCycles() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(BILLING_KEY) || '{}');
+      return {
+        1: saved[1] != null ? Math.max(0, Math.min(80, Number(saved[1]) || 0)) : BILLING_DEF[1],
+        3: saved[3] != null ? Math.max(0, Math.min(80, Number(saved[3]) || 0)) : BILLING_DEF[3],
+        6: saved[6] != null ? Math.max(0, Math.min(80, Number(saved[6]) || 0)) : BILLING_DEF[6],
+        12: saved[12] != null ? Math.max(0, Math.min(80, Number(saved[12]) || 0)) : BILLING_DEF[12]
+      };
+    } catch (_) {
+      return { ...BILLING_DEF };
+    }
+  }
+  function saveBillingCycles(next) {
+    try { localStorage.setItem(BILLING_KEY, JSON.stringify(next)); } catch (_) {}
+  }
+
   function drawPaket() {
     const all = paketList(), on = all.filter((x) => x.aktif);
+    const bc = getBillingCycles();
     const card = (l, v, sub2) => '<div class="' + CARD + ' p-4"><div class="text-sm text-slate-500 dark:text-slate-400">' + l + '</div><div class="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">' + v + '</div><div class="text-xs text-slate-400 mt-0.5">' + sub2 + '</div></div>';
     const avg = on.length ? on.reduce((n, x) => n + x.harga, 0) / on.length : 0;
-    const opt = (v, l) => '<option value="' + v + '"' + (P2.jenjang === v ? ' selected' : '') + '>' + l + '</option>';
-    $('#view-finance-paket').innerHTML = head('Paket & Harga Program', 'Harga tiap Learning Path. Daftar jalur mengikuti modul kurikulum, jadi di sini hanya harga dan status yang diatur.') + banner() +
-      '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' + card('Paket aktif', on.length, 'Dari ' + all.length + ' Learning Path') + card('Paket nonaktif', all.length - on.length, 'Tidak ditawarkan ke siswa') + card('Rata-rata harga (aktif)', rp(avg), 'Harga setelah diatur di sini') + '</div>' +
-      '<div class="' + CARD + ' p-4 space-y-3"><div class="grid sm:grid-cols-3 gap-2"><input type="search" data-fin-p="q" value="' + esc(P2.q) + '" placeholder="Cari Learning Path" aria-label="Cari paket" class="' + FIELD + ' sm:col-span-2"><select data-fin-p="jenjang" aria-label="Jenjang" class="' + FIELD + '">' + opt('', 'Semua jenjang') + Object.keys(GRADE).map((k) => opt(k, GRADE[k])).join('') + '</select></div>' +
-      '<div class="overflow-x-auto"><table id="finPaket" class="w-full text-sm min-w-[860px]"><thead><tr class="text-slate-500">' + ['Jenjang', 'Learning Path', 'Harga', 'Status', 'Transaksi', 'Terakhir Diubah', 'Aksi'].map((h) => '<th class="py-2 font-semibold whitespace-nowrap">' + h + '</th>').join('') + '</tr></thead><tbody id="finPaketBody"></tbody></table></div></div>';
+    const opt = (v, l) => '<option value="' + v + '"' + (P2.jenjang === v ? ' selected' : '') + '>' + esc(l) + '</option>';
+    $('#view-finance-paket').innerHTML = head('Paket & Harga Program', 'Harga tiap paket belajar sesuai Landing Page. Tambah paket baru langsung dari data Kelola Tahap & Modul Kurikulum.', '<button type="button" data-fin-paket-add="1" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-jade-600 text-white hover:bg-jade-700 whitespace-nowrap"><i class="fa-solid fa-plus mr-1.5"></i>Tambah Paket</button>') + banner() +
+      '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' + card('Paket aktif', on.length, 'Dari ' + all.length + ' paket program') + card('Paket nonaktif', all.length - on.length, 'Tidak ditawarkan ke siswa') + card('Rata-rata harga (aktif)', rp(avg), 'Harga setelah diatur di sini') + '</div>' +
+      '<div class="' + CARD + ' p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-sm font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-percent text-jade-600 mr-1.5"></i>Diskon Durasi Langganan (Landing Page &amp; Checkout)</h2><p class="text-xs text-slate-500 dark:text-slate-400">Atur persentase hemat otomatis berdasarkan durasi langganan yang dipilih siswa.</p></div><div class="flex items-center gap-2"><button type="button" data-fin-billing-reset="1" class="' + BTN + ' text-xs">Default</button><button type="button" data-fin-billing-save="1" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-jade-600 text-white hover:bg-jade-700">Simpan Diskon</button></div></div>' +
+      '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
+      [[1, '1 Bulan'], [3, '3 Bulan'], [6, '6 Bulan'], [12, '1 Tahun (12 Bln)']].map(([m, lbl]) =>
+        '<div class="rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 bg-slate-50/70 dark:bg-slate-800/40"><label for="finBc' + m + '" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">' + lbl + '</label><div class="flex items-center gap-1.5"><input id="finBc' + m + '" type="number" min="0" max="80" value="' + bc[m] + '" class="' + FIELD + ' w-full"><span class="text-xs font-bold text-slate-500">%</span></div></div>'
+      ).join('') + '</div></div>' +
+      '<div class="' + CARD + ' p-4 space-y-3"><div class="grid sm:grid-cols-3 gap-2"><input type="search" data-fin-p="q" value="' + esc(P2.q) + '" placeholder="Cari nama paket atau jenjang" aria-label="Cari paket" class="' + FIELD + ' sm:col-span-2"><select data-fin-p="jenjang" aria-label="Jenjang" class="' + FIELD + '">' + opt('', 'Semua jenjang') + allGradeKeys().map((k) => opt(k, gradeLabel(k))).join('') + '</select></div>' +
+      '<div class="overflow-x-auto"><table id="finPaket" class="w-full text-sm min-w-[860px]"><thead><tr class="text-slate-500">' + ['Jenjang', 'Nama Paket', 'Harga', 'Status', 'Transaksi', 'Terakhir Diubah', 'Aksi'].map((h) => '<th class="py-2 font-semibold whitespace-nowrap">' + h + '</th>').join('') + '</tr></thead><tbody id="finPaketBody"></tbody></table></div></div>';
     drawPkBody();
   }
   // Hanya body tabel yang digambar ulang saat filter berubah agar fokus kotak cari tidak hilang.
   function drawPkBody() {
     const q = P2.q.trim().toLowerCase();
-    const rows = paketList().filter((x) => (!P2.jenjang || x.jenjang === P2.jenjang) && (!q || x.jalur.toLowerCase().includes(q)));
+    const rows = paketList().filter((x) => (!P2.jenjang || x.jenjang === P2.jenjang) && (!q || x.jalur.toLowerCase().includes(q) || gradeLabel(x.jenjang).toLowerCase().includes(q)));
     const b = $('#finPaketBody'); if (!b) return;
-    b.innerHTML = rows.map((x) => '<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-2.5">' + GRADE[x.jenjang] + '</td><td>' + esc(x.jalur) + '</td><td class="font-semibold whitespace-nowrap">' + rp(x.harga) + (x.harga !== x.def ? '<div class="text-xs font-normal text-slate-400">Awal ' + rp(x.def) + '</div>' : '') + '</td><td>' + pkBadge(x.aktif) + '</td><td>' + x.n + '</td><td class="whitespace-nowrap">' + (x.at ? fmt(x.at) : '–') + '</td><td><div class="flex items-center justify-end gap-1.5">' +
-      ib('data-fin-paket-edit', x.key, 'fa-pen', IBTN, 'Ubah harga dan status') + ib('data-fin-paket-toggle', x.key, 'fa-power-off', x.aktif ? 'border-rose-100 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 text-rose-500 hover:bg-rose-100' : 'border-emerald-100 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 hover:bg-emerald-100', x.aktif ? 'Nonaktifkan paket' : 'Aktifkan paket') + '</div></td></tr>').join('') || '<tr><td colspan="7" class="py-10 text-center text-slate-400">Tidak ada paket yang cocok.</td></tr>';
+    b.innerHTML = rows.map((x) => '<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-2.5"><span class="font-semibold">' + esc(gradeLabel(x.jenjang)) + '</span></td><td><div class="font-medium">' + esc(x.jalur) + (x.meta?.popular ? ' <span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-amber-100 text-amber-700 font-bold">Populer</span>' : '') + '</div>' + (x.meta?.desc ? '<div class="text-xs text-slate-400 line-clamp-1 max-w-xs">' + esc(x.meta.desc) + '</div>' : '') + '</td><td class="font-semibold whitespace-nowrap">' + rp(x.harga) + (!x.isCustom && x.harga !== x.def ? '<div class="text-xs font-normal text-slate-400">Awal ' + rp(x.def) + '</div>' : '') + '</td><td>' + pkBadge(x.aktif) + '</td><td>' + x.n + '</td><td class="whitespace-nowrap">' + (x.at ? fmt(x.at) : '–') + '</td><td><div class="flex items-center justify-end gap-1.5">' +
+      ib('data-fin-paket-edit', x.key, 'fa-pen', IBTN, 'Ubah harga, deskripsi, dan status') + ib('data-fin-paket-toggle', x.key, 'fa-power-off', x.aktif ? 'border-rose-100 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 text-rose-500 hover:bg-rose-100' : 'border-emerald-100 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 hover:bg-emerald-100', x.aktif ? 'Nonaktifkan paket' : 'Aktifkan paket') +
+      (x.isCustom ? ib('data-fin-paket-del', x.key, 'fa-trash', 'border-rose-100 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 text-rose-500 hover:bg-rose-100', 'Hapus paket tambahan') : '') + '</div></td></tr>').join('') || '<tr><td colspan="7" class="py-10 text-center text-slate-400">Tidak ada paket yang cocok.</td></tr>';
   }
   function openPaket(key) {
     const x = paketList().find((p) => p.key === key); if (!x) return;
     let m = $('#finModal'); if (!m) { m = document.createElement('div'); m.id = 'finModal'; document.body.appendChild(m); }
     m.className = 'fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50';
-    m.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Ubah paket" class="' + CARD + ' w-full max-w-md max-h-[90vh] overflow-y-auto p-5"><div class="flex items-start justify-between mb-4"><div><div class="text-xs text-slate-500">' + GRADE[x.jenjang] + '</div><h2 class="text-lg font-extrabold text-slate-900 dark:text-white">' + esc(x.jalur) + '</h2></div><button type="button" data-fin="close" aria-label="Tutup" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div>' +
-      '<label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1" for="finPaketHarga">Harga (Rp)</label><input id="finPaketHarga" type="text" inputmode="numeric" autocomplete="off" value="' + x.harga + '" class="' + FIELD + ' w-full"><div class="flex items-center justify-between mt-1 text-xs text-slate-400"><span>Harga awal ' + rp(x.def) + '</span><button type="button" data-fin-paket-default="' + x.def + '" class="text-jade-600 font-semibold">Kembalikan harga awal</button></div>' +
-      '<label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mt-4 mb-1" for="finPaketStatus">Status</label><select id="finPaketStatus" class="' + FIELD + ' w-full"><option value="1"' + (x.aktif ? ' selected' : '') + '>Aktif</option><option value="0"' + (x.aktif ? '' : ' selected') + '>Nonaktif</option></select>' +
-      '<p id="finPaketErr" class="mt-3 text-sm text-rose-600" role="alert"></p><p class="mt-1 text-xs text-slate-400">Harga baru berlaku untuk transaksi berikutnya. Transaksi dan invoice lama tidak berubah.</p>' +
+    const feats = Array.isArray(x.meta?.features) ? x.meta.features.join('\n') : '';
+    m.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Ubah paket" class="' + CARD + ' w-full max-w-lg max-h-[90vh] overflow-y-auto p-5"><div class="flex items-start justify-between mb-4"><div><div class="text-xs text-slate-500">' + esc(gradeLabel(x.jenjang)) + '</div><h2 class="text-lg font-extrabold text-slate-900 dark:text-white">' + esc(x.jalur) + '</h2></div><button type="button" data-fin="close" aria-label="Tutup" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div>' +
+      '<label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1" for="finPaketHarga">Harga per Bulan (Rp)</label><input id="finPaketHarga" type="text" inputmode="numeric" autocomplete="off" value="' + x.harga + '" class="' + FIELD + ' w-full">' +
+      (!x.isCustom ? '<div class="flex items-center justify-between mt-1 text-xs text-slate-400"><span>Harga awal ' + rp(x.def) + '</span><button type="button" data-fin-paket-default="' + x.def + '" class="text-jade-600 font-semibold">Kembalikan harga awal</button></div>' : '') +
+      '<div class="grid sm:grid-cols-2 gap-3 mt-4"><div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1" for="finPaketStatus">Status</label><select id="finPaketStatus" class="' + FIELD + ' w-full"><option value="1"' + (x.aktif ? ' selected' : '') + '>Aktif</option><option value="0"' + (x.aktif ? '' : ' selected') + '>Nonaktif</option></select></div>' +
+      '<div class="flex items-end pb-2"><label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer"><input id="finPaketPopuler" type="checkbox"' + (x.meta?.popular ? ' checked' : '') + ' class="rounded border-slate-300 text-jade-600">Tandai Populer</label></div></div>' +
+      '<label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mt-4 mb-1" for="finPaketDesc">Deskripsi Singkat (Landing Page)</label><input id="finPaketDesc" type="text" value="' + esc(x.meta?.desc || '') + '" placeholder="Opsional: ringkasan materi paket" class="' + FIELD + ' w-full">' +
+      '<label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mt-3 mb-1" for="finPaketFeatures">Poin Fitur / Materi <span class="text-xs font-normal text-slate-400">(1 baris = 1 poin)</span></label><textarea id="finPaketFeatures" rows="3" placeholder="Opsional: daftar modul atau keunggulan paket" class="' + FIELD + ' w-full">' + esc(feats) + '</textarea>' +
+      '<p id="finPaketErr" class="mt-3 text-sm text-rose-600" role="alert"></p><p class="mt-1 text-xs text-slate-400">Harga baru berlaku untuk transaksi berikutnya &amp; otomatis tersinkron ke Landing Page.</p>' +
       '<div class="flex justify-end gap-2 mt-4"><button type="button" data-fin="close" class="' + BTN + '">Batal</button><button type="button" data-fin-paket-save="' + esc(key) + '" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-jade-600 text-white hover:bg-jade-700">Simpan</button></div></div>';
     const i = $('#finPaketHarga', m); if (i && i.focus) i.focus();
+  }
+  async function openAddPaket() {
+    await refreshCurriculumRef();
+    let m = $('#finModal'); if (!m) { m = document.createElement('div'); m.id = 'finModal'; document.body.appendChild(m); }
+    m.className = 'fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50';
+    const tahapOpts = CUR_DATA.tahap.map((t) => `<option value="tahap|${esc(t.jenjang)}|${t.no}">${esc(gradeLabel(t.jenjang))} · Tahap ${t.no}: ${esc(t.nama)}</option>`).join('');
+    const jalurOpts = CUR_DATA.jalur.map((j) => `<option value="jalur|${esc(j.id)}">${esc(gradeLabel(j.jenjang))} · ${esc(j.nama)}</option>`).join('');
+    const gradeOpts = allGradeKeys().map((g) => `<option value="${esc(g)}">${esc(gradeLabel(g))}</option>`).join('');
+    m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Tambah paket baru" class="${CARD} w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 space-y-3">
+      <div class="flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div>
+          <div class="text-xs font-semibold text-jade-600">Sinkron Kurikulum &amp; Landing Page</div>
+          <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Tambah Paket &amp; Harga Baru</h2>
+        </div>
+        <button type="button" data-fin="close" aria-label="Tutup" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1" for="finPaketSource">Ambil Data dari Kelola Tahap / Modul Kurikulum</label>
+        <select id="finPaketSource" class="${FIELD} w-full">
+          <option value="">-- Pilih Tahap / Modul Kurikulum (atau isi manual) --</option>
+          ${tahapOpts ? `<optgroup label="Dari Kelola Tahap">${tahapOpts}</optgroup>` : ''}
+          ${jalurOpts ? `<optgroup label="Dari Modul &amp; Kurikulum">${jalurOpts}</optgroup>` : ''}
+          <option value="custom">Buat Paket / Jenjang Baru (Manual)</option>
+        </select>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1" for="finAddJenjangSel">Jenjang</label>
+          <select id="finAddJenjangSel" class="${FIELD} w-full">
+            ${gradeOpts}
+            <option value="__NEW__">+ Tambah Jenjang Baru (mis. Intermediate)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1" for="finAddNama">Nama Paket <span class="text-rose-500">*</span></label>
+          <input id="finAddNama" type="text" placeholder="Contoh: Intermediate Fullstack" class="${FIELD} w-full">
+        </div>
+      </div>
+      <div id="finAddNewGradeWrap" class="hidden p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+        <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Pengaturan Kartu Jenjang Baru di Landing Page</div>
+        <div class="grid sm:grid-cols-3 gap-2">
+          <input id="finAddGradeCode" type="text" placeholder="Kode (mis. INTERMEDIATE)" class="${FIELD} text-xs uppercase">
+          <input id="finAddGradeTitle" type="text" placeholder="Judul (mis. Jenjang Intermediate)" class="${FIELD} text-xs sm:col-span-2">
+        </div>
+        <div class="grid sm:grid-cols-3 gap-2">
+          <input id="finAddGradeIcon" type="text" value="🚀" placeholder="Emoji" class="${FIELD} text-xs text-center">
+          <input id="finAddGradeAge" type="text" placeholder="Usia (mis. Usia 13 – 17 Tahun)" class="${FIELD} text-xs sm:col-span-2">
+        </div>
+        <input id="finAddGradeDesc" type="text" placeholder="Deskripsi singkat kartu jenjang di Landing Page" class="${FIELD} text-xs w-full">
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1" for="finAddHarga">Harga per Bulan (Rp) <span class="text-rose-500">*</span></label>
+          <input id="finAddHarga" type="text" inputmode="numeric" placeholder="Contoh: 550000" class="${FIELD} w-full">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1" for="finAddAge">Target Usia</label>
+          <input id="finAddAge" type="text" placeholder="Contoh: Usia 12 – 15 Tahun" class="${FIELD} w-full">
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1" for="finAddDesc">Deskripsi Paket</label>
+        <input id="finAddDesc" type="text" placeholder="Otomatis terisi saat memilih Tahap/Modul kurikulum" class="${FIELD} w-full">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1" for="finAddFeatures">Poin Fitur / Materi <span class="text-xs font-normal text-slate-400">(1 baris = 1 poin)</span></label>
+        <textarea id="finAddFeatures" rows="3" placeholder="Otomatis terisi dari daftar modul/materi kurikulum..." class="${FIELD} w-full"></textarea>
+      </div>
+      <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
+        <input id="finAddPopuler" type="checkbox" class="rounded border-slate-300 text-jade-600"> Tandai sebagai Paket Populer
+      </label>
+      <p id="finAddPaketErr" class="text-sm text-rose-600" role="alert"></p>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button type="button" data-fin="close" class="${BTN}">Batal</button>
+        <button type="button" data-fin-paket-save-new="1" class="px-4 py-2 rounded-xl text-sm font-semibold bg-jade-600 text-white hover:bg-jade-700">Simpan Paket</button>
+      </div>
+    </div>`;
+
+    const selSrc = $('#finPaketSource', m);
+    const selGrade = $('#finAddJenjangSel', m);
+    const newGradeWrap = $('#finAddNewGradeWrap', m);
+    const ageDefault = { SD: 'Usia 6 – 12 Tahun', SMP: 'Usia 12 – 15 Tahun', SMK: 'Usia 15 – 18+ Tahun' };
+
+    selGrade.addEventListener('change', () => {
+      newGradeWrap.classList.toggle('hidden', selGrade.value !== '__NEW__');
+      if (ageDefault[selGrade.value] && !$('#finAddAge').value) $('#finAddAge').value = ageDefault[selGrade.value];
+    });
+
+    selSrc.addEventListener('change', () => {
+      const val = selSrc.value;
+      if (!val || val === 'custom') return;
+      const parts = val.split('|');
+      if (parts[0] === 'tahap') {
+        const [, jn, noStr] = parts;
+        const no = Number(noStr);
+        const t = CUR_DATA.tahap.find((x) => x.jenjang === jn && Number(x.no) === no);
+        const mods = CUR_DATA.jalur.filter((j) => j.jenjang === jn && Number(j.tahap) === no);
+        if (Array.from(selGrade.options).some((o) => o.value === jn)) {
+          selGrade.value = jn;
+          newGradeWrap.classList.add('hidden');
+        }
+        $('#finAddNama').value = t ? t.nama : `Tahap ${no}`;
+        $('#finAddAge').value = ageDefault[jn] || '';
+        $('#finAddDesc').value = (t && t.meta) ? t.meta : `Program belajar ${gradeLabel(jn)} Tahap ${no}${mods.length ? ` (${mods.length} modul)` : ''}.`;
+        const featList = mods.map((mod) => `Modul ${mod.nama}${mod.durasi ? ` (${mod.durasi})` : ''}`);
+        if (t && t.lencana) featList.push(`Lencana Kelulusan: ${t.lencana}`);
+        $('#finAddFeatures').value = featList.join('\n');
+      } else if (parts[0] === 'jalur') {
+        const j = CUR_DATA.jalur.find((x) => x.id === parts[1]);
+        if (!j) return;
+        if (Array.from(selGrade.options).some((o) => o.value === j.jenjang)) {
+          selGrade.value = j.jenjang;
+          newGradeWrap.classList.add('hidden');
+        }
+        $('#finAddNama').value = j.nama;
+        $('#finAddAge').value = ageDefault[j.jenjang] || '';
+        $('#finAddDesc').value = j.ringkas || `Jalur belajar ${j.nama}.`;
+        const feats = (Array.isArray(j.materi) ? j.materi : []).slice(0, 5).map((mt) => mt.judul || mt.title).filter(Boolean);
+        if (j.proyek) feats.push(`Project Akhir: ${j.proyek}`);
+        if (j.lencana) feats.push(`Lencana: ${j.lencana}`);
+        $('#finAddFeatures').value = feats.join('\n');
+      }
+    });
+  }
+  async function saveNewPaket() {
+    const err = $('#finAddPaketErr');
+    const fail = (t) => { err.textContent = t; };
+    const selGrade = $('#finAddJenjangSel').value;
+    let jenjang = selGrade;
+    let gradeMeta = null;
+    if (selGrade === '__NEW__') {
+      const code = String($('#finAddGradeCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9_]+/g, '');
+      if (!code) return fail('Kode jenjang baru wajib diisi (mis. INTERMEDIATE).');
+      jenjang = code;
+      gradeMeta = {
+        gradeTitle: String($('#finAddGradeTitle').value || '').trim() || `Jenjang ${code}`,
+        gradeIcon: String($('#finAddGradeIcon').value || '').trim() || '🚀',
+        gradeAge: String($('#finAddGradeAge').value || '').trim() || String($('#finAddAge').value || '').trim() || 'Semua Usia',
+        gradeDesc: String($('#finAddGradeDesc').value || '').trim() || String($('#finAddDesc').value || '').trim()
+      };
+    }
+    const nama = String($('#finAddNama').value || '').trim();
+    if (!nama) return fail('Nama paket wajib diisi.');
+    const rawHarga = String($('#finAddHarga').value || '').trim();
+    if (!rawHarga || /[^\d.\s]/.test(rawHarga)) return fail('Harga wajib diisi dengan angka yang valid.');
+    const harga = parseInt(rawHarga.replace(/[.\s]/g, ''), 10);
+    if (!Number.isFinite(harga) || harga < 10000 || harga > 50000000) return fail('Harga harus antara Rp 10.000 – Rp 50.000.000.');
+    const key = `${jenjang}|${nama}`;
+    const features = String($('#finAddFeatures').value || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    const meta = {
+      desc: String($('#finAddDesc').value || '').trim(),
+      features,
+      age: String($('#finAddAge').value || '').trim(),
+      popular: Boolean($('#finAddPopuler')?.checked),
+      ...(gradeMeta || {})
+    };
+    if (pkServer) {
+      try {
+        const r = await api('/api/admin/finance/packages', { method: 'POST', body: { key, harga, aktif: true } });
+        PK[key] = { id: r.item.id, harga: Number(r.item.harga), aktif: true, at: iso(today()) };
+      } catch (e) {
+        return fail('Gagal menyimpan ke server: ' + e.message);
+      }
+    } else {
+      PK[key] = { harga, aktif: true, at: iso(today()) };
+    }
+    PK_META[key] = meta;
+    savePk(); savePkMeta();
+    closeDetail(); drawPaket();
+    audit('paket', 'create', 'Paket', key, 'Tambah paket baru ' + key, null, { harga, aktif: true });
+    toast('Paket baru ditambahkan dan siap tampil di Landing Page.');
+  }
+  async function deleteCustomPaket(key) {
+    if (PK_DEF[key] != null) return;
+    if (!(await window.dcConfirm({ title: 'Hapus paket tambahan?', message: key.replace('|', ' · '), detail: 'Paket akan dihapus dari daftar.', confirmText: 'Ya, hapus', cancelText: 'Batal', tone: 'danger' }))) return;
+    const o = PK[key] || {};
+    if (pkServer && o.id) {
+      try { await api('/api/admin/finance/packages/' + encodeURIComponent(o.id), { method: 'DELETE' }); }
+      catch (e) { return toast('Gagal menghapus di server: ' + e.message, 'error'); }
+    }
+    delete PK[key];
+    delete PK_META[key];
+    savePk(); savePkMeta();
+    drawPaket();
+    toast('Paket tambahan dihapus.');
   }
   async function savePaket(key) {
     const el = $('#finPaketHarga'), err = $('#finPaketErr'), raw = String(el.value == null ? '' : el.value).trim();
@@ -715,9 +1011,16 @@
     if (!Number.isFinite(n) || n < 10000) return fail('Harga minimal Rp 10.000.');
     if (n > 50000000) return fail('Harga maksimal Rp 50.000.000.');
     const aktif = $('#finPaketStatus').value === '1', def = PK_DEF[key];
+    const nextMeta = Object.assign({}, PK_META[key] || {}, {
+      desc: String($('#finPaketDesc')?.value || '').trim(),
+      features: String($('#finPaketFeatures')?.value || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+      popular: Boolean($('#finPaketPopuler')?.checked)
+    });
+    if (nextMeta.desc || nextMeta.features.length || nextMeta.popular) PK_META[key] = nextMeta;
+    savePkMeta();
     if (pkServer) {
       try {
-        if (n === def && aktif) {
+        if (def != null && n === def && aktif) {
           const o = PK[key] || {};
           if (o.id) await api('/api/admin/finance/packages/' + encodeURIComponent(o.id), { method: 'DELETE' });
           delete PK[key];
@@ -733,7 +1036,7 @@
         return fail('Gagal menyimpan ke server: ' + e.message);
       }
     }
-    if (n === def && aktif) delete PK[key]; else PK[key] = { harga: n, aktif, at: iso(today()) };
+    if (def != null && n === def && aktif) delete PK[key]; else PK[key] = { harga: n, aktif, at: iso(today()) };
     savePk(); closeDetail(); drawPaket();
     audit('paket', 'update', 'Paket', key, 'Ubah paket ' + key, null, { harga: n, aktif });
     toast('Paket diperbarui.');
@@ -768,7 +1071,11 @@
 
 
   // ================= DISKON & PROMO =================
-  const PM_KEY = 'dc-finance-promo', PMF = { q: '', status: '' };
+  const PM_KEY = 'dc-finance-promo', PM_META_KEY = 'dc-finance-promo-meta', AUTO_DISC_KEY = 'dc-finance-auto-discounts', PMF = { q: '', status: '' };
+  let PM_META = (function () { try { return JSON.parse(localStorage.getItem(PM_META_KEY)) || {}; } catch (_) { return {}; } })();
+  const savePmMeta = () => { try { localStorage.setItem(PM_META_KEY, JSON.stringify(PM_META)); } catch (_) {} };
+  let AD = (function () { try { return JSON.parse(localStorage.getItem(AUTO_DISC_KEY)) || []; } catch (_) { return []; } })();
+  const saveAd = () => { try { localStorage.setItem(AUTO_DISC_KEY, JSON.stringify(AD)); } catch (_) {} };
   const seedPromo = () => D.promo.map((x) => ({ kode: x.kode, nama: x.nama, tipe: x.tipe, nilai: x.nilai, jenjang: x.jenjang, mulai: iso(shift(today(), x.mulaiOff)), selesai: iso(shift(today(), x.selesaiOff)), kuota: x.kuota, aktif: true }));
   let PM = (function () { try { return JSON.parse(localStorage.getItem(PM_KEY)); } catch (_) { return null; } })() || seedPromo();
   const savePm = () => { try { localStorage.setItem(PM_KEY, JSON.stringify(PM)); } catch (_) {} };
@@ -795,54 +1102,117 @@
   const pmDisc = (p) => p.tipe === 'persen' ? p.nilai + '%' : rp(p.nilai);
 
   function drawPromo() {
-    const all = PM.map((p) => ({ ...p, st: pmStatus(p), used: pmUsed(p.kode) })), q = PMF.q.trim().toLowerCase();
-    const rows = all.filter((p) => (!PMF.status || p.st === PMF.status) && (!q || (p.kode + ' ' + p.nama).toLowerCase().includes(q)));
+    const allPromo = PM.map((p) => ({ ...p, _kind: 'promo', st: pmStatus(p), used: pmUsed(p.kode) }));
+    const allDisc = AD.map((d) => ({ ...d, _kind: 'diskon', kode: d.id, st: pmStatus({ ...d, kuota: null }), used: 0 }));
+    const all = [...allDisc, ...allPromo], q = PMF.q.trim().toLowerCase();
+    const rows = all.filter((p) => (!PMF.status || p.st === PMF.status) && (!q || ((p._kind === 'promo' ? p.kode : 'diskon otomatis') + ' ' + p.nama).toLowerCase().includes(q)));
     const card = (l, v, sub2) => '<div class="' + CARD + ' p-4"><div class="text-sm text-slate-500 dark:text-slate-400">' + l + '</div><div class="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">' + v + '</div><div class="text-xs text-slate-400 mt-0.5">' + sub2 + '</div></div>';
     const opt = (v, l) => '<option value="' + v + '"' + (PMF.status === v ? ' selected' : '') + '>' + l + '</option>';
-    $('#view-finance-promo').innerHTML = head('Diskon & Promo', 'Kode promo untuk pembelian Learning Path. Status mengikuti periode, kuota, dan pemakaian di transaksi.',
-      '<div class="flex gap-2">' + (pmServer ? '' : '<button type="button" data-fin="reset-promo" class="' + BTN + '">Reset data contoh</button>') + '<button type="button" data-fin-promo-add class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-jade-600 text-white hover:bg-jade-700"><i class="fa-solid fa-plus mr-1.5"></i>Tambah promo</button></div>') + banner() +
-      '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' + card('Promo aktif', all.filter((p) => p.st === 'on').length, 'Dari ' + all.length + ' promo') + card('Total pemakaian', all.reduce((n, p) => n + p.used, 0), 'Transaksi lunas atau menunggu') + card('Perlu perhatian', all.filter((p) => p.st === 'expired' || p.st === 'full').length, 'Kedaluwarsa atau kuota habis') + '</div>' +
-      '<div class="' + CARD + ' p-4 space-y-3"><div class="grid sm:grid-cols-3 gap-2"><input type="search" data-fin-pm="q" value="' + esc(PMF.q) + '" placeholder="Cari kode atau nama promo" aria-label="Cari promo" class="' + FIELD + ' sm:col-span-2"><select data-fin-pm="status" aria-label="Status promo" class="' + FIELD + '">' + opt('', 'Semua status') + Object.keys(PMS).map((k) => opt(k, PMS[k][0])).join('') + '</select></div>' +
-      '<div class="overflow-x-auto"><table id="finPromo" class="w-full text-sm min-w-[1000px]"><thead><tr class="text-slate-500">' + ['Kode', 'Nama Promo', 'Diskon', 'Berlaku', 'Periode', 'Pemakaian', 'Status', 'Aksi'].map((h) => '<th class="py-2 font-semibold whitespace-nowrap">' + h + '</th>').join('') + '</tr></thead><tbody>' +
-      (rows.map((p) => '<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-2.5 font-mono text-xs font-semibold">' + esc(p.kode) + '</td><td>' + esc(p.nama) + '</td><td class="font-semibold whitespace-nowrap">' + pmDisc(p) + '</td><td>' + (p.jenjang ? GRADE[p.jenjang] : 'Semua jenjang') + '</td><td class="whitespace-nowrap">' + fmt(p.mulai) + ' – ' + fmt(p.selesai) + '</td><td class="whitespace-nowrap">' + p.used + ' / ' + (p.kuota == null ? '∞' : p.kuota) + '</td><td>' + pmBadge(p.st) + '</td><td><div class="flex items-center justify-end gap-1.5">' +
-        ib('data-fin-promo-edit', p.kode, 'fa-pen', IBTN, 'Ubah promo') + ib('data-fin-promo-toggle', p.kode, 'fa-power-off', p.aktif ? 'border-amber-100 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-amber-600 hover:bg-amber-100' : 'border-emerald-100 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 hover:bg-emerald-100', p.aktif ? 'Nonaktifkan promo' : 'Aktifkan promo') + ib('data-fin-promo-del', p.kode, 'fa-trash', 'border-rose-100 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 text-rose-500 hover:bg-rose-100', 'Hapus promo') + '</div></td></tr>').join('') || '<tr><td colspan="8" class="py-10 text-center text-slate-400">Tidak ada promo yang cocok.</td></tr>') + '</tbody></table></div></div>';
+    $('#view-finance-promo').innerHTML = head('Diskon & Promo', 'Promo memakai kode kupon (tampil di pengumuman atas Landing Page). Diskon Otomatis tanpa kode tampil di card paket & langsung memotong harga saat checkout.',
+      '<div class="flex flex-wrap gap-2">' + (pmServer ? '' : '<button type="button" data-fin="reset-promo" class="' + BTN + '">Reset data contoh</button>') + '<button type="button" data-fin-promo-add="diskon" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-sky-600 text-white hover:bg-sky-700"><i class="fa-solid fa-percent mr-1.5"></i>Tambah Diskon</button><button type="button" data-fin-promo-add="promo" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-jade-600 text-white hover:bg-jade-700"><i class="fa-solid fa-ticket mr-1.5"></i>Tambah Promo</button></div>') + banner() +
+      '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' + card('Penawaran aktif', all.filter((p) => p.st === 'on').length, allDisc.filter((d) => d.st === 'on').length + ' diskon otomatis · ' + allPromo.filter((p) => p.st === 'on').length + ' promo kode') + card('Total pemakaian promo', allPromo.reduce((n, p) => n + p.used, 0), 'Transaksi lunas atau menunggu') + card('Perlu perhatian', all.filter((p) => p.st === 'expired' || p.st === 'full').length, 'Kedaluwarsa atau kuota habis') + '</div>' +
+      '<div class="' + CARD + ' p-4 space-y-3"><div class="grid sm:grid-cols-3 gap-2"><input type="search" data-fin-pm="q" value="' + esc(PMF.q) + '" placeholder="Cari kode atau nama promo/diskon" aria-label="Cari promo" class="' + FIELD + ' sm:col-span-2"><select data-fin-pm="status" aria-label="Status promo" class="' + FIELD + '">' + opt('', 'Semua status') + Object.keys(PMS).map((k) => opt(k, PMS[k][0])).join('') + '</select></div>' +
+      '<div class="overflow-x-auto"><table id="finPromo" class="w-full text-sm min-w-[1000px]"><thead><tr class="text-slate-500">' + ['Jenis / Kode', 'Nama Penawaran', 'Potongan', 'Berlaku', 'Periode', 'Pemakaian', 'Status', 'Aksi'].map((h) => '<th class="py-2 font-semibold whitespace-nowrap">' + h + '</th>').join('') + '</tr></thead><tbody>' +
+      (rows.map((p) => {
+        const isDisc = p._kind === 'diskon';
+        const pMeta = isDisc ? p : (PM_META[p.kode] || {});
+        const targetLabel = (p.jenjang ? gradeLabel(p.jenjang) : 'Semua jenjang') + (pMeta.tahapLabel ? '<div class="text-[11px] text-slate-400">' + esc(pMeta.tahapLabel) + '</div>' : '');
+        const kodeCell = isDisc
+          ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-bold">Diskon Otomatis</span><div class="text-[10px] text-slate-400 mt-0.5">Tanpa kode</div>'
+          : '<span class="font-mono text-xs font-semibold">' + esc(p.kode) + '</span><div class="text-[10px] text-slate-400">Kode Promo</div>';
+        const editAttr = isDisc ? 'data-fin-disc-edit' : 'data-fin-promo-edit';
+        const togAttr = isDisc ? 'data-fin-disc-toggle' : 'data-fin-promo-toggle';
+        const delAttr = isDisc ? 'data-fin-disc-del' : 'data-fin-promo-del';
+        return '<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-2.5">' + kodeCell + '</td><td>' + esc(p.nama) + '</td><td class="font-semibold whitespace-nowrap">' + pmDisc(p) + '</td><td>' + targetLabel + '</td><td class="whitespace-nowrap">' + fmt(p.mulai) + ' – ' + fmt(p.selesai) + '</td><td class="whitespace-nowrap">' + (isDisc ? '<span class="text-xs text-slate-400">Otomatis</span>' : (p.used + ' / ' + (p.kuota == null ? '∞' : p.kuota))) + '</td><td>' + pmBadge(p.st) + '</td><td><div class="flex items-center justify-end gap-1.5">' +
+        ib(editAttr, p.kode, 'fa-pen', IBTN, 'Ubah') + ib(togAttr, p.kode, 'fa-power-off', p.aktif ? 'border-amber-100 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-amber-600 hover:bg-amber-100' : 'border-emerald-100 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 hover:bg-emerald-100', p.aktif ? 'Nonaktifkan' : 'Aktifkan') + ib(delAttr, p.kode, 'fa-trash', 'border-rose-100 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 text-rose-500 hover:bg-rose-100', 'Hapus') + '</div></td></tr>';
+      }).join('') || '<tr><td colspan="8" class="py-10 text-center text-slate-400">Tidak ada diskon atau promo yang cocok.</td></tr>') + '</tbody></table></div></div>';
   }
-  function openPromo(kode) {
-    const e = kode ? PM.find((p) => p.kode === kode) : null; if (kode && !e) return;
+  async function openPromo(kode, forcedKind) {
+    const isDiscEdit = forcedKind === 'diskon' && kode;
+    const e = isDiscEdit ? AD.find((d) => d.id === kode) : (kode ? PM.find((p) => p.kode === kode) : null);
+    if (kode && !e) return;
+    await refreshCurriculumRef();
+    const kind = e ? (isDiscEdit ? 'diskon' : 'promo') : (forcedKind === 'diskon' ? 'diskon' : 'promo');
     const p = e || { kode: '', nama: '', tipe: 'persen', nilai: '', jenjang: '', mulai: iso(today()), selesai: iso(shift(today(), 30)), kuota: null, aktif: true };
+    const pMeta = isDiscEdit ? p : (PM_META[p.kode] || {});
     let m = $('#finModal'); if (!m) { m = document.createElement('div'); m.id = 'finModal'; document.body.appendChild(m); }
     const lab = (id, t) => '<label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mt-3 mb-1" for="' + id + '">' + t + '</label>';
-    const o = (v, l, cur) => '<option value="' + v + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + l + '</option>';
+    const o = (v, l, cur) => '<option value="' + esc(v) + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + esc(l) + '</option>';
+    const buildTahapOpts = (jn, curTahap) => {
+      const list = (CUR_DATA.tahap || []).filter((t) => !jn || t.jenjang === jn).sort((a, b) => (a.jenjang > b.jenjang ? 1 : -1) || Number(a.no) - Number(b.no));
+      return '<option value="">Semua tahap</option>' + list.map((t) => {
+        const val = `${t.jenjang}|${t.no}`;
+        const lbl = `${t.jenjang} · Tahap ${t.no}: ${t.judul}`;
+        return `<option value="${esc(val)}" data-label="${esc(`Tahap ${t.no}: ${t.judul}`)}"${curTahap === val ? ' selected' : ''}>${esc(lbl)}</option>`;
+      }).join('');
+    };
+    const curTahapVal = pMeta.tahapKey || '';
+    const titleTxt = e ? (kind === 'diskon' ? 'Ubah Diskon Otomatis' : 'Ubah Promo') : (kind === 'diskon' ? 'Tambah Diskon Otomatis (Tanpa Kode)' : 'Tambah Promo (Pakai Kode)');
     m.className = 'fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50';
-    m.innerHTML = '<div role="dialog" aria-modal="true" aria-label="' + (e ? 'Ubah promo' : 'Tambah promo') + '" class="' + CARD + ' w-full max-w-lg max-h-[90vh] overflow-y-auto p-5"><div class="flex items-start justify-between mb-1"><h2 class="text-lg font-extrabold text-slate-900 dark:text-white">' + (e ? 'Ubah promo' : 'Tambah promo') + '</h2><button type="button" data-fin="close" aria-label="Tutup" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div>' +
-      lab('finPmKode', 'Kode promo') + '<input id="finPmKode" type="text" maxlength="20" autocomplete="off" value="' + esc(p.kode) + '"' + (e ? ' readonly' : '') + ' class="' + FIELD + ' w-full uppercase">' +
-      lab('finPmNama', 'Nama promo') + '<input id="finPmNama" type="text" maxlength="60" value="' + esc(p.nama) + '" class="' + FIELD + ' w-full">' +
-      '<div class="grid grid-cols-2 gap-3"><div>' + lab('finPmTipe', 'Jenis diskon') + '<select id="finPmTipe" class="' + FIELD + ' w-full">' + o('persen', 'Persen (%)', p.tipe) + o('nominal', 'Nominal (Rp)', p.tipe) + '</select></div><div>' + lab('finPmNilai', 'Nilai diskon') + '<input id="finPmNilai" type="text" inputmode="numeric" autocomplete="off" value="' + esc(p.nilai) + '" class="' + FIELD + ' w-full"></div></div>' +
-      lab('finPmJenjang', 'Berlaku untuk') + '<select id="finPmJenjang" class="' + FIELD + ' w-full">' + o('', 'Semua jenjang', p.jenjang) + Object.keys(GRADE).map((k) => o(k, GRADE[k], p.jenjang)).join('') + '</select>' +
+    m.innerHTML = '<div role="dialog" aria-modal="true" aria-label="' + titleTxt + '" class="' + CARD + ' w-full max-w-lg max-h-[90vh] overflow-y-auto p-5"><div class="flex items-start justify-between mb-1"><h2 class="text-lg font-extrabold text-slate-900 dark:text-white">' + titleTxt + '</h2><button type="button" data-fin="close" aria-label="Tutup" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button></div>' +
+      (e ? '<input type="hidden" id="finPmJenis" value="' + kind + '">' : lab('finPmJenis', 'Jenis Penawaran') + '<select id="finPmJenis" class="' + FIELD + ' w-full">' + o('promo', 'Promo (Pakai Kode Kupon — tampil di Pengumuman Atas)', kind) + o('diskon', 'Diskon Otomatis (Tanpa Kode — tampil di Card Paket & langsung potong)', kind) + '</select>') +
+      '<div id="finPmKodeWrap"' + (kind === 'diskon' ? ' class="hidden"' : '') + '>' + lab('finPmKode', 'Kode promo') + '<input id="finPmKode" type="text" maxlength="20" autocomplete="off" value="' + esc(p.kode || '') + '"' + (e ? ' readonly' : '') + ' class="' + FIELD + ' w-full uppercase"></div>' +
+      lab('finPmNama', kind === 'diskon' ? 'Nama diskon (tampil di card paket & checkout)' : 'Nama promo') + '<input id="finPmNama" type="text" maxlength="60" value="' + esc(p.nama) + '" class="' + FIELD + ' w-full">' +
+      '<div class="grid grid-cols-2 gap-3"><div>' + lab('finPmTipe', 'Jenis potongan') + '<select id="finPmTipe" class="' + FIELD + ' w-full">' + o('persen', 'Persen (%)', p.tipe) + o('nominal', 'Nominal (Rp)', p.tipe) + '</select></div><div>' + lab('finPmNilai', 'Nilai potongan') + '<input id="finPmNilai" type="text" inputmode="numeric" autocomplete="off" value="' + esc(p.nilai) + '" class="' + FIELD + ' w-full"></div></div>' +
+      '<div class="grid grid-cols-2 gap-3"><div>' + lab('finPmJenjang', 'Berlaku untuk Jenjang') + '<select id="finPmJenjang" class="' + FIELD + ' w-full">' + o('', 'Semua jenjang', p.jenjang) + allGradeKeys().map((k) => o(k, gradeLabel(k), p.jenjang)).join('') + '</select></div><div>' + lab('finPmTahap', 'Tahap (Opsional)') + '<select id="finPmTahap" class="' + FIELD + ' w-full">' + buildTahapOpts(p.jenjang, curTahapVal) + '</select></div></div>' +
       '<div class="grid grid-cols-2 gap-3"><div>' + lab('finPmMulai', 'Mulai') + '<input id="finPmMulai" type="date" value="' + esc(p.mulai) + '" class="' + FIELD + ' w-full"></div><div>' + lab('finPmSelesai', 'Berakhir') + '<input id="finPmSelesai" type="date" value="' + esc(p.selesai) + '" class="' + FIELD + ' w-full"></div></div>' +
-      '<div class="grid grid-cols-2 gap-3"><div>' + lab('finPmKuota', 'Kuota (kosong = tanpa batas)') + '<input id="finPmKuota" type="text" inputmode="numeric" autocomplete="off" value="' + (p.kuota == null ? '' : p.kuota) + '" class="' + FIELD + ' w-full"></div><div>' + lab('finPmAktif', 'Status') + '<select id="finPmAktif" class="' + FIELD + ' w-full">' + o('1', 'Aktif', p.aktif ? '1' : '0') + o('0', 'Nonaktif', p.aktif ? '1' : '0') + '</select></div></div>' +
-      '<p id="finPmErr" class="mt-3 text-sm text-rose-600" role="alert"></p><div class="flex justify-end gap-2 mt-3"><button type="button" data-fin="close" class="' + BTN + '">Batal</button><button type="button" data-fin-promo-save="' + (e ? 'edit' : 'add') + '" data-kode="' + esc(p.kode) + '" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-jade-600 text-white hover:bg-jade-700">Simpan</button></div></div>';
-    const f = $(e ? '#finPmNama' : '#finPmKode', m); if (f && f.focus) f.focus();
+      '<div class="grid grid-cols-2 gap-3"><div id="finPmKuotaWrap"' + (kind === 'diskon' ? ' class="hidden"' : '') + '>' + lab('finPmKuota', 'Kuota (kosong = tanpa batas)') + '<input id="finPmKuota" type="text" inputmode="numeric" autocomplete="off" value="' + (p.kuota == null ? '' : p.kuota) + '" class="' + FIELD + ' w-full"></div><div>' + lab('finPmAktif', 'Status') + '<select id="finPmAktif" class="' + FIELD + ' w-full">' + o('1', 'Aktif', p.aktif ? '1' : '0') + o('0', 'Nonaktif', p.aktif ? '1' : '0') + '</select></div></div>' +
+      '<p id="finPmErr" class="mt-3 text-sm text-rose-600" role="alert"></p><div class="flex justify-end gap-2 mt-3"><button type="button" data-fin="close" class="' + BTN + '">Batal</button><button type="button" data-fin-promo-save="' + (e ? 'edit' : 'add') + '" data-kode="' + esc(e ? (isDiscEdit ? e.id : p.kode) : '') + '" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-jade-600 text-white hover:bg-jade-700">Simpan</button></div></div>';
+    const jenisSel = $('#finPmJenis', m), kodeWrap = $('#finPmKodeWrap', m), kuotaWrap = $('#finPmKuotaWrap', m);
+    if (jenisSel && jenisSel.tagName === 'SELECT') {
+      jenisSel.addEventListener('change', () => {
+        const dMode = jenisSel.value === 'diskon';
+        if (kodeWrap) kodeWrap.classList.toggle('hidden', dMode);
+        if (kuotaWrap) kuotaWrap.classList.toggle('hidden', dMode);
+      });
+    }
+    const jnSel = $('#finPmJenjang', m), thSel = $('#finPmTahap', m);
+    if (jnSel && thSel) {
+      jnSel.addEventListener('change', () => {
+        thSel.innerHTML = buildTahapOpts(jnSel.value, '');
+      });
+    }
+    const f = $(kind === 'diskon' || e ? '#finPmNama' : '#finPmKode', m); if (f && f.focus) f.focus();
   }
   async function savePromo(mode, old) {
     const g = (id) => String(($('#' + id) || {}).value == null ? '' : $('#' + id).value).trim(), err = $('#finPmErr'), fail = (t) => { err.textContent = t; };
-    const kode = (mode === 'edit' ? old : g('finPmKode')).toUpperCase(), nama = g('finPmNama'), tipe = g('finPmTipe'), nr = g('finPmNilai').replace(/\./g, ''), jenjang = g('finPmJenjang'), mulai = g('finPmMulai'), selesai = g('finPmSelesai'), kr = g('finPmKuota'), aktif = g('finPmAktif') !== '0';
-    if (!/^[A-Z0-9]{3,20}$/.test(kode)) return fail('Kode promo 3–20 karakter, hanya huruf dan angka.');
-    if (mode === 'add' && PM.some((p) => p.kode === kode)) return fail('Kode promo sudah dipakai.');
-    if (!nama) return fail('Nama promo wajib diisi.');
-    if (nama.length > 60) return fail('Nama promo maksimal 60 karakter.');
-    if (!/^\d+$/.test(nr)) return fail('Nilai diskon harus berupa angka.');
+    const jenis = g('finPmJenis') || 'promo';
+    const nama = g('finPmNama'), tipe = g('finPmTipe'), nr = g('finPmNilai').replace(/\./g, ''), jenjang = g('finPmJenjang'), mulai = g('finPmMulai'), selesai = g('finPmSelesai'), kr = g('finPmKuota'), aktif = g('finPmAktif') !== '0';
+    if (!nama) return fail('Nama penawaran wajib diisi.');
+    if (nama.length > 60) return fail('Nama maksimal 60 karakter.');
+    if (!/^\d+$/.test(nr)) return fail('Nilai potongan harus berupa angka.');
     const nilai = parseInt(nr, 10);
-    if (tipe === 'persen' && (nilai < 1 || nilai > 100)) return fail('Diskon persen harus antara 1 dan 100.');
-    if (tipe === 'nominal' && (nilai < 1000 || nilai > 5000000)) return fail('Diskon nominal harus antara Rp 1.000 dan Rp 5.000.000.');
+    if (tipe === 'persen' && (nilai < 1 || nilai > 100)) return fail('Potongan persen harus antara 1 dan 100.');
+    if (tipe === 'nominal' && (nilai < 1000 || nilai > 5000000)) return fail('Potongan nominal harus antara Rp 1.000 dan Rp 5.000.000.');
     if (!mulai || !selesai) return fail('Tanggal mulai dan berakhir wajib diisi.');
     if (selesai < mulai) return fail('Tanggal berakhir tidak boleh sebelum tanggal mulai.');
+    const thSel = $('#finPmTahap');
+    const tahapKey = thSel ? String(thSel.value || '').trim() : '';
+    const tahapOpt = thSel && thSel.selectedIndex >= 0 ? thSel.options[thSel.selectedIndex] : null;
+    const tahapLabel = tahapKey && tahapOpt ? (tahapOpt.getAttribute('data-label') || tahapOpt.textContent) : '';
+
+    if (jenis === 'diskon') {
+      const id = mode === 'edit' && old ? old : ('DISC-' + Date.now());
+      const discRec = { id, jenis: 'diskon', nama, tipe, nilai, jenjang, tahapKey, tahapLabel, mulai, selesai, aktif };
+      if (mode === 'edit') AD = AD.map((d) => (d.id === id ? discRec : d));
+      else AD.unshift(discRec);
+      saveAd(); closeDetail(); drawPromo();
+      toast(mode === 'edit' ? 'Diskon otomatis diperbarui.' : 'Diskon otomatis ditambahkan & tampil di card paket.');
+      return;
+    }
+
+    const kode = (mode === 'edit' ? old : g('finPmKode')).toUpperCase();
+    if (!/^[A-Z0-9]{3,20}$/.test(kode)) return fail('Kode promo 3–20 karakter, hanya huruf dan angka.');
+    if (mode === 'add' && PM.some((p) => p.kode === kode)) return fail('Kode promo sudah dipakai.');
     let kuota = null;
     if (kr) {
       if (!/^\d+$/.test(kr) || +kr < 1) return fail('Kuota harus bilangan bulat minimal 1, atau kosongkan untuk tanpa batas.');
       kuota = +kr; if (mode === 'edit' && kuota < pmUsed(kode)) return fail('Kuota tidak boleh lebih kecil dari pemakaian saat ini (' + pmUsed(kode) + ').');
     }
     const rec = { kode, nama, tipe, nilai, jenjang, mulai, selesai, kuota, aktif };
+    if (tahapKey) PM_META[kode] = { tahapKey, tahapLabel };
+    else delete PM_META[kode];
+    savePmMeta();
     if (pmServer) {
       try {
         let item;
@@ -945,7 +1315,21 @@
     const ed = t.closest('[data-fin-expense-del]'); if (ed) return deleteExpense(ed.dataset.finExpenseDel);
     const en = t.closest('[data-fin-expense="new"]'); if (en) return openExpense('');
     const bp = t.closest('[data-fin-bpage]'); if (bp) { B.page += Number(bp.dataset.finBpage); return drawPay(); }
-    if (t.closest('[data-fin-promo-add]')) return openPromo('');
+    const dAdd = t.closest('[data-fin-promo-add]'); if (dAdd) return openPromo('', dAdd.dataset.finPromoAdd || 'promo');
+    const de = t.closest('[data-fin-disc-edit]'); if (de) return openPromo(de.dataset.finDiscEdit, 'diskon');
+    const dtg = t.closest('[data-fin-disc-toggle]'); if (dtg) {
+      const id = dtg.dataset.finDiscToggle;
+      AD = AD.map((d) => (d.id === id ? { ...d, aktif: !d.aktif } : d));
+      saveAd(); drawPromo(); toast('Status diskon otomatis diperbarui.'); return;
+    }
+    const ddel = t.closest('[data-fin-disc-del]'); if (ddel) {
+      const id = ddel.dataset.finDiscDel;
+      const cur = AD.find((d) => d.id === id);
+      if (cur && await window.dcConfirm({ title: 'Hapus diskon otomatis?', message: cur.nama, detail: 'Diskon akan dihapus dari card paket & checkout.', confirmText: 'Ya, hapus', cancelText: 'Batal', tone: 'danger' })) {
+        AD = AD.filter((d) => d.id !== id); saveAd(); drawPromo(); toast('Diskon otomatis dihapus.');
+      }
+      return;
+    }
     const pm1 = t.closest('[data-fin-promo-edit]'); if (pm1) return openPromo(pm1.dataset.finPromoEdit);
     const pm2 = t.closest('[data-fin-promo-toggle]'); if (pm2) return togglePromo(pm2.dataset.finPromoToggle);
     const pm3 = t.closest('[data-fin-promo-del]'); if (pm3) return deletePromo(pm3.dataset.finPromoDel);
@@ -954,6 +1338,26 @@
     const pk2 = t.closest('[data-fin-paket-toggle]'); if (pk2) return togglePaket(pk2.dataset.finPaketToggle);
     const pk3 = t.closest('[data-fin-paket-save]'); if (pk3) return savePaket(pk3.dataset.finPaketSave);
     const pk4 = t.closest('[data-fin-paket-default]'); if (pk4) { $('#finPaketHarga').value = pk4.dataset.finPaketDefault; return; }
+    const pk5 = t.closest('[data-fin-paket-add]'); if (pk5) return openAddPaket();
+    const pk6 = t.closest('[data-fin-paket-save-new]'); if (pk6) return saveNewPaket();
+    const pk7 = t.closest('[data-fin-paket-del]'); if (pk7) return deleteCustomPaket(pk7.dataset.finPaketDel);
+    if (t.closest('[data-fin-billing-save]')) {
+      const next = {
+        1: Math.max(0, Math.min(80, Number($('#finBc1')?.value) || 0)),
+        3: Math.max(0, Math.min(80, Number($('#finBc3')?.value) || 0)),
+        6: Math.max(0, Math.min(80, Number($('#finBc6')?.value) || 0)),
+        12: Math.max(0, Math.min(80, Number($('#finBc12')?.value) || 0))
+      };
+      saveBillingCycles(next);
+      toast('Diskon durasi langganan disimpan & tersinkron ke Landing Page.');
+      return;
+    }
+    if (t.closest('[data-fin-billing-reset]')) {
+      saveBillingCycles({ ...BILLING_DEF });
+      drawPaket();
+      toast('Diskon durasi dikembalikan ke default.');
+      return;
+    }
     const iv = t.closest('[data-fin-inv]'); if (iv) return openInvoice(iv.dataset.finInv);
     const pr = t.closest('[data-fin-print]'); if (pr) return printInvoice(pr.dataset.finPrint);
     const ip = t.closest('[data-fin-ipage]'); if (ip) { I.page += Number(ip.dataset.finIpage); return drawInv(); }

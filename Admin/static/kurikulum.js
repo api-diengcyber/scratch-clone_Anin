@@ -10,11 +10,66 @@
   const slugify = (v) => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'jalur';
 
   // ---------- KONSTANTA TAMPILAN ----------
+  const BUILTIN_JENJANG = ['SD', 'SMP', 'SMK'];
+  const CUSTOM_JENJANG_KEY = 'dc_kurikulum_jenjang_v1';
+  const CUSTOM_CUR_ITEMS_KEY = 'dc_kurikulum_custom_items_v1';
   const JENJANG = {
     SD:  { urut: 1, label: 'SD (Blockly & Scratch)', dot: '#f59e0b' },
     SMP: { urut: 2, label: 'SMP (Python & Web)', dot: '#0ea5e9' },
     SMK: { urut: 3, label: 'SMA / SMK (Fullstack)', dot: '#6366f1' },
   };
+  const DELETED_BUILTIN_JENJANG = new Set();
+  (function loadCustomJenjangs() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CUSTOM_JENJANG_KEY) || '{}');
+      Object.entries(saved).forEach(([k, v]) => {
+        if (!k || !v) return;
+        if (v._deleted) {
+          DELETED_BUILTIN_JENJANG.add(k);
+          delete JENJANG[k];
+        } else if (v.label) {
+          JENJANG[k] = {
+            urut: Number(v.urut) || (JENJANG[k]?.urut || 10),
+            label: String(v.label),
+            dot: String(v.dot || JENJANG[k]?.dot || '#10b981'),
+            custom: !BUILTIN_JENJANG.includes(k)
+          };
+        }
+      });
+    } catch (_) {}
+  })();
+  function saveCustomJenjangs() {
+    try {
+      const out = {};
+      Object.entries(JENJANG).forEach(([k, v]) => { out[k] = v; });
+      DELETED_BUILTIN_JENJANG.forEach((k) => { out[k] = { _deleted: true }; });
+      localStorage.setItem(CUSTOM_JENJANG_KEY, JSON.stringify(out));
+    } catch (_) {}
+  }
+  function loadCustomCurItems() {
+    try { return JSON.parse(localStorage.getItem(CUSTOM_CUR_ITEMS_KEY) || '{"tahap":[],"jalur":[]}'); }
+    catch (_) { return { tahap: [], jalur: [] }; }
+  }
+  function saveCustomCurItems(tahapListData, jalurList) {
+    try {
+      const customTahap = (tahapListData || []).filter((t) => !BUILTIN_JENJANG.includes(t.jenjang));
+      const customJalur = (jalurList || []).filter((j) => !BUILTIN_JENJANG.includes(j.jenjang));
+      localStorage.setItem(CUSTOM_CUR_ITEMS_KEY, JSON.stringify({ tahap: customTahap, jalur: customJalur }));
+    } catch (_) {}
+  }
+  function fillJenjangSelects() {
+    const opts = Object.entries(JENJANG)
+      .sort((a, b) => a[1].urut - b[1].urut)
+      .map(([k, v]) => `<option value="${esc(k)}">${esc(v.label)}</option>`)
+      .join('');
+    ['#jalurForm select[name="jenjang"]', '#tahapForm select[name="jenjang"]'].forEach((sel) => {
+      const el = $(sel);
+      if (!el) return;
+      const prev = el.value;
+      el.innerHTML = opts;
+      if (prev && JENJANG[prev]) el.value = prev;
+    });
+  }
   const TAHAP_PALET = ['#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#ef4444', '#84cc16'];
   const TAHAP_WARNA = new Proxy({}, { get: (_, t) => TAHAP_PALET[(((Number(t) || 1) - 1) % TAHAP_PALET.length + TAHAP_PALET.length) % TAHAP_PALET.length] });
   // Judul & ikon tiap tahap (header grup: "SMP • TAHAP 1  Python Start")
@@ -322,8 +377,24 @@
     doc.exists = Boolean(data.exists);
     doc.version = Number(data.version) || 0;
     doc.tahap = Array.isArray(curriculum.tahap) ? curriculum.tahap : [];
+    const customItems = loadCustomCurItems();
+    if (Array.isArray(customItems.tahap)) {
+      customItems.tahap.forEach((ct) => {
+        if (ct && !BUILTIN_JENJANG.includes(ct.jenjang) && !doc.tahap.some((t) => t.jenjang === ct.jenjang && Number(t.no) === Number(ct.no))) {
+          doc.tahap.push(ct);
+        }
+      });
+    }
     const cachedTasks = loadTasksCache();
-    doc.jalur = (Array.isArray(curriculum.jalur) ? curriculum.jalur : []).map((j) => {
+    const rawJalur = Array.isArray(curriculum.jalur) ? curriculum.jalur : [];
+    if (Array.isArray(customItems.jalur)) {
+      customItems.jalur.forEach((cj) => {
+        if (cj && !BUILTIN_JENJANG.includes(cj.jenjang) && !rawJalur.some((j) => j.id === cj.id)) {
+          rawJalur.push(cj);
+        }
+      });
+    }
+    doc.jalur = rawJalur.map((j) => {
       const hasServerTasks = Array.isArray(j.tasks) && j.tasks.length > 0;
       const hasCacheTasks = Array.isArray(cachedTasks[j.id]) && cachedTasks[j.id].length > 0;
       const isLegacyDummy = Array.isArray(j.materi) && j.materi.length === 4 && j.materi[0]?.judul === 'Pengenalan Lingkungan Coding';
@@ -390,13 +461,16 @@
   }
   async function persistDocument(jalurList, tahapListData) {
     saveTasksCache(jalurList);
+    saveCustomCurItems(tahapListData, jalurList);
     await loadDocument();
+    const serverTahap = structuredClone((tahapListData || []).filter((t) => BUILTIN_JENJANG.includes(t.jenjang)));
+    const serverJalur = structuredClone((jalurList || []).filter((j) => BUILTIN_JENJANG.includes(j.jenjang)));
     const run = saveChain.then(async () => {
       try {
         const res = await client().saveCurriculum({
           version: doc.version,
-          tahap: structuredClone(tahapListData),
-          jalur: structuredClone(jalurList)
+          tahap: serverTahap,
+          jalur: serverJalur
         });
         setDocument(res);
         return true;
@@ -817,6 +891,7 @@
   $('#jalurForm').jenjang.addEventListener('change', () => fillTahapSelect());
 
   function openJalur(id) {
+    fillJenjangSelects();
     const f = $('#jalurForm'); f.reset();
     f.ikon.value = ''; // input hidden tidak ikut reset
     const j = jalur.find((x) => x.id === id);
@@ -885,15 +960,79 @@
         </div>`;
       }).join('');
       return `<section class="space-y-3">
-        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${jm.dot}"></span>
-          <h2 class="text-sm font-bold text-slate-900 dark:text-white">${esc(jm.label)}</h2>
-          <span class="text-xs font-mono text-slate-400">${rows.length} tahap</span></div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${jm.dot}"></span>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">${esc(jm.label)}</h2>
+            <span class="text-xs font-mono text-slate-400">${rows.length} tahap</span></div>
+          <div class="flex items-center gap-3">
+            <button data-jnedit="${esc(jn)}" title="Edit jenjang" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
+            <button data-jndel="${esc(jn)}" title="Hapus jenjang beserta tahapnya" class="text-xs font-semibold text-rose-500 hover:underline"><i class="fa-solid fa-trash-can mr-1"></i>Hapus</button>
+          </div>
+        </div>
         ${items ? `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">${items}</div>` : '<div class="text-xs text-slate-500 dark:text-slate-400 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-4">Belum ada tahap untuk jenjang ini.</div>'}
       </section>`;
     }).join('');
   }
 
+  function openJenjang(kode) {
+    const f = $('#jenjangForm');
+    if (!f) return;
+    f.reset();
+    const cur = kode && JENJANG[kode] ? JENJANG[kode] : null;
+    f.oldKode.value = cur ? kode : '';
+    f.kode.disabled = !!cur;
+    f.kode.value = cur ? kode : '';
+    f.label.value = cur ? cur.label : '';
+    f.dot.value = cur ? (cur.dot || '#10b981') : '#10b981';
+    const ttl = $('#jenjangModalTitle');
+    if (ttl) ttl.innerHTML = `<i class="fa-solid fa-layer-group text-sky-500"></i> ${cur ? 'Edit Jenjang Belajar' : 'Tambah Jenjang Belajar'}`;
+    toggleModal('jenjangModal');
+  }
+
+  $('#jenjangForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const oldKode = String(f.oldKode.value || '').trim().toUpperCase();
+    const kode = oldKode || String(f.kode.value || '').trim().toUpperCase().replace(/[^A-Z0-9_]+/g, '');
+    const label = String(f.label.value || '').trim();
+    const dot = String(f.dot.value || '#10b981');
+    if (!kode || !label) return showToast('Kode dan Nama Jenjang wajib diisi.');
+    if (!oldKode && JENJANG[kode]) return showToast(`Jenjang ${kode} sudah ada.`);
+    const urut = oldKode && JENJANG[oldKode] ? JENJANG[oldKode].urut : (Math.max(3, ...Object.values(JENJANG).map((v) => Number(v.urut) || 0)) + 1);
+    JENJANG[kode] = { urut, label, dot, custom: true };
+    saveCustomJenjangs();
+    fillJenjangSelects();
+    render();
+    renderTahap();
+    toggleModal('jenjangModal');
+    showToast(oldKode ? `Jenjang ${label} diperbarui.` : `Jenjang ${label} berhasil ditambahkan.`);
+  });
+
+  async function removeJenjang(kode) {
+    const nTahap = tahapList.filter((t) => t.jenjang === kode).length;
+    const nJalur = jalur.filter((j) => j.jenjang === kode).length;
+    const detailParts = [];
+    if (nTahap) detailParts.push(`${nTahap} tahap`);
+    if (nJalur) detailParts.push(`${nJalur} jalur belajar`);
+    const detail = detailParts.length
+      ? `${detailParts.join(' dan ')} di dalam jenjang ini akan ikut terhapus otomatis.`
+      : 'Jenjang akan dihapus dari daftar.';
+    if (!(await dcConfirm({ title: 'Hapus jenjang?', message: JENJANG[kode]?.label || kode, detail, confirmText: 'Ya, hapus semua', tone: 'danger' }))) return;
+    tahapList = tahapList.filter((t) => t.jenjang !== kode);
+    jalur = jalur.filter((j) => j.jenjang !== kode);
+    delete JENJANG[kode];
+    if (BUILTIN_JENJANG.includes(kode)) DELETED_BUILTIN_JENJANG.add(kode);
+    if (filter === kode) filter = 'all';
+    saveCustomJenjangs();
+    await api.saveDocument(jalur, tahapList);
+    fillJenjangSelects();
+    render();
+    renderTahap();
+    showToast('Jenjang beserta tahapnya berhasil dihapus.');
+  }
+
   function openTahap(key) {
+    fillJenjangSelects();
     const f = $('#tahapForm'); f.reset();
     f.ikon.value = ''; // input hidden tidak ikut reset
     const t = key ? tahapList.find((x) => tahapKey(x) === key) : null;
@@ -1377,6 +1516,7 @@
     if (a) {
       const act = a.dataset.act;
       if (act === 'new-jalur') return openJalur();
+      if (act === 'new-jenjang') return openJenjang();
       if (act === 'new-tahap') return openTahap();
       if (act === 'export') return exportKurikulum();
       if (act === 'new-materi') {
@@ -1398,6 +1538,8 @@
       return;
     }
     const pv = e.target.closest('[data-prev]'); if (pv) return openPreview(pv.dataset.prev);
+    const jne = e.target.closest('[data-jnedit]'); if (jne) return openJenjang(jne.dataset.jnedit);
+    const jnd = e.target.closest('[data-jndel]'); if (jnd) return removeJenjang(jnd.dataset.jndel);
     const te = e.target.closest('[data-tedit]'); if (te) return openTahap(te.dataset.tedit);
     const td = e.target.closest('[data-tdel]'); if (td) return removeTahap(td.dataset.tdel);
     const ed = e.target.closest('[data-edit]'); if (ed) return openJalur(ed.dataset.edit);

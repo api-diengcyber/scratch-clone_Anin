@@ -341,7 +341,11 @@
     const overviewGrid = document.getElementById('ageLevelOverviewGrid');
     if (!overviewGrid) return;
 
-    overviewGrid.innerHTML = GRADE_OVERVIEWS.map(item => `
+    overviewGrid.innerHTML = GRADE_OVERVIEWS.map(item => {
+      const activeInGrade = PACKAGES.filter(p => !p.inactive && p.grade === item.grade);
+      const minMonthly = activeInGrade.length ? Math.min(...activeInGrade.map(p => Number(p.monthlyPrice) || 0)) : item.minMonthly;
+      const totalPackages = activeInGrade.length ? `${activeInGrade.length} Paket Pilihan` : item.totalPackages;
+      return `
       <div class="age-level-card" data-select-grade="${item.grade}">
         <div>
           <div class="age-level-header">
@@ -350,7 +354,7 @@
             </div>
             <div>
               <h3 class="age-level-title">${item.title}</h3>
-              <div class="age-level-subtitle">👶 ${item.age} • ${item.totalPackages}</div>
+              <div class="age-level-subtitle">👶 ${item.age} • ${totalPackages}</div>
             </div>
           </div>
           <p class="age-level-desc">${item.desc}</p>
@@ -360,7 +364,7 @@
           <div class="age-level-price-box">
             <div class="age-level-price-label">Biaya Langganan Belajar:</div>
             <div class="age-level-price-val">
-              Mulai dari ${formatRupiah(item.minMonthly)} <span>/ bulan</span>
+              Mulai dari ${formatRupiah(minMonthly)} <span>/ bulan</span>
             </div>
           </div>
 
@@ -370,7 +374,7 @@
           </button>
         </div>
       </div>
-    `).join('');
+    `; }).join('');
 
     overviewGrid.querySelectorAll('[data-select-grade]').forEach(card => {
       card.addEventListener('click', () => {
@@ -395,8 +399,9 @@
     if (detailBar) detailBar.style.display = 'flex';
     if (cardsGrid) cardsGrid.style.display = 'grid';
 
+    const ov = GRADE_OVERVIEWS.find(g => g.grade === grade);
     const gradeNames = { SD: 'Jenjang SD (Usia 6–12 Thn)', SMP: 'Jenjang SMP (Usia 12–15 Thn)', SMK: 'Jenjang SMA/SMK (Usia 15–18+ Thn)', ALL: 'Semua Jenjang' };
-    if (heading) heading.textContent = `Pilihan Paket Belajar ${gradeNames[grade] || grade}`;
+    if (heading) heading.textContent = `Pilihan Paket Belajar ${gradeNames[grade] || (ov ? ov.title : grade)}`;
 
     // Update tombol filter aktif
     const gradeBtns = document.querySelectorAll('.grade-filter-btn');
@@ -443,20 +448,39 @@
     const container = document.getElementById('pricingCardsGrid');
     if (!container) return;
 
+    let autoDiscounts = [];
+    try {
+      const savedAd = JSON.parse(localStorage.getItem('dc-finance-auto-discounts') || '[]');
+      const todayIso = new Date().toISOString().slice(0, 10);
+      autoDiscounts = savedAd.filter(d => d && d.aktif && (!d.mulai || d.mulai <= todayIso) && (!d.selesai || d.selesai >= todayIso));
+    } catch (_) {}
+
     const cycleInfo = BILLING_CYCLES[currentBillingCycle];
     const filtered = PACKAGES.filter(pkg => {
+      if (pkg.inactive) return false;
       if (currentGradeFilter === 'ALL') return true;
-      if (currentGradeFilter === 'SD') return pkg.grade === 'SD';
-      if (currentGradeFilter === 'SMP') return pkg.grade === 'SMP';
-      if (currentGradeFilter === 'SMK') return pkg.grade === 'SMK';
-      return true;
+      return pkg.grade === currentGradeFilter;
     });
 
     container.innerHTML = filtered.map(pkg => {
       const originalMonthly = pkg.monthlyPrice;
-      const discountedMonthly = originalMonthly * (1 - cycleInfo.discount);
+      // Cari diskon otomatis terbaik untuk jenjang paket ini
+      const matchingDiscs = autoDiscounts.filter(d => !d.jenjang || String(d.jenjang).toUpperCase() === String(pkg.grade || '').toUpperCase());
+      let bestDisc = null;
+      let bestDiscCut = 0;
+      matchingDiscs.forEach(d => {
+        const afterCycle = originalMonthly * (1 - cycleInfo.discount);
+        const cut = d.tipe === 'persen' ? (afterCycle * (Number(d.nilai) || 0) / 100) : Math.min(afterCycle, Number(d.nilai) || 0);
+        if (cut > bestDiscCut) { bestDiscCut = cut; bestDisc = d; }
+      });
+      const afterCycleMonthly = originalMonthly * (1 - cycleInfo.discount);
+      const discountedMonthly = Math.max(0, afterCycleMonthly - bestDiscCut);
       const totalAmount = discountedMonthly * cycleInfo.months;
       const savingsTotal = (originalMonthly * cycleInfo.months) - totalAmount;
+      const hasAnyDiscount = cycleInfo.discount > 0 || bestDiscCut > 0;
+      const autoDiscBadgeHtml = bestDisc
+        ? `<div style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:999px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:0.75rem;font-weight:800;"><i class="fa-solid fa-tag"></i><span>${bestDisc.nama} (${bestDisc.tipe === 'persen' ? bestDisc.nilai + '%' : formatRupiah(bestDisc.nilai)} OFF)</span></div>`
+        : '';
 
       // Track choice markup for SD Explore
       let trackChoiceHtml = '';
@@ -490,12 +514,13 @@
             <span class="pricing-grade-badge">JENJANG ${pkg.grade} • ${pkg.age}</span>
             <h3 class="pricing-title">${pkg.name}</h3>
             <p class="pricing-desc">${pkg.desc}</p>
+            ${autoDiscBadgeHtml}
           </div>
 
           ${trackChoiceHtml}
 
           <div class="pricing-price-wrap">
-            ${cycleInfo.discount > 0 ? `<div style="text-decoration: line-through; color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">${formatRupiah(originalMonthly)} / bulan</div>` : ''}
+            ${hasAnyDiscount ? `<div style="text-decoration: line-through; color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">${formatRupiah(originalMonthly)} / bulan</div>` : ''}
             <div>
               <span class="pricing-amount">${formatRupiah(discountedMonthly)}</span>
               <span class="pricing-period">/ bulan</span>
@@ -979,6 +1004,198 @@
   // ============================================================
   // 12. INITIALIZATION (SAFE BOOTSTRAP)
   // ============================================================
+  function applyPackageItems(items) {
+    if (!Array.isArray(items) || !items.length) return false;
+    const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    let changed = false;
+    items.forEach(item => {
+      const months = Number(item.months || 1);
+      if (months !== 1) return;
+      const [rawGrade, rawPath] = String(item.key || '').split('|');
+      const grade = String(item.grade || rawGrade || '').toUpperCase().trim();
+      const pathName = String(item.pathName || rawPath || item.name || '').trim();
+      const pathNorm = norm(pathName);
+      if (!grade || !pathNorm) return;
+
+      const match = PACKAGES.find(pkg => {
+        if (item.id && pkg.id === item.id) return true;
+        if (item.slug && pkg.id === item.slug) return true;
+        if (grade && pkg.grade !== grade) return false;
+        const pkgNorm = norm(pkg.name);
+        if (pkgNorm === pathNorm || pkgNorm.includes(pathNorm)) return true;
+        if (pathNorm === 'semua jalur' && pkgNorm.includes('semua paket')) return true;
+        return false;
+      });
+
+      const nextPrice = Number(item.price ?? item.harga);
+      const nextInactive = (item.active === false || item.aktif === false);
+
+      if (match) {
+        if (Number.isFinite(nextPrice) && nextPrice > 0 && match.monthlyPrice !== nextPrice) {
+          match.monthlyPrice = nextPrice;
+          changed = true;
+        }
+        if (Boolean(match.inactive) !== nextInactive) {
+          match.inactive = nextInactive;
+          changed = true;
+        }
+        if (item.desc && match.desc !== item.desc) { match.desc = item.desc; changed = true; }
+        if (Array.isArray(item.features) && item.features.length) { match.features = item.features; changed = true; }
+        if (typeof item.popular === 'boolean' && match.popular !== item.popular) { match.popular = item.popular; changed = true; }
+      } else if (!nextInactive && Number.isFinite(nextPrice) && nextPrice > 0) {
+        const newId = `${grade.toLowerCase()}_${pathNorm.replace(/\s+/g, '_')}`;
+        PACKAGES.push({
+          id: newId,
+          name: pathName,
+          grade,
+          age: item.age || 'Semua Usia',
+          popular: Boolean(item.popular),
+          monthlyPrice: nextPrice,
+          desc: item.desc || `Program belajar ${pathName} untuk jenjang ${grade}.`,
+          features: Array.isArray(item.features) && item.features.length
+            ? item.features
+            : ['Sesi Live Mentoring Interaktif', 'Akses Penuh Platform Belajar', 'E-Sertifikat Kelulusan Resmi'],
+          notIncluded: []
+        });
+        if (!GRADE_OVERVIEWS.some(g => g.grade === grade)) {
+          GRADE_OVERVIEWS.push({
+            grade,
+            title: item.gradeTitle || `Jenjang ${grade}`,
+            age: item.gradeAge || item.age || 'Semua Usia',
+            icon: item.gradeIcon || '🚀',
+            bgColor: '#ecfdf5',
+            desc: item.gradeDesc || item.desc || `Program belajar terstruktur untuk jenjang ${grade}.`,
+            minMonthly: nextPrice,
+            totalPackages: '1 Paket Pilihan'
+          });
+        }
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
+  function syncBillingCycles() {
+    let changed = false;
+    try {
+      const saved = JSON.parse(localStorage.getItem('dc-finance-billing-cycles') || '{}');
+      [1, 3, 6, 12].forEach(m => {
+        if (saved[m] != null && BILLING_CYCLES[m]) {
+          const pct = Math.max(0, Math.min(80, Number(saved[m]) || 0));
+          BILLING_CYCLES[m].discount = pct / 100;
+          BILLING_CYCLES[m].tag = pct > 0 ? `Hemat ${pct}%` : '';
+          changed = true;
+        }
+      });
+    } catch (_) {}
+
+    let maxPct = 0;
+    document.querySelectorAll('.billing-cycle-btn').forEach(btn => {
+      const m = parseInt(btn.getAttribute('data-cycle'), 10);
+      const info = BILLING_CYCLES[m];
+      if (!info) return;
+      const pct = Math.round((info.discount || 0) * 100);
+      if (pct > maxPct) maxPct = pct;
+      let pill = btn.querySelector('.discount-pill');
+      if (pct > 0) {
+        if (!pill) {
+          pill = document.createElement('span');
+          pill.className = 'discount-pill';
+          btn.appendChild(pill);
+        }
+        pill.textContent = `Hemat ${pct}%`;
+        pill.style.display = '';
+      } else if (pill) {
+        pill.style.display = 'none';
+      }
+    });
+
+    const note = document.querySelector('.pricing-controls + p, .billing-note');
+    if (note && note.textContent.includes('diskon s/d')) {
+      note.textContent = maxPct > 0
+        ? `Klik durasi langganan di atas untuk melihat diskon s/d ${maxPct}%`
+        : 'Pilih durasi langganan di atas untuk melihat rincian biaya';
+    }
+    if (changed) renderPricingCards();
+  }
+
+  async function syncAnnouncementPromo() {
+    let list = [];
+    try {
+      const res = await fetch('/api/subscription/promos', { cache: 'no-store' });
+      if (res.ok) {
+        const body = await res.json();
+        list = Array.isArray(body) ? body : (body.items || body.data?.items || []);
+      }
+    } catch (_) {}
+
+    if (!list.length) {
+      try {
+        const local = JSON.parse(localStorage.getItem('dc-finance-promo') || '[]');
+        const todayIso = new Date().toISOString().slice(0, 10);
+        list = local.filter(p => p && p.aktif && (!p.mulai || p.mulai <= todayIso) && (!p.selesai || p.selesai >= todayIso));
+      } catch (_) {}
+    }
+
+    if (!list.length) return;
+
+    let metaMap = {};
+    try { metaMap = JSON.parse(localStorage.getItem('dc-finance-promo-meta') || '{}'); } catch (_) {}
+
+    list.forEach(p => {
+      if (!p || !p.kode) return;
+      const isPct = p.tipe === 'persen';
+      PROMO_CODES[p.kode] = {
+        type: isPct ? 'percent' : 'fixed',
+        value: isPct ? (Number(p.nilai) / 100) : Number(p.nilai),
+        label: p.nama || (isPct ? `Diskon ${p.nilai}%` : `Potongan ${formatRupiah(p.nilai)}`)
+      };
+    });
+
+    const bar = document.querySelector('.announcement-bar span');
+    if (!bar) return;
+    const top = list.slice(0, 2).map(p => {
+      const val = p.tipe === 'persen' ? `${p.nilai}%` : formatRupiah(p.nilai);
+      const pm = metaMap[p.kode] || {};
+      const scope = [p.jenjang ? `Jenjang ${p.jenjang}` : '', pm.tahapLabel || ''].filter(Boolean).join(' · ');
+      return `kode <span class="announcement-code">${p.kode}</span> (${val}${scope ? ' · ' + scope : ''})`;
+    });
+    bar.innerHTML = `Promo aktif! Gunakan ${top.join(' atau ')} saat checkout!`;
+  }
+
+  async function syncPublicPackages() {
+    let changed = false;
+    // 1. Baca perubahan lokal dari Admin Finance (jika dibuka di browser yang sama)
+    try {
+      const pk = JSON.parse(localStorage.getItem('dc-finance-paket') || '{}');
+      const meta = JSON.parse(localStorage.getItem('dc-finance-paket-meta') || '{}');
+      const keys = new Set([...Object.keys(pk), ...Object.keys(meta)]);
+      const localItems = Array.from(keys).map(key => ({
+        key,
+        ...(meta[key] || {}),
+        harga: pk[key]?.harga,
+        aktif: pk[key]?.aktif !== false
+      }));
+      if (applyPackageItems(localItems)) changed = true;
+    } catch (_) {}
+
+    // 2. Sinkronisasi dari API publik server (jika sudah tersedia)
+    try {
+      const res = await fetch('/api/packages', { cache: 'no-store' });
+      if (res.ok) {
+        const body = await res.json();
+        const items = Array.isArray(body) ? body : (body.items || body.packages || []);
+        if (applyPackageItems(items)) changed = true;
+      }
+    } catch (_) {}
+
+    if (changed) {
+      renderAgeLevelOverview();
+      renderPricingCards();
+      scheduleScrollReveal();
+    }
+  }
+
   function bootstrap() {
     try { initTheme(); } catch (e) { console.error('initTheme error:', e); }
     try { renderAgeLevelOverview(); } catch (e) { console.error('renderAgeLevelOverview error:', e); }
@@ -990,6 +1207,9 @@
     try { initNavbarScroll(); } catch (e) { console.error('initNavbarScroll error:', e); }
     try { initScrollSpy(); } catch (e) { console.error('initScrollSpy error:', e); }
     try { initScrollReveal(); } catch (e) { console.error('initScrollReveal error:', e); }
+    syncBillingCycles();
+    syncAnnouncementPromo();
+    syncPublicPackages();
   }
 
   if (document.readyState === 'loading') {
