@@ -128,11 +128,16 @@ async function main() {
   });
 
   await t("me: instruktur mendapat role dan nama", async () => {
+    db.prepare("INSERT INTO instructor_stages (instructor_user_id, grade, tahap) VALUES (?, ?, ?)").run(guruA, "SMP", 2);
+    db.prepare("INSERT INTO instructor_students (instructor_user_id, student_user_id, grade, tahap) VALUES (?, ?, ?, ?)").run(guruA, siswaSmp, "SMP", 2);
     const { r, d } = await api("GET", "/api/instruktur/me", { token: tokenA });
     eq(r.status, 200, "status");
     eq(d.role, "instruktur", "role");
     eq(d.name, "Kak Anin", "name");
     eq(d.grades, ["SMP"], "grades");
+    eq(d.assignments, [{ grade: "SMP", tahap: 2, studentIds: [siswaSmp] }], "assignments");
+    db.prepare("DELETE FROM instructor_students WHERE instructor_user_id = ?").run(guruA);
+    db.prepare("DELETE FROM instructor_stages WHERE instructor_user_id = ?").run(guruA);
   });
 
   // ---------------- tugas tambahan ----------------

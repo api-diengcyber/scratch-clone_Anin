@@ -796,11 +796,21 @@ function registerInstrukturApi(app, deps) {
     const row = db.prepare("SELECT username, full_name, role, allowed_grades FROM users WHERE id = ?").get(req.userId);
     if (!row) return sendApiError(res, 404, "Akun tidak ditemukan.", "NOT_FOUND");
     const name = String(row.full_name || "").trim() || row.username;
+    const stageRows = db.prepare("SELECT grade, tahap FROM instructor_stages WHERE instructor_user_id = ? ORDER BY grade, tahap").all(req.userId);
+    const studentRows = db.prepare("SELECT student_user_id, grade, tahap FROM instructor_students WHERE instructor_user_id = ? ORDER BY student_user_id").all(req.userId);
+    const assignments = stageRows.map((s) => ({
+      grade: String(s.grade).toUpperCase(),
+      tahap: Number(s.tahap),
+      studentIds: studentRows
+        .filter((x) => String(x.grade).toUpperCase() === String(s.grade).toUpperCase() && Number(x.tahap) === Number(s.tahap))
+        .map((x) => Number(x.student_user_id))
+    }));
     return sendApiSuccess(res, {
       role: req.role,
       name,
       username: row.username,
-      grades: parseJsonArray(row.allowed_grades).map((grade) => String(grade).toUpperCase())
+      grades: parseJsonArray(row.allowed_grades).map((grade) => String(grade).toUpperCase()),
+      assignments
     });
   });
 
