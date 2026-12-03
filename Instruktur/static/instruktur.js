@@ -21,6 +21,60 @@
   const LABEL = 'block font-mono font-semibold text-slate-600 dark:text-slate-300 mb-1 uppercase tracking-wider text-[11px]';
   const CARD = 'bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-card';
   const GRADES = { SD: 'SD', SMP: 'SMP', SMK: 'SMA/SMK' };
+
+  // Pembatasan akses mentor per jenjang & tahap (diisi saat init dari /api/instruktur/me atau cache penugasan Admin)
+  const MENTOR_SCOPE = {
+    role: 'instruktur',
+    grades: [],
+    assignments: [], // [{ grade: 'SD', tahap: 1, studentIds: [] }]
+    setScope(info) {
+      this.role = String((info && info.role) || 'instruktur').toLowerCase();
+      const rawA = Array.isArray(info && info.assignments) ? info.assignments
+        : Array.isArray(info && info.stages) ? info.stages : [];
+      this.assignments = rawA
+        .map((a) => ({
+          grade: String((a && a.grade) || '').trim().toUpperCase(),
+          tahap: Number(a && a.tahap) || 0,
+          studentIds: Array.isArray(a && a.studentIds) ? a.studentIds.map(String) : []
+        }))
+        .filter((a) => a.grade);
+      const rawG = Array.isArray(info && info.grades) ? info.grades : [];
+      const gSet = new Set(rawG.map((g) => String(g || '').trim().toUpperCase()).filter(Boolean));
+      this.assignments.forEach((a) => gSet.add(a.grade));
+      this.grades = [...gSet];
+    },
+    isRestricted() {
+      return this.role !== 'admin' && (this.assignments.length > 0 || this.grades.length > 0);
+    },
+    allowedGrades() {
+      if (!this.isRestricted()) return Object.keys(GRADES);
+      return this.grades.length ? this.grades : Object.keys(GRADES);
+    },
+    parseTahap(t) {
+      if (typeof t === 'number' && t > 0) return t;
+      const m = String(t || '').match(/\d+/);
+      return m ? Number(m[0]) : 0;
+    },
+    allows(grade, tahap) {
+      if (!this.isRestricted()) return true;
+      const g = String(grade || '').trim().toUpperCase();
+      if (!g) return false;
+      const tNum = this.parseTahap(tahap);
+      if (this.assignments.length > 0) {
+        if (tNum > 0) return this.assignments.some((a) => a.grade === g && (a.tahap === 0 || a.tahap === tNum));
+        return this.assignments.some((a) => a.grade === g);
+      }
+      return this.grades.includes(g);
+    },
+    label() {
+      if (!this.isRestricted()) return '';
+      if (this.assignments.length > 0) {
+        return this.assignments.map((a) => (GRADES[a.grade] || a.grade) + (a.tahap ? ' · Tahap ' + a.tahap : '')).join(', ');
+      }
+      return this.grades.map((g) => GRADES[g] || g).join(', ');
+    }
+  };
+  window.DC_MENTOR_SCOPE = MENTOR_SCOPE;
   const STATUS = {
     draft: ['Draft', 'bg-slate-100 text-slate-600 border-slate-300/70 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'],
     terbit: ['Terbit', 'bg-emerald-50 text-emerald-700 border-emerald-300/70 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30'],
@@ -99,10 +153,10 @@
       { id: 1, title: 'Projek Akhir: Game 2D', description: 'Kumpulkan game 2D buatan sendiri. Dinilai dari kreativitas, fungsi, dan kerapian kode.', grade: 'SMP', format: 'proyek', kkm: 75, durasi: '', buka: inDays(0), tutup: inDays(30), status: 'terbit', hasil: [] }
     ]),
     pertanyaan: makeStore('/api/instruktur/pertanyaan', 'dci-pertanyaan', () => [
-      { id: 1, judul: 'Kenapa perulangan saya tidak berhenti?', isi: 'Kak, kodenya jalan terus dan tidak berhenti. Aku pakai while tapi nilai i tidak berubah. Bagian mana yang salah?', siswaNama: 'Contoh Siswa A', grade: 'SMP', learningPathName: 'Python Start', tahap: 'Perulangan', taskName: 'Task 3: Perulangan while', createdAt: new Date(Date.now() - 3 * 36e5).toISOString(), status: 'belum', balasan: [] },
-      { id: 2, judul: 'Bingung beda list dan tuple', isi: 'Apa bedanya list dan tuple? Kapan aku harus pakai yang mana?', siswaNama: 'Contoh Siswa B', grade: 'SMK', learningPathName: 'Python Lanjutan dan Algoritma', tahap: 'Struktur Data', taskName: 'Task 2: List dan Tuple', createdAt: new Date(Date.now() - 26 * 36e5).toISOString(), status: 'belum', balasan: [] },
-      { id: 3, judul: 'Sprite tidak mau bergerak', isi: 'Aku sudah pasang blok gerak tapi sprite-nya diam saja.', siswaNama: 'Contoh Siswa C', grade: 'SD', learningPathName: 'Animasi Sederhana', tahap: 'Bergerak', taskName: 'Task 1: Gerakkan Sprite', createdAt: new Date(Date.now() - 3 * 864e5).toISOString(), status: 'dijawab', balasan: [{ by: 'instruktur', teks: 'Coba klik bendera hijau dulu, lalu cek apakah blok gerak ada di bawah blok "ketika bendera diklik".', at: new Date(Date.now() - 3 * 864e5 + 36e5).toISOString() }] },
-      { id: 4, judul: 'Cara menyimpan proyek', isi: 'Bagaimana cara menyimpan proyek Scratch-ku?', siswaNama: 'Contoh Siswa D', grade: 'SD', learningPathName: 'Animasi Sederhana', tahap: '', taskName: '', createdAt: new Date(Date.now() - 6 * 864e5).toISOString(), status: 'selesai', balasan: [{ by: 'instruktur', teks: 'Klik menu File lalu pilih Simpan ke komputer.', at: new Date(Date.now() - 6 * 864e5 + 36e5).toISOString() }, { by: 'siswa', teks: 'Sudah bisa, terima kasih Kak!', at: new Date(Date.now() - 5 * 864e5).toISOString() }] }
+      { id: 1, judul: 'Kenapa perulangan saya tidak berhenti?', isi: 'Kak, kodenya jalan terus dan tidak berhenti. Aku pakai while tapi nilai i tidak berubah. Bagian mana yang salah?', siswaNama: 'Contoh Siswa A', grade: 'SMP', learningPathName: 'Python Start', tahap: 'Perulangan', tahapNo: 1, taskName: 'Task 3: Perulangan while', createdAt: new Date(Date.now() - 3 * 36e5).toISOString(), status: 'belum', balasan: [] },
+      { id: 2, judul: 'Bingung beda list dan tuple', isi: 'Apa bedanya list dan tuple? Kapan aku harus pakai yang mana?', siswaNama: 'Contoh Siswa B', grade: 'SMK', learningPathName: 'Python Lanjutan dan Algoritma', tahap: 'Struktur Data', tahapNo: 2, taskName: 'Task 2: List dan Tuple', createdAt: new Date(Date.now() - 26 * 36e5).toISOString(), status: 'belum', balasan: [] },
+      { id: 3, judul: 'Sprite tidak mau bergerak', isi: 'Aku sudah pasang blok gerak tapi sprite-nya diam saja.', siswaNama: 'Contoh Siswa C', grade: 'SD', learningPathName: 'Animasi Sederhana', tahap: 'Tahap 1 · Bergerak', tahapNo: 1, taskName: 'Task 1: Gerakkan Sprite', createdAt: new Date(Date.now() - 3 * 864e5).toISOString(), status: 'dijawab', balasan: [{ by: 'instruktur', teks: 'Coba klik bendera hijau dulu, lalu cek apakah blok gerak ada di bawah blok "ketika bendera diklik".', at: new Date(Date.now() - 3 * 864e5 + 36e5).toISOString() }] },
+      { id: 4, judul: 'Cara menyimpan proyek', isi: 'Bagaimana cara menyimpan proyek Scratch-ku?', siswaNama: 'Contoh Siswa D', grade: 'SD', learningPathName: 'Animasi Sederhana', tahap: 'Tahap 1', tahapNo: 1, taskName: '', createdAt: new Date(Date.now() - 6 * 864e5).toISOString(), status: 'selesai', balasan: [{ by: 'instruktur', teks: 'Klik menu File lalu pilih Simpan ke komputer.', at: new Date(Date.now() - 6 * 864e5 + 36e5).toISOString() }, { by: 'siswa', teks: 'Sudah bisa, terima kasih Kak!', at: new Date(Date.now() - 5 * 864e5).toISOString() }] }
     ]),
     pengumuman: makeStore('/api/instruktur/pengumuman', 'dci-pengumuman', () => [
       { id: 1, title: 'Jadwal mentoring minggu ini', body: 'Mentoring Zoom dimulai pukul 16.00. Siapkan laptop dan tugas yang belum selesai.', status: 'terbit', targetScope: 'semua', grade: '', learningPathId: '', learningPathName: '', publishAt: null, publishedAt: new Date(Date.now() - 2 * 864e5).toISOString(), createdAt: new Date(Date.now() - 2 * 864e5).toISOString(), updatedAt: new Date(Date.now() - 2 * 864e5).toISOString() },
@@ -149,9 +203,13 @@
     return el;
   }
   function fieldHtml(f, val) {
-    const v = val ?? f.def ?? '';
+    const defVal = typeof f.def === 'function' ? f.def() : f.def;
+    const v = val ?? defVal ?? '';
     let input;
-    if (f.t === 'select') input = `<select name="${f.n}" class="${INPUT}">${f.o.map(([k, l]) => `<option value="${esc(k)}" ${String(k) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+    if (f.t === 'select') {
+      const opts = typeof f.o === 'function' ? f.o() : f.o;
+      input = `<select name="${f.n}" class="${INPUT}">${opts.map(([k, l]) => `<option value="${esc(k)}" ${String(k) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+    }
     else if (f.t === 'textarea') input = `<textarea name="${f.n}" rows="3" maxlength="${f.max || 600}" placeholder="${esc(f.ph || '')}" class="${INPUT}">${esc(v)}</textarea>`;
     else input = `<input name="${f.n}" type="${f.t || 'text'}" value="${esc(v)}" placeholder="${esc(f.ph || '')}" maxlength="${f.max || 160}" ${f.min !== undefined ? `min="${f.min}"` : ''} ${f.maxv !== undefined ? `max="${f.maxv}"` : ''} class="${INPUT}">`;
     return `<div class="${f.full ? 'sm:col-span-2' : ''}"><label class="${LABEL}">${f.l}</label>${input}</div>`;
@@ -225,7 +283,8 @@
     return { load, items: () => items, openForm };
   }
 
-  const gradeOpts = Object.entries(GRADES);
+  const gradeOpts = () => MENTOR_SCOPE.allowedGrades().map((g) => [g, GRADES[g] || g]);
+  const defaultGrade = () => MENTOR_SCOPE.allowedGrades()[0] || 'SMP';
   const statusOpts = [['draft', 'Draft'], ['terbit', 'Terbit'], ['ditutup', 'Ditutup']];
 
   // Katalog ini membaca struktur kurikulum asli; tidak membuat daftar Learning Path/Task duplikat.
@@ -234,32 +293,42 @@
     const g = String(grade || '').trim().toUpperCase().replace(/\s+/g, '');
     if (g === 'SD') {
       const data = window.LP_DATA || window.LP || {};
-      return (data.tahap || []).flatMap((stage) =>
-        (stage.pembelajaran || []).map((path) => ({
+      return (data.tahap || []).flatMap((stage, sIdx) => {
+        const tahapNo = Number(stage.no || stage.tahap) || (sIdx + 1);
+        return (stage.pembelajaran || []).map((path) => ({
           id: path.id,
+          tahapNo,
           name: `${stage.nama || 'SD'} · ${path.judul || path.nama || path.id}`,
           tasks: (path.tasks || []).map((t, i) => ({
             id: t.id || `${path.id}-t${i + 1}`,
             name: `Task ${i + 1} · ${t.title || t.judul || t.label || 'Tanpa judul'}`
           })).concat(path.project ? [{ id: path.project.id || `${path.id}-project`, name: `Project Akhir · ${path.project.title || path.project.judul || 'Proyek'}` }] : [])
-        })));
+        }));
+      });
     }
     const roots = g === 'SMP' ? (window.LP_SMP || [])
       : ['SMK', 'SMA', 'SMA/SMK', 'SMA-SMK', 'SMA&SMK'].includes(g) ? (window.LP_SMAK || []) : [];
     // SMP & SMA/SMK: Learning Path = satu MODUL (±6 task), bukan jalur besarnya; nama jalur jadi awalan agar mudah dicari.
-    return roots.flatMap((jalur) => (jalur.nodes || []).map((node) => ({
-      id: node.id,
-      name: `${jalur.nama || jalur.title || jalur.id} · ${node.title || node.id}`,
-      tasks: (node.tasks || []).map((t, i) => ({
-        id: t.id || `${node.id}-t${i + 1}`,
-        name: `Task ${i + 1}: ${t.judul || t.title || 'Tanpa judul'}`
-      }))
-    })));
+    return roots.flatMap((jalur, jIdx) => {
+      const tahapNo = Number(jalur.tahap || jalur.no) || (jIdx + 1);
+      return (jalur.nodes || []).map((node) => ({
+        id: node.id,
+        tahapNo,
+        name: `${jalur.nama || jalur.title || jalur.id} · ${node.title || node.id}`,
+        tasks: (node.tasks || []).map((t, i) => ({
+          id: t.id || `${node.id}-t${i + 1}`,
+          name: `Task ${i + 1}: ${t.judul || t.title || 'Tanpa judul'}`
+        }))
+      }));
+    });
   }
   function targetOptions(grade, pathId, kind) {
     if (!String(grade || '').trim()) return [['', 'Pilih jenjang dulu']];
-    const paths = catalogPaths(grade);
-    if (!paths.length) return [['', (window.DC_KURIKULUM_GAGAL || []).length ? 'Data kurikulum gagal dimuat (cek jalur file kurikulum)' : 'Belum ada Learning Path untuk jenjang ini']];
+    const allPaths = catalogPaths(grade);
+    const paths = MENTOR_SCOPE.isRestricted()
+      ? allPaths.filter((p) => MENTOR_SCOPE.allows(grade, p.tahapNo))
+      : allPaths;
+    if (!paths.length) return [['', (window.DC_KURIKULUM_GAGAL || []).length ? 'Data kurikulum gagal dimuat (cek jalur file kurikulum)' : 'Belum ada Learning Path untuk jenjang/tahap ini']];
     if (kind === 'path') return [['', 'Tidak ditentukan'], ...paths.map((p) => [p.id, p.name])];
     const path = paths.find((p) => String(p.id) === String(pathId));
     return [['', 'Seluruh Learning Path / tidak ditentukan'], ...(path ? path.tasks.map((t) => [t.id, t.name]) : [])];
@@ -300,7 +369,7 @@
     delMsg: 'Tugas ini akan hilang dari daftar tugas siswa.',
     fields: [
       { n: 'title', l: 'Judul', full: true, ph: 'Contoh: Tantangan Perulangan' },
-      { n: 'grade', l: 'Jenjang', t: 'select', o: gradeOpts, def: 'SMP' },
+      { n: 'grade', l: 'Jenjang', t: 'select', o: gradeOpts, def: defaultGrade },
       { n: 'learningPathId', l: 'Learning Path (opsional)', t: 'select', o: [['', 'Semua Learning Path / tidak ditentukan']] },
       { n: 'taskId', l: 'Task tujuan (opsional)', t: 'select', o: [['', 'Seluruh Learning Path / tidak ditentukan']] },
       { n: 'type', l: 'Jenis', t: 'select', o: Object.entries(TYPES), def: 'kode' },
@@ -309,6 +378,7 @@
       { n: 'status', l: 'Status', t: 'select', o: statusOpts, def: 'draft' },
       { n: 'description', l: 'Deskripsi / Instruksi', t: 'textarea', full: true, ph: 'Jelaskan apa yang harus dikerjakan siswa...' }
     ],
+    visible: (list) => MENTOR_SCOPE.isRestricted() ? list.filter((it) => MENTOR_SCOPE.allows(it.grade, it.tahapNo || it.tahap)) : list,
     validate: (f) => (!f.title.trim() ? 'Judul wajib diisi.' : ''),
     norm: (f) => ({ title: f.title.trim(), grade: f.grade, learningPathId: f.learningPathId || '', taskId: f.taskId || '', ...selectedTargetNames(f.grade, f.learningPathId, f.taskId), targetScope: f.taskId ? 'task' : f.learningPathId ? 'path' : 'grade', type: f.type, points: Number(f.points) || 0, due: f.due, status: f.status, description: f.description.trim() }),
     pre: (it) => ({ ...it, learningPathId: it.learningPathId || '', taskId: it.taskId || '' }),
@@ -466,7 +536,7 @@
     delMsg: 'Ujian beserta nilai peserta akan dihapus.',
     fields: [
       { n: 'title', l: 'Judul Ujian', full: true, ph: 'Contoh: Projek Akhir: Game 2D' },
-      { n: 'grade', l: 'Jenjang', t: 'select', o: gradeOpts, def: 'SMP' },
+      { n: 'grade', l: 'Jenjang', t: 'select', o: gradeOpts, def: defaultGrade },
       { n: 'format', l: 'Format', t: 'select', o: [['proyek', 'Projek Akhir (dikumpulkan siswa)'], ['tes', 'Ujian Tes (soal/praktik)']], def: 'proyek' },
       { n: 'learningPathId', l: 'Syarat: selesaikan Learning Path (opsional)', t: 'select', o: [['', 'Tidak ada syarat task']], full: true },
       { n: 'kkm', l: 'Nilai Minimal Lulus (KKM)', t: 'number', min: 0, maxv: 100, def: 75 },
@@ -476,6 +546,7 @@
       { n: 'status', l: 'Status', t: 'select', o: statusOpts, def: 'draft' },
       { n: 'description', l: 'Instruksi & Kriteria Penilaian', t: 'textarea', full: true, max: 1000, ph: 'Apa yang harus dikerjakan, dan bagaimana dinilai...' }
     ],
+    visible: (list) => MENTOR_SCOPE.isRestricted() ? list.filter((it) => MENTOR_SCOPE.allows(it.grade, it.tahapNo || it.tahap)) : list,
     validate: (f) => !f.title.trim() ? 'Judul wajib diisi.' : (f.kkm === '' || +f.kkm < 0 || +f.kkm > 100) ? 'KKM harus 0–100.' : (f.buka && f.tutup && f.tutup < f.buka) ? 'Tanggal tutup harus setelah tanggal buka.' : '',
     norm: (f) => ({ title: f.title.trim(), grade: f.grade, format: f.format, learningPathId: f.learningPathId || '', learningPathName: selectedTargetNames(f.grade, f.learningPathId).learningPathName, kkm: Number(f.kkm), durasi: num(f.durasi), buka: f.buka, tutup: f.tutup, status: f.status, description: f.description.trim() }),
     card: (u) => { const s = hasilStat(u); return `<div class="flex-none w-12 h-12 rounded-xl grid place-items-center bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-300"><i class="fa-solid ${u.format === 'tes' ? 'fa-file-pen' : 'fa-flag-checkered'}"></i></div>
@@ -666,7 +737,7 @@
       { n: 'tanggal', l: 'Tanggal', t: 'date' },
       { n: 'mulai', l: 'Mulai', t: 'time' },
       { n: 'selesai', l: 'Selesai', t: 'time' },
-      { n: 'grade', l: 'Jenjang', t: 'select', o: [['', 'Semua jenjang'], ...gradeOpts] },
+      { n: 'grade', l: 'Jenjang', t: 'select', o: () => (MENTOR_SCOPE.isRestricted() ? gradeOpts() : [['', 'Semua jenjang'], ...gradeOpts()]), def: () => (MENTOR_SCOPE.isRestricted() ? defaultGrade() : '') },
       { n: 'learningPathId', l: 'Learning Path (opsional)', t: 'select', o: [['', 'Semua Learning Path / tidak ditentukan']] },
       { n: 'taskId', l: 'Task tujuan (opsional)', t: 'select', o: [['', 'Seluruh Learning Path / tidak ditentukan']] },
       { n: 'mentor', l: 'Mentor', ph: 'Kak Mentor' },
@@ -676,6 +747,10 @@
       { n: 'passcode', l: 'Passcode', ph: 'belajar' },
       { n: 'keterangan', l: 'Keterangan', t: 'textarea', full: true, max: 500, ph: 'Persiapan atau catatan untuk siswa...' }
     ],
+    visible: (list) => MENTOR_SCOPE.isRestricted() ? list.filter((it) => {
+      const gs = (it.grades && it.grades.length) ? it.grades : (it.grade ? [it.grade] : []);
+      return gs.some((g) => MENTOR_SCOPE.allows(g, it.tahapNo || it.tahap));
+    }) : list,
     validate: (f) => !f.judul.trim() ? 'Judul wajib diisi.' : !f.tanggal ? 'Tanggal wajib diisi.' : (!f.mulai || !f.selesai) ? 'Jam mulai dan selesai wajib diisi.' : f.selesai <= f.mulai ? 'Jam selesai harus lebih lambat dari jam mulai.' : (f.zoomUrl && !/^https:\/\//i.test(f.zoomUrl)) ? 'Link Zoom harus memakai https://.' : '',
     norm: (f) => ({ judul: f.judul.trim(), jenis: f.jenis.trim() || 'Live Mentoring', tanggal: f.tanggal, mulai: f.mulai, selesai: f.selesai, grade: f.grade || '', learningPathId: f.learningPathId || '', taskId: f.taskId || '', ...selectedTargetNames(f.grade, f.learningPathId, f.taskId), targetScope: f.taskId ? 'task' : f.learningPathId ? 'path' : 'grade', level: f.level.trim(), mentor: f.mentor.trim(), zoomUrl: f.zoomUrl.trim(), meetingId: f.meetingId.trim(), passcode: f.passcode.trim(), keterangan: f.keterangan.trim(), grades: f.grade ? [f.grade] : [] }),
     card: (j) => { const d = new Date(j.tanggal + 'T00:00:00'); return `<div class="flex-none w-16 text-center rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/25 py-2">
@@ -784,17 +859,43 @@
   (async function init() {
     let token = ''; try { token = localStorage.getItem('authToken') || ''; } catch (_) {}
     if (!token) { location.replace('/index.html'); return; }
+    let mail = ''; try { mail = localStorage.getItem('email') || ''; } catch (_) {}
+    let meInfo = { role: 'instruktur', grades: [], assignments: [] };
     try {
       const r = await window.DCAdminApi.request('/api/instruktur/me');
       if (r.role && !['instruktur', 'admin'].includes(r.role)) { toast('Akun ini bukan instruktur. Mengalihkan...'); setTimeout(() => location.replace('/dashboard/dashboard.html'), 1200); return; }
       me = { name: r.name || (r.user && (r.user.full_name || r.user.name)) || '' };
+      meInfo = {
+        role: r.role || 'instruktur',
+        username: r.username || '',
+        grades: Array.isArray(r.grades) ? r.grades : [],
+        assignments: Array.isArray(r.assignments) ? r.assignments : (Array.isArray(r.stages) ? r.stages : [])
+      };
     } catch (_) { /* backend belum siap: lanjut dengan nama dari sesi lokal */ }
     if (!me.name) { try { me.name = localStorage.getItem('username') || ''; } catch (_) {} }
+    // Fallback penugasan jenjang & tahap dari cache Admin (jika /api/instruktur/me belum mengembalikan assignments)
+    if (!meInfo.assignments.length && meInfo.role !== 'admin') {
+      try {
+        const assignMap = JSON.parse(localStorage.getItem('dc-instructor-assignments') || '{}');
+        const keys = [mail, meInfo.username, me.name].map((k) => String(k || '').trim().toLowerCase()).filter(Boolean);
+        for (const k of keys) {
+          if (assignMap[k]) {
+            if (Array.isArray(assignMap[k].assignments) && assignMap[k].assignments.length) meInfo.assignments = assignMap[k].assignments;
+            if (!meInfo.grades.length && Array.isArray(assignMap[k].grades)) meInfo.grades = assignMap[k].grades;
+            break;
+          }
+        }
+      } catch (_) {}
+    }
+    MENTOR_SCOPE.setScope(meInfo);
+
     const parts = (me.name || 'Instruktur').trim().split(/\s+/);
     $('#sidebarName').textContent = me.name || 'Instruktur';
+    if (MENTOR_SCOPE.isRestricted() && $('#sidebarName') && !$('#sidebarScope')) {
+      $('#sidebarName').insertAdjacentHTML('afterend', `<div id="sidebarScope" class="mt-0.5 text-[10px] font-mono font-semibold text-sky-600 dark:text-sky-400 truncate" title="Batas akses penugasan">Akses: ${esc(MENTOR_SCOPE.label())}</div>`);
+    }
     const ini = ((parts[0] || 'I')[0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
     $('#sidebarAvatar').textContent = ini; $('#topAvatar').textContent = ini;
-    let mail = ''; try { mail = localStorage.getItem('email') || ''; } catch (_) {}
     paintMenu(me.name, mail);
     if (window.DCProfil) window.DCProfil.onSaved = (p) => {
       const nm = (p.nama || 'Instruktur').trim(), pr = nm.split(/\s+/);

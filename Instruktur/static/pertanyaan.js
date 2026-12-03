@@ -48,7 +48,13 @@
   }
 
   async function load() {
-    try { S.items = await S.ctx.store.list(); }
+    try {
+      const raw = await S.ctx.store.list();
+      const scope = window.DC_MENTOR_SCOPE;
+      S.items = (scope && scope.isRestricted())
+        ? raw.filter((x) => scope.allows(x.grade, x.tahapNo || x.tahap))
+        : raw;
+    }
     catch (e) { S.items = null; $('#pqList').innerHTML = empty('fa-triangle-exclamation', 'Pertanyaan gagal dimuat', e.message || 'Terjadi kesalahan. Coba lagi.', '<button type="button" data-pq="retry" class="dc-btn dc-btn-pri mt-5">Coba lagi</button>'); return; }
     if (S.ctx.store.isLocal()) $('#pqBanner').innerHTML = `<div class="flex items-start gap-2.5 text-xs rounded-xl px-4 py-3 bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30"><i class="fa-solid fa-flask mt-0.5"></i><span><b>Mode contoh:</b> endpoint <code>/api/instruktur/pertanyaan</code> belum tersedia. Yang tampil adalah pertanyaan contoh, dan balasanmu belum sampai ke siswa.</span></div>`;
     if (!S.sel && window.matchMedia('(min-width:1280px)').matches) { const f = visible()[0]; if (f) S.sel = String(f.id); }

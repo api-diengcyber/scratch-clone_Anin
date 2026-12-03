@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="/shared/js/theme.js?v=202612031046"></script>
+  <script src="/shared/js/theme.js?v=202612031113"></script>
   <title>Ruang KKA</title>
   <meta name="description" content="Dashboard Ruang KKA: pilih jenjang SD, SMP, atau SMA/SMK, lanjutkan jalur belajarmu, dan pantau koin yang sudah dikumpulkan.">
   <link rel="icon" type="image/webp" href="/Assets/logo.webp">
   <!-- Font Awesome + MDB (untuk navbar burger). style.css dimuat SESUDAH MDB agar aturan kita yang menang -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/9.3.0/mdb.min.css">
-  <link rel="stylesheet" href="/shared/css/style.css?v=202612031046">
-  <link rel="stylesheet" href="/shared/css/frames.css?v=202612031046">
-  <link rel="stylesheet" href="/shared/css/dark.css?v=202612031046">
+  <link rel="stylesheet" href="/shared/css/style.css?v=202612031113">
+  <link rel="stylesheet" href="/shared/css/frames.css?v=202612031113">
+  <link rel="stylesheet" href="/shared/css/dark.css?v=202612031113">
 </head>
 <body>
   <header class="header">
@@ -46,6 +46,7 @@
           <a class="um-item" role="menuitem" href="/profil/profil.html">⚙️ Pengaturan Profil</a>
           <a class="um-item" role="menuitem" href="/laporan/laporan.html">📊 Laporan Saya</a>
           <a class="um-item" role="menuitem" href="/jadwal/jadwal.html">📅 Jadwal Saya</a>
+          <a class="um-item" role="menuitem" href="/tanya-mentor.html">💬 Tanya Mentor</a>
           <button id="themeItem" class="um-item um-theme" role="menuitemcheckbox" aria-checked="false" type="button">🌙 Mode Gelap <span class="dc-sw" aria-hidden="true"></span></button>
           <button id="logoutBtn" class="um-item um-logout" role="menuitem" type="button">🚪 Keluar</button>
         </div>
@@ -103,21 +104,21 @@
     <div id="tahapArea"></div>
   </main>
 
-  <script src="/kurikulum/data/jalur-data.js?v=202612031046"></script>
-  <script src="/kurikulum/core/jalur-belajar.js?v=202612031046"></script>
+  <script src="/kurikulum/data/jalur-data.js?v=202612031113"></script>
+  <script src="/kurikulum/core/jalur-belajar.js?v=202612031113"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/9.3.0/mdb.umd.min.js"></script>
-  <script src="/kurikulum/data/jalur-data-smp.js?v=202612031046"></script>
-  <script src="/kurikulum/data/jalur-data-smak.js?v=202612031046"></script>
-  <script src="/shared/js/utils.js?v=202612031046"></script>
-  <script src="/kurikulum/ui/smp-tahap.js?v=202612031046"></script>
-  <script src="/kurikulum/ui/smak-tahap.js?v=202612031046"></script>
-  <script src="/shared/js/avatar-default.js?v=202612031046"></script>
-  <script src="/shared/js/avatar-frame.js?v=202612031046"></script>
-  <script src="/shared/js/trial-gate.js?v=202612031046"></script>
-  <script src="/dashboard/dashboard.js?v=202612031046"></script>
-  <script src="/shared/js/profil-gate.js?v=202612031046" data-mode="banner"></script>
-  <script src="/shared/js/jadwal-badge.js?v=202612031046"></script>
-  <script src="/shared/js/icons.js?v=202612031046"></script>
+  <script src="/kurikulum/data/jalur-data-smp.js?v=202612031113"></script>
+  <script src="/kurikulum/data/jalur-data-smak.js?v=202612031113"></script>
+  <script src="/shared/js/utils.js?v=202612031113"></script>
+  <script src="/kurikulum/ui/smp-tahap.js?v=202612031113"></script>
+  <script src="/kurikulum/ui/smak-tahap.js?v=202612031113"></script>
+  <script src="/shared/js/avatar-default.js?v=202612031113"></script>
+  <script src="/shared/js/avatar-frame.js?v=202612031113"></script>
+  <script src="/shared/js/trial-gate.js?v=202612031113"></script>
+  <script src="/dashboard/dashboard.js?v=202612031113"></script>
+  <script src="/shared/js/profil-gate.js?v=202612031113" data-mode="banner"></script>
+  <script src="/shared/js/jadwal-badge.js?v=202612031113"></script>
+  <script src="/shared/js/icons.js?v=202612031113"></script>
   <script>
     (async function initStudentPromoBanner() {
       const box = document.getElementById('studentPromoBanner');

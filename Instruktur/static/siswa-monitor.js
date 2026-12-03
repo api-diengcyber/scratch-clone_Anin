@@ -57,7 +57,15 @@
     try { const r = await window.DCAdminApi.request(path); isMock = false; return r; }
     catch (e) { if (missing(e) && window.DCSiswaMock) { isMock = true; return mockFn(); } throw e; }
   }
-  const loadList = async () => { const r = await fetchOr('/api/instruktur/siswa', () => ({ items: window.DCSiswaMock.list() })); return (r.items || r.siswa || []).map(norm); };
+  const loadList = async () => {
+    const r = await fetchOr('/api/instruktur/siswa', () => ({ items: window.DCSiswaMock.list() }));
+    const list = (r.items || r.siswa || []).map(norm);
+    const scope = window.DC_MENTOR_SCOPE;
+    if (scope && scope.isRestricted()) {
+      return list.filter((s) => scope.allows(s.grade, s.tahap || s.stage));
+    }
+    return list;
+  };
   const loadDetail = (id) => fetchOr('/api/instruktur/siswa/' + encodeURIComponent(id), () => window.DCSiswaMock.detail(id));
 
   // ---------- state ----------

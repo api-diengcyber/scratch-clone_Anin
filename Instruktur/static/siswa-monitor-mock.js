@@ -15,18 +15,19 @@
 (function () {
   'use strict';
   const daysAgo = (n, h) => new Date(Date.now() - n * 864e5 - (h || 0) * 36e5).toISOString();
-  const S = (id, nama, grade, pathId, pathName, progress, done, total, last, pending) =>
-    ({ id, nama, username: nama.toLowerCase().replace(/\s+/g, '_'), avatarUrl: '', grade, pathId, pathName, progress, tasksDone: done, tasksTotal: total, lastActive: last, pendingReview: pending });
+  const S = (id, nama, grade, tahap, pathId, pathName, progress, done, total, last, pending) =>
+    ({ id, nama, username: nama.toLowerCase().replace(/\s+/g, '_'), avatarUrl: '', grade, tahap, pathId, pathName, progress, tasksDone: done, tasksTotal: total, lastActive: last, pendingReview: pending });
 
   const DATA = () => [
-    S('c1', 'Aulia Rahma',    'SMP', 'python', 'Python Start',               72, 26, 36, daysAgo(0, 2), 2),
-    S('c2', 'Bima Pratama',   'SMP', 'python', 'Python Start',               18,  6, 36, daysAgo(9),    0),
-    S('c3', 'Citra Lestari',  'SMK', 'pl',     'Python Lanjutan & Algoritma', 55, 20, 36, daysAgo(1),    1),
-    S('c4', 'Dimas Saputra',  'SMK', 'pl',     'Python Lanjutan & Algoritma',  8,  3, 36, daysAgo(18),   0),
-    S('c5', 'Evi Maharani',   'SD',  'basic',  'Animasi Sederhana',           90, 18, 20, daysAgo(0, 5), 0),
-    S('c6', 'Fajar Nugroho',  'SD',  'basic',  'Animasi Sederhana',           40,  8, 20, daysAgo(3),    1),
-    S('c7', 'Galih Ramadhan', 'SMP', 'python', 'Python Start',               100, 36, 36, daysAgo(2),    0),
-    S('c8', 'Hana Safitri',   'SMK', 'pl',     'Python Lanjutan & Algoritma', 63, 23, 36, daysAgo(6),    3)
+    S('c1', 'Aulia Rahma',    'SMP', 1, 'python', 'Python Start',               72, 26, 36, daysAgo(0, 2), 2),
+    S('c2', 'Bima Pratama',   'SMP', 1, 'python', 'Python Start',               18,  6, 36, daysAgo(9),    0),
+    S('c3', 'Citra Lestari',  'SMK', 2, 'pl',     'Python Lanjutan & Algoritma', 55, 20, 36, daysAgo(1),    1),
+    S('c4', 'Dimas Saputra',  'SMK', 2, 'pl',     'Python Lanjutan & Algoritma',  8,  3, 36, daysAgo(18),   0),
+    S('c5', 'Evi Maharani',   'SD',  1, 'basic',  'Animasi Sederhana',           90, 18, 20, daysAgo(0, 5), 0),
+    S('c6', 'Fajar Nugroho',  'SD',  1, 'basic',  'Animasi Sederhana',           40,  8, 20, daysAgo(3),    1),
+    S('c9', 'Nadia Putri',    'SD',  2, 'webdev', 'Web Dasar (HTML/CSS)',        65, 13, 20, daysAgo(1, 2), 1),
+    S('c7', 'Galih Ramadhan', 'SMP', 1, 'python', 'Python Start',               100, 36, 36, daysAgo(2),    0),
+    S('c8', 'Hana Safitri',   'SMK', 2, 'pl',     'Python Lanjutan & Algoritma', 63, 23, 36, daysAgo(6),    3)
   ];
 
   window.DCSiswaMock = {

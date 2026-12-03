@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id" data-dark="manual">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="/shared/js/theme.js?v=202612031113"></script>
+<title>Tanya Mentor • Ruang KKA</title>
+<meta name="description" content="Kirim pertanyaan seputar materi coding, tugas, atau proyekmu langsung ke mentor Ruang KKA.">
+<link rel="icon" type="image/webp" href="/Assets/logo.webp">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Trebuchet MS", "Nunito", Arial, sans-serif;
+    color: #1e293b;
+    background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 45%, #fefce8 100%);
+    min-height: 100vh;
+  }
+  html.dark body {
+    background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+    color: #e2e8f0;
+  }
+  .topbar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 20px; background: #ffffff;
+    border-bottom: 2px solid #e2e8f0;
+    position: sticky; top: 0; z-index: 20;
+  }
+  html.dark .topbar { background: #1e293b; border-bottom-color: #334155; }
+  .topbar img { width: 34px; height: 34px; object-fit: contain; }
+  .topbar h1 { flex: 1; margin: 0; font-size: 1.15rem; font-weight: 800; }
+  .back-btn {
+    text-decoration: none; background: #eef2ff; color: #4338ca;
+    padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
+  }
+  html.dark .back-btn { background: #312e81; color: #c7d2fe; }
+  main {
+    max-width: 1040px; margin: 0 auto; padding: 20px 16px 48px;
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr); gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: #ffffff; border-radius: 20px; padding: 20px;
+    border: 1.5px solid #e2e8f0;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  }
+  html.dark .card { background: #1e293b; border-color: #334155; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .card h2 { margin: 0 0 6px; font-size: 1.08rem; font-weight: 800; }
+  .sub { margin: 0 0 16px; font-size: 0.85rem; color: #64748b; }
+  html.dark .sub { color: #94a3b8; }
+  .warn {
+    grid-column: 1 / -1;
+    background: #fffbeb; border: 1.5px solid #fde68a; color: #92400e;
+    padding: 10px 14px; border-radius: 14px; font-size: 0.84rem;
+  }
+  html.dark .warn { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.3); color: #fcd34d; }
+  .fg { margin-bottom: 13px; }
+  .fg label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; color: #334155; }
+  html.dark .fg label { color: #cbd5e1; }
+  .fg input, .fg select, .fg textarea {
+    width: 100%; padding: 10px 12px; border-radius: 12px;
+    border: 1.5px solid #cbd5e1; background: #f8fafc; color: #0f172a;
+    font: inherit; font-size: 0.9rem; outline: none; transition: border-color .15s;
+  }
+  html.dark .fg input, html.dark .fg select, html.dark .fg textarea {
+    background: #0f172a; border-color: #334155; color: #f1f5f9;
+  }
+  .fg input:focus, .fg select:focus, .fg textarea:focus { border-color: #059669; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+  .btn-pri {
+    width: 100%; padding: 12px 16px; border: none; border-radius: 14px;
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: #ffffff; font: inherit; font-weight: 800; font-size: 0.95rem;
+    cursor: pointer; transition: transform .12s, box-shadow .12s;
+  }
+  .btn-pri:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28); }
+  .btn-pri:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .msg-ok {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 0.84rem; font-weight: 700;
+  }
+  .msg-err {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.84rem; font-weight: 700;
+  }
+  .q-list { display: grid; gap: 10px; max-height: 620px; overflow-y: auto; }
+  .q-item {
+    border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 14px;
+    background: #f8fafc; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  html.dark .q-item { background: #0f172a; border-color: #334155; }
+  .q-item:hover, .q-item.active { border-color: #059669; background: #ecfdf5; }
+  html.dark .q-item:hover, html.dark .q-item.active { border-color: #10b981; background: rgba(16,185,129,0.1); }
+  .q-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .q-title { font-weight: 800; font-size: 0.94rem; margin: 0; }
+  .q-meta { font-size: 0.76rem; color: #64748b; margin-top: 4px; }
+  html.dark .q-meta { color: #94a3b8; }
+  .badge {
+    font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+  }
+  .b-belum { background: #fef3c7; color: #92400e; }
+  .b-dijawab { background: #e0e7ff; color: #3730a3; }
+  .b-selesai { background: #d1fae5; color: #065f46; }
+  .thread {
+    margin-top: 14px; padding-top: 14px; border-top: 1.5px dashed #cbd5e1;
+    display: grid; gap: 10px;
+  }
+  html.dark .thread { border-top-color: #334155; }
+  .bubble {
+    padding: 10px 13px; border-radius: 14px; font-size: 0.86rem; line-height: 1.45;
+  }
+  .b-me { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .b-mentor { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  html.dark .b-me { background: rgba(59,130,246,0.12); border-color: rgba(59,130,246,0.3); }
+  html.dark .b-mentor { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3); }
+  .b-who { font-size: 0.74rem; font-weight: 800; margin-bottom: 3px; opacity: 0.8; }
+  .reply-box { display: flex; gap: 8px; margin-top: 6px; }
+  .reply-box input {
+    flex: 1; padding: 9px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1;
+    background: #fff; color: #0f172a; font: inherit; font-size: 0.86rem;
+  }
+  html.dark .reply-box input { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+  .btn-sm {
+    padding: 8px 14px; border-radius: 12px; border: none; font: inherit;
+    font-weight: 800; font-size: 0.82rem; cursor: pointer;
+    background: #059669; color: #fff;
+  }
+  .btn-done {
+    padding: 7px 12px; border-radius: 10px; border: 1.5px solid #059669;
+    background: transparent; color: #059669; font: inherit; font-weight: 800;
+    font-size: 0.78rem; cursor: pointer;
+  }
+  .empty { text-align: center; padding: 28px 14px; color: #64748b; font-size: 0.88rem; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <img src="/Assets/logo.webp" alt="Ruang KKA">
+    <h1>💬 Tanya Mentor</h1>
+    <a class="back-btn" href="/dashboard.html">&larr; Kembali ke Dashboard</a>
+  </header>
+
+  <main>
+    <div id="modeNote" class="warn" hidden></div>
+
+    <section class="card">
+      <h2>Kirim Pertanyaan Baru</h2>
+      <p class="sub">Bingung saat mengerjakan materi atau tugas? Tulis pertanyaanmu, mentor sesuai jenjang &amp; tahapmu akan segera membantu.</p>
+      <form id="askForm">
+        <div class="row2">
+          <div class="fg">
+            <label for="fGrade">Jenjang</label>
+            <select id="fGrade" required>
+              <option value="SD">SD</option>
+              <option value="SMP">SMP</option>
+              <option value="SMK">SMA/SMK</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label for="fTahap">Tahap Belajar</label>
+            <select id="fTahap" required>
+              <option value="1">Tahap 1</option>
+              <option value="2">Tahap 2</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg">
+          <label for="fPath">Jalur / Materi (Opsional)</label>
+          <input id="fPath" type="text" maxlength="120" placeholder="Contoh: Animasi Sederhana / Python Start">
+        </div>
+        <div class="fg">
+          <label for="fJudul">Judul Pertanyaan *</label>
+          <input id="fJudul" type="text" maxlength="120" required placeholder="Contoh: Kenapa sprite tidak mau bergerak?">
+        </div>
+        <div class="fg">
+          <label for="fIsi">Detail Pertanyaan *</label>
+          <textarea id="fIsi" rows="4" maxlength="1500" required placeholder="Ceritakan bagian mana yang bikin bingung atau error yang muncul..."></textarea>
+        </div>
+        <div class="fg">
+          <label for="fLink">Link Proyek / Screenshot (Opsional)</label>
+          <input id="fLink" type="url" maxlength="300" placeholder="https://...">
+        </div>
+        <button id="btnSubmit" class="btn-pri" type="submit">Kirim Pertanyaan ke Mentor</button>
+        <div id="formFeedback"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Riwayat Pertanyaan Saya</h2>
+      <p class="sub">Klik salah satu pertanyaan untuk melihat balasan dari mentor atau mengirim lanjutan.</p>
+      <div id="qList" class="q-list">
+        <div class="empty">Memuat daftar pertanyaan...</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/shared/js/utils.js?v=202612031113"></script>
+  <script>
+    (function () {
+      'use strict';
+      const token = (() => { try { return localStorage.getItem('authToken') || ''; } catch (_) { return ''; } })();
+      if (!token || localStorage.getItem('isLoggedIn') !== 'true') {
+        location.replace('/index.html');
+        return;
+      }
+
+      const esc = (window.DCUtils && window.DCUtils.esc) ? window.DCUtils.esc : (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const studentName = (() => {
+        try { return localStorage.getItem('fullName') || localStorage.getItem('username') || 'Siswa'; }
+        catch (_) { return 'Siswa'; }
+      })();
+      const LOCAL_KEY = 'dci-pertanyaan';
+      const ST_LABEL = {
+        belum: ['Menunggu Jawaban', 'b-belum'],
+        dijawab: ['Sudah Dijawab', 'b-dijawab'],
+        selesai: ['Selesai', 'b-selesai']
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const fGrade = $('fGrade');
+      const fTahap = $('fTahap');
+      const fPath = $('fPath');
+      const fJudul = $('fJudul');
+      const fIsi = $('fIsi');
+      const fLink = $('fLink');
+      const qList = $('qList');
+      const formFeedback = $('formFeedback');
+      const modeNote = $('modeNote');
+
+      let useLocal = false;
+      let items = [];
+      let selectedId = null;
+
+      // Isi jenjang dinamis dari Kurikulum Admin jika ada
+      function hydrateGradeOptions() {
+        try {
+          const customJenjang = JSON.parse(localStorage.getItem('dc_kurikulum_jenjang_v1') || '[]');
+          const builtIn = new Set(['SD', 'SMP', 'SMK']);
+          customJenjang.forEach((j) => {
+            if (!j || !j.kode || builtIn.has(String(j.kode).toUpperCase())) return;
+            const opt = document.createElement('option');
+            opt.value = String(j.kode).toUpperCase();
+            opt.textContent = j.nama || j.kode;
+            fGrade.appendChild(opt);
+          });
+        } catch (_) {}
+      }
+
+      function hydrateTahapOptions() {
+        const g = fGrade.value;
+        const defaults = g === 'SD' ? [1, 2] : g === 'SMP' ? [1, 2, 3] : [1, 2, 3, 4];
+        let list = defaults.map((n) => ({ no: n, nama: '' }));
+        try {
+          const custom = JSON.parse(localStorage.getItem('dc_kurikulum_custom_items_v1') || '{}');
+          const ct = (custom.tahap || []).filter((t) => String(t.jenjang).toUpperCase() === g);
+          if (ct.length) {
+            list = ct.map((t) => ({ no: Number(t.no) || 1, nama: t.nama || '' })).sort((a, b) => a.no - b.no);
+          }
+        } catch (_) {}
+        fTahap.innerHTML = list.map((t) => `<option value="${t.no}">Tahap ${t.no}${t.nama ? ' · ' + esc(t.nama) : ''}</option>`).join('');
+      }
+
+      function readLocalStore() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null');
+          if (raw && Array.isArray(raw.items)) return raw;
+        } catch (_) {}
+        return { next: 100, items: [] };
+      }
+
+      function writeLocalStore(data) {
+        try { localStorage.setItem(LOCAL_KEY, JSON.stringify(data)); } catch (_) {}
+      }
+
+      async function apiReq(url, opts) {
+        const res = await fetch(url, {
+          ...opts,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token,
+            ...(opts && opts.headers ? opts.headers : {})
+          }
+        });
+        if ([404, 405, 501].includes(res.status)) {
+          const err = new Error('Endpoint belum tersedia');
+          err.missing = true;
+          throw err;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || data.error || 'Gagal memproses permintaan.');
+        return data;
+      }
+
+      async function loadQuestions() {
+        try {
+          const r = await apiReq('/api/pertanyaan', { method: 'GET' });
+          useLocal = false;
+          modeNote.hidden = true;
+          items = Array.isArray(r.items) ? r.items : (Array.isArray(r.data) ? r.data : []);
+        } catch (e) {
+          if (e.missing || e.name === 'TypeError') {
+            useLocal = true;
+            modeNote.hidden = false;
+            modeNote.textContent = '🧪 Mode lokal aktif: pertanyaan disimpan di browser ini dan langsung muncul di Portal Instruktur pada perangkat/origin yang sama.';
+            const store = readLocalStore();
+            items = store.items.filter((x) => !x.siswaNama || x.siswaNama === studentName || x.owner === studentName);
+          } else {
+            items = [];
+          }
+        }
+        renderList();
+      }
+
+      function fmtTime(iso) {
+        try {
+          return new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        } catch (_) { return ''; }
+      }
+
+      function renderList() {
+        if (!items.length) {
+          qList.innerHTML = '<div class="empty">Belum ada pertanyaan yang kamu kirim.<br>Yuk tulis pertanyaan pertamamu di sebelah kiri!</div>';
+          return;
+        }
+        const sorted = [...items].sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+        qList.innerHTML = sorted.map((x) => {
+          const st = ST_LABEL[x.status] || ST_LABEL.belum;
+          const isOpen = String(x.id) === String(selectedId);
+          const replies = Array.isArray(x.balasan) ? x.balasan : [];
+          const tahapTxt = x.tahapNo ? `Tahap ${x.tahapNo}` : (x.tahap ? String(x.tahap) : '');
+          return `
+            <article class="q-item ${isOpen ? 'active' : ''}" data-open-id="${esc(x.id)}">
+              <div class="q-head">
+                <p class="q-title">${esc(x.judul)}</p>
+                <span class="badge ${st[1]}">${st[0]}</span>
+              </div>
+              <div class="q-meta">
+                ${esc(x.grade || 'SD')}${tahapTxt ? ' · ' + esc(tahapTxt) : ''}${x.learningPathName ? ' · ' + esc(x.learningPathName) : ''} · ${fmtTime(x.createdAt)}
+              </div>
+              ${isOpen ? `
+                <div class="thread" onclick="event.stopPropagation()">
+                  <div class="bubble b-me">
+                    <div class="b-who">Kamu · ${fmtTime(x.createdAt)}</div>
+                    <div>${esc(x.isi)}</div>
+                    ${x.lampiran && x.lampiran[0] && x.lampiran[0].url ? `<div style="margin-top:6px;"><a href="${esc(x.lampiran[0].url)}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:700;font-size:0.8rem;">🔗 Lihat Lampiran</a></div>` : ''}
+                  </div>
+                  ${replies.map((b) => `
+                    <div class="bubble ${b.by === 'instruktur' ? 'b-mentor' : 'b-me'}">
+                      <div class="b-who">${b.by === 'instruktur' ? 'Mentor Ruang KKA' : 'Kamu'} · ${fmtTime(b.at)}</div>
+                      <div>${esc(b.teks)}</div>
+                    </div>
+                  `).join('')}
+                  ${x.status !== 'selesai' ? `
+                    <div class="reply-box">
+                      <input type="text" data-reply-input="${esc(x.id)}" placeholder="Tulis balasan lanjutan...">
+                      <button type="button" class="btn-sm" data-send-reply="${esc(x.id)}">Kirim</button>
+                    </div>
+                    <div>
+                      <button type="button" class="btn-done" data-mark-done="${esc(x.id)}">✔ Tandai Sudah Paham / Selesai</button>
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+      }
+
+      qList.addEventListener('click', async (e) => {
+        const sendBtn = e.target.closest('[data-send-reply]');
+        if (sendBtn) {
+          const id = sendBtn.getAttribute('data-send-reply');
+          const input = qList.querySelector(`[data-reply-input="${CSS.escape(id)}"]`);
+          const teks = input ? input.value.trim() : '';
+          if (!teks) return;
+          const item = items.find((i) => String(i.id) === String(id));
+          if (!item) return;
+          const nextBalasan = [...(item.balasan || []), { by: 'siswa', teks, at: new Date().toISOString() }];
+          if (!useLocal) {
+            try {
+              await apiReq(`/api/pertanyaan/${encodeURIComponent(id)}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ status: 'belum', balasan: nextBalasan })
+              });
+            } catch (_) {}
+          } else {
+            const store = readLocalStore();
+            const idx = store.items.findIndex((i) => String(i.id) === String(id));
+            if (idx >= 0) {
+              store.items[idx].balasan = nextBalasan;
+              store.items[idx].status = 'belum';
+              writeLocalStore(store);
+            }
+          }
+          await loadQuestions();
+          return;
+        }
+
+        const doneBtn = e.target.closest('[data-mark-done]');
+        if (doneBtn) {
+          const id = doneBtn.getAttribute('data-mark-done');
+          if (!useLocal) {
+            try {
+              await apiReq(`/api/pertanyaan/${encodeURIComponent(id)}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ status: 'selesai' })
+              });
+            } catch (_) {}
+          } else {
+            const store = readLocalStore();
+            const idx = store.items.findIndex((i) => String(i.id) === String(id));
+            if (idx >= 0) {
+              store.items[idx].status = 'selesai';
+              writeLocalStore(store);
+            }
+          }
+          await loadQuestions();
+          return;
+        }
+
+        const card = e.target.closest('[data-open-id]');
+        if (card) {
+          const id = card.getAttribute('data-open-id');
+          selectedId = String(selectedId) === String(id) ? null : id;
+          renderList();
+        }
+      });
+
+      $('askForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        formFeedback.innerHTML = '';
+        const judul = fJudul.value.trim();
+        const isi = fIsi.value.trim();
+        const grade = fGrade.value;
+        const tahapNo = Number(fTahap.value) || 1;
+        const pathName = fPath.value.trim();
+        const link = fLink.value.trim();
+        if (!judul || !isi) {
+          formFeedback.innerHTML = '<div class="msg-err">Judul dan detail pertanyaan wajib diisi.</div>';
+          return;
+        }
+        const payload = {
+          judul,
+          isi,
+          siswaNama: studentName,
+          owner: studentName,
+          grade,
+          tahap: 'Tahap ' + tahapNo,
+          tahapNo,
+          learningPathName: pathName,
+          taskName: '',
+          lampiran: link ? [{ nama: 'Link Proyek / Lampiran', url: link }] : [],
+          createdAt: new Date().toISOString(),
+          status: 'belum',
+          balasan: []
+        };
+
+        const btn = $('btnSubmit');
+        btn.disabled = true;
+        try {
+          if (!useLocal) {
+            try {
+              const r = await apiReq('/api/pertanyaan', { method: 'POST', body: JSON.stringify(payload) });
+              selectedId = (r.item && r.item.id) || null;
+            } catch (err) {
+              if (!err.missing && err.name !== 'TypeError') throw err;
+              useLocal = true;
+            }
+          }
+          if (useLocal) {
+            const store = readLocalStore();
+            const newItem = { ...payload, id: store.next++ };
+            store.items.unshift(newItem);
+            writeLocalStore(store);
+            selectedId = newItem.id;
+          }
+          fJudul.value = '';
+          fIsi.value = '';
+          fPath.value = '';
+          fLink.value = '';
+          formFeedback.innerHTML = '<div class="msg-ok">✅ Pertanyaan berhasil dikirim! Mentor akan segera menjawabnya.</div>';
+          await loadQuestions();
+        } catch (err) {
+          formFeedback.innerHTML = `<div class="msg-err">${esc(err.message || 'Gagal mengirim pertanyaan.')}</div>`;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      fGrade.addEventListener('change', hydrateTahapOptions);
+      hydrateGradeOptions();
+      hydrateTahapOptions();
+      loadQuestions();
+    })();
+  </script>
+</body>
+</html>

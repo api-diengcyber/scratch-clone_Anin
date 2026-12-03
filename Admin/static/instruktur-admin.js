@@ -107,6 +107,16 @@
       const [all, students, tahap] = await Promise.all([store.list(), loadStudents(), loadTahap()]);
       S.all = all;
       S.people = all.filter((p) => p.role === 'instruktur').map(norm);
+      try {
+        const assignMap = {};
+        S.people.forEach((p) => {
+          const entry = { grades: p.grades || [], assignments: p.assignments || [] };
+          if (p.email) assignMap[String(p.email).trim().toLowerCase()] = entry;
+          if (p.username) assignMap[String(p.username).trim().toLowerCase()] = entry;
+          if (p.name) assignMap[String(p.name).trim().toLowerCase()] = entry;
+        });
+        localStorage.setItem('dc-instructor-assignments', JSON.stringify(assignMap));
+      } catch (_) {}
       S.students = students;
       S.tahap = tahap;
       S.loaded = true;
