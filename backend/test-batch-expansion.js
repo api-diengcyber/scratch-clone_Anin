@@ -448,6 +448,92 @@ async function main() {
     eq(progRes.d.earned.base, 25, "base points sesuai kurikulum dinamis");
   });
 
+  await t("tanya-mentor: siswa kirim pertanyaan, mentor ter-scope jenjang-tahap membalas, siswa selesai", async () => {
+    // Buat 2 siswa (SD tahap 1 & SMP tahap 2) dan 1 instruktur khusus SD tahap 1
+    const pass = auth.hashPassword("MentorTest123!");
+    const siswaSdId = Number(db.prepare(`
+      INSERT INTO users (username, email, password_hash, password_salt, role, status, full_name, allowed_grades)
+      VALUES ('tm_sd', 'tm_sd@diengcyber.com', ?, ?, 'student', 'active', 'Budi SD', '["SD"]')
+    `).run(pass.hash, pass.salt).lastInsertRowid);
+    const siswaSmpId = Number(db.prepare(`
+      INSERT INTO users (username, email, password_hash, password_salt, role, status, full_name, allowed_grades)
+      VALUES ('tm_smp', 'tm_smp@diengcyber.com', ?, ?, 'student', 'active', 'Sari SMP', '["SMP"]')
+    `).run(pass.hash, pass.salt).lastInsertRowid);
+    const mentorSdId = Number(db.prepare(`
+      INSERT INTO users (username, email, password_hash, password_salt, role, status, full_name, allowed_grades)
+      VALUES ('tm_mentor_sd', 'tm_mentor_sd@diengcyber.com', ?, ?, 'instruktur', 'active', 'Kak Mentor SD', '["SD"]')
+    `).run(pass.hash, pass.salt).lastInsertRowid);
+    db.prepare("INSERT INTO instructor_stages (instructor_user_id, grade, tahap) VALUES (?, ?, ?)").run(mentorSdId, "SD", 1);
+
+    const siswaSdToken = auth.createSession(siswaSdId);
+    const siswaSmpToken = auth.createSession(siswaSmpId);
+    const mentorSdToken = auth.createSession(mentorSdId);
+
+    // 1. Siswa SD membuat pertanyaan di SD Tahap 1
+    const createSd = await api("POST", "/api/pertanyaan", {
+      token: siswaSdToken,
+      body: {
+        judul: "Kenapa sprite tidak bergerak?",
+        isi: "Sudah klik bendera hijau tapi diam saja.",
+        grade: "SD",
+        tahapNo: 1,
+        learningPathName: "Animasi Sederhana",
+        lampiran: [{ nama: "Link Proyek", url: "https://ruangkka.id/scratch/12" }]
+      }
+    });
+    eq(createSd.r.status, 201, "POST /api/pertanyaan SD 201");
+    const qSdId = createSd.d.item.id;
+    eq(createSd.d.item.status, "belum", "status awal belum");
+    eq(createSd.d.item.tahapNo, 1, "tahapNo 1");
+
+    // 2. Siswa SMP membuat pertanyaan di SMP Tahap 2
+    const createSmp = await api("POST", "/api/pertanyaan", {
+      token: siswaSmpToken,
+      body: { judul: "Error loop Python", isi: "SyntaxError di baris 4", grade: "SMP", tahapNo: 2 }
+    });
+    eq(createSmp.r.status, 201, "POST /api/pertanyaan SMP 201");
+    const qSmpId = createSmp.d.item.id;
+
+    // 3. Siswa SD hanya melihat pertanyaannya sendiri
+    const listSd = await api("GET", "/api/pertanyaan", { token: siswaSdToken });
+    eq(listSd.r.status, 200, "GET /api/pertanyaan 200");
+    ok(listSd.d.items.some((x) => x.id === qSdId), "siswa SD melihat pertanyaannya");
+    ok(!listSd.d.items.some((x) => x.id === qSmpId), "siswa SD tidak melihat pertanyaan siswa SMP");
+
+    // 4. Mentor SD Tahap 1 hanya melihat pertanyaan SD Tahap 1
+    const mentorList = await api("GET", "/api/instruktur/pertanyaan", { token: mentorSdToken });
+    eq(mentorList.r.status, 200, "GET /api/instruktur/pertanyaan 200");
+    ok(mentorList.d.items.some((x) => x.id === qSdId), "mentor melihat pertanyaan SD Tahap 1");
+    ok(!mentorList.d.items.some((x) => x.id === qSmpId), "mentor tidak melihat pertanyaan SMP Tahap 2");
+
+    // 5. Mentor SD ditolak jika mencoba membalas pertanyaan SMP Tahap 2
+    const forbiddenReply = await api("PATCH", `/api/instruktur/pertanyaan/${qSmpId}`, {
+      token: mentorSdToken,
+      body: { status: "dijawab", balasan: [{ by: "instruktur", teks: "Coba cek titik dua.", at: new Date().toISOString() }] }
+    });
+    eq(forbiddenReply.r.status, 403, "mentor di luar scope ditolak 403");
+
+    // 6. Mentor SD membalas pertanyaan SD Tahap 1
+    const mentorReply = await api("PATCH", `/api/instruktur/pertanyaan/${qSdId}`, {
+      token: mentorSdToken,
+      body: {
+        status: "dijawab",
+        balasan: [{ by: "instruktur", teks: "Pastikan ada blok move 10 steps di dalam forever.", at: new Date().toISOString() }]
+      }
+    });
+    eq(mentorReply.r.status, 200, "PATCH /api/instruktur/pertanyaan 200");
+    eq(mentorReply.d.item.status, "dijawab", "status menjadi dijawab");
+    eq(mentorReply.d.item.balasan.length, 1, "balasan tersimpan");
+
+    // 7. Siswa SD menandai pertanyaan selesai
+    const markDone = await api("PATCH", `/api/pertanyaan/${qSdId}`, {
+      token: siswaSdToken,
+      body: { status: "selesai" }
+    });
+    eq(markDone.r.status, 200, "PATCH /api/pertanyaan selesai 200");
+    eq(markDone.d.item.status, "selesai", "status menjadi selesai");
+  });
+
   const passed = results.filter((r) => r[0] === "PASS").length;
   for (const [status, name] of results) console.log(`${status}  ${name}`);
   console.log(`\n${passed}/${results.length} lolos`);

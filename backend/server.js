@@ -1733,6 +1733,9 @@ require("./student-notifications").registerStudentNotificationApi(app, {
 require("./gallery-api").registerGalleryApi(app, {
     db, auth, sendApiError, sendApiSuccess, sanitizeString
 });
+require("./pertanyaan-api").registerPertanyaanApi(app, {
+    db, auth, sendApiError, sendApiSuccess
+});
 
 // ------------------------------------------------------------
 // SERTIFIKAT & KELULUSAN
