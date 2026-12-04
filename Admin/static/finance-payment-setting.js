@@ -294,8 +294,17 @@
 
     const btnReset = document.getElementById('btnResetPaymentSettings');
     if (btnReset) {
-      btnReset.addEventListener('click', () => {
-        if (confirm('Kembalikan pengaturan pembayaran ke nilai awal bawaan?')) {
+      btnReset.addEventListener('click', async () => {
+        const ok = typeof window.dcConfirm === 'function'
+          ? await window.dcConfirm({
+              title: 'Reset Pengaturan Pembayaran?',
+              message: 'Semua konfigurasi bank, QRIS, dan payment gateway akan dikembalikan ke nilai awal bawaan.',
+              confirmText: 'Ya, Reset',
+              cancelText: 'Batal',
+              tone: 'warning'
+            })
+          : true;
+        if (ok) {
           saveSettings(DEFAULT_SETTINGS);
           renderPaymentSetting();
           if (window.DCUI && typeof window.DCUI.toast === 'function') {
@@ -338,8 +347,14 @@
 
     if (window.DCUI && typeof window.DCUI.toast === 'function') {
       window.DCUI.toast('Pengaturan metode pembayaran berhasil disimpan!');
-    } else {
-      alert('Pengaturan metode pembayaran berhasil disimpan!');
+    } else if (typeof window.dcConfirm === 'function') {
+      window.dcConfirm({
+        title: 'Pengaturan Disimpan',
+        message: 'Pengaturan metode pembayaran berhasil disimpan!',
+        confirmText: 'OK',
+        cancelText: 'Tutup',
+        tone: 'success'
+      });
     }
   }
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="/shared/js/theme.js?v=202612041344"></script>
+  <script src="/shared/js/theme.js?v=202612041437"></script>
   <title>Pembayaran & Pendaftaran Paket • Ruang KKA Dieng Cyber</title>
   <meta name="description" content="Checkout paket belajar koding dan AI resmi Ruang KKA Dieng Cyber. Buat akun, pilih metode pembayaran, dan mulai belajar bersama mentor.">
   <link rel="icon" type="image/webp" href="/Assets/logo.webp">
@@ -611,6 +611,130 @@
       border-color: #fca5a5;
     }
 
+    /* Custom Cancel Order Confirmation Modal */
+    .dc-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: dcFadeIn 0.18s ease-out;
+    }
+    .dc-modal-backdrop.is-open {
+      display: flex;
+    }
+    .dc-modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px 22px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.22);
+      text-align: center;
+      animation: dcPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .dc-modal-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: #fef2f2;
+      border: 6px solid #fff1f2;
+      color: #ef4444;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+    }
+    .dc-modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .dc-modal-desc {
+      font-size: 0.88rem;
+      color: #475569;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+    .dc-modal-order-pill {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 20px;
+      font-size: 0.82rem;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+    .dc-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .dc-btn-keep {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .dc-btn-keep:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .dc-btn-confirm-cancel {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      background: #dc2626;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 6px 14px rgba(220, 38, 38, 0.24);
+    }
+    .dc-btn-confirm-cancel:hover {
+      background: #b91c1c;
+    }
+    @keyframes dcFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes dcPopIn {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @media (max-width: 480px) {
+      .dc-modal-actions {
+        grid-template-columns: 1fr;
+      }
+      .dc-btn-keep {
+        order: 2;
+      }
+      .dc-btn-confirm-cancel {
+        order: 1;
+      }
+    }
+
     /* ============================================================
        INVOICE / SUCCESS SCREEN (STEP 2)
        ============================================================ */
@@ -1035,6 +1159,30 @@
           <span>Batalkan Pesanan</span>
         </button>
 
+      </div>
+    </div>
+
+    <!-- Custom Modal Konfirmasi Batalkan Pesanan -->
+    <div id="cancelOrderModal" class="dc-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
+      <div class="dc-modal-card">
+        <div class="dc-modal-icon">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="cancelModalTitle" class="dc-modal-title">Batalkan Pesanan Ini?</h3>
+        <p class="dc-modal-desc">
+          Tagihan QRIS/transfer yang sedang aktif akan dibatalkan. Setelah itu, Anda bisa bebas memilih ulang paket atau durasi belajar.
+        </p>
+        <div class="dc-modal-order-pill">
+          <div>
+            <div style="font-weight: 700; color: #0f172a;" id="cancelModalPkgName">Paket Belajar</div>
+            <div style="font-size: 0.76rem; color: #64748b;" id="cancelModalInvCode">Invoice #</div>
+          </div>
+          <div style="font-weight: 800; color: #059669; white-space: nowrap;" id="cancelModalTotal">Rp 0</div>
+        </div>
+        <div class="dc-modal-actions">
+          <button type="button" id="btnKeepOrder" class="dc-btn-keep">Kembali Bayar</button>
+          <button type="button" id="btnConfirmCancelOrder" class="dc-btn-confirm-cancel">Ya, Batalkan</button>
+        </div>
       </div>
     </div>
 
@@ -2395,30 +2543,61 @@
         startAutoPaymentDetector(currentPaymentId, currentUserEmail);
       }
 
-      // Tombol Batalkan Pesanan
+      // Tombol Batalkan Pesanan (Custom Modal User-Friendly)
       const btnCancelOrder = document.getElementById('btnCancelOrder');
-      if (btnCancelOrder) {
+      const cancelOrderModal = document.getElementById('cancelOrderModal');
+      const btnKeepOrder = document.getElementById('btnKeepOrder');
+      const btnConfirmCancelOrder = document.getElementById('btnConfirmCancelOrder');
+
+      function closeCancelOrderModal() {
+        if (cancelOrderModal) cancelOrderModal.classList.remove('is-open');
+      }
+
+      function executeCancelOrder() {
+        closeCancelOrderModal();
+        if (countdownInterval) clearInterval(countdownInterval);
+        if (autoDetectorInterval) clearInterval(autoDetectorInterval);
+        clearPendingOrderStorage();
+        currentPaymentId = null;
+
+        const pendingLockBanner = document.getElementById('pendingLockBanner');
+        if (pendingLockBanner) pendingLockBanner.style.display = 'none';
+
+        document.getElementById('invoiceScreen').style.display = 'none';
+        document.getElementById('checkoutFormScreen').style.display = 'grid';
+
+        syncSessionViewUI();
+        btnSubmitCheckout.disabled = false;
+        btnSubmitCheckout.innerHTML = '<span>Lanjutkan ke Pembayaran</span><i class="fa-solid fa-arrow-right"></i>';
+        validateAgeAndUI();
+        showAlert('success', 'Pesanan berhasil dibatalkan. Silakan pilih kembali paket atau durasi belajar yang Anda inginkan.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      if (btnCancelOrder && cancelOrderModal) {
         btnCancelOrder.addEventListener('click', () => {
-          const ok = window.confirm('Apakah Anda yakin ingin membatalkan pesanan ini? Anda dapat memilih ulang paket atau durasi belajar setelah membatalkan.');
-          if (!ok) return;
+          const elPkg = document.getElementById('cancelModalPkgName');
+          const elCode = document.getElementById('cancelModalInvCode');
+          const elTotal = document.getElementById('cancelModalTotal');
+          if (elPkg) {
+            const durText = selectedDuration === 12 ? '1 Tahun' : `${selectedDuration} Bulan`;
+            elPkg.textContent = `${selectedPackage.name} (${durText})`;
+          }
+          if (elCode) elCode.textContent = document.getElementById('invCode')?.textContent || '';
+          if (elTotal) elTotal.textContent = document.getElementById('invTotal')?.textContent || 'Rp 0';
+          cancelOrderModal.classList.add('is-open');
+          if (btnKeepOrder) btnKeepOrder.focus();
+        });
 
-          if (countdownInterval) clearInterval(countdownInterval);
-          if (autoDetectorInterval) clearInterval(autoDetectorInterval);
-          clearPendingOrderStorage();
-          currentPaymentId = null;
-
-          const pendingLockBanner = document.getElementById('pendingLockBanner');
-          if (pendingLockBanner) pendingLockBanner.style.display = 'none';
-
-          document.getElementById('invoiceScreen').style.display = 'none';
-          document.getElementById('checkoutFormScreen').style.display = 'grid';
-
-          syncSessionViewUI();
-          btnSubmitCheckout.disabled = false;
-          btnSubmitCheckout.innerHTML = '<span>Lanjutkan ke Pembayaran</span><i class="fa-solid fa-arrow-right"></i>';
-          validateAgeAndUI();
-          showAlert('success', 'Pesanan berhasil dibatalkan. Silakan pilih kembali paket atau durasi belajar yang Anda inginkan.');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (btnKeepOrder) btnKeepOrder.addEventListener('click', closeCancelOrderModal);
+        if (btnConfirmCancelOrder) btnConfirmCancelOrder.addEventListener('click', executeCancelOrder);
+        cancelOrderModal.addEventListener('click', (e) => {
+          if (e.target === cancelOrderModal) closeCancelOrderModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && cancelOrderModal.classList.contains('is-open')) {
+            closeCancelOrderModal();
+          }
         });
       }
 

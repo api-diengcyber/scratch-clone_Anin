@@ -157,11 +157,18 @@ if (logoutBtn) {
 
   logoutBtn.addEventListener(
     "click",
-    () => {
+    async () => {
       // Kembali ke dashboard atau galeri, sesi login tetap dipertahankan
       const pj = qs.get("task") || qs.get("project") || qs.get("dari");
-      if (pj && typeof state !== "undefined" && state.stacks.some(s => s && s.blocks && s.blocks.length) &&
-          !confirm("Blok yang kamu susun belum tersimpan dan akan hilang kalau kamu kembali.\n\nSudah ambil foto atau screenshot hasilmu? Tekan OK untuk kembali.")) return;
+      if (pj && typeof state !== "undefined" && state.stacks.some(s => s && s.blocks && s.blocks.length)) {
+        const ok = await scratchDialogConfirm(
+          "Blok yang kamu susun belum tersimpan dan akan hilang kalau kamu kembali.\n\nSudah ambil foto atau screenshot hasilmu?",
+          "Keluar dari Studio?",
+          "Ya, Kembali",
+          "Tetap di Sini"
+        );
+        if (!ok) return;
+      }
       if (pj && typeof LP !== "undefined" && LP.find(pj)) {
         window.location.href = "/SD/belajar.html?task=" + pj;
       } else if (isGuest) {

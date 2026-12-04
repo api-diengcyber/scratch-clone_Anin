@@ -579,26 +579,32 @@ function createCustomDropdown(
 
             if (def.optionsSource === "variables" && option.value === "__rename_variable__") {
               const oldName = dropdown.dataset.value || Object.keys(state.variables || {})[0] || "my variable";
-              const nextName = String(window.prompt(`Rename variable "${oldName}"`, oldName) || "").trim();
-              if (nextName && nextName !== oldName && state.variables[oldName] !== undefined && state.variables[nextName] === undefined) {
-                state.variables[nextName] = state.variables[oldName];
-                delete state.variables[oldName];
-                state.variableMeta[nextName] = state.variableMeta[oldName] || {visible:true, scope:"all"};
-                delete state.variableMeta[oldName];
-                renderVariablePaletteAndMonitors();
-              }
               closeAllDropdowns();
+              scratchDialogPrompt(`Ganti nama variabel "${oldName}":`, oldName, "Ubah Nama Variabel").then((res) => {
+                const nextName = String(res || "").trim();
+                if (nextName && nextName !== oldName && state.variables[oldName] !== undefined && state.variables[nextName] === undefined) {
+                  state.variables[nextName] = state.variables[oldName];
+                  delete state.variables[oldName];
+                  state.variableMeta[nextName] = state.variableMeta[oldName] || {visible:true, scope:"all"};
+                  delete state.variableMeta[oldName];
+                  renderVariablePaletteAndMonitors();
+                }
+              });
               return;
             }
 
             if (def.optionsSource === "variables" && option.value === "__delete_variable__") {
               const name = dropdown.dataset.value || Object.keys(state.variables || {})[0] || "my variable";
-              if (state.variables[name] !== undefined && window.confirm(`Delete variable "${name}"?`)) {
-                delete state.variables[name];
-                delete state.variableMeta[name];
-                renderVariablePaletteAndMonitors();
-              }
               closeAllDropdowns();
+              if (state.variables[name] !== undefined) {
+                scratchDialogConfirm(`Hapus variabel "${name}"?`, "Hapus Variabel", "Hapus", "Batal", true).then((ok) => {
+                  if (ok) {
+                    delete state.variables[name];
+                    delete state.variableMeta[name];
+                    renderVariablePaletteAndMonitors();
+                  }
+                });
+              }
               return;
             }
 
@@ -612,15 +618,16 @@ function createCustomDropdown(
             }
 
             if (def.optionsSource === "broadcasts" && option.value === "__new_message__") {
-              const message = window.prompt("New Message", "");
-              const clean = String(message || "").trim();
-              if (clean) {
-                state.broadcastMessages = Array.isArray(state.broadcastMessages) ? state.broadcastMessages : ["message1"];
-                if (!state.broadcastMessages.includes(clean)) state.broadcastMessages.push(clean);
-                dropdown.dataset.value = clean;
-                selected.textContent = clean;
-              }
               closeAllDropdowns();
+              scratchDialogPrompt("Nama pesan siaran baru:", "", "Pesan Baru", "contoh: mulai_game").then((message) => {
+                const clean = String(message || "").trim();
+                if (clean) {
+                  state.broadcastMessages = Array.isArray(state.broadcastMessages) ? state.broadcastMessages : ["message1"];
+                  if (!state.broadcastMessages.includes(clean)) state.broadcastMessages.push(clean);
+                  dropdown.dataset.value = clean;
+                  selected.textContent = clean;
+                }
+              });
               return;
             }
 

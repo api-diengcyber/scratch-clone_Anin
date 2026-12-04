@@ -598,8 +598,10 @@ function resetSoundLibrary() {
   setTimeout(soundsChanged, 0);
 }
 
-function confirmDeleteSound(snd) {
-  if (window.confirm('Hapus suara "' + snd.name + '"?')) deleteSound(snd.id);
+async function confirmDeleteSound(snd) {
+  if (await scratchDialogConfirm('Hapus suara "' + snd.name + '"?', 'Hapus Suara', 'Hapus', 'Batal', true)) {
+    deleteSound(snd.id);
+  }
 }
 
 // ---------- DIALOG REKAM ----------

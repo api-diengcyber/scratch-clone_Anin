@@ -1401,8 +1401,8 @@ switch (
   // ==================================================
 
   case "ask_wait": {
-    const answer=window.prompt(val0 || "");
-    state.answer=answer ?? "";
+    const answer = await scratchDialogPrompt(String(val0 || "Masukkan jawabanmu:"), "", "Pertanyaan");
+    state.answer = answer ?? "";
     break;
   }
 

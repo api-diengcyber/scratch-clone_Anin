@@ -312,44 +312,244 @@
       text-decoration: underline;
     }
 
-    /* Carousel Horizontal Row */
+    /* Modern Coverflow Carousel with Toggle */
     .carousel-row {
       display: flex;
       align-items: center;
       gap: 12px;
       position: relative;
+      padding: 8px 0 4px;
     }
     .carousel-track {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 16px;
+      position: relative;
       width: 100%;
+      height: 258px;
+      overflow: hidden;
+      perspective: 1000px;
+      touch-action: pan-y;
     }
-    @media (max-width: 980px) {
-      .carousel-track { grid-template-columns: repeat(3, 1fr); }
+    .carousel-track .feed-item-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 245px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 10px;
+      margin: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, filter 0.32s ease, box-shadow 0.32s ease, border-color 0.32s ease;
     }
-    @media (max-width: 600px) {
-      .carousel-track { grid-template-columns: repeat(2, 1fr); }
+    .carousel-track .feed-item-card[data-offset="0"] {
+      transform: translate(-50%, -50%) scale(1.04);
+      opacity: 1;
+      filter: none;
+      pointer-events: auto;
+      z-index: 10;
+      border: 2px solid var(--primary);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+    }
+    .carousel-track .feed-item-card[data-offset="-1"] {
+      transform: translate(calc(-50% - 175px), -50%) scale(0.86);
+      opacity: 0.88;
+      filter: grayscale(45%) brightness(0.96);
+      pointer-events: auto;
+      z-index: 6;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    }
+    .carousel-track .feed-item-card[data-offset="1"] {
+      transform: translate(calc(-50% + 175px), -50%) scale(0.86);
+      opacity: 0.88;
+      filter: grayscale(45%) brightness(0.96);
+      pointer-events: auto;
+      z-index: 6;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    }
+    .carousel-track .feed-item-card[data-offset="-2"] {
+      transform: translate(calc(-50% - 315px), -50%) scale(0.72);
+      opacity: 0.56;
+      filter: grayscale(80%) brightness(0.9);
+      pointer-events: auto;
+      z-index: 3;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+    .carousel-track .feed-item-card[data-offset="2"] {
+      transform: translate(calc(-50% + 315px), -50%) scale(0.72);
+      opacity: 0.56;
+      filter: grayscale(80%) brightness(0.9);
+      pointer-events: auto;
+      z-index: 3;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
     }
 
     .carousel-arrow-btn {
-      width: 32px;
-      height: 32px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: 1px solid var(--border-light);
       background: var(--bg-surface);
-      color: var(--text-muted);
+      color: var(--text-main);
       cursor: pointer;
       display: grid;
       place-items: center;
-      font-size: 0.82rem;
+      font-size: 0.9rem;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
       transition: all 0.2s ease;
       flex-shrink: 0;
+      z-index: 20;
     }
     .carousel-arrow-btn:hover {
       border-color: var(--primary);
-      color: var(--primary);
-      background: var(--bg-surface-soft);
+      color: #ffffff;
+      background: var(--primary);
+      transform: scale(1.06);
+    }
+
+    .carousel-coverflow-caption {
+      text-align: center;
+      margin-top: 6px;
+      padding: 4px 12px 2px;
+    }
+    .carousel-caption-title-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      max-width: 100%;
+    }
+    .carousel-caption-line {
+      width: 48px;
+      height: 1.5px;
+      background: var(--border-light);
+      flex-shrink: 0;
+    }
+    .carousel-caption-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 340px;
+    }
+    .carousel-caption-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .carousel-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border-light);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .carousel-dot.active {
+      width: 20px;
+      background: var(--primary);
+    }
+
+    @media (max-width: 900px) {
+      .carousel-track .feed-item-card { width: 210px; }
+      .carousel-track .feed-item-card[data-offset="-1"] { transform: translate(calc(-50% - 130px), -50%) scale(0.84); }
+      .carousel-track .feed-item-card[data-offset="1"] { transform: translate(calc(-50% + 130px), -50%) scale(0.84); }
+      .carousel-track .feed-item-card[data-offset="-2"] { transform: translate(calc(-50% - 220px), -50%) scale(0.68); }
+      .carousel-track .feed-item-card[data-offset="2"] { transform: translate(calc(-50% + 220px), -50%) scale(0.68); }
+    }
+    @media (max-width: 600px) {
+      .carousel-track { height: 226px; }
+      .carousel-track .feed-item-card { width: 175px; padding: 8px; }
+      .carousel-track .feed-item-card[data-offset="-1"] { transform: translate(calc(-50% - 92px), -50%) scale(0.82); }
+      .carousel-track .feed-item-card[data-offset="1"] { transform: translate(calc(-50% + 92px), -50%) scale(0.82); }
+      .carousel-track .feed-item-card[data-offset="-2"],
+      .carousel-track .feed-item-card[data-offset="2"] { opacity: 0; pointer-events: none; }
+      .carousel-arrow-btn { width: 34px; height: 34px; font-size: 0.8rem; }
+      .carousel-caption-line { width: 24px; }
+      .carousel-caption-title { max-width: 200px; font-size: 0.88rem; }
+    }
+
+    /* Side Scroll Track (Drag & Scrollbar) + Kartu Tengah Menonjol */
+    .side-scroll-track {
+      display: flex;
+      align-items: stretch;
+      gap: 16px;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+      padding: 16px 20px 18px;
+      cursor: grab;
+      user-select: none;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #64748b rgba(148, 163, 184, 0.25);
+    }
+    .side-scroll-track.is-dragging {
+      cursor: grabbing;
+    }
+    .side-scroll-track::-webkit-scrollbar {
+      height: 7px;
+    }
+    .side-scroll-track::-webkit-scrollbar-track {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+    }
+    .side-scroll-track::-webkit-scrollbar-thumb {
+      background: #64748b;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+    }
+    .side-scroll-track::-webkit-scrollbar-thumb:hover {
+      background: var(--primary);
+    }
+    .side-scroll-track .feed-item-card {
+      flex: 0 0 220px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 14px;
+      padding: 10px;
+      opacity: 0.84;
+      transform: scale(0.96);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.26s ease, opacity 0.26s ease;
+    }
+    .side-scroll-track .feed-item-card.is-center {
+      opacity: 1;
+      transform: translateY(-4px) scale(1.06);
+      border-color: var(--primary);
+      box-shadow: 0 14px 28px rgba(16, 185, 129, 0.18), 0 6px 14px rgba(15, 23, 42, 0.12);
+      z-index: 4;
+    }
+    .side-scroll-track:not(.is-dragging):has(.feed-item-card:hover) .feed-item-card.is-center:not(:hover) {
+      opacity: 0.84;
+      transform: scale(0.96);
+      border-color: var(--border-light);
+      box-shadow: none;
+      z-index: 1;
+    }
+    .side-scroll-track:not(.is-dragging) .feed-item-card:hover {
+      opacity: 1;
+      transform: translateY(-4px) scale(1.06);
+      border-color: var(--primary);
+      box-shadow: 0 14px 28px rgba(16, 185, 129, 0.18), 0 6px 14px rgba(15, 23, 42, 0.12);
+      z-index: 6;
+    }
+    @media (max-width: 600px) {
+      .side-scroll-track { gap: 12px; padding: 14px 12px 16px; }
+      .side-scroll-track .feed-item-card { flex: 0 0 176px; padding: 8px; }
     }
 
     .feed-item-card {
@@ -1690,7 +1890,7 @@
         </div>
         <div class="carousel-row">
           <button type="button" class="carousel-arrow-btn" onclick="shiftCarousel('featuredStudiosTrack', -1)"><i class="fa-solid fa-chevron-left"></i></button>
-          <div class="carousel-track" id="featuredStudiosTrack">
+          <div class="side-scroll-track" id="featuredStudiosTrack">
             <!-- Dynamic Featured Studios -->
           </div>
           <button type="button" class="carousel-arrow-btn" onclick="shiftCarousel('featuredStudiosTrack', 1)"><i class="fa-solid fa-chevron-right"></i></button>
@@ -1705,7 +1905,7 @@
         </div>
         <div class="carousel-row">
           <button type="button" class="carousel-arrow-btn" onclick="shiftCarousel('designStudioTrack', -1)"><i class="fa-solid fa-chevron-left"></i></button>
-          <div class="carousel-track" id="designStudioTrack">
+          <div class="side-scroll-track" id="designStudioTrack">
             <!-- Dynamic Design Studio -->
           </div>
           <button type="button" class="carousel-arrow-btn" onclick="shiftCarousel('designStudioTrack', 1)"><i class="fa-solid fa-chevron-right"></i></button>
@@ -1827,7 +2027,7 @@
                 </span>
               </div>
               <div style="font-size: 0.8rem; color: var(--text-muted);">
-                <i class="fa-solid fa-expand" style="cursor: pointer;" title="Perbesar layar" onclick="alert('Tampilan penuh aktif.')"></i>
+                <i class="fa-solid fa-expand" style="cursor: pointer;" title="Perbesar layar" onclick="showGalleryToast('Mode Layar Penuh', 'Gunakan F11 pada keyboard untuk tampilan layar penuh.', 'fa-expand')"></i>
               </div>
             </div>
 
@@ -2493,10 +2693,10 @@
         }, 50);
       }
 
-      // 2. Featured Studios Carousel
+      // 2. Featured Studios Carousel (Side Scroll)
       const featStudiosTrack = document.getElementById('featuredStudiosTrack');
       if (featStudiosTrack) {
-        featStudiosTrack.innerHTML = SCRATCH_STUDIOS.slice(0, 5).map(s => `
+        featStudiosTrack.innerHTML = SCRATCH_STUDIOS.map(s => `
           <div class="feed-item-card" onclick="openStudioDetail('${s.id}')">
             <div class="feed-item-thumb" style="background: ${s.bgColor}; color:#fff; font-size:2.8rem;">
               ${s.thumbEmoji}
@@ -2507,10 +2707,11 @@
         `).join('');
       }
 
-      // 3. Design Studio Carousel
+      // 3. Design Studio Carousel (Side Scroll)
       const designTrack = document.getElementById('designStudioTrack');
       if (designTrack) {
-        designTrack.innerHTML = SCRATCH_PROJECTS.slice(2, 7).map(p => `
+        const designItems = SCRATCH_PROJECTS.slice(1, 9);
+        designTrack.innerHTML = designItems.map(p => `
           <div class="feed-item-card" onclick="openProjectDetail('${p.id}')">
             <div class="feed-item-thumb">
               <canvas id="home_d_${p.id}" width="200" height="150" style="width:100%; height:100%; object-fit:cover;"></canvas>
@@ -2521,12 +2722,16 @@
         `).join('');
 
         setTimeout(() => {
-          SCRATCH_PROJECTS.slice(2, 7).forEach(p => {
+          designItems.forEach(p => {
             const cvs = document.getElementById(`home_d_${p.id}`);
             if (cvs) drawProjectScene(cvs.getContext('2d'), p, 0);
           });
         }, 50);
       }
+
+      layoutCoverflow('featuredTrack');
+      initSideScroll('featuredStudiosTrack');
+      initSideScroll('designStudioTrack');
     }
 
     // Render Studios Grid (Persis Gambar 4)
@@ -2546,16 +2751,208 @@
       `).join('');
     }
 
+    function showGalleryToast(title, message, iconClass = 'fa-circle-info') {
+      const old = document.getElementById('dcGalleryToast');
+      if (old) old.remove();
+      const toast = document.createElement('div');
+      toast.id = 'dcGalleryToast';
+      toast.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:10050;max-width:360px;background:#0f172a;color:#f8fafc;padding:14px 18px;border-radius:14px;box-shadow:0 16px 36px rgba(15,23,42,0.28);display:flex;align-items:flex-start;gap:12px;font-family:inherit;font-size:0.85rem;line-height:1.45;border:1px solid rgba(52,211,153,0.3);';
+      toast.innerHTML = `<div style="width:34px;height:34px;border-radius:10px;background:rgba(16,185,129,0.18);color:#34d399;display:grid;place-items:center;flex-shrink:0;font-size:1rem;"><i class="fa-solid ${iconClass}"></i></div><div style="flex:1;"><strong style="display:block;margin-bottom:2px;color:#34d399;">${title}</strong><span>${message}</span></div><button type="button" style="background:none;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;line-height:1;" aria-label="Tutup">&times;</button>`;
+      toast.querySelector('button').addEventListener('click', () => toast.remove());
+      document.body.appendChild(toast);
+      setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4500);
+    }
+
     window.openStudioDetail = function(id) {
       const st = SCRATCH_STUDIOS.find(s => s.id === id);
-      alert(`Studio "${st ? st.title : 'Koleksi'}" memuat kumpulan karya terbaik siswa Ruang KKA!`);
+      showGalleryToast(
+        st ? st.title : 'Koleksi Studio',
+        `Studio "${st ? st.title : 'Koleksi'}" memuat kumpulan karya terbaik siswa Ruang KKA!`,
+        'fa-folder-open'
+      );
+    };
+
+    const carouselActiveIdx = {
+      featuredTrack: 2
+    };
+
+    function initSideScroll(trackId) {
+      const track = document.getElementById(trackId);
+      if (!track) return;
+
+      const updateCenterCard = () => {
+        const cards = Array.from(track.querySelectorAll('.feed-item-card'));
+        if (!cards.length) return;
+        const rect = track.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        let closest = null;
+        let minDist = Infinity;
+        cards.forEach((card) => {
+          const cRect = card.getBoundingClientRect();
+          const cCenter = cRect.left + cRect.width / 2;
+          const dist = Math.abs(centerX - cCenter);
+          if (dist < minDist) {
+            minDist = dist;
+            closest = card;
+          }
+        });
+        cards.forEach((card) => card.classList.toggle('is-center', card === closest));
+      };
+
+      if (!track.dataset.sideScrollBound) {
+        track.dataset.sideScrollBound = '1';
+        let isDown = false;
+        let startX = 0;
+        let startScroll = 0;
+        let dragMoved = false;
+        let rafPending = false;
+
+        track.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          isDown = true;
+          dragMoved = false;
+          startX = e.pageX;
+          startScroll = track.scrollLeft;
+          track.classList.add('is-dragging');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isDown) return;
+          const dx = e.pageX - startX;
+          if (Math.abs(dx) > 5) dragMoved = true;
+          if (dragMoved) {
+            e.preventDefault();
+            track.scrollLeft = startScroll - dx * 1.15;
+          }
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (!isDown) return;
+          isDown = false;
+          track.classList.remove('is-dragging');
+          setTimeout(() => { dragMoved = false; }, 40);
+        });
+
+        track.addEventListener('click', (e) => {
+          if (dragMoved) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+
+        track.addEventListener('scroll', () => {
+          if (rafPending) return;
+          rafPending = true;
+          requestAnimationFrame(() => {
+            rafPending = false;
+            updateCenterCard();
+          });
+        }, { passive: true });
+
+        window.addEventListener('resize', updateCenterCard);
+      }
+
+      requestAnimationFrame(() => {
+        if (track.scrollWidth > track.clientWidth) {
+          track.scrollLeft = (track.scrollWidth - track.clientWidth) / 2;
+        }
+        updateCenterCard();
+      });
+    }
+
+    function layoutCoverflow(trackId) {
+      const track = document.getElementById(trackId);
+      if (!track) return;
+      const cards = Array.from(track.querySelectorAll('.feed-item-card'));
+      const total = cards.length;
+      if (!total) return;
+
+      let active = carouselActiveIdx[trackId] ?? 0;
+      active = ((active % total) + total) % total;
+      carouselActiveIdx[trackId] = active;
+
+      cards.forEach((card, idx) => {
+        let diff = idx - active;
+        if (diff > total / 2) diff -= total;
+        if (diff < -total / 2) diff += total;
+        card.setAttribute('data-offset', String(diff));
+        card.dataset.cardIdx = String(idx);
+      });
+
+      const row = track.closest('.carousel-row');
+      const section = track.closest('.feed-box-section');
+      if (section) {
+        let cap = section.querySelector('.carousel-coverflow-caption');
+        if (!cap) {
+          cap = document.createElement('div');
+          cap.className = 'carousel-coverflow-caption';
+          cap.innerHTML = `
+            <div class="carousel-caption-title-row">
+              <span class="carousel-caption-line"></span>
+              <span class="carousel-caption-title"></span>
+              <span class="carousel-caption-line"></span>
+            </div>
+            <div class="carousel-caption-sub"></div>
+            <div class="carousel-dots"></div>
+          `;
+          if (row && row.parentNode) row.parentNode.insertBefore(cap, row.nextSibling);
+        }
+        const activeCard = cards[active];
+        const titleEl = activeCard?.querySelector('.feed-item-title');
+        const subEl = activeCard?.querySelector('.feed-item-author');
+        cap.querySelector('.carousel-caption-title').textContent = titleEl ? titleEl.textContent : '';
+        cap.querySelector('.carousel-caption-sub').textContent = subEl ? subEl.textContent : '';
+
+        const dotsEl = cap.querySelector('.carousel-dots');
+        dotsEl.innerHTML = cards.map((_, i) =>
+          `<button type="button" class="carousel-dot ${i === active ? 'active' : ''}" aria-label="Slide ${i + 1}" onclick="goCarouselSlide('${trackId}', ${i})"></button>`
+        ).join('');
+      }
+
+      if (!track.dataset.coverflowBound) {
+        track.dataset.coverflowBound = '1';
+        track.addEventListener('click', (e) => {
+          const card = e.target.closest('.feed-item-card');
+          if (!card) return;
+          const off = parseInt(card.getAttribute('data-offset') || '0', 10);
+          if (off !== 0) {
+            e.preventDefault();
+            e.stopPropagation();
+            carouselActiveIdx[trackId] = parseInt(card.dataset.cardIdx || '0', 10);
+            layoutCoverflow(trackId);
+          }
+        }, true);
+
+        let touchStartX = 0;
+        track.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches[0]) touchStartX = e.touches[0].clientX;
+        }, { passive: true });
+        track.addEventListener('touchend', (e) => {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(dx) > 36) {
+            shiftCarousel(trackId, dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+      }
+    }
+
+    window.goCarouselSlide = function(trackId, idx) {
+      carouselActiveIdx[trackId] = idx;
+      layoutCoverflow(trackId);
     };
 
     window.shiftCarousel = function(trackId, dir) {
       const track = document.getElementById(trackId);
-      if (track) {
-        track.scrollBy({ left: dir * 260, behavior: 'smooth' });
+      if (!track) return;
+      if (track.classList.contains('side-scroll-track')) {
+        track.scrollBy({ left: dir * 240, behavior: 'smooth' });
+        return;
       }
+      const total = track.querySelectorAll('.feed-item-card').length;
+      if (!total) return;
+      carouselActiveIdx[trackId] = ((carouselActiveIdx[trackId] ?? 0) + dir + total) % total;
+      layoutCoverflow(trackId);
     };
 
     // Navigasi Antara Home, Explore, Detail, Ideas, dan Pricing
@@ -2952,7 +3349,11 @@
     };
 
     window.openIdeaModal = function(title) {
-      alert(`Tutorial "${title}" tersedia lengkap di modul pembelajaran kelas Ruang KKA! Silakan daftar akun untuk membuka semua materi bimbingan.`);
+      showGalleryToast(
+        'Modul Pembelajaran Ruang KKA',
+        `Tutorial "${title}" tersedia lengkap di kelas Ruang KKA! Daftar akun untuk membuka semua materi bimbingan.`,
+        'fa-book-open'
+      );
     };
 
     // Inisialisasi Tampilan Explore Projects
@@ -3264,8 +3665,10 @@
     };
 
     window.copyProjectLink = function() {
-      navigator.clipboard.writeText(window.location.href);
-      alert('Tautan karya siswa telah disalin!');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(window.location.href).catch(() => {});
+      }
+      showGalleryToast('Tautan Disalin', 'Tautan karya siswa telah disalin ke clipboard!', 'fa-link');
     };
 
     // Search Filter

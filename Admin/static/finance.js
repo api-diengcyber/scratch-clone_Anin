@@ -461,7 +461,7 @@
     $('#finTable').innerHTML = '<thead><tr class="text-left text-slate-500">' + COLS.map((c) => '<th class="py-2 pr-3 font-semibold whitespace-nowrap" aria-sort="' + (S.sort === c[0] ? (S.dir > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-fin-sort="' + c[0] + '" class="font-semibold hover:text-jade-600">' + c[1] + (S.sort === c[0] ? (S.dir > 0 ? ' ↑' : ' ↓') : '') + '</button></th>').join('') + '<th class="py-2 font-semibold">Aksi</th></tr></thead><tbody>' +
       (slice.map((x) => '<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-2.5 pr-3 font-mono text-xs">' + esc(x.id) + '</td><td class="pr-3 whitespace-nowrap">' + fmt(x.tanggal) + '</td><td class="pr-3">' + esc(x.siswa.nama) + '</td><td class="pr-3">' + GRADE[x.jenjang] + '</td><td class="pr-3">' + esc(x.jalur) + '</td><td class="pr-3 whitespace-nowrap font-semibold">' + rp(x.total) + '</td><td class="pr-3 whitespace-nowrap">' + esc(x.metode) + '</td><td class="pr-3">' + badge(x.status) + '</td><td>' + btnDetail(x.id) + '</td></tr>').join('') ||
         '<tr><td colspan="9" class="py-10 text-center text-slate-400">Tidak ada transaksi yang cocok. <button type="button" data-fin="reset" class="text-jade-600 font-semibold">Reset filter</button></td></tr>') + '</tbody>';
-    $('#finPager').innerHTML = '<span class="text-sm text-slate-500">' + rows.length + ' transaksi · halaman ' + S.page + ' dari ' + pages + '</span><span class="flex gap-2"><button type="button" data-fin-page="-1" class="' + BTN + '" ' + (S.page <= 1 ? 'disabled style="opacity:.4"' : '') + '>Sebelumnya</button><button type="button" data-fin-page="1" class="' + BTN + '" ' + (S.page >= pages ? 'disabled style="opacity:.4"' : '') + '>Berikutnya</button></span>';
+    $('#finPager').innerHTML = '<span class="text-sm text-slate-500">' + rows.length + ' transaksi · halaman ' + S.page + ' dari ' + pages + '</span><span class="flex flex-wrap items-center gap-2"><button type="button" data-fin-page="-1" class="' + BTN + '" ' + (S.page <= 1 ? 'disabled style="opacity:.4"' : '') + '>Sebelumnya</button><label class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">Hal <input type="number" min="1" max="' + pages + '" value="' + S.page + '" data-fin-jump="tx" data-fin-max="' + pages + '" aria-label="Loncat ke halaman" class="w-12 h-8 text-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-1 focus:ring-jade-500"> <span class="font-mono">/ ' + pages + '</span></label><button type="button" data-fin-page="1" class="' + BTN + '" ' + (S.page >= pages ? 'disabled style="opacity:.4"' : '') + '>Berikutnya</button></span>';
   }
 
   function drawSiswa() {
@@ -576,7 +576,7 @@
     const pages = Math.max(1, Math.ceil(rows.length / B.size)); B.page = Math.min(B.page, pages);
     $('#finPay').innerHTML = '<thead><tr class="text-left text-slate-500"><th class="py-2 pr-3 font-semibold">ID</th><th class="pr-3 font-semibold">Tanggal</th><th class="pr-3 font-semibold">Nama Siswa</th><th class="pr-3 font-semibold">Learning Path</th><th class="pr-3 font-semibold">Total</th><th class="pr-3 font-semibold">Metode</th><th class="pr-3 font-semibold">Status</th><th class="font-semibold text-right">Aksi</th></tr></thead><tbody>' +
       (rows.slice((B.page - 1) * B.size, B.page * B.size).map((x) => '<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-2.5 pr-3 font-mono text-xs">' + esc(x.id) + '</td><td class="pr-3 whitespace-nowrap">' + fmt(x.tanggal) + '</td><td class="pr-3">' + esc(x.siswa.nama) + '</td><td class="pr-3">' + esc(x.jalur) + '</td><td class="pr-3 whitespace-nowrap font-semibold">' + rp(x.total) + '</td><td class="pr-3 whitespace-nowrap">' + esc(x.metode) + '</td><td class="pr-3">' + badge(x) + '</td><td>' + actions(x) + '</td></tr>').join('') || '<tr><td colspan="8" class="py-10 text-center text-slate-400">Tidak ada pembayaran pada filter ini.</td></tr>') + '</tbody>';
-    $('#finPayPager').innerHTML = '<span class="text-sm text-slate-500">' + rows.length + ' pembayaran · halaman ' + B.page + ' dari ' + pages + '</span><span class="flex gap-2"><button type="button" data-fin-bpage="-1" class="' + BTN + '" ' + (B.page <= 1 ? 'disabled style="opacity:.4"' : '') + '>Sebelumnya</button><button type="button" data-fin-bpage="1" class="' + BTN + '" ' + (B.page >= pages ? 'disabled style="opacity:.4"' : '') + '>Berikutnya</button></span>';
+    $('#finPayPager').innerHTML = '<span class="text-sm text-slate-500">' + rows.length + ' pembayaran · halaman ' + B.page + ' dari ' + pages + '</span><span class="flex flex-wrap items-center gap-2"><button type="button" data-fin-bpage="-1" class="' + BTN + '" ' + (B.page <= 1 ? 'disabled style="opacity:.4"' : '') + '>Sebelumnya</button><label class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">Hal <input type="number" min="1" max="' + pages + '" value="' + B.page + '" data-fin-jump="pay" data-fin-max="' + pages + '" aria-label="Loncat ke halaman" class="w-12 h-8 text-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-1 focus:ring-jade-500"> <span class="font-mono">/ ' + pages + '</span></label><button type="button" data-fin-bpage="1" class="' + BTN + '" ' + (B.page >= pages ? 'disabled style="opacity:.4"' : '') + '>Berikutnya</button></span>';
   }
   async function decide(id, ok) {
     const x = trx.find((t) => t.id === id); if (!x || x.status !== 'pending' || !MANUAL.includes(x.metode)) return;
@@ -633,7 +633,7 @@
     const rows = invFiltered(), pages = Math.max(1, Math.ceil(rows.length / I.size)); I.page = Math.min(I.page, pages);
     $('#finInv').innerHTML = '<thead><tr class="text-slate-500">' + ['No. Invoice', 'Nama Siswa', 'Learning Path', 'Terbit', 'Jatuh Tempo', 'Total', 'Sisa Tagihan', 'Status', 'Aksi'].map((h) => '<th class="py-2 font-semibold whitespace-nowrap">' + h + '</th>').join('') + '</tr></thead><tbody>' +
       (rows.slice((I.page - 1) * I.size, I.page * I.size).map((v) => '<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-2.5 font-mono text-xs">' + esc(v.no) + '</td><td>' + esc(v.trx.siswa.nama) + '</td><td>' + esc(v.trx.jalur) + '</td><td class="whitespace-nowrap">' + fmt(v.terbit) + '</td><td class="whitespace-nowrap' + (v.k === 'overdue' ? ' text-rose-600 font-semibold' : '') + '">' + fmt(v.due) + '</td><td class="whitespace-nowrap font-semibold">' + rp(v.trx.total) + '</td><td class="whitespace-nowrap">' + (v.sisa ? rp(v.sisa) : '–') + '</td><td>' + invBadge(v.k) + '</td><td>' + invActions(v) + '</td></tr>').join('') || '<tr><td colspan="9" class="py-10 text-center text-slate-400">Tidak ada invoice pada filter ini.</td></tr>') + '</tbody>';
-    $('#finInvPager').innerHTML = '<span class="text-sm text-slate-500">' + rows.length + ' invoice · halaman ' + I.page + ' dari ' + pages + '</span><span class="flex gap-2"><button type="button" data-fin-ipage="-1" class="' + BTN + '" ' + (I.page <= 1 ? 'disabled style="opacity:.4"' : '') + '>Sebelumnya</button><button type="button" data-fin-ipage="1" class="' + BTN + '" ' + (I.page >= pages ? 'disabled style="opacity:.4"' : '') + '>Berikutnya</button></span>';
+    $('#finInvPager').innerHTML = '<span class="text-sm text-slate-500">' + rows.length + ' invoice · halaman ' + I.page + ' dari ' + pages + '</span><span class="flex flex-wrap items-center gap-2"><button type="button" data-fin-ipage="-1" class="' + BTN + '" ' + (I.page <= 1 ? 'disabled style="opacity:.4"' : '') + '>Sebelumnya</button><label class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">Hal <input type="number" min="1" max="' + pages + '" value="' + I.page + '" data-fin-jump="inv" data-fin-max="' + pages + '" aria-label="Loncat ke halaman" class="w-12 h-8 text-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-1 focus:ring-jade-500"> <span class="font-mono">/ ' + pages + '</span></label><button type="button" data-fin-ipage="1" class="' + BTN + '" ' + (I.page >= pages ? 'disabled style="opacity:.4"' : '') + '>Berikutnya</button></span>';
   }
   const invOf = (id) => invoices().find((v) => v.trx.id === id);
   function openInvoice(id) {
@@ -1304,6 +1304,23 @@
     if (activeView === 'finance-paket') return drawPaket();
     return drawOverview();
   }
+
+  function handleFinJump(el) {
+    const maxP = Math.max(1, parseInt(el.dataset.finMax, 10) || 1);
+    const target = Math.min(Math.max(1, parseInt(el.value, 10) || 1), maxP);
+    const kind = el.dataset.finJump;
+    if (kind === 'tx') { S.page = target; return drawTable(); }
+    if (kind === 'pay') { B.page = target; return drawPay(); }
+    if (kind === 'inv') { I.page = target; return drawInv(); }
+  }
+  document.addEventListener('change', (e) => {
+    const jp = e.target && e.target.closest('[data-fin-jump]');
+    if (jp) handleFinJump(jp);
+  });
+  document.addEventListener('keydown', (e) => {
+    const jp = e.target && e.target.closest('[data-fin-jump]');
+    if (jp && e.key === 'Enter') { e.preventDefault(); handleFinJump(jp); }
+  });
 
   // ================= EVENT =================
   document.addEventListener('click', async (e) => {

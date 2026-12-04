@@ -2141,7 +2141,22 @@
           break;
         }
         case "ask_wait": {
-          const ans = window.prompt(String(val0 || ""));
+          const ans = await new Promise((resolve) => {
+            const bd = document.createElement("div");
+            bd.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.5);display:flex;align-items:center;justify-content:center;padding:16px;";
+            const card = document.createElement("div");
+            card.style.cssText = "width:100%;max-width:360px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,0.28);font-family:inherit;";
+            card.innerHTML = '<div style="background:#8b4bd6;color:#fff;padding:12px 16px;font-weight:700;font-size:15px;">Pertanyaan</div><div style="padding:16px;"><div style="font-size:14px;color:#334155;margin-bottom:10px;" class="qtxt"></div><input type="text" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:14px;margin-bottom:12px;"><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="qcancel" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-weight:600;">Batal</button><button type="button" class="qok" style="padding:8px 16px;border-radius:8px;border:none;background:#8b4bd6;color:#fff;cursor:pointer;font-weight:700;">OK</button></div></div>';
+            card.querySelector(".qtxt").textContent = String(val0 || "Masukkan jawabanmu:");
+            const inp = card.querySelector("input");
+            const done = (v) => { bd.remove(); resolve(v); };
+            card.querySelector(".qcancel").onclick = () => done("");
+            card.querySelector(".qok").onclick = () => done(inp.value);
+            inp.addEventListener("keydown", (e) => { if (e.key === "Enter") done(inp.value); });
+            bd.appendChild(card);
+            document.body.appendChild(bd);
+            setTimeout(() => inp.focus(), 10);
+          });
           state.answer = ans ?? "";
           break;
         }
@@ -2695,7 +2710,7 @@
       showScratchToast(`HTML Player berhasil diekspor: <strong>${filename}</strong>`, "🌐");
     } catch (err) {
       console.error("Gagal export HTML player:", err);
-      alert("Terjadi kesalahan saat mengekspor ke HTML: " + err.message);
+      scratchDialogAlert("Terjadi kesalahan saat mengekspor ke HTML: " + err.message, "Gagal Ekspor HTML");
     }
   }
   window.exportProjectToHTML = exportProjectToHTML;
@@ -2713,7 +2728,7 @@
         exportProjectToHTML(parsed);
       } catch (err) {
         console.error("Gagal konversi berkas ke HTML:", err);
-        alert("Gagal mengonversi file ke HTML: " + err.message);
+        scratchDialogAlert("Gagal mengonversi file ke HTML: " + err.message, "Gagal Konversi");
       }
     };
     reader.readAsText(file);
@@ -2741,7 +2756,7 @@
       showScratchToast(`Proyek disimpan ke komputer: <strong>${filename}</strong>`, "💾");
     } catch (err) {
       console.error("Gagal export proyek:", err);
-      alert("Terjadi kesalahan saat menyimpan proyek: " + err.message);
+      scratchDialogAlert("Terjadi kesalahan saat menyimpan proyek: " + err.message, "Gagal Menyimpan");
     }
   }
   window.exportProjectToFile = exportProjectToFile;
@@ -2758,21 +2773,27 @@
         showScratchToast(`Proyek <strong>${parsed.title || file.name}</strong> berhasil dimuat!`, "📂");
       } catch (err) {
         console.error("Gagal membaca berkas projek:", err);
-        alert("Gagal memuat berkas proyek Scratch: " + err.message);
+        scratchDialogAlert("Gagal memuat berkas proyek Scratch: " + err.message, "Gagal Memuat Berkas");
       }
     };
     reader.onerror = function() {
-      alert("Gagal membaca berkas dari komputermu.");
+      scratchDialogAlert("Gagal membaca berkas dari komputermu.", "Gagal Membaca Berkas");
     };
     reader.readAsText(file);
   }
   window.importProjectFromFile = importProjectFromFile;
 
   // ---------- PROYEK BARU ----------
-  function createNewProject() {
+  async function createNewProject() {
     const hasBlocks = state.stacks && state.stacks.length > 0;
     if (hasBlocks) {
-      const ok = confirm("Ganti isi proyek saat ini?\nSemua blok yang belum disimpan ke komputer akan dibersihkan.");
+      const ok = await scratchDialogConfirm(
+        "Ganti isi proyek saat ini?\nSemua blok yang belum disimpan ke komputer akan dibersihkan.",
+        "Buat Proyek Baru?",
+        "Ya, Buat Baru",
+        "Batal",
+        true
+      );
       if (!ok) return;
     }
     resetProjectState();
@@ -4166,29 +4187,30 @@ function getCatCostumeObjects(costumeName = "costume1") {
           saveCurrentCanvasToCostume();
         } else if (currentTool === "text") {
           isDrawing = false;
-          const userText = prompt("Tuliskan teks untuk ditambahkan ke kostum:", "Dieng Cyber");
-          if (userText && userText.trim()) {
-            const fSize = Math.max(strokeWidth * 6, 28);
-            mainCtx.font = `bold ${fSize}px 'Plus Jakarta Sans', Arial, sans-serif`;
-            const m = mainCtx.measureText(userText.trim());
-            const newObj = {
-              type: "text",
-              text: userText.trim(),
-              x: Math.round(startX),
-              y: Math.round(startY),
-              w: Math.max(m.width, 24),
-              h: fSize,
-              fontSize: fSize,
-              fill: fillColor
-            };
-            if (!def.objects) def.objects = [];
-            def.objects.push(newObj);
-            selectedObj = newObj;
-            setActiveToolButton("select");
-            renderAll();
-            pushHistory();
-            saveCurrentCanvasToCostume();
-          }
+          scratchDialogPrompt("Tuliskan teks untuk ditambahkan ke kostum:", "Dieng Cyber", "Tambah Teks Kostum").then((userText) => {
+            if (userText && userText.trim()) {
+              const fSize = Math.max(strokeWidth * 6, 28);
+              mainCtx.font = `bold ${fSize}px 'Plus Jakarta Sans', Arial, sans-serif`;
+              const m = mainCtx.measureText(userText.trim());
+              const newObj = {
+                type: "text",
+                text: userText.trim(),
+                x: Math.round(startX),
+                y: Math.round(startY),
+                w: Math.max(m.width, 24),
+                h: fSize,
+                fontSize: fSize,
+                fill: fillColor
+              };
+              if (!def.objects) def.objects = [];
+              def.objects.push(newObj);
+              selectedObj = newObj;
+              setActiveToolButton("select");
+              renderAll();
+              pushHistory();
+              saveCurrentCanvasToCostume();
+            }
+          });
         }
       };
 
@@ -4712,7 +4734,8 @@ function getCatCostumeObjects(costumeName = "costume1") {
           return;
         }
       }
-      if (confirm("Bersihkan seluruh isi gambar pada kostum ini?")) {
+      scratchDialogConfirm("Bersihkan seluruh isi gambar pada kostum ini?", "Bersihkan Kostum", "Ya, Bersihkan", "Batal", true).then((ok) => {
+        if (!ok) return;
         if (def) {
           if (def.baseCanvas) def.baseCanvas.getContext("2d").clearRect(0, 0, 480, 360);
           def.objects = [];
@@ -4723,7 +4746,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
         pushHistory();
         saveCurrentCanvasToCostume();
         showScratchToast("Isi gambar kostum telah dibersihkan.", "🧹");
-      }
+      });
     }
 
     if (btnDelete) {
@@ -6561,7 +6584,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
         deserializeProject(window._lastSavedBackup);
         showScratchToast(getI18nText("restore"), "↩️");
       } else {
-        alert("Belum ada riwayat cadangan area kerja yang dapat dipulihkan.");
+        scratchDialogAlert("Belum ada riwayat cadangan area kerja yang dapat dipulihkan.", "Cadangan Kosong");
       }
     });
 
@@ -6687,7 +6710,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
         if (!stageWrapper) return;
         if (!document.fullscreenElement) {
           stageWrapper.requestFullscreen().catch(err => {
-            alert("Layar penuh tidak didukung di peramban ini.");
+            scratchDialogAlert("Layar penuh tidak didukung di peramban ini.", "Layar Penuh");
           });
         } else {
           document.exitFullscreen();

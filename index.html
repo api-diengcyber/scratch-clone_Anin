@@ -2953,7 +2953,7 @@ html.reveal-ready .reveal-on-scroll.is-visible {
               <i class="fa-solid fa-calendar-check"></i>
               <span>Daftar Trial Gratis</span>
             </a>
-            <a href="javascript:void(0)" onclick="alert('Layanan konsultasi WhatsApp sedang disiapkan. Silakan gunakan tombol Daftar Trial Gratis atau langsung memilih paket di website.')" class="btn btn-lg btn-whatsapp" style="cursor: pointer;">
+            <a href="javascript:void(0)" onclick="window.dcShowWaNotice && window.dcShowWaNotice()" class="btn btn-lg btn-whatsapp" style="cursor: pointer;">
               <i class="fa-brands fa-whatsapp"></i>
               <span>Konsultasi WhatsApp</span>
             </a>
@@ -3078,5 +3078,18 @@ html.reveal-ready .reveal-on-scroll.is-visible {
 
   <!-- Master Frontend Script -->
   <script src="assets/js/script.js?v=20261203-packages-sync-v2"></script>
+  <script>
+    window.dcShowWaNotice = function () {
+      const old = document.getElementById('dcWaNoticeToast');
+      if (old) old.remove();
+      const toast = document.createElement('div');
+      toast.id = 'dcWaNoticeToast';
+      toast.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:10050;max-width:360px;background:#0f172a;color:#f8fafc;padding:15px 18px;border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,0.28);display:flex;align-items:flex-start;gap:12px;font-family:inherit;font-size:0.86rem;line-height:1.5;border:1px solid rgba(52,211,153,0.3);';
+      toast.innerHTML = '<div style="width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,0.18);color:#34d399;display:grid;place-items:center;flex-shrink:0;font-size:1.1rem;"><i class="fa-brands fa-whatsapp"></i></div><div style="flex:1;"><strong style="display:block;margin-bottom:3px;color:#34d399;font-size:0.9rem;">Layanan Konsultasi WhatsApp</strong><span>Sedang disiapkan. Silakan gunakan tombol <strong>Daftar Trial Gratis</strong> atau langsung pilih paket belajar di website.</span></div><button type="button" style="background:none;border:none;color:#94a3b8;font-size:1.15rem;cursor:pointer;line-height:1;padding:2px;" aria-label="Tutup">&times;</button>';
+      toast.querySelector('button').addEventListener('click', () => toast.remove());
+      document.body.appendChild(toast);
+      setTimeout(() => { if (toast.parentNode) toast.remove(); }, 5000);
+    };
+  </script>
 </body>
 </html>

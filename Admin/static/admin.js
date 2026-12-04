@@ -298,7 +298,12 @@ function updateStudentFooter(data) {
   const from = total ? (page - 1) * limit + 1 : 0;
   const to = Math.min(total, page * limit);
   setText('studentTableInfo', total ? `Menampilkan ${fmtNum(from)}–${fmtNum(to)} dari ${fmtNum(total)} siswa` : 'Belum ada siswa');
-  setText('studentPageBtn', String(page));
+  const pageInp = document.getElementById('studentPageInput');
+  if (pageInp) {
+    pageInp.value = String(page);
+    pageInp.max = String(pages);
+  }
+  setText('studentPagesTotal', `/ ${fmtNum(pages)}`);
   const prev = document.getElementById('studentPrev');
   const next = document.getElementById('studentNext');
   if (prev) prev.disabled = page <= 1;
@@ -514,8 +519,17 @@ document.getElementById('studentNext')?.addEventListener('click', () => {
   adminState.page += 1;
   loadStudents().catch((error) => showToast(error.message || 'Gagal memuat siswa.'));
 });
-document.getElementById('studentPageBtn')?.addEventListener('click', () => {
+function jumpStudentPage(raw) {
+  const target = Math.min(Math.max(1, parseInt(raw, 10) || 1), adminState.pages || 1);
+  const inp = document.getElementById('studentPageInput');
+  if (inp) inp.value = String(target);
+  if (target === adminState.page) return;
+  adminState.page = target;
   loadStudents().catch((error) => showToast(error.message || 'Gagal memuat siswa.'));
+}
+document.getElementById('studentPageInput')?.addEventListener('change', (e) => jumpStudentPage(e.target.value));
+document.getElementById('studentPageInput')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); jumpStudentPage(e.target.value); }
 });
 
 // Pencarian global: dashboard mencari siswa, halaman kurikulum mencari modul.

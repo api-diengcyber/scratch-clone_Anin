@@ -109,7 +109,7 @@
   const badge = (key, map) => { const d = BD[map[key][1]]; return '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold whitespace-nowrap ' + d[1] + '"><span class="w-1.5 h-1.5 rounded-full ' + d[2] + '"></span>' + map[key][0] + '</span>'; };
   const card = (l, v, s2) => '<div class="' + CARD + ' p-4"><div class="text-sm text-slate-500 dark:text-slate-400">' + l + '</div><div class="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">' + v + '</div><div class="text-xs text-slate-400 mt-0.5">' + s2 + '</div></div>';
   const sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
-  const pager = (id, p, pages, n, label) => '<span class="text-sm text-slate-500">' + n + ' ' + label + ' · halaman ' + p + ' dari ' + pages + '</span><span class="flex gap-2"><button type="button" data-co="' + id + '" data-id="-1" class="' + BTN + '" ' + (p <= 1 ? 'disabled style="opacity:.4"' : '') + '>Sebelumnya</button><button type="button" data-co="' + id + '" data-id="1" class="' + BTN + '" ' + (p >= pages ? 'disabled style="opacity:.4"' : '') + '>Berikutnya</button></span>';
+  const pager = (id, p, pages, n, label) => '<span class="text-sm text-slate-500">' + n + ' ' + label + ' · halaman ' + p + ' dari ' + pages + '</span><span class="flex flex-wrap items-center gap-2"><button type="button" data-co="' + id + '" data-id="-1" class="' + BTN + '" ' + (p <= 1 ? 'disabled style="opacity:.4"' : '') + '>Sebelumnya</button><label class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">Hal <input type="number" min="1" max="' + pages + '" value="' + p + '" data-co-jump="' + id + '" data-co-max="' + pages + '" aria-label="Loncat ke halaman" class="w-12 h-8 text-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-1 focus:ring-jade-500"> <span class="font-mono">/ ' + pages + '</span></label><button type="button" data-co="' + id + '" data-id="1" class="' + BTN + '" ' + (p >= pages ? 'disabled style="opacity:.4"' : '') + '>Berikutnya</button></span>';
   const lab = (id, t) => '<label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1" for="' + id + '">' + t + '</label>';
   const sel = (id, opts, cur) => '<select id="' + id + '" class="' + FIELD + ' w-full">' + opts.map((o) => '<option value="' + o + '"' + (o === cur ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>';
   const modal = (html) => {
@@ -362,7 +362,19 @@
     const a = e.target.closest('[data-co-f="pi-q"]'); if (a) { PI.q = a.value; PI.page = 1; drawIncTable(); }
     const b = e.target.closest('[data-co-f="pe-q"]'); if (b) { PE.q = b.value; PE.page = 1; drawExpTable(); }
   });
+  function handleCoJump(el) {
+    const maxP = Math.max(1, parseInt(el.dataset.coMax, 10) || 1);
+    const target = Math.min(Math.max(1, parseInt(el.value, 10) || 1), maxP);
+    if (el.dataset.coJump === 'inc-page') { PI.page = target; drawIncTable(); }
+    else if (el.dataset.coJump === 'exp-page') { PE.page = target; drawExpTable(); }
+  }
+  document.addEventListener('keydown', (e) => {
+    const jp = e.target && e.target.closest('[data-co-jump]');
+    if (jp && e.key === 'Enter') { e.preventDefault(); handleCoJump(jp); }
+  });
   document.addEventListener('change', (e) => {
+    const jp = e.target && e.target.closest('[data-co-jump]');
+    if (jp) return handleCoJump(jp);
     const a = e.target.closest('[data-co-f="pi-sumber"]'); if (a) { PI.sumber = a.value; PI.page = 1; drawIncTable(); }
     const s = e.target.closest('[data-co-f="pe-status"]'); if (s) { PE.status = s.value; PE.page = 1; drawExpTable(); }
     const k = e.target.closest('[data-co-f="pe-kategori"]'); if (k) { PE.kategori = k.value; PE.page = 1; drawExpTable(); }

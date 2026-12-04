@@ -596,10 +596,11 @@
           <select id="swLimit" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-1.5 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-sky-500">${LIMITS.map((n) => `<option value="${n}" ${n === S.limit ? 'selected' : ''}>${n}</option>`).join('')}</select>
         </label>
       </div>
-      <div class="flex items-center gap-1">
+      <div class="flex flex-wrap items-center gap-1">
         <button type="button" data-sw-page="${S.page - 1}" class="${btn}" ${S.page <= 1 ? 'disabled' : ''} aria-label="Halaman sebelumnya"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
         ${pageWindow(S.page, S.pages).map((p) => p === '…' ? '<span class="px-1 text-slate-400">…</span>' : `<button type="button" data-sw-page="${p}" class="${p === S.page ? 'min-w-[2rem] h-8 px-2 rounded-lg bg-sky-600 text-white font-bold text-xs font-mono' : btn}">${p}</button>`).join('')}
         <button type="button" data-sw-page="${S.page + 1}" class="${btn}" ${S.page >= S.pages ? 'disabled' : ''} aria-label="Halaman berikutnya"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+        <label class="inline-flex items-center gap-1.5 ml-1.5 pl-2 border-l border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">Ke hal <input id="swPageJump" type="number" min="1" max="${S.pages}" value="${S.page}" aria-label="Loncat ke halaman" class="w-12 h-8 text-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"> <span class="font-mono">/ ${S.pages}</span></label>
       </div>`;
     setText('swCount', fmtNum(S.stats && S.stats.students ? S.stats.students.total : S.total) + ' Siswa');
   }
@@ -1332,6 +1333,12 @@
     if (c('[data-sw-import-creds]')) return downloadCsv('kredensial-impor-siswa.csv', [['Nama', 'Username', 'Password']].concat((S.importCreds || []).map((x) => [x.name, x.username, x.password])), [2]);
   });
 
+  document.addEventListener('keydown', (e) => {
+    if (e.target && e.target.id === 'swPageJump' && e.key === 'Enter') {
+      e.preventDefault();
+      goPage(parseInt(e.target.value, 10) || 1);
+    }
+  });
   document.addEventListener('change', (e) => {
     const t = e.target;
     if (t.matches('[data-sw-check]')) {
@@ -1346,6 +1353,7 @@
     if (t.id === 'swStatus') { S.status = t.value; return applyFilters(); }
     if (t.id === 'swSort') { S.sort = t.value; return renderList(); }
     if (t.id === 'swLimit') { S.limit = Number(t.value); S.page = 1; savePref(); return loadList(); }
+    if (t.id === 'swPageJump') { return goPage(parseInt(t.value, 10) || 1); }
   });
 
   document.addEventListener('input', (e) => {

@@ -696,8 +696,9 @@
     if ($('#prevTaskCount')) $('#prevTaskCount').textContent = tasks.length;
 
     $('#prevList').innerHTML = list.length ? list.map((m, i) => `
-      <div class="group p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
+      <div draggable="true" data-drag-type="materi" data-drag-jid="${esc(j.id)}" data-drag-idx="${i}" class="group p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3 cursor-grab active:cursor-grabbing transition-all select-none">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-slate-300 dark:text-slate-600 group-hover:text-slate-500 dark:group-hover:text-slate-400 shrink-0" title="Tarik atas/bawah untuk mengubah urutan"><i class="fa-solid fa-grip-vertical text-xs"></i></span>
           <span class="w-6 h-6 shrink-0 rounded-lg font-mono font-bold text-xs flex items-center justify-center" style="background:${c}1f;color:${c}">${i + 1}</span>
           <div class="min-w-0">
             <p class="font-bold text-slate-900 dark:text-white truncate">${esc(m.judul)}</p>
@@ -717,8 +718,9 @@
 
     if ($('#prevTaskList')) {
       $('#prevTaskList').innerHTML = tasks.length ? tasks.map((t, i) => `
-        <div class="group p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
+        <div draggable="true" data-drag-type="task" data-drag-jid="${esc(j.id)}" data-drag-idx="${i}" class="group p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3 cursor-grab active:cursor-grabbing transition-all select-none">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-slate-300 dark:text-slate-600 group-hover:text-slate-500 dark:group-hover:text-slate-400 shrink-0" title="Tarik atas/bawah untuk mengubah urutan"><i class="fa-solid fa-grip-vertical text-xs"></i></span>
             <span class="w-6 h-6 shrink-0 rounded-lg font-mono font-bold text-xs flex items-center justify-center bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">T${i + 1}</span>
             <div class="min-w-0">
               <p class="font-bold text-slate-900 dark:text-white truncate">${esc(t.title)}</p>
@@ -744,6 +746,86 @@
     switchPrevTab('materi');
     $('#modalPreview').classList.remove('hidden');
   }
+
+  // Drag & Drop urutan Materi dan Task Scratch menggunakan mouse
+  (function initPreviewDragSort() {
+    let dragInfo = null;
+    const DROP_CLS = ['ring-2', 'ring-emerald-500', 'bg-emerald-50/70', 'dark:bg-emerald-950/40'];
+
+    ['#prevList', '#prevTaskList'].forEach((sel) => {
+      const box = $(sel);
+      if (!box) return;
+
+      box.addEventListener('dragstart', (e) => {
+        if (e.target.closest('button, a, input')) { e.preventDefault(); return; }
+        const row = e.target.closest('[data-drag-idx]');
+        if (!row) return;
+        dragInfo = {
+          type: row.dataset.dragType,
+          jid: row.dataset.dragJid,
+          from: parseInt(row.dataset.dragIdx, 10),
+          el: row
+        };
+        row.classList.add('opacity-45');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', row.dataset.dragIdx);
+        }
+      });
+
+      box.addEventListener('dragover', (e) => {
+        if (!dragInfo) return;
+        const targetRow = e.target.closest('[data-drag-idx]');
+        if (!targetRow || targetRow.dataset.dragType !== dragInfo.type || targetRow.dataset.dragJid !== dragInfo.jid) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        box.querySelectorAll('[data-drag-idx]').forEach((r) => r.classList.remove(...DROP_CLS));
+        if (targetRow !== dragInfo.el) targetRow.classList.add(...DROP_CLS);
+      });
+
+      box.addEventListener('dragleave', (e) => {
+        const row = e.target.closest('[data-drag-idx]');
+        if (row && !row.contains(e.relatedTarget)) row.classList.remove(...DROP_CLS);
+      });
+
+      box.addEventListener('drop', async (e) => {
+        if (!dragInfo) return;
+        e.preventDefault();
+        const targetRow = e.target.closest('[data-drag-idx]');
+        box.querySelectorAll('[data-drag-idx]').forEach((r) => r.classList.remove(...DROP_CLS));
+        if (!targetRow || targetRow.dataset.dragType !== dragInfo.type || targetRow.dataset.dragJid !== dragInfo.jid) return;
+
+        const to = parseInt(targetRow.dataset.dragIdx, 10);
+        const from = dragInfo.from;
+        if (isNaN(from) || isNaN(to) || from === to) return;
+
+        const j = jalur.find((x) => x.id === dragInfo.jid);
+        if (!j) return;
+        const arr = dragInfo.type === 'task' ? (j.tasks || []) : (j.materi || []);
+        if (from < 0 || from >= arr.length || to < 0 || to >= arr.length) return;
+
+        const [moved] = arr.splice(from, 1);
+        arr.splice(to, 0, moved);
+
+        if (dragInfo.type === 'task') {
+          saveTasksCache(jalur);
+          await api.saveAll(jalur);
+          renderPreview();
+          showToast('Urutan Task Scratch diperbarui.');
+        } else {
+          if (!(await api.saveAll(jalur))) return;
+          render();
+          renderPreview();
+          showToast('Urutan materi diperbarui.');
+        }
+      });
+
+      box.addEventListener('dragend', () => {
+        box.querySelectorAll('[data-drag-idx]').forEach((r) => r.classList.remove('opacity-45', ...DROP_CLS));
+        dragInfo = null;
+      });
+    });
+  })();
 
 
   // ---------- PEMILIH IKON (gambar, tanpa hafal kode) ----------

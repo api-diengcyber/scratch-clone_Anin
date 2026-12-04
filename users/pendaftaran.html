@@ -774,7 +774,7 @@
       <span>Ada yang bisa kami bantu?</span>
       <span class="wa-bubble-close" id="closeWaBubble" title="Tutup">×</span>
     </div>
-    <a href="javascript:void(0)" onclick="alert('Layanan chat WhatsApp resmi Dieng Cyber sedang dipersiapkan.')" class="wa-icon-circle" title="Chat via WhatsApp">
+    <a href="javascript:void(0)" onclick="window.dcShowWaNotice && window.dcShowWaNotice()" class="wa-icon-circle" title="Chat via WhatsApp">
       <i class="fa-brands fa-whatsapp"></i>
       <span class="wa-badge-notif">1</span>
     </a>
@@ -1201,6 +1201,18 @@
           }
         });
       }
+
+      window.dcShowWaNotice = function () {
+        const old = document.getElementById('dcWaNoticeToast');
+        if (old) old.remove();
+        const toast = document.createElement('div');
+        toast.id = 'dcWaNoticeToast';
+        toast.style.cssText = 'position:fixed;bottom:92px;right:24px;z-index:10050;max-width:340px;background:#0f172a;color:#f8fafc;padding:14px 16px;border-radius:14px;box-shadow:0 16px 36px rgba(15,23,42,0.28);display:flex;align-items:flex-start;gap:11px;font-family:inherit;font-size:0.84rem;line-height:1.45;border:1px solid rgba(52,211,153,0.3);';
+        toast.innerHTML = '<div style="width:34px;height:34px;border-radius:9px;background:rgba(16,185,129,0.18);color:#34d399;display:grid;place-items:center;flex-shrink:0;font-size:1.05rem;"><i class="fa-brands fa-whatsapp"></i></div><div style="flex:1;"><strong style="display:block;margin-bottom:2px;color:#34d399;">Chat WhatsApp Resmi</strong><span>Layanan chat WhatsApp resmi Dieng Cyber sedang dipersiapkan. Silakan lengkapi formulir pendaftaran di halaman ini.</span></div><button type="button" style="background:none;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;line-height:1;" aria-label="Tutup">&times;</button>';
+        toast.querySelector('button').addEventListener('click', () => toast.remove());
+        document.body.appendChild(toast);
+        setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4500);
+      };
 
     })();
   </script>

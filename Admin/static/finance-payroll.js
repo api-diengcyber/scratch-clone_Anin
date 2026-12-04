@@ -108,7 +108,7 @@
     const act = (r) => ib('data-py-detail', r.id, 'fa-eye', IBTN, 'Lihat detail') + (r.status === 'draft' ? ib('data-py-edit', r.id, 'fa-pen', IBTN, 'Ubah') + ib('data-py-pay', r.id, 'fa-money-bill-wave', OK, 'Catat pembayaran') + ib('data-py-del', r.id, 'fa-trash', NO, 'Hapus') : ib('data-py-slip', r.id, 'fa-print', IBTN, 'Cetak slip gaji'));
     $('#pyTable').innerHTML = '<thead><tr class="text-slate-500">' + ['Penerima', 'Periode', 'Gaji Pokok', 'Tunjangan', 'Bonus', 'Potongan', 'Total Bersih', 'Status', 'Aksi'].map((h) => '<th class="py-2 font-semibold whitespace-nowrap">' + h + '</th>').join('') + '</tr></thead><tbody>' +
       (rows.slice((PP.page - 1) * PP.size, PP.page * PP.size).map((r) => '<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-2.5">' + esc(r.nama) + '<div class="text-xs text-slate-400">' + esc(r.tipe) + '</div></td><td class="whitespace-nowrap">' + ymLabel(r.periode) + '</td><td class="whitespace-nowrap">' + rp(r.pokok) + '</td><td class="whitespace-nowrap">' + rp(r.tunjangan) + '</td><td class="whitespace-nowrap">' + rp(r.bonus) + '</td><td class="whitespace-nowrap">' + rp(r.potongan) + '</td><td class="font-semibold whitespace-nowrap">' + rp(bersih(r)) + '</td><td>' + badge(r.status, PS) + '</td><td><div class="flex items-center justify-end gap-1.5">' + act(r) + '</div></td></tr>').join('') || '<tr><td colspan="9" class="py-10 text-center text-slate-400">Tidak ada payroll pada filter ini.</td></tr>') + '</tbody>';
-    $('#pyPager').innerHTML = pager('py-page', PP.page, pages, rows.length, 'payroll').replace(/data-co=/g, 'data-py=');
+    $('#pyPager').innerHTML = pager('py-page', PP.page, pages, rows.length, 'payroll').replace(/data-co=/g, 'data-py=').replace(/data-co-jump=/g, 'data-py-jump=').replace(/data-co-max=/g, 'data-py-max=');
   }
   async function openForm(id) {
     await loadPeople(); const o = id ? PAY.find((r) => r.id === id) : null; if (id && (!o || o.status !== 'draft')) return;
@@ -326,7 +326,18 @@
     const q = e.target.closest('[data-py-f="q"]'); if (q) { PP.q = q.value; PP.page = 1; drawPayTable(); }
     if (e.target.closest('[data-py-calc]')) calc();
   });
+  function handlePyJump(el) {
+    const maxP = Math.max(1, parseInt(el.dataset.pyMax, 10) || 1);
+    PP.page = Math.min(Math.max(1, parseInt(el.value, 10) || 1), maxP);
+    drawPayTable();
+  }
+  document.addEventListener('keydown', (e) => {
+    const jp = e.target && e.target.closest('[data-py-jump]');
+    if (jp && e.key === 'Enter') { e.preventDefault(); handlePyJump(jp); }
+  });
   document.addEventListener('change', (e) => {
+    const jp = e.target && e.target.closest('[data-py-jump]');
+    if (jp) return handlePyJump(jp);
     const s = e.target.closest('[data-py-f="status"]'); if (s) { PP.status = s.value; PP.page = 1; drawPay(); }
     const p = e.target.closest('[data-py-f="periode"]'); if (p) { PP.periode = p.value; PP.page = 1; drawPay(); }
     const a = e.target.closest('[data-ag-f="periode"]'); if (a && a.value) { PA.periode = a.value; drawBud(); }

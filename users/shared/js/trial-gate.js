@@ -437,7 +437,7 @@
               <span>Buka Jalur Ini Sekarang</span>
               <span>→</span>
             </a>
-            <a href="javascript:void(0)" onclick="alert('Layanan chat WhatsApp resmi Dieng Cyber sedang dipersiapkan.')" class="tmb-btn-wa">
+            <a href="javascript:void(0)" class="tmb-btn-wa" id="btnTrialWaNotice">
               <span>💬 Hubungi Admin via WhatsApp</span>
             </a>
             <button type="button" class="tmb-btn-close" id="btnTrialClose">Kembali Belajar di Jalur Pilihan</button>
@@ -448,6 +448,22 @@
       const closeModal = () => modal.remove();
       modal.querySelector("#btnTrialX").addEventListener("click", closeModal);
       modal.querySelector("#btnTrialClose").addEventListener("click", closeModal);
+      const waBtn = modal.querySelector("#btnTrialWaNotice");
+      if (waBtn) {
+        waBtn.addEventListener("click", () => {
+          closeModal();
+          if (typeof window.dcShowWaNotice === "function") {
+            window.dcShowWaNotice();
+          } else {
+            const toast = document.createElement("div");
+            toast.style.cssText = "position:fixed;bottom:24px;right:24px;z-index:10050;max-width:340px;background:#0f172a;color:#f8fafc;padding:14px 18px;border-radius:14px;box-shadow:0 16px 36px rgba(15,23,42,0.28);display:flex;align-items:flex-start;gap:12px;font-family:inherit;font-size:0.86rem;line-height:1.45;border:1px solid rgba(255,255,255,0.12);";
+            toast.innerHTML = '<span style="font-size:1.2rem;flex-shrink:0;">💬</span><div style="flex:1;"><strong style="display:block;margin-bottom:2px;color:#34d399;">Layanan WhatsApp Resmi</strong><span>Sedang dipersiapkan. Anda dapat melanjutkan pilihan paket langsung melalui halaman Checkout.</span></div><button type="button" style="background:none;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;line-height:1;" aria-label="Tutup">&times;</button>';
+            toast.querySelector("button").addEventListener("click", () => toast.remove());
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 4500);
+          }
+        });
+      }
       modal.addEventListener("click", (e) => {
         if (e.target === modal) closeModal();
       });

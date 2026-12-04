@@ -527,7 +527,7 @@
         const r = LP.complete(levelKey, !!(firstTry && mission.goals));
         if (r && r.blocked) {                   // gerbang materi: materi belum dibaca sampai selesai
           finished = false;
-          alert("📖 Baca materinya sampai selesai dulu ya, baru task ini bisa diselesaikan.");
+          await scratchDialogAlert("📖 Baca materinya sampai selesai dulu ya, baru task ini bisa diselesaikan.", "Materi Belum Selesai");
           return;
         }
         const s = await r.ready;                // koin & bonus dari jawaban server

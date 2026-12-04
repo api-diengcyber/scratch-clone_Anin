@@ -205,6 +205,132 @@ const state = {
   stacks: []
 };
 
+// ============================================================
+// DIALOG KUSTOM USER-FRIENDLY (PENGGANTI ALERT/CONFIRM/PROMPT)
+// ============================================================
+function _escScratchHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function scratchDialogAlert(message, title = "Informasi") {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "scratch-dialog-overlay";
+    overlay.innerHTML = `
+      <div class="scratch-dialog-card" role="alertdialog" aria-modal="true">
+        <div class="scratch-dialog-title">
+          <span>${_escScratchHtml(title)}</span>
+          <button type="button" class="scratch-dialog-close" aria-label="Tutup">×</button>
+        </div>
+        <div class="scratch-dialog-body">
+          <p style="margin:0 0 18px;font-size:14.5px;line-height:1.55;color:#334155;white-space:pre-line;">${_escScratchHtml(message)}</p>
+          <div class="scratch-dialog-actions">
+            <button type="button" class="scratch-ok">Mengerti</button>
+          </div>
+        </div>
+      </div>
+    `;
+    const close = () => {
+      document.removeEventListener("keydown", onKey);
+      overlay.remove();
+      resolve();
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape" || e.key === "Enter") close();
+    };
+    overlay.querySelector(".scratch-dialog-close").onclick = close;
+    overlay.querySelector(".scratch-ok").onclick = close;
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(overlay);
+    setTimeout(() => overlay.querySelector(".scratch-ok")?.focus(), 10);
+  });
+}
+
+function scratchDialogConfirm(message, title = "Konfirmasi", okLabel = "Ya, Lanjutkan", cancelLabel = "Batal", danger = false) {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "scratch-dialog-overlay";
+    const okStyle = danger ? ' style="background:#dc2626;border-color:#dc2626;color:#fff;"' : "";
+    overlay.innerHTML = `
+      <div class="scratch-dialog-card" role="alertdialog" aria-modal="true">
+        <div class="scratch-dialog-title">
+          <span>${_escScratchHtml(title)}</span>
+          <button type="button" class="scratch-dialog-close" aria-label="Tutup">×</button>
+        </div>
+        <div class="scratch-dialog-body">
+          <p style="margin:0 0 18px;font-size:14.5px;line-height:1.55;color:#334155;white-space:pre-line;">${_escScratchHtml(message)}</p>
+          <div class="scratch-dialog-actions">
+            <button type="button" class="scratch-cancel">${_escScratchHtml(cancelLabel)}</button>
+            <button type="button" class="scratch-ok"${okStyle}>${_escScratchHtml(okLabel)}</button>
+          </div>
+        </div>
+      </div>
+    `;
+    const finish = (val) => {
+      document.removeEventListener("keydown", onKey);
+      overlay.remove();
+      resolve(val);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") finish(false);
+    };
+    overlay.querySelector(".scratch-dialog-close").onclick = () => finish(false);
+    overlay.querySelector(".scratch-cancel").onclick = () => finish(false);
+    overlay.querySelector(".scratch-ok").onclick = () => finish(true);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) finish(false); });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(overlay);
+    setTimeout(() => overlay.querySelector(".scratch-cancel")?.focus(), 10);
+  });
+}
+
+function scratchDialogPrompt(message, defaultValue = "", title = "Masukkan Jawaban", placeholder = "") {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "scratch-dialog-overlay";
+    overlay.innerHTML = `
+      <div class="scratch-dialog-card" role="dialog" aria-modal="true">
+        <div class="scratch-dialog-title">
+          <span>${_escScratchHtml(title)}</span>
+          <button type="button" class="scratch-dialog-close" aria-label="Tutup">×</button>
+        </div>
+        <div class="scratch-dialog-body">
+          <label>${_escScratchHtml(message)}</label>
+          <input class="scratch-dialog-name" type="text" autocomplete="off" value="${_escScratchHtml(defaultValue)}" placeholder="${_escScratchHtml(placeholder)}">
+          <div class="scratch-dialog-actions">
+            <button type="button" class="scratch-cancel">Batal</button>
+            <button type="button" class="scratch-ok">OK</button>
+          </div>
+        </div>
+      </div>
+    `;
+    const input = overlay.querySelector(".scratch-dialog-name");
+    const finish = (val) => {
+      document.removeEventListener("keydown", onKey);
+      overlay.remove();
+      resolve(val);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") finish(null);
+    };
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") finish(input.value);
+    });
+    overlay.querySelector(".scratch-dialog-close").onclick = () => finish(null);
+    overlay.querySelector(".scratch-cancel").onclick = () => finish(null);
+    overlay.querySelector(".scratch-ok").onclick = () => finish(input.value);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) finish(null); });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(overlay);
+    setTimeout(() => { input.focus(); input.select(); }, 10);
+  });
+}
+
 
 // ============================================================
 // AUDIO
