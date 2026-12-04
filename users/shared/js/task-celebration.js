@@ -14,7 +14,7 @@
 //     dibuka (LP.syncSmpFromSteps) sengaja TIDAK memunculkan popup.
 //
 // Pasang SETELAH /kurikulum/core/jalur-belajar.js:
-//   <script src="/shared/js/task-celebration.js?v=202612031113"></script>
+//   <script src="/shared/js/task-celebration.js?v=202612041243"></script>
 //
 // API manual (opsional): TaskCelebration.confetti() · TaskCelebration.celebrate(overlayEl)
 // ============================================================

@@ -158,7 +158,7 @@
   const S = {
     page: 1, limit: 10, pages: 1, total: 0,
     search: '', grade: '', status: '', sort: 'default', mode: 'table',
-    users: [], selected: new Set(), loading: false, error: '',
+    users: [], selected: new Set(), expanded: new Set(), loading: false, error: '',
     stats: null, totalTasks: 0,
     drawer: { id: null, tab: 'ringkasan', data: null, loading: false },
     busy: false, importRows: [], importRunning: false, importStop: false, formUser: null,
@@ -267,7 +267,7 @@
             </div>
             <select id="swStatus" aria-label="Filter status" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-sky-500">${STATUS_OPTIONS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>
             <select id="swSort" aria-label="Urutkan" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-sky-500">${SORT_OPTIONS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>
-            <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-0.5" role="group" aria-label="Mode tampilan">
+            <div class="hidden lg:inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-0.5" role="group" aria-label="Mode tampilan">
               <button type="button" data-sw-mode="table" title="Tampilan tabel" class="w-8 h-8 rounded-lg text-xs transition"><i class="fa-solid fa-table-list"></i></button>
               <button type="button" data-sw-mode="cards" title="Tampilan kartu" class="w-8 h-8 rounded-lg text-xs transition"><i class="fa-solid fa-table-cells-large"></i></button>
             </div>
@@ -405,18 +405,58 @@
     return `<button type="button" data-sw="hadir" data-id="${Number(u.id)}" title="Lihat kehadiran mentoring" class="px-2.5 py-1 rounded-full text-[11px] font-bold font-mono ${tone} hover:opacity-80 transition">${p}%</button>`;
   }
 
+  function expandDetailHtml(u) {
+    const id = Number(u.id);
+    const seen = lastSeen(u);
+    const parent = parentOf(u);
+    return `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+      <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-3 py-2">
+        <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">NIS / ID</span>
+        <span class="font-mono font-semibold text-slate-800 dark:text-slate-100">${esc(nisOf(u))}</span>
+      </div>
+      <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-3 py-2">
+        <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Kehadiran</span>
+        <div class="mt-0.5">${hadirPill(u)}</div>
+      </div>
+      <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-3 py-2">
+        <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Poin &amp; Item</span>
+        <span class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">${fmtNum(u.points_total)} poin · ${fmtNum(u.item_count)} item</span>
+      </div>
+      <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-3 py-2">
+        <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Terakhir Aktif</span>
+        <span class="font-mono font-medium text-slate-700 dark:text-slate-200">${seen ? esc(relativeTime(seen)) : 'Belum pernah'}</span>
+      </div>
+      <div class="col-span-2 sm:col-span-4 flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 space-x-3">
+          <span><i class="fa-solid fa-envelope mr-1 text-slate-400"></i>Ortu: <strong class="text-slate-700 dark:text-slate-200">${parent ? esc(parent) : 'Belum diisi'}</strong></span>
+          ${u.suspend_reason ? `<span class="text-amber-600 dark:text-amber-400"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Suspend: ${esc(u.suspend_reason)}</span>` : ''}
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-sw="view" data-id="${id}" class="dc-btn dc-btn-sm dc-btn-sec"><i class="fa-solid fa-up-right-from-square text-[10px]"></i>Panel Lengkap</button>
+          <button type="button" data-sw="edit" data-id="${id}" class="dc-btn dc-btn-sm dc-btn-ghost"><i class="fa-solid fa-pen text-[10px]"></i>Edit</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
   function tableRow(u) {
     const id = Number(u.id);
     const seen = lastSeen(u);
     const dim = u.status === 'active' ? '' : 'opacity-70';
+    const isExp = S.expanded.has(id);
     return `<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition ${S.selected.has(id) ? 'bg-sky-50/60 dark:bg-sky-500/5' : ''}">
       <td class="pl-5 pr-2 py-3.5 w-8"><input type="checkbox" data-sw-check="${id}" ${S.selected.has(id) ? 'checked' : ''} aria-label="Pilih ${esc(nameOf(u))}" class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-sky-600 focus:ring-sky-500/40 cursor-pointer"></td>
       <td class="px-3 py-3.5 ${dim}">
-        <button type="button" data-sw="view" data-id="${id}" class="flex items-center gap-3 text-left group">
-          ${avatar(u)}
-          <span class="min-w-0"><span class="block font-bold text-slate-900 dark:text-white text-sm truncate max-w-[14rem] group-hover:text-sky-600 dark:group-hover:text-sky-400 transition">${esc(nameOf(u))}</span>
-          <span class="block text-xs text-slate-500 dark:text-slate-400 font-mono truncate max-w-[14rem]">${esc(u.email || u.username || '-')}</span></span>
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" data-sw="toggle-expand" data-id="${id}" aria-expanded="${isExp}" title="${isExp ? 'Tutup detail' : 'Lihat detail ringkas'}" class="xl:hidden w-6 h-6 shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-sky-600 hover:border-sky-300 dark:hover:text-sky-300 grid place-items-center transition">
+            <i class="fa-solid fa-chevron-${isExp ? 'up' : 'down'} text-[10px]"></i>
+          </button>
+          <button type="button" data-sw="view" data-id="${id}" class="flex items-center gap-3 text-left group min-w-0">
+            ${avatar(u)}
+            <span class="min-w-0"><span class="block font-bold text-slate-900 dark:text-white text-sm truncate max-w-[13rem] group-hover:text-sky-600 dark:group-hover:text-sky-400 transition">${esc(nameOf(u))}</span>
+            <span class="block text-xs text-slate-500 dark:text-slate-400 font-mono truncate max-w-[13rem]">${esc(u.email || u.username || '-')}</span></span>
+          </button>
+        </div>
       </td>
       <td class="px-3 py-3.5 ${dim}"><div class="flex flex-wrap gap-1">${gradeBadges(u)}</div></td>
       <td class="px-3 py-3.5">${statusPill(u.status)}</td>
@@ -425,7 +465,7 @@
       <td class="px-3 py-3.5 hidden lg:table-cell ${dim}"><span class="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">${fmtNum(u.points_total)}</span><span class="block text-[11px] text-slate-400">${fmtNum(u.item_count)} item</span></td>
       <td class="px-3 py-3.5 hidden xl:table-cell text-xs text-slate-500 dark:text-slate-400 font-mono ${dim}">${seen ? esc(relativeTime(seen)) : '—'}</td>
       <td class="pl-3 pr-4 py-3.5 text-right whitespace-nowrap">${rowActions(u)}</td>
-    </tr>`;
+    </tr>${isExp ? `<tr class="xl:hidden bg-slate-50/70 dark:bg-slate-950/40"><td colspan="9" class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800/80">${expandDetailHtml(u)}</td></tr>` : ''}`;
   }
 
   function tableHtml(list) {
@@ -446,20 +486,69 @@
   function cardHtml(u) {
     const id = Number(u.id);
     const seen = lastSeen(u);
+    const isExp = S.expanded.has(id);
+    const parent = parentOf(u);
     return `<div class="sw-ucard relative rounded-2xl border ${S.selected.has(id) ? 'border-sky-400 dark:border-sky-500/60 bg-sky-50/50 dark:bg-sky-500/5' : 'border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900'} p-4 hover:shadow-card-hover transition-all ${u.status === 'active' ? '' : 'opacity-80'}">
-      <input type="checkbox" data-sw-check="${id}" ${S.selected.has(id) ? 'checked' : ''} aria-label="Pilih ${esc(nameOf(u))}" class="absolute top-3.5 right-3.5 w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-sky-600 focus:ring-sky-500/40 cursor-pointer">
-      <button type="button" data-sw="view" data-id="${id}" class="flex items-center gap-3 text-left w-full pr-7 group">
-        ${avatar(u, 'w-11 h-11 text-sm')}
-        <span class="min-w-0"><span class="block font-bold text-slate-900 dark:text-white text-sm truncate group-hover:text-sky-600 dark:group-hover:text-sky-400 transition">${esc(nameOf(u))}</span>
-        <span class="block text-xs text-slate-500 dark:text-slate-400 font-mono truncate">${esc(u.email || u.username || '-')}</span></span>
-      </button>
-      <div class="flex flex-wrap items-center gap-1.5 mt-3">${gradeBadges(u)}${statusPill(u.status)}</div>
-      <div class="mt-3.5">${progressBar(u)}</div>
-      <div class="flex items-center justify-between mt-3 text-[11px] text-slate-500 dark:text-slate-400"><span>Kehadiran mentoring</span>${hadirPill(u)}</div>
-      <div class="flex items-center justify-between mt-3 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-        <span><i class="fa-solid fa-star text-amber-500 mr-1"></i>${fmtNum(u.points_total)} poin</span><span>${seen ? esc(relativeTime(seen)) : nisOf(u)}</span>
+      <div class="flex items-start justify-between gap-2.5">
+        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+          <input type="checkbox" data-sw-check="${id}" ${S.selected.has(id) ? 'checked' : ''} aria-label="Pilih ${esc(nameOf(u))}" class="mt-2.5 w-4 h-4 shrink-0 rounded border-slate-300 dark:border-slate-600 text-sky-600 focus:ring-sky-500/40 cursor-pointer">
+          <button type="button" data-sw="view" data-id="${id}" class="flex items-center gap-3 text-left min-w-0 flex-1 group">
+            ${avatar(u, 'w-10 h-10 text-xs')}
+            <span class="min-w-0">
+              <span class="block font-bold text-slate-900 dark:text-white text-sm truncate group-hover:text-sky-600 dark:group-hover:text-sky-400 transition">${esc(nameOf(u))}</span>
+              <span class="block text-xs text-slate-500 dark:text-slate-400 font-mono truncate">${esc(u.email || u.username || '-')}</span>
+            </span>
+          </button>
+        </div>
+        <div class="shrink-0 mt-0.5">${statusPill(u.status)}</div>
       </div>
-      <div class="flex items-center justify-end gap-0.5 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">${rowActions(u)}</div>
+
+      <div class="lg:hidden flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+        <button type="button" data-sw="view" data-id="${id}" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-300">Buka profil penuh</button>
+        <button type="button" data-sw="toggle-expand" data-id="${id}" aria-expanded="${isExp}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-500/10 text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition">
+          <span>${isExp ? 'Tutup detail' : 'Detail'}</span>
+          <i class="fa-solid fa-chevron-${isExp ? 'up' : 'down'} text-[10px]"></i>
+        </button>
+      </div>
+
+      <div class="hidden lg:block">
+        <div class="flex flex-wrap items-center gap-1.5 mt-3">${gradeBadges(u)}</div>
+        <div class="mt-3.5">${progressBar(u)}</div>
+        <div class="flex items-center justify-between mt-3 text-[11px] text-slate-500 dark:text-slate-400"><span>Kehadiran mentoring</span>${hadirPill(u)}</div>
+        <div class="flex items-center justify-between mt-3 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+          <span><i class="fa-solid fa-star text-amber-500 mr-1"></i>${fmtNum(u.points_total)} poin</span><span>${seen ? esc(relativeTime(seen)) : nisOf(u)}</span>
+        </div>
+        <div class="flex items-center justify-end gap-0.5 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">${rowActions(u)}</div>
+      </div>
+
+      ${isExp ? `<div class="lg:hidden mt-3 pt-3 border-t border-dashed border-slate-200 dark:border-slate-700 space-y-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+        <div class="flex flex-wrap items-center gap-1.5">${gradeBadges(u)}</div>
+        <div>${progressBar(u)}</div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-2.5 py-2">
+            <span class="block text-[10px] font-mono uppercase text-slate-400">NIS / ID</span>
+            <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">${esc(nisOf(u))}</span>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-2.5 py-2">
+            <span class="block text-[10px] font-mono uppercase text-slate-400">Kehadiran</span>
+            <div class="mt-0.5">${hadirPill(u)}</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-2.5 py-2">
+            <span class="block text-[10px] font-mono uppercase text-slate-400">Poin &amp; Item</span>
+            <span class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">${fmtNum(u.points_total)} · ${fmtNum(u.item_count)} item</span>
+          </div>
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-2.5 py-2">
+            <span class="block text-[10px] font-mono uppercase text-slate-400">Terakhir Aktif</span>
+            <span class="font-mono text-slate-700 dark:text-slate-200">${seen ? esc(relativeTime(seen)) : 'Belum pernah'}</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 px-1">
+          <span>Email orangtua</span>
+          <span class="truncate max-w-[12rem] font-medium text-slate-700 dark:text-slate-200">${parent ? esc(parent) : 'Belum diisi'}</span>
+        </div>
+        ${u.suspend_reason ? `<div class="rounded-lg bg-amber-50 dark:bg-amber-500/10 px-2.5 py-1.5 text-amber-700 dark:text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${esc(u.suspend_reason)}</div>` : ''}
+        <div class="flex items-center justify-end gap-0.5 pt-2 border-t border-slate-100 dark:border-slate-800">${rowActions(u)}</div>
+      </div>` : ''}
     </div>`;
   }
 
@@ -467,7 +556,8 @@
     const box = $('#swList');
     if (!box) return;
     const list = sortedUsers();
-    const asCards = S.mode === 'cards' && list.length > 0 && !(S.error && !S.users.length);
+    const isMobileOrTablet = window.innerWidth < 1024;
+    const asCards = (isMobileOrTablet || S.mode === 'cards') && list.length > 0 && !(S.error && !S.users.length);
     const dim = S.loading && S.users.length ? ' opacity-60 pointer-events-none' : '';
     box.className = (asCards ? '' : CARD + ' overflow-hidden') + dim;
     if (S.loading && !S.users.length) box.innerHTML = skeleton();
@@ -1202,6 +1292,12 @@
         case 'reset-local': return dcConfirm({ title: 'Kembalikan data contoh?', message: 'Semua perubahan data siswa di browser ini akan diganti dengan data contoh.', confirmText: 'Kembalikan', tone: 'warning' })
           .then((ok) => { if (!ok) return; LocalStore.reset(); resetSelection(); closeDrawer(); S.page = 1; reloadAll().then(() => showToast('Data contoh dikembalikan.')); });
         case 'view': return openDrawer(id);
+        case 'toggle-expand': {
+          const numId = Number(id);
+          if (S.expanded.has(numId)) S.expanded.delete(numId);
+          else S.expanded.add(numId);
+          return renderList();
+        }
         case 'hadir': return openDrawer(id, 'kehadiran');
         case 'edit': { const u = findUser(id); if (u) { if (S.drawer.id) closeDrawer(); openForm(u); } return; }
         case 'reset': return doReset(id);
@@ -1279,6 +1375,13 @@
     // Muat ulang tiap kali halaman dibuka agar data selalu segar.
     reloadAll();
   }
+
+  let lastMobile = window.innerWidth < 1024;
+  window.addEventListener('resize', () => {
+    if (!started) return;
+    const nowMobile = window.innerWidth < 1024;
+    if (nowMobile !== lastMobile) { lastMobile = nowMobile; renderList(); }
+  });
 
   window.addEventListener('dc:view', (e) => { if (e.detail === 'siswa') start(); });
   if (/\/siswa\/?$/.test(location.pathname) && !view.classList.contains('hidden')) start();

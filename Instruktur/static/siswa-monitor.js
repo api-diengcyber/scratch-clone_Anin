@@ -69,7 +69,7 @@
   const loadDetail = (id) => fetchOr('/api/instruktur/siswa/' + encodeURIComponent(id), () => window.DCSiswaMock.detail(id));
 
   // ---------- state ----------
-  const S = { root: null, items: [], q: '', grade: '', path: '', status: '', sort: 'aktivitas', quick: '', tab: 'overview', detail: null };
+  const S = { root: null, items: [], expanded: new Set(), q: '', grade: '', path: '', status: '', sort: 'aktivitas', quick: '', tab: 'overview', detail: null };
 
   const banner = () => (isMock ? `<div class="flex items-start gap-2.5 text-xs rounded-xl px-4 py-3 bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30"><i class="fa-solid fa-flask mt-0.5"></i><span><b>Mode contoh:</b> endpoint <code>/api/instruktur/siswa</code> belum tersedia. Yang tampil adalah data contoh, bukan siswa sungguhan.</span></div>` : '');
   const empty = (icon, title, msg, btn) => `<div class="px-6 py-14 text-center"><span class="mx-auto w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center text-lg"><i class="fa-solid ${icon}"></i></span><h3 class="mt-4 font-bold text-slate-800 dark:text-white">${esc(title)}</h3><p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">${esc(msg)}</p>${btn || ''}</div>`;
@@ -124,13 +124,65 @@
 
   function row(s) {
     const pend = s.pendingReview ? `<span class="inline-flex mt-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-md ${TONE.warn} border">${s.pendingReview} perlu dinilai</span>` : '';
-    return `<article data-sm="open" data-id="${esc(s.id)}" class="bg-white dark:bg-slate-900 grid grid-cols-2 ${COLS} gap-x-4 gap-y-2.5 items-center px-4 sm:px-5 py-4 cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
-      <div class="col-span-2 xl:col-span-1 flex items-center gap-3 min-w-0">${avatar(s)}<div class="min-w-0"><button type="button" data-sm="open" data-id="${esc(s.id)}" class="block max-w-full text-left font-semibold text-slate-900 dark:text-white truncate hover:text-sky-700 dark:hover:text-sky-300 focus:outline-none focus-visible:underline">${esc(s.nama)}</button><p class="text-xs text-slate-500 dark:text-slate-400 truncate">${s.grade ? esc(GRADES[s.grade]) : 'Jenjang belum diisi'}${s.username ? ' · @' + esc(s.username) : ''}</p></div></div>
-      <div class="col-span-2 xl:col-span-1 min-w-0"><p class="text-sm text-slate-700 dark:text-slate-200 break-words">${esc(s.pathName)}</p><p class="text-xs text-slate-500 dark:text-slate-400">${s.tasksDone}${s.tasksTotal ? ' dari ' + s.tasksTotal : ''} task selesai</p></div>
-      <div class="col-span-2 xl:col-span-1 flex items-center gap-2.5"><div class="flex-1">${bar(s.progress)}</div><b class="w-9 text-right text-sm text-slate-800 dark:text-slate-100">${s.progress}%</b></div>
-      <div class="min-w-0"><p class="text-sm text-slate-700 dark:text-slate-200">${esc(ago(s.lastActive))}</p>${pend}</div>
-      <div class="justify-self-end xl:justify-self-start">${dotStatus(s.status)}</div>
-      <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 dark:text-slate-600 hidden xl:block"></i></article>`;
+    const isExp = S.expanded.has(s.id);
+    const tahapLbl = s.tahap || s.stage ? `Tahap ${esc(s.tahap || s.stage)}` : 'Semua tahap';
+    const subIdentity = s.email ? esc(s.email) : (s.username ? '@' + esc(s.username) : (s.grade ? esc(GRADES[s.grade]) : 'Jenjang belum diisi'));
+    return `<div class="bg-white dark:bg-slate-900">
+      <article class="flex flex-col gap-3 xl:grid ${COLS} xl:gap-x-4 xl:gap-y-2.5 xl:items-center px-4 sm:px-5 py-4 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
+        <div class="flex items-center justify-between gap-3 min-w-0">
+          <div class="flex items-center gap-3 min-w-0">
+            ${avatar(s)}
+            <div class="min-w-0">
+              <button type="button" data-sm="open" data-id="${esc(s.id)}" class="block max-w-full text-left font-semibold text-slate-900 dark:text-white truncate hover:text-sky-700 dark:hover:text-sky-300 focus:outline-none focus-visible:underline">${esc(s.nama)}</button>
+              <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${subIdentity}</p>
+            </div>
+          </div>
+          <div class="xl:hidden shrink-0">${dotStatus(s.status)}</div>
+        </div>
+        <div class="hidden xl:block min-w-0"><p class="text-sm text-slate-700 dark:text-slate-200 break-words">${esc(s.pathName)}</p><p class="text-xs text-slate-500 dark:text-slate-400">${s.tasksDone}${s.tasksTotal ? ' dari ' + s.tasksTotal : ''} task selesai</p></div>
+        <div class="hidden xl:flex items-center gap-2.5"><div class="flex-1">${bar(s.progress)}</div><b class="w-9 text-right text-sm text-slate-800 dark:text-slate-100">${s.progress}%</b></div>
+        <div class="hidden xl:block min-w-0"><p class="text-sm text-slate-700 dark:text-slate-200">${esc(ago(s.lastActive))}</p>${pend}</div>
+        <div class="hidden xl:block">${dotStatus(s.status)}</div>
+        <button type="button" data-sm="open" data-id="${esc(s.id)}" aria-label="Buka detail ${esc(s.nama)}" class="hidden xl:grid w-7 h-7 rounded-lg text-slate-300 dark:text-slate-600 hover:text-sky-600 place-items-center transition"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+        <div class="xl:hidden flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" data-sm="open" data-id="${esc(s.id)}" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-300">Buka profil penuh</button>
+          <button type="button" data-sm="toggle" data-id="${esc(s.id)}" aria-expanded="${isExp}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-500/10 text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition">
+            <span>${isExp ? 'Tutup detail' : 'Detail'}</span>
+            <i class="fa-solid fa-chevron-${isExp ? 'up' : 'down'} text-[10px]"></i>
+          </button>
+        </div>
+      </article>
+      ${isExp ? `<div class="xl:hidden px-4 sm:px-5 pb-4 pt-1 border-t border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40">
+        <div class="pt-3 space-y-3">
+          <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 px-3 py-2.5 text-xs">
+            <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Learning Path &amp; Progress</span>
+            <p class="font-semibold text-slate-800 dark:text-slate-100">${esc(s.pathName)}</p>
+            <div class="flex items-center gap-2.5 mt-2"><div class="flex-1">${bar(s.progress)}</div><b class="w-9 text-right text-xs text-slate-800 dark:text-slate-100">${s.progress}%</b></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+            <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 px-3 py-2">
+              <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Jenjang &amp; Tahap</span>
+              <span class="font-semibold text-slate-800 dark:text-slate-100">${s.grade ? esc(GRADES[s.grade]) : '-'} · ${tahapLbl}</span>
+            </div>
+            <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 px-3 py-2">
+              <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Task Selesai</span>
+              <span class="font-semibold text-slate-800 dark:text-slate-100">${s.tasksDone}${s.tasksTotal ? ' / ' + s.tasksTotal : ''} task</span>
+            </div>
+            <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 px-3 py-2">
+              <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Perlu Dinilai</span>
+              <span class="font-semibold ${s.pendingReview ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}">${s.pendingReview ? s.pendingReview + ' tugas menunggu' : 'Tidak ada'}</span>
+            </div>
+            <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 px-3 py-2">
+              <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Aktivitas Terakhir</span>
+              <span class="font-semibold text-slate-800 dark:text-slate-100">${esc(ago(s.lastActive))}</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-2 mt-3">
+          <button type="button" data-sm="open" data-id="${esc(s.id)}" class="dc-btn dc-btn-sm dc-btn-pri"><span>Buka Detail Lengkap</span><i class="fa-solid fa-arrow-right text-[10px]"></i></button>
+        </div>
+      </div>` : ''}
+    </div>`;
   }
 
   function drawResults() {
@@ -222,6 +274,12 @@
       const b = e.target.closest('[data-sm]'); if (!b) return;
       const a = b.dataset.sm;
       if (a === 'open') openDetail(b.dataset.id);
+      else if (a === 'toggle') {
+        const sid = String(b.dataset.id);
+        if (S.expanded.has(sid)) S.expanded.delete(sid);
+        else S.expanded.add(sid);
+        drawResults();
+      }
       else if (a === 'back' || a === 'retry') showList();
       else if (a === 'tab') { S.tab = b.dataset.tab; drawDetail(); const t = root.querySelector('#smTab-' + S.tab); if (t) t.focus(); }
       else if (a === 'quick') { S.quick = S.quick === b.dataset.q ? '' : b.dataset.q; drawFilters(); drawKpi(); drawResults(); }

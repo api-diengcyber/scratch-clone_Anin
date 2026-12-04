@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="/shared/js/theme.js?v=202612031113"></script>
+  <script src="/shared/js/theme.js?v=202612041243"></script>
   <title>Pembayaran & Pendaftaran Paket • Ruang KKA Dieng Cyber</title>
   <meta name="description" content="Checkout paket belajar koding dan AI resmi Ruang KKA Dieng Cyber. Buat akun, pilih metode pembayaran, dan mulai belajar bersama mentor.">
   <link rel="icon" type="image/webp" href="/Assets/logo.webp">
@@ -556,6 +556,61 @@
       border: 1px solid #a7f3d0;
     }
 
+    /* Field Validation Error */
+    .form-input.input-error {
+      border-color: #ef4444 !important;
+      background: #fef2f2 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+    }
+    .field-error-msg {
+      color: #dc2626;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.35;
+    }
+
+    /* Cancel Order Button & Locked Order Banner */
+    .pending-lock-banner {
+      display: none;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 14px auto 0;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      text-align: left;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-cancel-order {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1.5px solid #fecaca;
+      background: #fff1f2;
+      color: #dc2626;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .btn-cancel-order:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
     /* ============================================================
        INVOICE / SUCCESS SCREEN (STEP 2)
        ============================================================ */
@@ -657,7 +712,7 @@
   <!-- Site Header -->
   <header class="top-header">
     <div class="header-inner">
-      <a href="/index.html" class="brand-wrap">
+      <a href="/" class="brand-wrap">
         <img src="Assets/logo.webp" alt="Logo Dieng Cyber" width="36" height="36" onerror="this.src='/Assets/logo.webp'">
         <div class="brand-title">DIENG <span>CYBER</span></div>
       </a>
@@ -870,6 +925,11 @@
           Silakan selesaikan pembayaran. Sistem otomatis memverifikasi transaksi dan mengarahkan Anda ke akun koding:
         </p>
 
+        <div id="pendingLockBanner" class="pending-lock-banner">
+          <i class="fa-solid fa-lock" style="font-size: 1rem; flex-shrink: 0;"></i>
+          <span id="pendingLockText">Menampilkan tagihan aktif dari pilihan pertama Anda. Selesaikan pembayaran atau batalkan pesanan untuk mengganti paket.</span>
+        </div>
+
         <!-- 1. QRIS Payment Card View -->
         <div id="qrisInvoiceBox" class="qris-card">
           <div class="qris-header-row">
@@ -969,6 +1029,11 @@
             </div>
           </div>
         </div>
+
+        <button type="button" id="btnCancelOrder" class="btn-cancel-order">
+          <i class="fa-solid fa-xmark"></i>
+          <span>Batalkan Pesanan</span>
+        </button>
 
       </div>
     </div>
@@ -1411,6 +1476,46 @@
         checkoutAlert.style.display = 'none';
       }
 
+      function clearFieldError(inputEl) {
+        if (!inputEl) return;
+        inputEl.classList.remove('input-error');
+        const group = inputEl.closest('.form-group');
+        if (group) {
+          const oldMsg = group.querySelector('.field-error-msg');
+          if (oldMsg) oldMsg.remove();
+        }
+      }
+
+      function setFieldError(inputEl, message) {
+        if (!inputEl) return;
+        clearFieldError(inputEl);
+        inputEl.classList.add('input-error');
+        const msgEl = document.createElement('div');
+        msgEl.className = 'field-error-msg';
+        msgEl.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i><span>${message}</span>`;
+        const group = inputEl.closest('.form-group');
+        if (group) {
+          const feedback = group.querySelector('#ageValidationFeedback, #sessionAgeFeedback');
+          if (feedback) {
+            group.insertBefore(msgEl, feedback);
+          } else {
+            group.appendChild(msgEl);
+          }
+        }
+      }
+
+      function clearAllFieldErrors() {
+        document.querySelectorAll('.form-input.input-error').forEach(el => clearFieldError(el));
+      }
+
+      ['childFullName', 'childAge', 'sessionChildAge', 'userEmail', 'userPhone', 'userPassword'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => clearFieldError(el));
+          el.addEventListener('change', () => clearFieldError(el));
+        }
+      });
+
       // Render Pilihan Fokus Peminatan (jika paket seperti SD Explore)
       function renderTrackChoices() {
         if (!selectedPackage.hasTrackChoice || !selectedPackage.tracks) {
@@ -1696,6 +1801,65 @@
       // Submit Checkout Process
       btnSubmitCheckout.addEventListener('click', async () => {
         hideAlert();
+        clearAllFieldErrors();
+
+        let token = localStorage.getItem('authToken');
+        const isLogged = Boolean(token && (localStorage.getItem('username') || localStorage.getItem('email')));
+
+        // 0. Validasi Semua Kolom Wajib Bertanda Bintang (*)
+        const requiredFields = isLogged
+          ? [
+              { el: sessionChildAgeInput, label: 'Konfirmasi Usia Siswa / Anak' }
+            ]
+          : [
+              { el: document.getElementById('childFullName'), label: 'Nama Lengkap Siswa / Anak' },
+              { el: childAgeInput, label: 'Usia Siswa / Anak' },
+              { el: document.getElementById('userEmail'), label: 'Email Siswa atau Wali' },
+              { el: document.getElementById('userPhone'), label: 'Nomor WhatsApp Wali / Siswa' },
+              { el: document.getElementById('userPassword'), label: 'Buat Password Akun Baru' }
+            ];
+
+        let firstInvalidEl = null;
+        const missingLabels = [];
+        requiredFields.forEach(item => {
+          if (!item.el) return;
+          const val = (item.el.value || '').trim();
+          if (!val) {
+            setFieldError(item.el, `Kolom ${item.label} harus diisi terlebih dahulu sebelum melanjutkan.`);
+            missingLabels.push(item.label);
+            if (!firstInvalidEl) firstInvalidEl = item.el;
+          }
+        });
+
+        if (!isLogged && document.getElementById('userEmail')) {
+          const emailEl = document.getElementById('userEmail');
+          const emailVal = emailEl.value.trim();
+          if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+            setFieldError(emailEl, 'Format email tidak valid. Kolom Email Siswa atau Wali harus diisi dengan benar sebelum melanjutkan.');
+            if (!firstInvalidEl) firstInvalidEl = emailEl;
+          }
+        }
+
+        if (!isLogged && document.getElementById('userPassword')) {
+          const passEl = document.getElementById('userPassword');
+          const passVal = passEl.value || '';
+          if (passVal && passVal.length < 6) {
+            setFieldError(passEl, 'Password minimal 6 karakter. Kolom Buat Password Akun Baru harus diisi dengan benar sebelum melanjutkan.');
+            if (!firstInvalidEl) firstInvalidEl = passEl;
+          }
+        }
+
+        if (firstInvalidEl) {
+          const msgAlert = missingLabels.length > 0
+            ? 'Mohon isi semua kolom bertanda bintang (<strong>*</strong>) yang berwarna merah terlebih dahulu sebelum melanjutkan.'
+            : 'Mohon periksa kembali kolom yang berwarna merah terlebih dahulu sebelum melanjutkan.';
+          showAlert('error', msgAlert);
+          firstInvalidEl.focus();
+          firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          btnSubmitCheckout.disabled = false;
+          btnSubmitCheckout.innerHTML = '<span>Lanjutkan ke Pembayaran</span><i class="fa-solid fa-arrow-right"></i>';
+          return;
+        }
 
         // 1. Validasi Wajib Usia Anak Terhadap Paket yang Dipilih
         const activeAgeInput = getActiveAgeInput();
@@ -1703,6 +1867,7 @@
         const ageNum = parseInt(ageVal, 10);
 
         if (!ageVal || isNaN(ageNum)) {
+          setFieldError(activeAgeInput, 'Kolom Usia Siswa / Anak harus diisi terlebih dahulu sebelum melanjutkan.');
           showAlert('error', 'Mohon isi kolom <strong>Usia Siswa / Anak</strong> terlebih dahulu sebelum melanjutkan ke pembayaran.');
           if (activeAgeInput) {
             activeAgeInput.focus();
@@ -1716,6 +1881,7 @@
 
         const ageCheck = checkAgeMatch(ageNum, selectedPackage);
         if (!ageCheck.valid) {
+          setFieldError(activeAgeInput, ageCheck.message);
           showAlert('error', `<strong>Pembayaran Terkunci:</strong> ${ageCheck.message}`);
           if (activeAgeInput) {
             activeAgeInput.focus();
@@ -1731,8 +1897,6 @@
 
         btnSubmitCheckout.disabled = true;
         btnSubmitCheckout.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memproses Pesanan...</span>';
-
-        let token = localStorage.getItem('authToken');
 
         // Jika user belum login, buat akun terlebih dahulu
         if (!token) {
@@ -1974,9 +2138,18 @@
       const bankInvoiceBox = document.getElementById('bankInvoiceBox');
 
       // Redirect otomatis ke login setelah pembayaran berhasil
+      function clearPendingOrderStorage() {
+        localStorage.removeItem('dc_pending_checkout_order');
+        localStorage.removeItem('payment_pending');
+        localStorage.removeItem('pending_invoice_code');
+        localStorage.removeItem('pending_invoice_total');
+        localStorage.removeItem('pending_invoice_expiry_ts');
+      }
+
       function proceedToLoginSuccess(targetEmail) {
         if (autoDetectorInterval) clearInterval(autoDetectorInterval);
-        localStorage.removeItem('payment_pending');
+        if (countdownInterval) clearInterval(countdownInterval);
+        clearPendingOrderStorage();
         localStorage.setItem('account_type', 'paid_subscription');
 
         const liveBox = document.getElementById('liveListeningBox');
@@ -2046,26 +2219,31 @@
       }
 
       // Tampilkan Screen Invoice
-      function showInvoiceScreen(payment, instructions) {
-        currentPaymentId = payment?.id;
+      function showInvoiceScreen(payment, instructions, options = {}) {
+        const isRestored = Boolean(options.isRestored);
+        const restoredOrder = options.restoredOrder || null;
+
+        currentPaymentId = restoredOrder ? restoredOrder.paymentId : payment?.id;
         document.getElementById('checkoutFormScreen').style.display = 'none';
         document.getElementById('invoiceScreen').style.display = 'block';
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
-        // Prioritaskan harga kalkulasi checkout (yang sudah dipotong durasi & voucher promo)
-        let totalFormatted = (calcFinalTotal && calcFinalTotal.textContent && calcFinalTotal.textContent !== 'Rp 0')
-          ? calcFinalTotal.textContent
-          : (typeof payment?.total === 'number' ? formatRupiah(payment.total) : payment?.total || 'Rp 149.000');
-        const totalClean = parseInt(totalFormatted.replace(/[^0-9]/g, ''), 10) || 149000;
-        const paymentCode = payment?.code || ('SUB-' + Math.floor(100000 + Math.random() * 900000));
+        // Prioritaskan harga & settingan checkout pertama jika di-restore
+        let totalFormatted = restoredOrder?.totalFormatted || (
+          (calcFinalTotal && calcFinalTotal.textContent && calcFinalTotal.textContent !== 'Rp 0')
+            ? calcFinalTotal.textContent
+            : (typeof payment?.total === 'number' ? formatRupiah(payment.total) : payment?.total || 'Rp 149.000')
+        );
+        const totalClean = restoredOrder?.totalClean || parseInt(String(totalFormatted).replace(/[^0-9]/g, ''), 10) || 149000;
+        const paymentCode = restoredOrder?.code || payment?.code || ('SUB-' + Math.floor(100000 + Math.random() * 900000));
         const currentUserEmail = localStorage.getItem('email') || '';
 
         // Ambil konfigurasi pembayaran dari Admin Setting jika ada
         let paySettings = {};
         try { paySettings = JSON.parse(localStorage.getItem('dc_payment_settings')) || {}; } catch (_) {}
 
-        const bankNameDisplay = instructions?.bankName || paySettings.bankName || 'Bank BCA (Ruang KKA Dieng Cyber)';
-        const bankAccDisplay = instructions?.accountNumber || paySettings.bankAccount || '8210-9988-77';
+        const bankNameDisplay = restoredOrder?.bankName || instructions?.bankName || paySettings.bankName || 'Bank BCA (Ruang KKA Dieng Cyber)';
+        const bankAccDisplay = restoredOrder?.bankAccount || instructions?.accountNumber || paySettings.bankAccount || '8210-9988-77';
 
         document.getElementById('invCode').textContent = paymentCode;
         document.getElementById('invTotal').textContent = totalFormatted;
@@ -2100,7 +2278,7 @@
         }
 
         // Tampilkan HANYA kartu metode pembayaran yang dipilih saat mengisi data di Step 1
-        const chosenMethod = document.querySelector('input[name="payMethod"]:checked')?.value || 'qris';
+        const chosenMethod = restoredOrder?.payMethod || document.querySelector('input[name="payMethod"]:checked')?.value || 'qris';
         if (chosenMethod === 'transfer') {
           if (qrisInvoiceBox) qrisInvoiceBox.style.display = 'none';
           if (bankInvoiceBox) bankInvoiceBox.style.display = 'block';
@@ -2109,21 +2287,65 @@
           if (bankInvoiceBox) bankInvoiceBox.style.display = 'none';
         }
 
-        // Hitung tenggat waktu 24 jam (1 Hari)
-        const expiryTs = Date.now() + 24 * 60 * 60 * 1000;
+        // Gunakan expiryTs yang sudah tersimpan jika masih valid agar countdown tidak ter-reset
+        let existingExpiry = parseInt(localStorage.getItem('pending_invoice_expiry_ts') || '0', 10);
+        if (restoredOrder && restoredOrder.expiryTs) {
+          existingExpiry = parseInt(restoredOrder.expiryTs, 10);
+        }
+        const expiryTs = (isRestored && existingExpiry > 0)
+          ? existingExpiry
+          : (existingExpiry > Date.now() && localStorage.getItem('pending_invoice_code') === paymentCode
+              ? existingExpiry
+              : Date.now() + 24 * 60 * 60 * 1000);
         startExpiryCountdown(expiryTs);
 
-        // Simpan data invoice untuk status dashboard
+        const pendingLockBanner = document.getElementById('pendingLockBanner');
+        const pendingLockText = document.getElementById('pendingLockText');
+        if (pendingLockBanner && pendingLockText) {
+          if (isRestored) {
+            const pkgLabel = restoredOrder?.packageName || selectedPackage.name;
+            const durLabel = restoredOrder?.duration ? `${restoredOrder.duration} Bulan` : `${selectedDuration} Bulan`;
+            pendingLockText.innerHTML = `Menampilkan tagihan aktif dari pilihan pertama Anda (<strong>${pkgLabel} · ${durLabel}</strong>). Selesaikan pembayaran atau klik <strong>Batalkan Pesanan</strong> untuk mengganti paket.`;
+            pendingLockBanner.style.display = 'flex';
+          } else {
+            pendingLockBanner.style.display = 'none';
+          }
+        }
+
+        // Simpan data invoice & snapshot settingan checkout pertama ke localStorage
         const gradeCode = selectedPackage.grade.toLowerCase() === 'smk' ? 'smak' : selectedPackage.grade.toLowerCase();
         const activeTrackId = selectedTrack ? selectedTrack.id : (selectedPackage.trackId || '');
         const activeTrackName = selectedTrack ? selectedTrack.name : (selectedPackage.trackName || selectedPackage.name);
 
+        if (!isRestored) {
+          const orderSnapshot = {
+            paymentId: currentPaymentId || null,
+            code: paymentCode,
+            packageId: selectedPackage.id,
+            packageName: selectedPackage.name,
+            grade: selectedPackage.grade,
+            trackId: activeTrackId,
+            trackName: activeTrackName,
+            duration: selectedDuration,
+            totalFormatted,
+            totalClean,
+            payMethod: chosenMethod,
+            bankName: bankNameDisplay,
+            bankAccount: bankAccDisplay,
+            expiryTs,
+            createdAt: Date.now()
+          };
+          try {
+            localStorage.setItem('dc_pending_checkout_order', JSON.stringify(orderSnapshot));
+          } catch (_) {}
+        }
+
         localStorage.setItem('account_type', 'paid_subscription');
-        localStorage.setItem('purchased_package', selectedPackage.name);
-        localStorage.setItem('purchased_package_id', selectedPackage.id);
+        localStorage.setItem('purchased_package', restoredOrder?.packageName || selectedPackage.name);
+        localStorage.setItem('purchased_package_id', restoredOrder?.packageId || selectedPackage.id);
         localStorage.setItem('purchased_package_grade', gradeCode);
-        localStorage.setItem('purchased_track_id', activeTrackId);
-        localStorage.setItem('purchased_track_name', activeTrackName);
+        localStorage.setItem('purchased_track_id', restoredOrder?.trackId ?? activeTrackId);
+        localStorage.setItem('purchased_track_name', restoredOrder?.trackName || activeTrackName);
         localStorage.setItem('lastGrade', gradeCode);
         localStorage.setItem('payment_pending', 'true');
         localStorage.setItem('pending_invoice_code', paymentCode);
@@ -2156,6 +2378,74 @@
         // Mulai deteksi pembayaran otomatis tanpa tombol
         startAutoPaymentDetector(currentPaymentId, currentUserEmail);
       }
+
+      // Tombol Batalkan Pesanan
+      const btnCancelOrder = document.getElementById('btnCancelOrder');
+      if (btnCancelOrder) {
+        btnCancelOrder.addEventListener('click', () => {
+          const ok = window.confirm('Apakah Anda yakin ingin membatalkan pesanan ini? Anda dapat memilih ulang paket atau durasi belajar setelah membatalkan.');
+          if (!ok) return;
+
+          if (countdownInterval) clearInterval(countdownInterval);
+          if (autoDetectorInterval) clearInterval(autoDetectorInterval);
+          clearPendingOrderStorage();
+          currentPaymentId = null;
+
+          const pendingLockBanner = document.getElementById('pendingLockBanner');
+          if (pendingLockBanner) pendingLockBanner.style.display = 'none';
+
+          document.getElementById('invoiceScreen').style.display = 'none';
+          document.getElementById('checkoutFormScreen').style.display = 'grid';
+
+          btnSubmitCheckout.disabled = false;
+          btnSubmitCheckout.innerHTML = '<span>Lanjutkan ke Pembayaran</span><i class="fa-solid fa-arrow-right"></i>';
+          validateAgeAndUI();
+          showAlert('success', 'Pesanan berhasil dibatalkan. Silakan pilih kembali paket atau durasi belajar yang Anda inginkan.');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      // Pulihkan tagihan pending dari settingan checkout pertama (agar countdown tidak reset & nominal tidak berubah)
+      (function restorePendingCheckoutIfAny() {
+        const isPending = localStorage.getItem('payment_pending') === 'true';
+        const rawOrder = localStorage.getItem('dc_pending_checkout_order');
+        if (!isPending || !rawOrder) return;
+
+        let savedOrder = null;
+        try { savedOrder = JSON.parse(rawOrder); } catch (_) {}
+        if (!savedOrder || !savedOrder.code) return;
+
+        const foundPkg = PACKAGES.find(p => p.id === savedOrder.packageId);
+        if (foundPkg) {
+          selectedPackage = foundPkg;
+          if (selectedPackage.hasTrackChoice && selectedPackage.tracks && savedOrder.trackId) {
+            selectedTrack = selectedPackage.tracks.find(t => t.id === savedOrder.trackId) || selectedPackage.tracks[0];
+          } else {
+            selectedTrack = { id: savedOrder.trackId || selectedPackage.trackId, name: savedOrder.trackName || selectedPackage.name };
+          }
+        }
+        if (savedOrder.duration) {
+          selectedDuration = parseInt(savedOrder.duration, 10) || selectedDuration;
+          cycleBtns.forEach(b => {
+            b.classList.toggle('active', parseInt(b.getAttribute('data-months'), 10) === selectedDuration);
+          });
+        }
+        if (savedOrder.payMethod) {
+          payOptionCards.forEach(c => {
+            const radio = c.querySelector('input[type="radio"]');
+            const match = radio && radio.value === savedOrder.payMethod;
+            c.classList.toggle('selected', Boolean(match));
+            if (radio) radio.checked = Boolean(match);
+          });
+        }
+        updateCalculations();
+
+        showInvoiceScreen(
+          { id: savedOrder.paymentId, code: savedOrder.code, total: savedOrder.totalFormatted },
+          { bankName: savedOrder.bankName, accountNumber: savedOrder.bankAccount },
+          { isRestored: true, restoredOrder: savedOrder }
+        );
+      })();
 
       // Copy Account Number
       document.getElementById('btnCopyAcc').addEventListener('click', () => {

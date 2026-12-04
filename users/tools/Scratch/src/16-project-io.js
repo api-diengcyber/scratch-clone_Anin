@@ -24,6 +24,48 @@
   }
   window.showScratchToast = showScratchToast;
 
+  function audioBufferToWavDataUrl(buffer) {
+    if (!buffer) return "";
+    try {
+      const numCh = Math.min(2, buffer.numberOfChannels || 1);
+      const sr = buffer.sampleRate || 44100;
+      const len = buffer.length;
+      const dataSize = len * numCh * 2;
+      const ab = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(ab);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numCh, true);
+      view.setUint32(24, sr, true);
+      view.setUint32(28, sr * numCh * 2, true);
+      view.setUint16(32, numCh * 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, dataSize, true);
+      let off = 44;
+      for (let i = 0; i < len; i++) {
+        for (let ch = 0; ch < numCh; ch++) {
+          const sample = Math.max(-1, Math.min(1, buffer.getChannelData(ch)[i] || 0));
+          view.setInt16(off, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+          off += 2;
+        }
+      }
+      const bytes = new Uint8Array(ab);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 8192) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      }
+      return "data:audio/wav;base64," + btoa(bin);
+    } catch (e) {
+      return "";
+    }
+  }
+
   // ---------- SERIALISASI PROJEK (EXPORT) ----------
   function serializeProject() {
     const titleInput = document.getElementById("project-title-input");
@@ -94,6 +136,32 @@
       };
     });
 
+    const customCostumes = (typeof COSTUME_DEFINITIONS !== "undefined" && Array.isArray(COSTUME_DEFINITIONS))
+      ? COSTUME_DEFINITIONS.map(c => {
+          const item = { name: c.name, color: c.color || "#FFAB19", detail: c.detail || "none" };
+          if (c.canvas && (c.isEdited || !c.svg)) {
+            try { item.dataUrl = c.canvas.toDataURL("image/png"); item.isEdited = true; } catch (e) {}
+          }
+          if (c.svg) item.svg = c.svg;
+          return item;
+        })
+      : [];
+
+    const activeBdName = state.backdrop?.current || "backdrop1";
+    const activeBdObj = (typeof BACKDROP_DEFINITIONS !== "undefined" && Array.isArray(BACKDROP_DEFINITIONS))
+      ? BACKDROP_DEFINITIONS.find(b => b && b.name === activeBdName)
+      : null;
+    const customBackdrop = (activeBdObj && activeBdObj.svg)
+      ? { name: activeBdObj.name, svg: activeBdObj.svg }
+      : null;
+
+    const customSounds = (typeof soundLibrary !== "undefined" && Array.isArray(soundLibrary))
+      ? soundLibrary
+          .filter(s => s && !s.builtin && s.buffer)
+          .map(s => ({ id: s.id, name: s.name, duration: s.duration || s.buffer.duration, dataUrl: audioBufferToWavDataUrl(s.buffer) }))
+          .filter(s => s.dataUrl)
+      : [];
+
     return {
       kka_scratch_format: "1.0",
       app: "Ruang KKA Scratch Studio",
@@ -111,16 +179,22 @@
         graphicEffects: Object.assign({}, state.sprite?.graphicEffects),
         layer: state.sprite?.layer ?? 0
       },
+      customCostumes,
+      customBackdrop,
+      customSounds,
       backdrop: {
-        current: state.backdrop?.current || "backdrop1"
+        current: activeBdName
       },
       variables: Object.assign({}, state.variables),
       variableMeta: Object.assign({}, state.variableMeta),
       lists: Object.assign({}, state.lists),
       listMeta: Object.assign({}, state.listMeta),
       myBlocks: Object.assign({}, state.myBlocks),
+      activeExtensions: Array.from(state.activeExtensions || []),
       broadcastMessages: Array.from(state.broadcastMessages || []),
       soundState: Object.assign({}, state.soundState),
+      music: Object.assign({}, state.music || { tempo: 60, instrument: 1 }),
+      tts: Object.assign({}, state.tts || { voice: "alto", lang: "id" }),
       stacks: serializedStacks
     };
   }
@@ -149,12 +223,55 @@
       }
     }
 
-    // 4. Pulihkan data Sprite
+    // 4. Pulihkan data Sprite & Kostum
+    if (Array.isArray(projectData.customCostumes) && projectData.customCostumes.length > 0 && typeof COSTUME_DEFINITIONS !== "undefined") {
+      COSTUME_DEFINITIONS.length = 0;
+      if (typeof costumeList !== "undefined" && Array.isArray(costumeList)) costumeList.length = 0;
+      projectData.customCostumes.forEach(c => {
+        if (!c || !c.name) return;
+        const entry = { name: c.name, color: c.color || "#FFAB19", detail: c.detail || "none" };
+        if (c.svg) entry.svg = c.svg;
+        if (c.dataUrl) {
+          const cv = document.createElement("canvas");
+          cv.width = 480;
+          cv.height = 360;
+          const cctx = cv.getContext("2d");
+          const img = new Image();
+          img.onload = () => {
+            cctx.clearRect(0, 0, cv.width, cv.height);
+            cctx.drawImage(img, 0, 0, cv.width, cv.height);
+            if (typeof renderStage === "function") renderStage();
+            if (typeof window.renderCostumesList === "function") window.renderCostumesList();
+            if (typeof window.loadCostumeToEditor === "function") window.loadCostumeToEditor();
+          };
+          img.src = c.dataUrl;
+          entry.canvas = cv;
+          entry.isEdited = !!c.isEdited;
+        }
+        COSTUME_DEFINITIONS.push(entry);
+        if (typeof costumeList !== "undefined" && Array.isArray(costumeList)) costumeList.push(c.name);
+      });
+      if (typeof refreshAssetBlockOptions === "function") refreshAssetBlockOptions();
+    }
+
     if (projectData.sprite) {
       Object.assign(state.sprite, projectData.sprite);
     }
 
     // 5. Pulihkan Backdrop
+    if (projectData.customBackdrop && projectData.customBackdrop.name && projectData.customBackdrop.svg && typeof BACKDROP_DEFINITIONS !== "undefined") {
+      if (!BACKDROP_DEFINITIONS.some(b => b.name === projectData.customBackdrop.name)) {
+        BACKDROP_DEFINITIONS.push({
+          name: projectData.customBackdrop.name,
+          type: "custom",
+          svg: projectData.customBackdrop.svg
+        });
+        if (typeof backdropList !== "undefined" && Array.isArray(backdropList)) {
+          backdropList.push(projectData.customBackdrop.name);
+        }
+      }
+      if (typeof refreshAssetBlockOptions === "function") refreshAssetBlockOptions();
+    }
     if (projectData.backdrop) {
       state.backdrop.current = projectData.backdrop.current || "backdrop1";
     }
@@ -178,8 +295,44 @@
     if (Array.isArray(projectData.broadcastMessages)) {
       state.broadcastMessages = [...projectData.broadcastMessages];
     }
+    if (Array.isArray(projectData.activeExtensions) && typeof window.addExtension === "function") {
+      projectData.activeExtensions.forEach(extId => {
+        if (extId) window.addExtension(extId, true);
+      });
+    }
+    if (typeof renderVariablePaletteAndMonitors === "function") {
+      renderVariablePaletteAndMonitors();
+    }
     if (projectData.soundState) {
       state.soundState = Object.assign({}, projectData.soundState);
+    }
+    if (projectData.music) {
+      state.music = Object.assign({ tempo: 60, instrument: 1 }, projectData.music);
+    }
+    if (projectData.tts) {
+      state.tts = Object.assign({ voice: "alto", lang: "id" }, projectData.tts);
+    }
+    if (Array.isArray(projectData.customSounds) && typeof soundLibrary !== "undefined") {
+      // Hapus suara rekaman lama lalu muat dari proyek
+      for (let i = soundLibrary.length - 1; i >= 0; i--) {
+        if (!soundLibrary[i].builtin) soundLibrary.splice(i, 1);
+      }
+      projectData.customSounds.forEach(cs => {
+        if (!cs || !cs.name || !cs.dataUrl) return;
+        const entry = { id: cs.id || ("snd-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)), name: cs.name, builtin: false, buffer: null, undoBuffer: null, undoStack: [], redoStack: [], duration: cs.duration || 0.5 };
+        soundLibrary.push(entry);
+        try {
+          if (typeof audioCtx !== "undefined" && audioCtx) {
+            fetch(cs.dataUrl).then(r => r.arrayBuffer()).then(ab => audioCtx.decodeAudioData(ab)).then(buf => {
+              entry.buffer = buf;
+              entry.duration = buf.duration;
+              if (typeof renderSoundsList === "function") renderSoundsList();
+            }).catch(() => {});
+          }
+        } catch (e) {}
+      });
+      if (typeof renderSoundsList === "function") renderSoundsList();
+      if (typeof refreshAssetBlockOptions === "function") refreshAssetBlockOptions();
     }
 
     // 7. Rekonstruksi Stacks dan Blok di Workspace
@@ -194,20 +347,36 @@
         : null;
 
       if (!def) {
-        if (bData.type.startsWith("call_myblock_") || bData.type === "define_myblock") {
+        if (bData.type === "call_myblock" || bData.type.startsWith("call_myblock_") || bData.type === "define_myblock") {
+          const info = (bData.customName && state.myBlocks && state.myBlocks[bData.customName]) || {};
+          const inputs = bData.customInputs || info.inputs || [];
+          const parts = bData.customParts || info.customParts || inputs.map(x => ({ kind: x.kind || "input-text", name: x.name || "input" }));
+          const inputTokens = inputs.map(x => `{${x.name}}`).join(" ");
+          const text = bData.type === "define_myblock"
+            ? `define ${bData.customName || "block"}${inputTokens ? " " + inputTokens : ""}`
+            : `${bData.customName || "block"}${inputTokens ? " " + inputTokens : ""}`;
           def = {
             cat: "myblocks",
             type: bData.type,
             customName: bData.customName,
-            customInputs: bData.customInputs,
-            customParts: bData.customParts,
-            runWithoutRefresh: bData.runWithoutRefresh
+            customInputs: inputs,
+            customParts: parts,
+            runWithoutRefresh: bData.runWithoutRefresh ?? info.runWithoutRefresh,
+            text
           };
         } else if (bData.type === "var_reporter") {
           def = {
             cat: "variables",
             type: "var_reporter",
             text: bData.customName || "variabel",
+            isReporter: true,
+            customName: bData.customName
+          };
+        } else if (bData.type === "list_reporter") {
+          def = {
+            cat: "variables",
+            type: "list_reporter",
+            text: bData.customName || "daftar",
             isReporter: true,
             customName: bData.customName
           };
@@ -325,17 +494,109 @@
       }
     });
 
-    // 8. Segarkan Stage dan Monitor
+    // 8. Segarkan Stage, Kostum, Backdrop, dan Monitor
     if (typeof renderStage === "function") renderStage();
     if (typeof updateSpriteInfo === "function") updateSpriteInfo();
     if (typeof renderReporterMonitors === "function") renderReporterMonitors();
+    if (typeof window.renderCostumesList === "function") window.renderCostumesList();
+    if (typeof window.loadCostumeToEditor === "function") window.loadCostumeToEditor();
+    if (typeof window.renderSpriteList === "function") window.renderSpriteList();
+    if (typeof window.renderBackdropList === "function") window.renderBackdropList();
   }
   window.deserializeProject = deserializeProject;
 
   // ---------- EXPORT / CONVERT TO STANDALONE HTML PLAYER ----------
+  function collectPlayerAssets(projectData) {
+    const costumes = {};
+    const canvasFlags = {};
+    try {
+      if (projectData && Array.isArray(projectData.customCostumes) && projectData.customCostumes.length > 0) {
+        projectData.customCostumes.forEach(c => {
+          if (!c || !c.name) return;
+          if (c.dataUrl && c.isEdited) {
+            costumes[c.name] = c.dataUrl;
+            canvasFlags[c.name] = true;
+          } else if (c.svg) {
+            costumes[c.name] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(c.svg);
+          } else if (c.dataUrl) {
+            costumes[c.name] = c.dataUrl;
+            canvasFlags[c.name] = true;
+          }
+        });
+      }
+      if (!Object.keys(costumes).length && typeof COSTUME_DEFINITIONS !== "undefined" && Array.isArray(COSTUME_DEFINITIONS)) {
+        COSTUME_DEFINITIONS.forEach(c => {
+          if (!c || !c.name) return;
+          if (c.canvas && (c.isEdited || !c.svg)) {
+            try {
+              costumes[c.name] = c.canvas.toDataURL("image/png");
+              canvasFlags[c.name] = true;
+              return;
+            } catch (e) {}
+          }
+          if (c.svg) {
+            costumes[c.name] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(c.svg);
+          }
+        });
+      }
+    } catch (e) {}
+
+    if (!Object.keys(costumes).length && typeof getScratchCatSvg === "function") {
+      const c1 = getScratchCatSvg("costume1");
+      const c2 = getScratchCatSvg("costume2");
+      if (c1) costumes.costume1 = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(c1);
+      if (c2) costumes.costume2 = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(c2);
+    }
+
+    const backdrops = {};
+    const backdropOrder = [];
+    try {
+      if (typeof BACKDROP_DEFINITIONS !== "undefined" && Array.isArray(BACKDROP_DEFINITIONS)) {
+        BACKDROP_DEFINITIONS.forEach(b => {
+          if (!b || !b.name) return;
+          if (!backdropOrder.includes(b.name)) backdropOrder.push(b.name);
+          if (b.svg) {
+            backdrops[b.name] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(b.svg);
+          }
+        });
+      }
+      if (projectData && projectData.customBackdrop && projectData.customBackdrop.name) {
+        const cn = projectData.customBackdrop.name;
+        if (!backdropOrder.includes(cn)) backdropOrder.push(cn);
+        if (projectData.customBackdrop.svg && !backdrops[cn]) {
+          backdrops[cn] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(projectData.customBackdrop.svg);
+        }
+      }
+    } catch (e) {}
+
+    if (!backdropOrder.length) {
+      backdropOrder.push("backdrop1", "backdrop2", "backdrop3");
+    }
+
+    const sounds = {};
+    try {
+      if (projectData && Array.isArray(projectData.customSounds)) {
+        projectData.customSounds.forEach(s => {
+          if (s && s.name && s.dataUrl) sounds[s.name] = s.dataUrl;
+        });
+      }
+      if (typeof soundLibrary !== "undefined" && Array.isArray(soundLibrary)) {
+        soundLibrary.forEach(s => {
+          if (s && !s.builtin && s.buffer && !sounds[s.name]) {
+            const url = audioBufferToWavDataUrl(s.buffer);
+            if (url) sounds[s.name] = url;
+          }
+        });
+      }
+    } catch (e) {}
+
+    return { costumes, canvasFlags, backdrops, backdropOrder, sounds };
+  }
+
   function generateHTMLPlayer(projectData) {
     const title = projectData.title || "Proyek Scratch";
     const projectJson = JSON.stringify(projectData).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
+    const assetsJson = JSON.stringify(collectPlayerAssets(projectData)).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
 
     return `<!DOCTYPE html>
 <html lang="id">
@@ -387,8 +648,8 @@
     }
     .player-stage-wrap {
       position: relative;
-      width: 480px;
-      height: 360px;
+      width: 100%;
+      aspect-ratio: 480 / 360;
       background: #ffffff;
       display: flex;
       align-items: center;
@@ -396,9 +657,40 @@
       overflow: hidden;
     }
     canvas#stageCanvas {
-      width: 480px;
-      height: 360px;
+      width: 100%;
+      height: 100%;
       display: block;
+    }
+    .player-card.is-fullscreen,
+    .player-card:fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      border-radius: 0;
+      border: none;
+      background: #0f172a;
+    }
+    .player-card.is-fullscreen .player-stage-wrap,
+    .player-card:fullscreen .player-stage-wrap {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      aspect-ratio: auto;
+      background: #0f172a;
+    }
+    .player-card.is-fullscreen canvas#stageCanvas,
+    .player-card:fullscreen canvas#stageCanvas {
+      width: min(100vw, calc((100vh - 108px) * 4 / 3));
+      height: min(calc(100vh - 108px), calc(100vw * 3 / 4));
+      background: #ffffff;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    }
+    .player-card.is-fullscreen .player-footer,
+    .player-card:fullscreen .player-footer {
+      display: none;
     }
     .player-controls {
       background: #1e293b;
@@ -457,6 +749,114 @@
       cursor: pointer;
     }
     .btn-open-editor:hover { background: rgba(255, 255, 255, 0.2); }
+    .ai-vision-widget {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .ai-cam-box {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      width: 146px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .ai-cam-box video {
+      width: 100%;
+      height: 84px;
+      border-radius: 6px;
+      background: #020617;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    .ai-cam-gestures {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .ai-cam-gestures button {
+      flex: 1;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+      border-radius: 5px;
+      padding: 3px 0;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .ai-cam-gestures button:hover { background: #0284c7; }
+    .ai-voice-box {
+      pointer-events: auto;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #a855f7;
+      color: #f3e8ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .ai-voice-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+    .mb-widget {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid #0fbd8c;
+      border-radius: 10px;
+      padding: 5px 8px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }
+    .mb-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #fff;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mb-btn:hover { background: #0fbd8c; border-color: #0fbd8c; }
+    .mb-led {
+      min-width: 68px;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #020617;
+      border: 1px solid #334155;
+      color: #ff4d4d;
+      font-family: monospace;
+      letter-spacing: 0.5px;
+    }
   </style>
 </head>
 <body>
@@ -471,7 +871,28 @@
     </div>
 
     <div class="player-stage-wrap">
-      <canvas id="stageCanvas" width="480" height="360"></canvas>
+      <video id="videoSensingEl" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;pointer-events:none;z-index:0;"></video>
+      <canvas id="stageCanvas" width="480" height="360" style="position:relative;z-index:1;background:transparent;"></canvas>
+      <div class="ai-vision-widget" id="aiVisionWidget">
+        <div class="ai-cam-box" id="aiCamBox">
+          <video id="aiCamVideo" autoplay playsinline muted></video>
+          <div class="ai-cam-gestures">
+            <button type="button" data-g="open" title="Open Palm">✋</button>
+            <button type="button" data-g="fist" title="Fist">✊</button>
+            <button type="button" data-g="peace" title="Peace">✌️</button>
+            <button type="button" data-g="thumbs" title="Thumbs Up">👍</button>
+          </div>
+        </div>
+        <div class="ai-voice-box" id="aiVoiceBox">
+          <span class="ai-voice-dot"></span>
+          <span id="aiVoiceStatus">Listening...</span>
+        </div>
+      </div>
+      <div class="mb-widget" id="mbWidget">
+        <button type="button" class="mb-btn" data-mb="A" title="Tombol A (atau tekan A)">A</button>
+        <span class="mb-led" id="mbLedDisplay">micro:bit</span>
+        <button type="button" class="mb-btn" data-mb="B" title="Tombol B (atau tekan B)">B</button>
+      </div>
     </div>
 
     <div class="player-controls">
@@ -488,9 +909,23 @@
         </button>
         <span id="runStatus" class="status-text">Siap dimainkan</span>
       </div>
-      <div>
+      <div style="display:flex;align-items:center;gap:8px;">
         <button id="restartBtn" class="btn-action" title="Ulangi dari Awal" style="border-radius: 8px; width: auto; padding: 0 10px; font-size: 11.5px; font-weight: 700; color: #cbd5e1;">
           ↺ Reset
+        </button>
+        <button id="fullscreenBtn" class="btn-action" title="Layar Penuh" style="border-radius: 8px; width: 36px; color: #cbd5e1;">
+          <svg id="fsIconExpand" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <svg id="fsIconCompress" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
         </button>
       </div>
     </div>
@@ -503,23 +938,392 @@
 
   <script>
     const PROJECT = ${projectJson};
+    const ASSETS = ${assetsJson};
 
     const canvas = document.getElementById("stageCanvas");
     const ctx = canvas.getContext("2d");
     const flagBtn = document.getElementById("flagBtn");
     const stopBtn = document.getElementById("stopBtn");
     const restartBtn = document.getElementById("restartBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const playerCard = document.querySelector(".player-card");
+    const fsIconExpand = document.getElementById("fsIconExpand");
+    const fsIconCompress = document.getElementById("fsIconCompress");
     const runStatus = document.getElementById("runStatus");
     const btnDownloadJson = document.getElementById("btnDownloadJson");
 
     let isRunning = false;
     let audioCtx = null;
+    const activeSoundNodes = new Set();
+    let soundState = Object.assign({ volume: 100, pitch: 0, pan: 0 }, PROJECT.soundState || {});
+    let mouseStage = { x: 0, y: 0 };
+    let isMouseDown = false;
+    let isDraggingSprite = false;
+    const pressedKeys = new Set();
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      mouseStage.x = ((e.clientX - rect.left) / rect.width) * 480 - 240;
+      mouseStage.y = 180 - ((e.clientY - rect.top) / rect.height) * 360;
+      if (isDraggingSprite && state.dragMode === "draggable") {
+        state.sprite.x = Math.round(mouseStage.x);
+        state.sprite.y = Math.round(mouseStage.y);
+        drawStage();
+      }
+    });
+    canvas.addEventListener("mousedown", (e) => {
+      isMouseDown = true;
+      if (state.dragMode === "draggable" && state.sprite.visible !== false) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width && rect.height) {
+          const sx = ((e.clientX - rect.left) / rect.width) * 480 - 240;
+          const sy = 180 - ((e.clientY - rect.top) / rect.height) * 360;
+          const hitRadius = 46 * ((state.sprite.size || 100) / 100);
+          if (Math.hypot(sx - state.sprite.x, sy - state.sprite.y) <= hitRadius) {
+            isDraggingSprite = true;
+          }
+        }
+      }
+    });
+    window.addEventListener("mouseup", () => {
+      isMouseDown = false;
+      isDraggingSprite = false;
+    });
+    window.addEventListener("keyup", (e) => {
+      const k = e.key === " " ? "space" : e.key;
+      pressedKeys.delete(k);
+      pressedKeys.delete(String(k || "").toLowerCase());
+    });
     let state = {
-      sprite: Object.assign({ x: 0, y: 0, direction: 90, size: 100, visible: true, costume: "costume1", sayText: "", bubbleType: "say" }, PROJECT.sprite || {}),
+      sprite: Object.assign({ x: 0, y: 0, direction: 90, size: 100, visible: true, costume: "costume1", rotationStyle: "all-around", sayText: "", bubbleType: "say" }, PROJECT.sprite || {}),
       backdrop: Object.assign({ current: "backdrop1" }, PROJECT.backdrop || {}),
       variables: Object.assign({}, PROJECT.variables || {}),
-      lists: Object.assign({}, PROJECT.lists || {})
+      variableMeta: JSON.parse(JSON.stringify(PROJECT.variableMeta || {})),
+      lists: JSON.parse(JSON.stringify(PROJECT.lists || {})),
+      listMeta: JSON.parse(JSON.stringify(PROJECT.listMeta || {})),
+      answer: "",
+      dragMode: PROJECT.dragMode || "not-draggable",
+      lastClone: null,
+      physics: { enabled: false, gravity: 1, vx: 0, vy: 0, bounce: 0.4, groundY: -120 },
+      aiVision: { cameraOn: false, voiceOn: false, gesture: "none", handX: 0, handY: 0, lastSpeech: "" },
+      music: Object.assign({ tempo: 60, instrument: 1 }, PROJECT.music || {}),
+      pen: { isDown: false, color: "#0000ff", size: 1 },
+      tts: Object.assign({ voice: "alto", lang: "id" }, PROJECT.tts || {}),
+      videoSensing: { on: false, flipped: false, transparency: 50, motion: 0 }
     };
+
+    function speakText(text) {
+      return new Promise(resolve => {
+        if (!window.speechSynthesis) { resolve(); return; }
+        try {
+          window.speechSynthesis.cancel();
+          const utt = new SpeechSynthesisUtterance(String(text || ""));
+          const langMap = { en: "en-US", id: "id-ID", ja: "ja-JP", es: "es-ES", fr: "fr-FR", de: "de-DE", ar: "ar-SA" };
+          utt.lang = langMap[state.tts.lang] || state.tts.lang || "id-ID";
+          if (state.tts.voice === "squeak") { utt.pitch = 1.8; utt.rate = 1.2; }
+          else if (state.tts.voice === "giant") { utt.pitch = 0.5; utt.rate = 0.8; }
+          else if (state.tts.voice === "kitten") { utt.pitch = 2.0; utt.rate = 1.4; }
+          else if (state.tts.voice === "tenor") { utt.pitch = 0.9; }
+          else { utt.pitch = 1.2; }
+          utt.volume = Math.max(0, Math.min(1, (soundState.volume ?? 100) / 100));
+          let settled = false;
+          const done = () => { if (!settled) { settled = true; resolve(); } };
+          utt.onend = done;
+          utt.onerror = done;
+          setTimeout(done, Math.max(1500, String(text || "").length * 140));
+          window.speechSynthesis.speak(utt);
+        } catch (e) { resolve(); }
+      });
+    }
+
+    const penCanvas = document.createElement("canvas");
+    penCanvas.width = 480;
+    penCanvas.height = 360;
+    const penCtx = penCanvas.getContext("2d");
+    penCtx.lineCap = "round";
+    penCtx.lineJoin = "round";
+
+    function drawPenLine(x1, y1, x2, y2) {
+      penCtx.save();
+      penCtx.strokeStyle = state.pen.color || "#0000ff";
+      penCtx.lineWidth = Math.max(1, state.pen.size || 1);
+      penCtx.beginPath();
+      penCtx.moveTo(240 + x1, 180 - y1);
+      penCtx.lineTo(240 + x2, 180 - y2);
+      penCtx.stroke();
+      penCtx.restore();
+    }
+
+    function penClear() {
+      penCtx.clearRect(0, 0, 480, 360);
+    }
+
+    function penStamp() {
+      penCtx.save();
+      penCtx.translate(240 + state.sprite.x, 180 - state.sprite.y);
+      const rotStyle = state.sprite.rotationStyle || "all-around";
+      const dir = state.sprite.direction ?? 90;
+      if (rotStyle === "all-around") {
+        penCtx.rotate((dir - 90) * Math.PI / 180);
+      } else if (rotStyle === "left-right") {
+        const normDir = ((dir % 360) + 360) % 360;
+        if (normDir > 180 || normDir < 0) penCtx.scale(-1, 1);
+      }
+      const scale = (state.sprite.size || 100) / 100;
+      penCtx.scale(scale, scale);
+      const cImg = costumeImages[state.sprite.costume];
+      if (cImg && cImg.complete && cImg.naturalWidth) {
+        penCtx.drawImage(cImg, -46, -46, 92, 92);
+      } else {
+        drawCatFallback(penCtx);
+      }
+      penCtx.restore();
+    }
+
+    function playMidiNote(note, beats) {
+      try {
+        initAudio();
+        const freq = 440 * Math.pow(2, (note - 69) / 12);
+        const dur = Math.max(0.05, (beats * 60) / Math.max(20, state.music.tempo || 60));
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = state.music.instrument === 4 ? "sawtooth" : state.music.instrument === 5 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.3 * Math.max(0, Math.min(1, (soundState.volume ?? 100) / 100)), audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        activeSoundNodes.add(osc);
+        osc.onended = () => activeSoundNodes.delete(osc);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function playDrumBeat(drum, beats) {
+      try {
+        initAudio();
+        const vol = Math.max(0, Math.min(1, (soundState.volume ?? 100) / 100));
+        if (String(drum) === "2") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+          gain.gain.setValueAtTime(0.8 * vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          activeSoundNodes.add(osc);
+          osc.onended = () => activeSoundNodes.delete(osc);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.2);
+        } else {
+          const bufferSize = Math.floor((audioCtx.sampleRate || 44100) * 0.15);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate || 44100);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.4 * vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+          noise.connect(gain);
+          gain.connect(audioCtx.destination);
+          activeSoundNodes.add(noise);
+          noise.onended = () => activeSoundNodes.delete(noise);
+          noise.start();
+        }
+      } catch (e) {}
+    }
+
+    let physicsTimer = null;
+    function startPhysicsLoop() {
+      state.physics.enabled = true;
+      if (physicsTimer) return;
+      physicsTimer = setInterval(() => {
+        if (!state.physics || !state.physics.enabled) return;
+        const p = state.physics;
+        p.vy -= (Number(p.gravity) || 0);
+        state.sprite.x += (Number(p.vx) || 0);
+        state.sprite.y += p.vy;
+        const gy = typeof p.groundY === "number" ? p.groundY : -120;
+        if (state.sprite.y <= gy) {
+          state.sprite.y = gy;
+          p.vy = (Math.abs(p.vy) > 1.5 && p.bounce > 0) ? Math.abs(p.vy) * p.bounce : 0;
+        }
+        if (state.sprite.y > 165) {
+          state.sprite.y = 165;
+          if (p.vy > 0) p.vy = 0;
+        }
+        if (state.sprite.x < -220) {
+          state.sprite.x = -220;
+          if (p.vx < 0) p.vx = -p.vx * (p.bounce || 0);
+        } else if (state.sprite.x > 220) {
+          state.sprite.x = 220;
+          if (p.vx > 0) p.vx = -p.vx * (p.bounce || 0);
+        }
+        drawStage();
+      }, 33);
+    }
+    function stopPhysicsLoop() {
+      if (state.physics) {
+        state.physics.enabled = false;
+        state.physics.vx = 0;
+        state.physics.vy = 0;
+      }
+      if (physicsTimer) { clearInterval(physicsTimer); physicsTimer = null; }
+    }
+
+    let videoStream = null;
+    const videoSensingEl = document.getElementById("videoSensingEl");
+    async function setVideoSensingMode(mode) {
+      if (mode === "off") {
+        state.videoSensing.on = false;
+        if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
+        if (videoSensingEl) videoSensingEl.style.display = "none";
+        return;
+      }
+      state.videoSensing.on = true;
+      state.videoSensing.flipped = (mode === "on-flipped");
+      if (videoSensingEl) {
+        videoSensingEl.style.display = "block";
+        videoSensingEl.style.transform = state.videoSensing.flipped ? "scaleX(-1)" : "none";
+        videoSensingEl.style.opacity = String(Math.max(0, Math.min(1, 1 - (state.videoSensing.transparency ?? 50) / 100)));
+        if (!videoStream && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          try {
+            videoStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 }, audio: false });
+            videoSensingEl.srcObject = videoStream;
+          } catch (e) {}
+        }
+      }
+    }
+    let aiStream = null;
+    let aiSpeechRec = null;
+    const aiCamBox = document.getElementById("aiCamBox");
+    const aiCamVideo = document.getElementById("aiCamVideo");
+    const aiVoiceBox = document.getElementById("aiVoiceBox");
+    const aiVoiceStatus = document.getElementById("aiVoiceStatus");
+    const mbWidget = document.getElementById("mbWidget");
+    const mbLedDisplay = document.getElementById("mbLedDisplay");
+
+    function triggerMicrobitButton(btnName) {
+      const btnLow = String(btnName || "A").toLowerCase();
+      const stacks = (PROJECT.stacks || []).filter(s => Array.isArray(s.blocks) && s.blocks[0] && s.blocks[0].type === "microbit_when_btn");
+      stacks.forEach(s => {
+        const expected = ((s.blocks[0].dropdowns && s.blocks[0].dropdowns[0] && s.blocks[0].dropdowns[0].value) || "A").toLowerCase();
+        if (expected === "any" || expected === btnLow) {
+          initAudio();
+          runStackBlocks(s.blocks, 1, runEpoch);
+        }
+      });
+    }
+
+    const hasMicrobit = (Array.isArray(PROJECT.activeExtensions) && PROJECT.activeExtensions.includes("microbit")) ||
+      (PROJECT.stacks || []).some(s => Array.isArray(s.blocks) && s.blocks.some(b => b && b.type && b.type.startsWith("microbit_")));
+    if (mbWidget && hasMicrobit) {
+      mbWidget.style.display = "flex";
+      mbWidget.querySelectorAll(".mb-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          triggerMicrobitButton(btn.dataset.mb);
+        });
+      });
+    }
+
+    if (aiCamBox) {
+      aiCamBox.querySelectorAll(".ai-cam-gestures button").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const g = btn.dataset.g;
+          state.aiVision.gesture = g;
+          const stacks = (PROJECT.stacks || []).filter(s => Array.isArray(s.blocks) && s.blocks[0] && s.blocks[0].type === "ai_when_gesture");
+          stacks.forEach(s => {
+            const expected = (s.blocks[0].dropdowns && s.blocks[0].dropdowns[0] && s.blocks[0].dropdowns[0].value) || "open";
+            if (expected === g) { initAudio(); runStackBlocks(s.blocks, 1, runEpoch); }
+          });
+        });
+      });
+      aiCamBox.addEventListener("pointermove", (e) => {
+        const r = aiCamBox.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        state.aiVision.handX = Math.round(((e.clientX - r.left) / r.width) * 480 - 240);
+        state.aiVision.handY = Math.round(180 - ((e.clientY - r.top) / r.height) * 360);
+      });
+    }
+
+    async function startAiCamera() {
+      state.aiVision.cameraOn = true;
+      if (aiCamBox) aiCamBox.style.display = "flex";
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && aiCamVideo) {
+        try {
+          aiStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 }, audio: false });
+          aiCamVideo.srcObject = aiStream;
+        } catch (err) {}
+      }
+    }
+    function stopAiCamera() {
+      state.aiVision.cameraOn = false;
+      if (aiStream) { aiStream.getTracks().forEach(t => t.stop()); aiStream = null; }
+      if (aiCamBox) aiCamBox.style.display = "none";
+    }
+    function startAiVoice() {
+      state.aiVision.voiceOn = true;
+      if (aiVoiceBox) aiVoiceBox.style.display = "flex";
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec || aiSpeechRec) return;
+      try {
+        aiSpeechRec = new SpeechRec();
+        aiSpeechRec.lang = "id-ID";
+        aiSpeechRec.continuous = true;
+        aiSpeechRec.interimResults = false;
+        aiSpeechRec.onresult = (ev) => {
+          const res = ev.results[ev.results.length - 1];
+          if (res && res[0]) {
+            const spoken = String(res[0].transcript || "").trim().toLowerCase();
+            if (!spoken) return;
+            state.aiVision.lastSpeech = spoken;
+            if (aiVoiceStatus) aiVoiceStatus.textContent = '"' + spoken + '"';
+            const stacks = (PROJECT.stacks || []).filter(s => Array.isArray(s.blocks) && s.blocks[0] && s.blocks[0].type === "ai_when_hear");
+            stacks.forEach(s => {
+              const target = String(evalValue(s.blocks[0].inputs && s.blocks[0].inputs[0]) || "").trim().toLowerCase();
+              if (target && spoken.includes(target)) { initAudio(); runStackBlocks(s.blocks, 1, runEpoch); }
+            });
+          }
+        };
+        aiSpeechRec.onerror = () => {};
+        aiSpeechRec.onend = () => {
+          if (state.aiVision.voiceOn && aiSpeechRec) { try { aiSpeechRec.start(); } catch (e) {} }
+        };
+        aiSpeechRec.start();
+      } catch (e) {}
+    }
+    function stopAiVoice() {
+      state.aiVision.voiceOn = false;
+      if (aiSpeechRec) { try { aiSpeechRec.stop(); } catch (e) {} aiSpeechRec = null; }
+      if (aiVoiceBox) aiVoiceBox.style.display = "none";
+    }
+
+    const costumeImages = {};
+    if (ASSETS && ASSETS.costumes) {
+      Object.keys(ASSETS.costumes).forEach(name => {
+        const img = new Image();
+        img.onload = () => drawStage();
+        img.src = ASSETS.costumes[name];
+        costumeImages[name] = img;
+      });
+    }
+    const backdropImages = {};
+    const backdropOrder = (ASSETS && Array.isArray(ASSETS.backdropOrder) && ASSETS.backdropOrder.length)
+      ? ASSETS.backdropOrder.slice()
+      : ["backdrop1", "backdrop2", "backdrop3"];
+    if (ASSETS && ASSETS.backdrops) {
+      Object.keys(ASSETS.backdrops).forEach(name => {
+        const img = new Image();
+        img.onload = () => drawStage();
+        img.src = ASSETS.backdrops[name];
+        backdropImages[name] = img;
+      });
+    }
 
     function initAudio() {
       if (!audioCtx) {
@@ -528,26 +1332,89 @@
       if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
-    function playBeep(freq = 440, duration = 0.2) {
+    function createMeowBuffer() {
+      if (!audioCtx) return null;
+      const sr = audioCtx.sampleRate || 44100;
+      const dur = 0.55;
+      const length = Math.floor(sr * dur);
+      const buf = audioCtx.createBuffer(1, length, sr);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        const t = i / sr;
+        const p = t / dur;
+        const f = p < 0.35 ? 420 + (680 - 420) * (p / 0.35) : 680 - (680 - 360) * ((p - 0.35) / 0.65);
+        const amp = p < 0.08 ? p / 0.08 : (p < 0.65 ? 1.0 - 0.25 * ((p - 0.08) / 0.57) : 0.75 * Math.pow(Math.max(0, 1.0 - (p - 0.65) / 0.35), 1.8));
+        const phase = 2 * Math.PI * f * t;
+        data[i] = (Math.sin(phase) + 0.38 * Math.sin(2 * phase) + 0.18 * Math.sin(3 * phase) + 0.08 * Math.sin(4 * phase)) * amp * 0.45;
+      }
+      return buf;
+    }
+
+    let meowBuffer = null;
+    const customSoundBuffers = {};
+    async function resolveSoundBuffer(soundName) {
+      initAudio();
+      if (soundName && soundName !== "Meow" && ASSETS && ASSETS.sounds && ASSETS.sounds[soundName]) {
+        if (!customSoundBuffers[soundName]) {
+          try {
+            const resp = await fetch(ASSETS.sounds[soundName]);
+            const ab = await resp.arrayBuffer();
+            customSoundBuffers[soundName] = await audioCtx.decodeAudioData(ab);
+          } catch (e) { customSoundBuffers[soundName] = null; }
+        }
+        if (customSoundBuffers[soundName]) return customSoundBuffers[soundName];
+      }
+      if (!meowBuffer) meowBuffer = createMeowBuffer();
+      return meowBuffer;
+    }
+
+    async function playSoundEffect(waitDone, soundName) {
       try {
-        initAudio();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.frequency.value = freq;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.stop(audioCtx.currentTime + duration);
+        const buf = await resolveSoundBuffer(soundName);
+        if (!buf) return;
+        await new Promise(resolve => {
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.playbackRate.value = Math.max(0.25, Math.min(4, Math.pow(2, (soundState.pitch || 0) / 100)));
+          const gain = audioCtx.createGain();
+          gain.gain.value = Math.max(0, Math.min(1, (soundState.volume ?? 100) / 100));
+          src.connect(gain);
+          let last = gain;
+          if (audioCtx.createStereoPanner) {
+            const panner = audioCtx.createStereoPanner();
+            panner.pan.value = Math.max(-1, Math.min(1, (soundState.pan || 0) / 100));
+            gain.connect(panner);
+            last = panner;
+          }
+          last.connect(audioCtx.destination);
+          activeSoundNodes.add(src);
+          src.addEventListener("ended", () => {
+            activeSoundNodes.delete(src);
+            if (waitDone) resolve();
+          });
+          src.start();
+          if (!waitDone) resolve();
+        });
       } catch (e) {}
+    }
+
+    function stopAllPlayerSounds() {
+      Array.from(activeSoundNodes).forEach(s => { try { s.stop(); } catch (e) {} });
+      activeSoundNodes.clear();
     }
 
     function drawStage() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // 1. Gambar Latar
-      if (state.backdrop.current === "backdrop_grid") {
+      const bdImg = backdropImages[state.backdrop.current];
+      if (state.videoSensing && state.videoSensing.on) {
+        ctx.clearRect(0, 0, 480, 360);
+      } else if (bdImg && bdImg.complete && bdImg.naturalWidth) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, 480, 360);
+        ctx.drawImage(bdImg, 0, 0, 480, 360);
+      } else if (state.backdrop.current === "backdrop_grid") {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, 480, 360);
         ctx.strokeStyle = "#e2e8f0";
@@ -557,14 +1424,21 @@
         ctx.strokeStyle = "#cbd5e1";
         ctx.beginPath(); ctx.moveTo(240, 0); ctx.lineTo(240, 360); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(0, 180); ctx.lineTo(480, 180); ctx.stroke();
-      } else if (state.backdrop.current === "backdrop_blue_sky") {
+      } else if (state.backdrop.current === "backdrop_blue_sky" || state.backdrop.current === "backdrop2") {
         ctx.fillStyle = "#dff4ff"; ctx.fillRect(0, 0, 480, 360);
         ctx.fillStyle = "#b8e986"; ctx.fillRect(0, 260, 480, 100);
         ctx.fillStyle = "#ffd93d"; ctx.beginPath(); ctx.arc(420, 60, 28, 0, Math.PI * 2); ctx.fill();
+      } else if (state.backdrop.current === "backdrop3") {
+        ctx.fillStyle = "#162447"; ctx.fillRect(0, 0, 480, 360);
+        ctx.fillStyle = "#fff4bd"; ctx.beginPath(); ctx.arc(410, 65, 30, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#162447"; ctx.beginPath(); ctx.arc(422, 55, 28, 0, Math.PI * 2); ctx.fill();
       } else {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, 480, 360);
       }
+
+      // 1b. Gambar Lapisan Pen
+      ctx.drawImage(penCanvas, 0, 0);
 
       // 2. Gambar Sprite
       if (state.sprite.visible !== false) {
@@ -572,59 +1446,206 @@
         const screenX = 240 + state.sprite.x;
         const screenY = 180 - state.sprite.y;
         ctx.translate(screenX, screenY);
-        const rad = (state.sprite.direction - 90) * Math.PI / 180;
-        ctx.rotate(rad);
+
+        const rotStyle = state.sprite.rotationStyle || "all-around";
+        const dir = state.sprite.direction ?? 90;
+        if (rotStyle === "all-around") {
+          ctx.rotate((dir - 90) * Math.PI / 180);
+        } else if (rotStyle === "left-right") {
+          const normDir = ((dir % 360) + 360) % 360;
+          if (normDir > 180 || normDir < 0) ctx.scale(-1, 1);
+        }
+
         const scale = (state.sprite.size || 100) / 100;
         ctx.scale(scale, scale);
 
-        // Badan kucing Scratch
-        let catColor = "#FFAB19";
-        if (state.sprite.costume === "costume2") catColor = "#FF4C4C";
-        if (state.sprite.costume === "costume3") catColor = "#4C97FF";
+        const effects = state.sprite.graphicEffects || {};
+        const ghost = Math.max(0, Math.min(100, Number(effects.ghost) || 0));
+        const colorEff = Number(effects.color) || 0;
+        const brightEff = Math.max(-100, Math.min(100, Number(effects.brightness) || 0));
+        const fisheye = Math.max(-50, Math.min(200, Number(effects.fisheye) || 0));
+        const whirl = Number(effects.whirl) || 0;
 
-        ctx.fillStyle = catColor;
-        ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
-        // Telinga
-        ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(-24, -32); ctx.lineTo(-4, -22); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(14, -14); ctx.lineTo(24, -32); ctx.lineTo(4, -22); ctx.fill();
-        // Mata & Hidung
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.arc(-8, -4, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(8, -4, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#1e293b";
-        ctx.beginPath(); ctx.arc(-7, -4, 2.5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(7, -4, 2.5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(0, 3, 2.5, 0, Math.PI * 2); ctx.fill();
-        // Kumis
-        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(-10, 2); ctx.lineTo(-24, 0); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-10, 6); ctx.lineTo(-24, 8); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(10, 2); ctx.lineTo(24, 0); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(10, 6); ctx.lineTo(24, 8); ctx.stroke();
+        ctx.globalAlpha = 1 - ghost / 100;
+        const filters = [];
+        if (colorEff !== 0) filters.push("hue-rotate(" + (colorEff * 1.8) + "deg)");
+        if (brightEff !== 0) filters.push("brightness(" + Math.max(0, 1 + brightEff / 100) + ")");
+        ctx.filter = filters.length ? filters.join(" ") : "none";
+        if (fisheye !== 0) {
+          const fs = 1 + fisheye / 500;
+          ctx.scale(fs, 1 / Math.max(0.5, fs));
+        }
+        if (whirl !== 0) {
+          ctx.rotate((whirl * Math.PI) / 360);
+        }
+
+        const costumeKey = state.sprite.costume || "costume1";
+        const cImg = costumeImages[costumeKey] || Object.values(costumeImages)[0];
+        if (cImg && cImg.complete && cImg.naturalWidth) {
+          if (ASSETS && ASSETS.canvasFlags && ASSETS.canvasFlags[costumeKey]) {
+            const w = cImg.naturalWidth || 480;
+            const h = cImg.naturalHeight || 360;
+            const baseRef = Math.min(w, h) - 80;
+            const drawScale = 84 / (baseRef > 0 ? baseRef : 280);
+            const dw = w * drawScale;
+            const dh = h * drawScale;
+            ctx.drawImage(cImg, -dw / 2, -dh / 2, dw, dh);
+          } else {
+            ctx.drawImage(cImg, -42, -42, 84, 84);
+          }
+        } else {
+          // Fallback jika gambar kostum belum termuat
+          let catColor = "#FFAB19";
+          if (costumeKey === "costume2") catColor = "#FF4C4C";
+          if (costumeKey === "costume3") catColor = "#4C97FF";
+
+          ctx.fillStyle = catColor;
+          ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(-24, -32); ctx.lineTo(-4, -22); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(14, -14); ctx.lineTo(24, -32); ctx.lineTo(4, -22); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(-8, -4, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(8, -4, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#1e293b";
+          ctx.beginPath(); ctx.arc(-7, -4, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(7, -4, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 3, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(-10, 2); ctx.lineTo(-24, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-10, 6); ctx.lineTo(-24, 8); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(10, 2); ctx.lineTo(24, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(10, 6); ctx.lineTo(24, 8); ctx.stroke();
+        }
         ctx.restore();
 
-        // Gelembung Bicara
+        // Gelembung Bicara / Pikir
         if (state.sprite.sayText) {
           ctx.save();
           ctx.font = "bold 13px sans-serif";
-          const tw = ctx.measureText(state.sprite.sayText).width;
-          const bw = Math.max(tw + 20, 60);
-          const bh = 28;
-          const bx = screenX - bw / 2;
-          const by = screenY - 56;
+          const textStr = String(state.sprite.sayText);
+          const tw = ctx.measureText(textStr).width;
+          const bw = Math.max(tw + 24, 64);
+          const bh = 30;
+          const bx = Math.max(8, Math.min(480 - bw - 8, screenX - bw / 2));
+          const by = Math.max(8, screenY - 68);
+          const isThink = state.sprite.bubbleType === "think";
+
           ctx.fillStyle = "#ffffff";
-          ctx.strokeStyle = "#334155";
+          ctx.strokeStyle = isThink ? "#64748b" : "#334155";
           ctx.lineWidth = 2;
+          if (isThink) ctx.setLineDash([4, 3]);
           ctx.beginPath();
-          ctx.roundRect(bx, by, bw, bh, 8);
+          ctx.roundRect(bx, by, bw, bh, isThink ? 14 : 10);
           ctx.fill();
           ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (isThink) {
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath(); ctx.arc(screenX - 4, by + bh + 6, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(screenX - 10, by + bh + 13, 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else {
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.moveTo(screenX - 6, by + bh - 1);
+            ctx.lineTo(screenX - 10, by + bh + 8);
+            ctx.lineTo(screenX + 4, by + bh - 1);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(screenX - 6, by + bh);
+            ctx.lineTo(screenX - 10, by + bh + 8);
+            ctx.lineTo(screenX + 4, by + bh);
+            ctx.stroke();
+          }
+
           ctx.fillStyle = "#0f172a";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(state.sprite.sayText, bx + bw / 2, by + bh / 2);
+          ctx.fillText(textStr, bx + bw / 2, by + bh / 2);
           ctx.restore();
         }
+      }
+
+      // 3. Monitor Variabel & Daftar di pojok kiri atas
+      const varMeta = state.variableMeta || {};
+      const visibleVars = Object.keys(state.variables || {}).filter(k => !varMeta[k] || varMeta[k].visible !== false);
+      let vy = 10;
+      if (visibleVars.length > 0) {
+        ctx.save();
+        ctx.font = "bold 11px sans-serif";
+        visibleVars.slice(0, 5).forEach(k => {
+          const valStr = String(state.variables[k] ?? 0);
+          const lbl = k + ":";
+          const lw = ctx.measureText(lbl).width;
+          const vw = Math.max(ctx.measureText(valStr).width + 12, 24);
+          const boxW = lw + vw + 18;
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(10, vy, boxW, 22, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#334155";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(lbl, 16, vy + 11);
+          ctx.fillStyle = "#ff8c1a";
+          ctx.beginPath();
+          ctx.roundRect(16 + lw + 6, vy + 3, vw, 16, 4);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.fillText(valStr, 16 + lw + 6 + vw / 2, vy + 11);
+          vy += 26;
+        });
+        ctx.restore();
+      }
+
+      const lMeta = state.listMeta || {};
+      const visibleLists = Object.keys(state.lists || {}).filter(k => !lMeta[k] || lMeta[k].visible !== false);
+      if (visibleLists.length > 0) {
+        ctx.save();
+        ctx.font = "bold 11px sans-serif";
+        let lx = 10;
+        visibleLists.slice(0, 2).forEach(k => {
+          const arr = state.lists[k] || [];
+          const shown = arr.slice(0, 5);
+          const boxW = 124;
+          const boxH = 24 + Math.max(1, shown.length) * 18 + 8;
+          ctx.fillStyle = "rgba(255,255,255,0.94)";
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(lx, vy, boxW, boxH, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#334155";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(k + " (" + arr.length + ")", lx + boxW / 2, vy + 12);
+          ctx.font = "11px sans-serif";
+          if (shown.length === 0) {
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillText("(kosong)", lx + boxW / 2, vy + 32);
+          } else {
+            shown.forEach((item, idx) => {
+              const iy = vy + 24 + idx * 18;
+              ctx.fillStyle = "#ff661a";
+              ctx.beginPath();
+              ctx.roundRect(lx + 6, iy, boxW - 12, 15, 3);
+              ctx.fill();
+              ctx.fillStyle = "#ffffff";
+              ctx.textAlign = "left";
+              const txt = String(idx + 1) + ". " + String(item);
+              ctx.fillText(txt.length > 16 ? txt.slice(0, 15) + "…" : txt, lx + 11, iy + 8);
+            });
+          }
+          ctx.font = "bold 11px sans-serif";
+          lx += boxW + 8;
+        });
+        ctx.restore();
       }
     }
 
@@ -637,59 +1658,241 @@
       return inp.value !== undefined ? inp.value : "";
     }
 
+    function truthyScratch(v) {
+      if (typeof v === "boolean") return v;
+      if (typeof v === "number") return v !== 0 && !Number.isNaN(v);
+      const s = String(v ?? "").trim().toLowerCase();
+      return s !== "" && s !== "false" && s !== "0";
+    }
+
     function evalBlock(b) {
       if (!b) return "";
       const val0 = evalValue(b.inputs && b.inputs[0]);
       const val1 = evalValue(b.inputs && b.inputs[1]);
+      const dd0 = (b.dropdowns && b.dropdowns[0] && b.dropdowns[0].value) || "";
       switch (b.type) {
+        case "op_add":
         case "operator_add": return (parseFloat(val0) || 0) + (parseFloat(val1) || 0);
+        case "op_subtract":
         case "operator_subtract": return (parseFloat(val0) || 0) - (parseFloat(val1) || 0);
+        case "op_multiply":
         case "operator_multiply": return (parseFloat(val0) || 0) * (parseFloat(val1) || 0);
-        case "operator_divide": return (parseFloat(val1) !== 0) ? (parseFloat(val0) || 0) / parseFloat(val1) : 0;
+        case "op_divide":
+        case "operator_divide": return (parseFloat(val1) !== 0) ? (parseFloat(val0) || 0) / (parseFloat(val1) || 0) : "Infinity";
+        case "op_random":
         case "operator_random": {
-          const min = parseFloat(val0) || 1, max = parseFloat(val1) || 10;
-          return Math.floor(Math.random() * (max - min + 1)) + min;
+          const n0 = parseFloat(val0), n1 = parseFloat(val1);
+          const lo = Number.isNaN(n0) ? 1 : n0;
+          const hi = Number.isNaN(n1) ? 10 : n1;
+          return Number.isInteger(lo) && Number.isInteger(hi)
+            ? Math.floor(Math.random() * (Math.abs(hi - lo) + 1)) + Math.min(lo, hi)
+            : Math.random() * (hi - lo) + lo;
         }
+        case "op_join":
         case "operator_join": return String(val0) + String(val1);
-        case "operator_letter_of": return String(val1).charAt((parseInt(val0, 10) || 1) - 1) || "";
+        case "op_letter":
+        case "operator_letter_of": return String(val1).charAt(Math.max(0, (parseInt(val0, 10) || 1) - 1)) || "";
+        case "op_length":
         case "operator_length": return String(val0).length;
-        case "operator_contains": return String(val0).includes(String(val1));
-        case "operator_gt": return (parseFloat(val0) || 0) > (parseFloat(val1) || 0);
-        case "operator_lt": return (parseFloat(val0) || 0) < (parseFloat(val1) || 0);
+        case "op_contains":
+        case "operator_contains": return String(val0).toLowerCase().includes(String(val1).toLowerCase());
+        case "op_mod": return (parseFloat(val1) !== 0) ? (parseFloat(val0) || 0) % (parseFloat(val1) || 1) : 0;
+        case "op_round": return Math.round(parseFloat(val0) || 0);
+        case "op_math": {
+          const n = parseFloat(val0) || 0;
+          const rad = n * Math.PI / 180;
+          switch (dd0) {
+            case "abs": return Math.abs(n);
+            case "floor": return Math.floor(n);
+            case "ceil": return Math.ceil(n);
+            case "sqrt": return Math.sqrt(n);
+            case "sin": return Math.sin(rad);
+            case "cos": return Math.cos(rad);
+            case "tan": return Math.tan(rad);
+            case "asin": return Math.asin(n) * 180 / Math.PI;
+            case "acos": return Math.acos(n) * 180 / Math.PI;
+            case "atan": return Math.atan(n) * 180 / Math.PI;
+            case "ln": return Math.log(n);
+            case "log": return Math.log10 ? Math.log10(n) : Math.log(n) / Math.LN10;
+            case "e": return Math.exp(n);
+            case "10pow": return Math.pow(10, n);
+            default: return n;
+          }
+        }
+        case "op_gt":
+        case "operator_gt": {
+          const n0 = Number(val0), n1 = Number(val1);
+          return (String(val0).trim() !== "" && String(val1).trim() !== "" && Number.isFinite(n0) && Number.isFinite(n1))
+            ? n0 > n1
+            : String(val0).toLowerCase() > String(val1).toLowerCase();
+        }
+        case "op_lt":
+        case "operator_lt": {
+          const n0 = Number(val0), n1 = Number(val1);
+          return (String(val0).trim() !== "" && String(val1).trim() !== "" && Number.isFinite(n0) && Number.isFinite(n1))
+            ? n0 < n1
+            : String(val0).toLowerCase() < String(val1).toLowerCase();
+        }
+        case "op_eq":
         case "operator_equals": return String(val0).toLowerCase() === String(val1).toLowerCase();
-        case "operator_and": return Boolean(val0) && Boolean(val1);
-        case "operator_or": return Boolean(val0) || Boolean(val1);
-        case "operator_not": return !val0;
+        case "op_and":
+        case "operator_and": return truthyScratch(val0) && truthyScratch(val1);
+        case "op_or":
+        case "operator_or": return truthyScratch(val0) || truthyScratch(val1);
+        case "op_not":
+        case "operator_not": return !truthyScratch(val0);
+        case "reporter_x":
         case "x_position": return Math.round(state.sprite.x);
+        case "reporter_y":
         case "y_position": return Math.round(state.sprite.y);
+        case "reporter_direction":
         case "direction": return Math.round(state.sprite.direction);
-        case "var_reporter": return state.variables[b.customName || val0] ?? 0;
+        case "reporter_size": return Math.round(state.sprite.size || 100);
+        case "reporter_costume": {
+          const keys = Object.keys(costumeImages);
+          return dd0 === "number" ? (keys.indexOf(state.sprite.costume) + 1 || 1) : state.sprite.costume;
+        }
+        case "reporter_backdrop": {
+          return dd0 === "number" ? (backdropOrder.indexOf(state.backdrop.current) + 1 || 1) : state.backdrop.current;
+        }
+        case "reporter_volume": return soundState.volume ?? 100;
+        case "touching": {
+          if (dd0 === "edge") return Math.abs(state.sprite.x) >= 220 || Math.abs(state.sprite.y) >= 160;
+          if (dd0 === "mouse") return Math.hypot(mouseStage.x - state.sprite.x, mouseStage.y - state.sprite.y) < 35 * ((state.sprite.size || 100) / 100);
+          return false;
+        }
+        case "touching_color":
+        case "color_touching_color": return false;
+        case "distance_to": return Math.round(Math.hypot(mouseStage.x - state.sprite.x, mouseStage.y - state.sprite.y));
+        case "answer": return state.answer ?? "";
+        case "key_pressed": {
+          if (dd0 === "any") return pressedKeys.size > 0;
+          return pressedKeys.has(dd0) || pressedKeys.has(String(dd0 || "").toLowerCase());
+        }
+        case "mouse_down": return isMouseDown;
+        case "mouse_x": return Math.round(mouseStage.x);
+        case "mouse_y": return Math.round(mouseStage.y);
+        case "loudness": return 0;
+        case "timer": return Math.round(((performance.now() - timerStart) / 1000) * 100) / 100;
+        case "current": {
+          const d = new Date();
+          const map = { year: d.getFullYear(), month: d.getMonth() + 1, date: d.getDate(), day: d.getDay() + 1, hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds() };
+          return map[dd0] ?? d.getFullYear();
+        }
+        case "days_since_2000": return (Date.now() - Date.UTC(2000, 0, 1)) / 86400000;
+        case "online": return navigator.onLine;
+        case "username": return PROJECT.username || "";
+        case "backdrop_of": {
+          if (dd0 === "number") return backdropOrder.indexOf(state.backdrop.current) + 1 || 1;
+          if (dd0 === "volume") return soundState.volume ?? 100;
+          if (dd0 === "my variable") return state.variables["my variable"] ?? "";
+          return state.backdrop.current;
+        }
+        case "var_reporter": return state.variables[b.customName || dd0 || val0] ?? 0;
+        case "list_reporter": return (state.lists[b.customName || dd0 || Object.keys(state.lists)[0]] || []).join(" ");
+        case "list_length": return (state.lists[dd0 || Object.keys(state.lists)[0]] || []).length;
+        case "list_item": {
+          const arr = state.lists[dd0 || Object.keys(state.lists)[0]] || [];
+          const idx = Math.floor(Number(val0)) - 1;
+          return (idx >= 0 && idx < arr.length) ? arr[idx] : "";
+        }
+        case "list_contains": return (state.lists[dd0 || Object.keys(state.lists)[0]] || []).some(v => String(v).toLowerCase() === String(val0).toLowerCase());
+        case "phys_vy": return Math.round(((state.physics && state.physics.vy) || 0) * 10) / 10;
+        case "phys_on_ground": {
+          const gy = (state.physics && typeof state.physics.groundY === "number") ? state.physics.groundY : -120;
+          return !!(state.sprite && state.sprite.y <= gy + 1);
+        }
+        case "ai_gesture_is": return !!(state.aiVision && state.aiVision.gesture === (dd0 || "open"));
+        case "ai_hand_x": return (state.aiVision && state.aiVision.handX) || 0;
+        case "ai_hand_y": return (state.aiVision && state.aiVision.handY) || 0;
+        case "ai_last_speech": return (state.aiVision && state.aiVision.lastSpeech) || "";
+        case "music_get_tempo": return (state.music && state.music.tempo) || 60;
+        case "translate_text": return "[" + String(dd0 || "sv").toUpperCase() + "] " + String(val0 || "hello");
+        case "translate_lang": return (state.tts && state.tts.lang) || "Indonesian";
+        case "video_motion": return (state.videoSensing && state.videoSensing.motion) || 0;
+        case "face_is_detected": return false;
+        case "face_tilt": return 0;
+        case "face_size": return 100;
+        case "godirect_force":
+        case "godirect_tilt":
+        case "godirect_accel": return 0;
+        case "godirect_is_tilted":
+        case "godirect_is_falling": return false;
         default: return "";
       }
     }
 
     const wait = (ms) => new Promise(res => setTimeout(res, ms));
+    let runEpoch = 0;
+    let timerStart = performance.now();
+    const triggeredTimers = new Set();
 
-    async function executeBlock(b) {
-      if (!isRunning || !b) return;
+    async function runStackBlocks(blocks, startIndex, epoch) {
+      for (let i = startIndex; i < blocks.length; i++) {
+        if (epoch !== runEpoch) break;
+        const res = await executeBlock(blocks[i], epoch);
+        if (res === "__STOP_SCRIPT__") break;
+        await wait(25);
+      }
+    }
+
+    async function triggerBroadcast(msg, waitForEnd, epoch) {
+      const target = String(msg || "").trim();
+      const stacks = (PROJECT.stacks || []).filter(s => Array.isArray(s.blocks) && s.blocks.length > 0);
+      const matched = stacks.filter(s => {
+        const first = s.blocks[0];
+        if (!first || first.type !== "when_receive") return false;
+        const m = (first.dropdowns && first.dropdowns[0] && first.dropdowns[0].value) || (first.inputs && first.inputs[0] && first.inputs[0].value) || "";
+        return m === target;
+      });
+      const jobs = matched.map(s => runStackBlocks(s.blocks, 1, epoch));
+      if (waitForEnd) await Promise.all(jobs);
+    }
+
+    function triggerBackdropSwitch(bdName, epoch) {
+      const stacks = (PROJECT.stacks || []).filter(s => Array.isArray(s.blocks) && s.blocks.length > 0);
+      stacks.forEach(s => {
+        const first = s.blocks[0];
+        if (!first || first.type !== "when_backdrop_switches") return;
+        const targetBd = (first.dropdowns && first.dropdowns[0] && first.dropdowns[0].value) || "";
+        if (targetBd === bdName) runStackBlocks(s.blocks, 1, epoch);
+      });
+    }
+
+    async function executeBlock(b, epoch) {
+      const activeEpoch = epoch !== undefined ? epoch : runEpoch;
+      if (!b || activeEpoch !== runEpoch) return;
       const val0 = evalValue(b.inputs && b.inputs[0]);
       const val1 = evalValue(b.inputs && b.inputs[1]);
+      const val2 = evalValue(b.inputs && b.inputs[2]);
       const dd0 = (b.dropdowns && b.dropdowns[0] && b.dropdowns[0].value) || "";
+      const prevX = state.sprite.x;
+      const prevY = state.sprite.y;
 
       switch (b.type) {
         case "move_steps": {
           const steps = parseFloat(val0) || 0;
-          const rad = state.sprite.direction * Math.PI / 180;
+          const rad = (state.sprite.direction ?? 90) * Math.PI / 180;
           state.sprite.x += Math.sin(rad) * steps;
           state.sprite.y += Math.cos(rad) * steps;
           break;
         }
         case "turn_right": {
-          state.sprite.direction = (state.sprite.direction + (parseFloat(val0) || 15)) % 360;
+          state.sprite.direction = ((state.sprite.direction ?? 90) + (parseFloat(val0) || 15)) % 360;
           break;
         }
         case "turn_left": {
-          state.sprite.direction = (state.sprite.direction - (parseFloat(val0) || 15)) % 360;
+          state.sprite.direction = ((state.sprite.direction ?? 90) - (parseFloat(val0) || 15)) % 360;
+          break;
+        }
+        case "goto_random": {
+          if (dd0 === "mouse") {
+            state.sprite.x = Math.round(mouseStage.x);
+            state.sprite.y = Math.round(mouseStage.y);
+          } else {
+            state.sprite.x = Math.round(Math.random() * 400 - 200);
+            state.sprite.y = Math.round(Math.random() * 280 - 140);
+          }
           break;
         }
         case "goto_xy": {
@@ -697,40 +1900,183 @@
           state.sprite.y = parseFloat(val1) || 0;
           break;
         }
+        case "glide_random":
+        case "glide_xy": {
+          const secs = Math.max(0.05, parseFloat(val0) || 1);
+          let tx, ty;
+          if (b.type === "glide_random") {
+            if (dd0 === "mouse") {
+              tx = Math.round(mouseStage.x);
+              ty = Math.round(mouseStage.y);
+            } else {
+              tx = Math.round(Math.random() * 400 - 200);
+              ty = Math.round(Math.random() * 280 - 140);
+            }
+          } else {
+            tx = parseFloat(val1) || 0;
+            ty = parseFloat(val2) || 0;
+          }
+          const sx = state.sprite.x, sy = state.sprite.y;
+          const steps = Math.max(1, Math.round(secs * 30));
+          for (let s = 1; s <= steps; s++) {
+            if (activeEpoch !== runEpoch) break;
+            const p = s / steps;
+            const gx = state.sprite.x;
+            const gy = state.sprite.y;
+            state.sprite.x = sx + (tx - sx) * p;
+            state.sprite.y = sy + (ty - sy) * p;
+            if (state.pen.isDown) drawPenLine(gx, gy, state.sprite.x, state.sprite.y);
+            drawStage();
+            await wait((secs * 1000) / steps);
+          }
+          break;
+        }
         case "set_x": state.sprite.x = parseFloat(val0) || 0; break;
         case "change_x": state.sprite.x += parseFloat(val0) || 0; break;
         case "set_y": state.sprite.y = parseFloat(val0) || 0; break;
         case "change_y": state.sprite.y += parseFloat(val0) || 0; break;
         case "point_direction": state.sprite.direction = parseFloat(val0) || 90; break;
+        case "point_towards": {
+          if (dd0 === "random") {
+            state.sprite.direction = Math.round(Math.random() * 360 - 180);
+          } else {
+            const dx = mouseStage.x - state.sprite.x;
+            const dy = mouseStage.y - state.sprite.y;
+            if (dx !== 0 || dy !== 0) {
+              state.sprite.direction = Math.round(Math.atan2(dx, dy) * 180 / Math.PI);
+            }
+          }
+          break;
+        }
+        case "if_edge": {
+          let hitX = false, hitY = false;
+          if (state.sprite.x > 215) { state.sprite.x = 215; hitX = true; }
+          if (state.sprite.x < -215) { state.sprite.x = -215; hitX = true; }
+          if (state.sprite.y > 155) { state.sprite.y = 155; hitY = true; }
+          if (state.sprite.y < -155) { state.sprite.y = -155; hitY = true; }
+          if (hitX) state.sprite.direction = (360 - (state.sprite.direction ?? 90)) % 360;
+          if (hitY) state.sprite.direction = (180 - (state.sprite.direction ?? 90) + 360) % 360;
+          break;
+        }
+        case "set_rotation_style": {
+          state.sprite.rotationStyle = dd0 || "all-around";
+          break;
+        }
         case "say_for_secs": {
+          state.sprite.bubbleType = "say";
           state.sprite.sayText = String(val0);
           drawStage();
           await wait((parseFloat(val1) || 2) * 1000);
-          state.sprite.sayText = "";
+          if (epoch === undefined || epoch === runEpoch) state.sprite.sayText = "";
           break;
         }
-        case "say": state.sprite.sayText = String(val0); break;
+        case "say": {
+          state.sprite.bubbleType = "say";
+          state.sprite.sayText = String(val0);
+          break;
+        }
+        case "think_for_secs": {
+          state.sprite.bubbleType = "think";
+          state.sprite.sayText = String(val0);
+          drawStage();
+          await wait((parseFloat(val1) || 2) * 1000);
+          if (epoch === undefined || epoch === runEpoch) state.sprite.sayText = "";
+          break;
+        }
+        case "think": {
+          state.sprite.bubbleType = "think";
+          state.sprite.sayText = String(val0);
+          break;
+        }
         case "switch_costume": state.sprite.costume = dd0 || val0 || "costume1"; break;
         case "next_costume": {
-          const costumes = ["costume1", "costume2", "costume3"];
+          const keys = Object.keys(costumeImages);
+          const costumes = keys.length ? keys : ["costume1", "costume2"];
           const idx = costumes.indexOf(state.sprite.costume);
           state.sprite.costume = costumes[(idx + 1) % costumes.length];
           break;
         }
-        case "switch_backdrop": state.backdrop.current = dd0 || val0 || "backdrop1"; break;
+        case "switch_backdrop": {
+          state.backdrop.current = dd0 || val0 || "backdrop1";
+          triggerBackdropSwitch(state.backdrop.current, activeEpoch);
+          break;
+        }
+        case "next_backdrop": {
+          const idx = backdropOrder.indexOf(state.backdrop.current);
+          state.backdrop.current = backdropOrder[(idx + 1) % backdropOrder.length];
+          triggerBackdropSwitch(state.backdrop.current, activeEpoch);
+          break;
+        }
         case "change_size": state.sprite.size = Math.max(10, (state.sprite.size || 100) + (parseFloat(val0) || 10)); break;
         case "set_size": state.sprite.size = Math.max(10, parseFloat(val0) || 100); break;
         case "show": state.sprite.visible = true; break;
         case "hide": state.sprite.visible = false; break;
-        case "play_sound": playBeep(520, 0.25); break;
-        case "wait_seconds": await wait((parseFloat(val0) || 1) * 1000); break;
+        case "change_graphic_effect": {
+          const eff = dd0 || "color";
+          state.sprite.graphicEffects = state.sprite.graphicEffects || {};
+          state.sprite.graphicEffects[eff] = (Number(state.sprite.graphicEffects[eff]) || 0) + (parseFloat(val0) || 0);
+          break;
+        }
+        case "set_graphic_effect": {
+          const eff = dd0 || "color";
+          state.sprite.graphicEffects = state.sprite.graphicEffects || {};
+          state.sprite.graphicEffects[eff] = parseFloat(val0) || 0;
+          break;
+        }
+        case "clear_graphic_effects":
+          state.sprite.graphicEffects = {};
+          break;
+        case "go_to_front":
+          state.sprite.layer = 999;
+          break;
+        case "go_back_layers":
+          state.sprite.layer = Math.max(0, (state.sprite.layer || 0) - (parseInt(val0, 10) || 1));
+          break;
+        case "play_sound_until_done":
+          await playSoundEffect(true, dd0 || "Meow");
+          break;
+        case "start_sound":
+        case "play_sound":
+          playSoundEffect(false, dd0 || "Meow");
+          break;
+        case "stop_all_sounds":
+          stopAllPlayerSounds();
+          break;
+        case "change_volume":
+          soundState.volume = Math.max(0, Math.min(100, (soundState.volume ?? 100) + (parseFloat(val0) || 0)));
+          break;
+        case "set_volume": {
+          const v = parseFloat(val0);
+          soundState.volume = Math.max(0, Math.min(100, Number.isNaN(v) ? 100 : v));
+          break;
+        }
+        case "change_sound_effect":
+          if ((dd0 || "pitch") === "pitch") soundState.pitch = (soundState.pitch || 0) + (parseFloat(val0) || 0);
+          else soundState.pan = Math.max(-100, Math.min(100, (soundState.pan || 0) + (parseFloat(val0) || 0)));
+          break;
+        case "set_sound_effect":
+          if ((dd0 || "pitch") === "pitch") soundState.pitch = parseFloat(val0) || 0;
+          else soundState.pan = Math.max(-100, Math.min(100, parseFloat(val0) || 0));
+          break;
+        case "clear_sound_effects":
+          soundState.pitch = 0;
+          soundState.pan = 0;
+          break;
+        case "wait_secs":
+        case "wait_seconds": {
+          const sec = parseFloat(val0);
+          await wait((Number.isNaN(sec) ? 1 : Math.max(0, sec)) * 1000);
+          break;
+        }
         case "repeat": {
-          const times = Math.max(0, parseInt(val0, 10) || 1);
+          const parsed = parseInt(val0, 10);
+          const times = Math.max(0, Number.isNaN(parsed) ? 1 : parsed);
           const innerBlocks = (b.branches && b.branches[0]) || [];
           for (let r = 0; r < times; r++) {
-            if (!isRunning) break;
+            if (activeEpoch !== runEpoch) break;
             for (const child of innerBlocks) {
-              await executeBlock(child);
+              const res = await executeBlock(child, activeEpoch);
+              if (res === "__STOP_SCRIPT__") return "__STOP_SCRIPT__";
             }
             await wait(16);
           }
@@ -738,76 +2084,502 @@
         }
         case "forever": {
           const innerBlocks = (b.branches && b.branches[0]) || [];
-          while (isRunning) {
+          while (activeEpoch === runEpoch) {
             for (const child of innerBlocks) {
-              await executeBlock(child);
+              const res = await executeBlock(child, activeEpoch);
+              if (res === "__STOP_SCRIPT__") return "__STOP_SCRIPT__";
             }
             await wait(16);
           }
           break;
         }
         case "if": {
-          const cond = Boolean(evalValue(b.inputs && b.inputs[0]));
+          const cond = truthyScratch(evalValue(b.inputs && b.inputs[0]));
           if (cond) {
             const innerBlocks = (b.branches && b.branches[0]) || [];
-            for (const child of innerBlocks) await executeBlock(child);
+            for (const child of innerBlocks) {
+              const res = await executeBlock(child, activeEpoch);
+              if (res === "__STOP_SCRIPT__") return "__STOP_SCRIPT__";
+            }
           }
           break;
         }
         case "if_else": {
-          const cond = Boolean(evalValue(b.inputs && b.inputs[0]));
+          const cond = truthyScratch(evalValue(b.inputs && b.inputs[0]));
           const ifBlocks = (b.branches && b.branches[0]) || [];
           const elseBlocks = (b.branches && b.branches[1]) || [];
           const target = cond ? ifBlocks : elseBlocks;
-          for (const child of target) await executeBlock(child);
+          for (const child of target) {
+            const res = await executeBlock(child, activeEpoch);
+            if (res === "__STOP_SCRIPT__") return "__STOP_SCRIPT__";
+          }
           break;
         }
+        case "wait_until": {
+          while (activeEpoch === runEpoch && !truthyScratch(evalValue(b.inputs && b.inputs[0]))) {
+            await wait(40);
+          }
+          break;
+        }
+        case "repeat_until": {
+          const innerBlocks = (b.branches && b.branches[0]) || [];
+          while (activeEpoch === runEpoch && !truthyScratch(evalValue(b.inputs && b.inputs[0]))) {
+            for (const child of innerBlocks) {
+              const res = await executeBlock(child, activeEpoch);
+              if (res === "__STOP_SCRIPT__") return "__STOP_SCRIPT__";
+            }
+            await wait(16);
+          }
+          break;
+        }
+        case "create_clone": {
+          state.lastClone = Object.assign({}, state.sprite);
+          break;
+        }
+        case "delete_clone": {
+          state.sprite.visible = false;
+          break;
+        }
+        case "ask_wait": {
+          const ans = window.prompt(String(val0 || ""));
+          state.answer = ans ?? "";
+          break;
+        }
+        case "reset_timer": {
+          timerStart = performance.now();
+          triggeredTimers.clear();
+          break;
+        }
+        case "set_drag_mode": {
+          state.dragMode = dd0 === "draggable" ? "draggable" : "not-draggable";
+          break;
+        }
+        case "broadcast":
+          triggerBroadcast(dd0 || val0, false, activeEpoch);
+          break;
+        case "broadcast_wait":
+          await triggerBroadcast(dd0 || val0, true, activeEpoch);
+          break;
+        case "set_var":
         case "set_variable": {
           const vName = dd0 || b.customName || val0;
-          state.variables[vName] = val1 !== undefined ? val1 : val0;
+          state.variables[vName] = (b.inputs && b.inputs.length > 1) ? val1 : val0;
+          if (!state.variableMeta[vName]) state.variableMeta[vName] = { visible: true };
           break;
         }
+        case "change_var":
         case "change_variable": {
           const vName = dd0 || b.customName || val0;
-          state.variables[vName] = (parseFloat(state.variables[vName]) || 0) + (parseFloat(val1) || 1);
+          const delta = (b.inputs && b.inputs.length > 1) ? val1 : val0;
+          state.variables[vName] = (parseFloat(state.variables[vName]) || 0) + (parseFloat(delta) || 1);
+          if (!state.variableMeta[vName]) state.variableMeta[vName] = { visible: true };
           break;
         }
-        case "stop_all": stopExecution(); break;
+        case "show_var": {
+          const vName = dd0 || "my variable";
+          state.variableMeta[vName] = Object.assign({}, state.variableMeta[vName], { visible: true });
+          break;
+        }
+        case "hide_var": {
+          const vName = dd0 || "my variable";
+          state.variableMeta[vName] = Object.assign({}, state.variableMeta[vName], { visible: false });
+          break;
+        }
+        case "delete_list_all": {
+          const lName = dd0 || Object.keys(state.lists)[0];
+          if (lName && state.lists[lName]) state.lists[lName] = [];
+          break;
+        }
+        case "list_add": {
+          const lName = dd0 || Object.keys(state.lists)[0];
+          if (lName) {
+            if (!state.lists[lName]) state.lists[lName] = [];
+            state.lists[lName].push(val0 ?? "");
+          }
+          break;
+        }
+        case "list_delete_item": {
+          const lName = dd0 || Object.keys(state.lists)[0];
+          const idx = Math.floor(Number(val0));
+          if (lName && state.lists[lName] && Number.isFinite(idx) && idx >= 1 && idx <= state.lists[lName].length) {
+            state.lists[lName].splice(idx - 1, 1);
+          }
+          break;
+        }
+        case "list_insert": {
+          const lName = dd0 || Object.keys(state.lists)[0];
+          const idx = Math.max(1, Math.floor(Number(val1) || 1));
+          if (lName && state.lists[lName]) {
+            state.lists[lName].splice(Math.min(idx - 1, state.lists[lName].length), 0, val0 ?? "");
+          }
+          break;
+        }
+        case "list_replace": {
+          const lName = dd0 || Object.keys(state.lists)[0];
+          const idx = Math.floor(Number(val0));
+          if (lName && state.lists[lName] && Number.isFinite(idx) && idx >= 1 && idx <= state.lists[lName].length) {
+            state.lists[lName][idx - 1] = val1 ?? "";
+          }
+          break;
+        }
+        case "show_list": {
+          const lName = dd0 || Object.keys(state.lists)[0];
+          if (lName) state.listMeta[lName] = Object.assign({}, state.listMeta[lName], { visible: true });
+          break;
+        }
+        case "hide_list": {
+          const lName = dd0 || Object.keys(state.lists)[0];
+          if (lName) state.listMeta[lName] = Object.assign({}, state.listMeta[lName], { visible: false });
+          break;
+        }
+        case "define_myblock":
+          break;
+        case "call_myblock": {
+          const mbName = b.customName || dd0 || "";
+          const defStack = (PROJECT.stacks || []).find(st =>
+            Array.isArray(st.blocks) && st.blocks[0] &&
+            st.blocks[0].type === "define_myblock" &&
+            st.blocks[0].customName === mbName
+          );
+          if (defStack) {
+            const defHat = defStack.blocks[0];
+            const paramDefs = defHat.customInputs || (PROJECT.myBlocks && PROJECT.myBlocks[mbName] && PROJECT.myBlocks[mbName].inputs) || [];
+            const prevParams = {};
+            const hasParamKey = {};
+            paramDefs.forEach((p, idx) => {
+              if (!p || !p.name) return;
+              hasParamKey[p.name] = Object.prototype.hasOwnProperty.call(state.variables, p.name);
+              prevParams[p.name] = state.variables[p.name];
+              state.variables[p.name] = evalValue(b.inputs && b.inputs[idx]);
+            });
+            try {
+              for (let mi = 1; mi < defStack.blocks.length; mi++) {
+                if (activeEpoch !== runEpoch) break;
+                const res = await executeBlock(defStack.blocks[mi], activeEpoch);
+                if (res === "__STOP_SCRIPT__") break;
+              }
+            } finally {
+              paramDefs.forEach(p => {
+                if (!p || !p.name) return;
+                if (hasParamKey[p.name]) state.variables[p.name] = prevParams[p.name];
+                else delete state.variables[p.name];
+              });
+            }
+          }
+          break;
+        }
+        case "phys_enable": {
+          const g = parseFloat(val0);
+          state.physics.gravity = Number.isFinite(g) ? g : 1;
+          startPhysicsLoop();
+          break;
+        }
+        case "phys_disable":
+          stopPhysicsLoop();
+          break;
+        case "phys_jump": {
+          const pwr = parseFloat(val0);
+          state.physics.vy = Number.isFinite(pwr) ? pwr : 12;
+          if (!state.physics.enabled) startPhysicsLoop();
+          break;
+        }
+        case "phys_set_vx": {
+          const vx = parseFloat(val0);
+          const vy = parseFloat(val1);
+          state.physics.vx = Number.isFinite(vx) ? vx : 0;
+          if (Number.isFinite(vy)) state.physics.vy = vy;
+          if (!state.physics.enabled) startPhysicsLoop();
+          break;
+        }
+        case "phys_set_bounce": {
+          const bc = parseFloat(val0);
+          state.physics.bounce = Number.isFinite(bc) ? Math.max(0, Math.min(1, bc)) : 0.4;
+          break;
+        }
+        case "phys_set_floor": {
+          const gy = parseFloat(val0);
+          state.physics.groundY = Number.isFinite(gy) ? gy : -120;
+          break;
+        }
+        case "ai_start_camera":
+          startAiCamera();
+          break;
+        case "ai_stop_camera":
+          stopAiCamera();
+          break;
+        case "ai_start_voice":
+          startAiVoice();
+          break;
+        case "ai_stop_voice":
+          stopAiVoice();
+          break;
+        case "music_play_drum": {
+          const beats = Math.max(0.01, parseFloat(val0) || 0.25);
+          playDrumBeat(dd0 || "1", beats);
+          await wait((beats * 60000) / Math.max(20, state.music.tempo || 60));
+          break;
+        }
+        case "music_rest": {
+          const beats = Math.max(0.01, parseFloat(val0) || 0.25);
+          await wait((beats * 60000) / Math.max(20, state.music.tempo || 60));
+          break;
+        }
+        case "music_play_note": {
+          const note = parseFloat(val0);
+          const beats = Math.max(0.01, parseFloat(val1) || 0.25);
+          playMidiNote(Number.isNaN(note) ? 60 : note, beats);
+          await wait((beats * 60000) / Math.max(20, state.music.tempo || 60));
+          break;
+        }
+        case "music_set_instrument":
+          state.music.instrument = parseInt(dd0 || val0, 10) || 1;
+          break;
+        case "music_set_tempo": {
+          const t = parseFloat(val0);
+          state.music.tempo = Math.max(20, Math.min(500, Number.isNaN(t) ? 60 : t));
+          break;
+        }
+        case "music_change_tempo": {
+          const dt = parseFloat(val0);
+          state.music.tempo = Math.max(20, Math.min(500, (state.music.tempo || 60) + (Number.isNaN(dt) ? 20 : dt)));
+          break;
+        }
+        case "pen_clear":
+          penClear();
+          break;
+        case "pen_stamp":
+          penStamp();
+          break;
+        case "pen_down":
+          state.pen.isDown = true;
+          drawPenLine(state.sprite.x, state.sprite.y, state.sprite.x, state.sprite.y);
+          break;
+        case "pen_up":
+          state.pen.isDown = false;
+          break;
+        case "pen_set_color":
+          state.pen.color = String(val0 || "#8cb830");
+          break;
+        case "pen_change_color":
+        case "pen_change_param":
+          state.pen.color = "#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, "0");
+          break;
+        case "pen_set_param":
+          state.pen.color = "#4c97ff";
+          break;
+        case "pen_set_size":
+          state.pen.size = Math.max(1, parseFloat(val0) || 1);
+          break;
+        case "pen_change_size":
+          state.pen.size = Math.max(1, (state.pen.size || 1) + (parseFloat(val0) || 1));
+          break;
+        case "tts_speak":
+          await speakText(val0 || "hello");
+          break;
+        case "tts_set_voice":
+          state.tts.voice = dd0 || val0 || "alto";
+          break;
+        case "tts_set_language":
+          state.tts.lang = dd0 || val0 || "id";
+          break;
+        case "video_toggle":
+          setVideoSensingMode(dd0 || "on");
+          break;
+        case "video_transparency": {
+          const tr = parseFloat(val0);
+          state.videoSensing.transparency = Math.max(0, Math.min(100, Number.isNaN(tr) ? 50 : tr));
+          if (videoSensingEl) {
+            videoSensingEl.style.opacity = String(Math.max(0, Math.min(1, 1 - state.videoSensing.transparency / 100)));
+          }
+          break;
+        }
+        case "face_goto_part": {
+          const targetMap = {
+            nose: { x: 0, y: 0 },
+            mouth: { x: 0, y: -35 },
+            left_eye: { x: -35, y: 30 },
+            right_eye: { x: 35, y: 30 },
+            between_eyes: { x: 0, y: 30 },
+            left_ear: { x: -65, y: 15 },
+            right_ear: { x: 65, y: 15 },
+            top_head: { x: 0, y: 70 }
+          };
+          const pos = targetMap[dd0 || "nose"] || { x: 0, y: 0 };
+          state.sprite.x = pos.x;
+          state.sprite.y = pos.y;
+          break;
+        }
+        case "face_point_tilt":
+          state.sprite.direction = 90;
+          break;
+        case "face_set_size":
+          state.sprite.size = 100;
+          break;
+        case "microbit_display": {
+          const msg = String(val0 || "Hello!");
+          if (mbWidget) mbWidget.style.display = "flex";
+          if (mbLedDisplay) mbLedDisplay.textContent = msg;
+          break;
+        }
+        case "ev3_motor":
+        case "boost_motor":
+        case "wedo_motor": {
+          const rawS = parseFloat(val0);
+          const secs = Math.max(0, Number.isNaN(rawS) ? 1 : rawS);
+          if (secs > 0) await wait(secs * 1000);
+          break;
+        }
+        case "stop":
+        case "stop_all": {
+          if (dd0 === "this-script") return "__STOP_SCRIPT__";
+          if (dd0 === "other-scripts") break;
+          stopExecution();
+          break;
+        }
+        default: {
+          if (b.type && b.type.startsWith("call_myblock_")) {
+            const mbName = b.customName || dd0 || b.type.replace("call_myblock_", "");
+            await executeBlock(Object.assign({}, b, { type: "call_myblock", customName: mbName }), activeEpoch);
+          }
+          break;
+        }
+      }
+      if (state.pen && state.pen.isDown && (state.sprite.x !== prevX || state.sprite.y !== prevY)) {
+        drawPenLine(prevX, prevY, state.sprite.x, state.sprite.y);
       }
       drawStage();
     }
 
     async function runProgram() {
-      if (isRunning) return;
+      if (isRunning) stopExecution();
       initAudio();
+      runEpoch++;
+      timerStart = performance.now();
+      triggeredTimers.clear();
+      const myEpoch = runEpoch;
       isRunning = true;
       runStatus.textContent = "🟢 Berjalan...";
       drawStage();
 
       const stacks = (PROJECT.stacks || []).filter(s => Array.isArray(s.blocks) && s.blocks.length > 0);
+      const flagStacks = stacks.filter(s => {
+        const first = s.blocks[0];
+        if (first && (first.type === "define_myblock" || first.type === "video_when_motion" || first.type === "microbit_when_btn" || (first.type && (first.type.startsWith("face_when_") || first.type.startsWith("makey_when_") || first.type.startsWith("godirect_when"))))) return false;
+        return !first || !first.type || first.type === "when_flag_clicked" || (!first.type.startsWith("when_") && !first.type.startsWith("ai_when_"));
+      });
       try {
-        for (const stack of stacks) {
-          if (!isRunning) break;
-          const first = stack.blocks[0];
+        await Promise.all(flagStacks.map(s => {
+          const first = s.blocks[0];
           const startIndex = (first && first.type && first.type.startsWith("when_")) ? 1 : 0;
-          for (let i = startIndex; i < stack.blocks.length; i++) {
-            if (!isRunning) break;
-            await executeBlock(stack.blocks[i]);
-            await wait(50);
-          }
-        }
+          return runStackBlocks(s.blocks, startIndex, myEpoch);
+        }));
       } catch (err) {
         console.error("Kesalahan eksekusi:", err);
       } finally {
-        if (isRunning) {
+        if (isRunning && myEpoch === runEpoch) {
           runStatus.textContent = "✓ Selesai";
           isRunning = false;
         }
       }
     }
 
+    setInterval(() => {
+      const elapsed = (performance.now() - timerStart) / 1000;
+      const stacks = (PROJECT.stacks || []).filter(s => Array.isArray(s.blocks) && s.blocks[0] && s.blocks[0].type === "when_loudness_gt");
+      stacks.forEach((s, idx) => {
+        if (triggeredTimers.has(idx)) return;
+        const first = s.blocks[0];
+        const metric = (first.dropdowns && first.dropdowns[0] && first.dropdowns[0].value) || "loudness";
+        const threshold = parseFloat(evalValue(first.inputs && first.inputs[0])) || 10;
+        if (metric === "timer" && elapsed > threshold) {
+          triggeredTimers.add(idx);
+          initAudio();
+          runStackBlocks(s.blocks, 1, runEpoch);
+        }
+      });
+    }, 150);
+
+    let makeyHistory = [];
+    let makeyLastTs = 0;
+    const makeyOrderMap = {
+      "left up right": ["left", "up", "right"],
+      "up down left right": ["up", "down", "left", "right"],
+      "konami": ["up", "up", "down", "down", "left", "right", "left", "right"],
+      "left right": ["left", "right"],
+      "up down": ["up", "down"]
+    };
+
+    window.addEventListener("keydown", (e) => {
+      const k = e.key === " " ? "space" : e.key;
+      pressedKeys.add(k);
+      pressedKeys.add(String(k || "").toLowerCase());
+      const kLow = e.key === " " ? "space" : String(e.key || "").toLowerCase();
+      const stacks = (PROJECT.stacks || []).filter(s => Array.isArray(s.blocks) && s.blocks[0] && (s.blocks[0].type === "when_key_pressed" || s.blocks[0].type === "makey_when_key"));
+      let matchedAny = false;
+      stacks.forEach(s => {
+        const targetKey = ((s.blocks[0].dropdowns && s.blocks[0].dropdowns[0] && s.blocks[0].dropdowns[0].value) || "space").toLowerCase();
+        if (targetKey === "any" || targetKey === kLow) {
+          matchedAny = true;
+          initAudio();
+          runStackBlocks(s.blocks, 1, runEpoch);
+        }
+      });
+
+      if (kLow === "a" || kLow === "b") {
+        triggerMicrobitButton(kLow);
+      }
+
+      const dirMap = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+      const dirToken = dirMap[e.key] || kLow;
+      const nowTs = Date.now();
+      if (nowTs - makeyLastTs > 2000) makeyHistory = [];
+      makeyLastTs = nowTs;
+      makeyHistory.push(dirToken);
+      if (makeyHistory.length > 12) makeyHistory.shift();
+
+      const orderStacks = (PROJECT.stacks || []).filter(s => Array.isArray(s.blocks) && s.blocks[0] && s.blocks[0].type === "makey_when_order");
+      orderStacks.forEach(s => {
+        const seqKey = (s.blocks[0].dropdowns && s.blocks[0].dropdowns[0] && s.blocks[0].dropdowns[0].value) || "left up right";
+        const seq = makeyOrderMap[seqKey] || seqKey.split(" ");
+        if (makeyHistory.length >= seq.length) {
+          const tail = makeyHistory.slice(makeyHistory.length - seq.length);
+          if (seq.every((tok, idx) => tail[idx] === tok)) {
+            matchedAny = true;
+            initAudio();
+            runStackBlocks(s.blocks, 1, runEpoch);
+          }
+        }
+      });
+
+      if (matchedAny && [" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+      }
+    });
+
+    canvas.addEventListener("click", (e) => {
+      if (state.sprite.visible === false) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const sx = ((e.clientX - rect.left) / rect.width) * 480 - 240;
+      const sy = 180 - ((e.clientY - rect.top) / rect.height) * 360;
+      const hitRadius = 46 * ((state.sprite.size || 100) / 100);
+      if (Math.hypot(sx - state.sprite.x, sy - state.sprite.y) > hitRadius) return;
+      const stacks = (PROJECT.stacks || []).filter(s => Array.isArray(s.blocks) && s.blocks[0] && s.blocks[0].type === "when_sprite_clicked");
+      stacks.forEach(s => {
+        initAudio();
+        runStackBlocks(s.blocks, 1, runEpoch);
+      });
+    });
+
     function stopExecution() {
+      runEpoch++;
       isRunning = false;
+      stopPhysicsLoop();
+      stopAiCamera();
+      stopAiVoice();
+      setVideoSensingMode("off");
+      stopAllPlayerSounds();
+      if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
       state.sprite.sayText = "";
       runStatus.textContent = "🛑 Berhenti";
       drawStage();
@@ -815,12 +2587,29 @@
 
     function resetProject() {
       stopExecution();
+      timerStart = performance.now();
+      triggeredTimers.clear();
+      if (mbLedDisplay) mbLedDisplay.textContent = "micro:bit";
+      const baseSprite = PROJECT.sprite || {};
       state = {
-        sprite: Object.assign({ x: 0, y: 0, direction: 90, size: 100, visible: true, costume: "costume1", sayText: "", bubbleType: "say" }, PROJECT.sprite || {}),
+        sprite: Object.assign({ x: 0, y: 0, direction: 90, size: 100, visible: true, costume: "costume1", rotationStyle: "all-around", sayText: "", bubbleType: "say" }, baseSprite, { graphicEffects: Object.assign({}, baseSprite.graphicEffects || {}) }),
         backdrop: Object.assign({ current: "backdrop1" }, PROJECT.backdrop || {}),
         variables: Object.assign({}, PROJECT.variables || {}),
-        lists: Object.assign({}, PROJECT.lists || {})
+        variableMeta: JSON.parse(JSON.stringify(PROJECT.variableMeta || {})),
+        lists: JSON.parse(JSON.stringify(PROJECT.lists || {})),
+        listMeta: JSON.parse(JSON.stringify(PROJECT.listMeta || {})),
+        answer: "",
+        dragMode: PROJECT.dragMode || "not-draggable",
+        lastClone: null,
+        physics: { enabled: false, gravity: 1, vx: 0, vy: 0, bounce: 0.4, groundY: -120 },
+        aiVision: { cameraOn: false, voiceOn: false, gesture: "none", handX: 0, handY: 0, lastSpeech: "" },
+        music: Object.assign({ tempo: 60, instrument: 1 }, PROJECT.music || {}),
+        pen: { isDown: false, color: "#0000ff", size: 1 },
+        tts: Object.assign({ voice: "alto", lang: "id" }, PROJECT.tts || {}),
+        videoSensing: { on: false, flipped: false, transparency: 50, motion: 0 }
       };
+      penClear();
+      soundState = Object.assign({ volume: 100, pitch: 0, pan: 0 }, PROJECT.soundState || {});
       runStatus.textContent = "Siap dimainkan";
       drawStage();
     }
@@ -828,6 +2617,44 @@
     flagBtn.addEventListener("click", runProgram);
     stopBtn.addEventListener("click", stopExecution);
     restartBtn.addEventListener("click", resetProject);
+
+    function syncFullscreenUI(isFs) {
+      if (playerCard) playerCard.classList.toggle("is-fullscreen", isFs);
+      if (fsIconExpand) fsIconExpand.style.display = isFs ? "none" : "block";
+      if (fsIconCompress) fsIconCompress.style.display = isFs ? "block" : "none";
+      if (fullscreenBtn) fullscreenBtn.title = isFs ? "Keluar Layar Penuh (Esc)" : "Layar Penuh";
+    }
+
+    if (fullscreenBtn && playerCard) {
+      fullscreenBtn.addEventListener("click", async () => {
+        const nativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+        const isCurrentlyFs = !!nativeFs || playerCard.classList.contains("is-fullscreen");
+        if (!isCurrentlyFs) {
+          syncFullscreenUI(true);
+          try {
+            if (playerCard.requestFullscreen) await playerCard.requestFullscreen();
+            else if (playerCard.webkitRequestFullscreen) playerCard.webkitRequestFullscreen();
+          } catch (e) {}
+        } else {
+          syncFullscreenUI(false);
+          try {
+            if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch (e) {}
+        }
+      });
+      document.addEventListener("fullscreenchange", () => {
+        syncFullscreenUI(!!document.fullscreenElement);
+      });
+      document.addEventListener("webkitfullscreenchange", () => {
+        syncFullscreenUI(!!document.webkitFullscreenElement);
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && playerCard.classList.contains("is-fullscreen") && !document.fullscreenElement) {
+          syncFullscreenUI(false);
+        }
+      });
+    }
 
     btnDownloadJson.addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(PROJECT, null, 2)], { type: "application/json" });

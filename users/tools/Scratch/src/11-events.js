@@ -1639,26 +1639,31 @@ document.addEventListener(
           getFirstBlock(stack);
 
         if (
-          !firstBlock ||
-          firstBlock.type !==
-            "when_key_pressed"
+          !firstBlock
         ) {
           return;
         }
 
-        const selectedKey =
-          getBlockDropdownValue(
-            firstBlock
-          );
+        if (firstBlock.type === "when_key_pressed") {
+          const selectedKey =
+            getBlockDropdownValue(
+              firstBlock
+            );
 
-        if (
-          selectedKey === "any" ||
-          selectedKey === key
-        ) {
-
-          runEventStack(
-            stack
-          );
+          if (
+            selectedKey === "any" ||
+            selectedKey === key
+          ) {
+            runEventStack(
+              stack
+            );
+          }
+        } else if (firstBlock.type === "microbit_when_btn") {
+          const btn = (getBlockDropdownValue(firstBlock) || "A").toLowerCase();
+          const kLow = String(key || "").toLowerCase();
+          if ((kLow === "a" || kLow === "b") && (btn === "any" || btn === kLow)) {
+            runEventStack(stack);
+          }
         }
       }
     );

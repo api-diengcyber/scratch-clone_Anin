@@ -479,7 +479,7 @@
       const savingsTotal = (originalMonthly * cycleInfo.months) - totalAmount;
       const hasAnyDiscount = cycleInfo.discount > 0 || bestDiscCut > 0;
       const autoDiscBadgeHtml = bestDisc
-        ? `<div style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:999px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:0.75rem;font-weight:800;"><i class="fa-solid fa-tag"></i><span>${bestDisc.nama} (${bestDisc.tipe === 'persen' ? bestDisc.nilai + '%' : formatRupiah(bestDisc.nilai)} OFF)</span></div>`
+        ? `<div class="auto-disc-badge"><i class="fa-solid fa-tag"></i><span>${bestDisc.nama} (${bestDisc.tipe === 'persen' ? bestDisc.nilai + '%' : formatRupiah(bestDisc.nilai)} OFF)</span></div>`
         : '';
 
       // Track choice markup for SD Explore
@@ -1152,7 +1152,7 @@
       };
     });
 
-    const bar = document.querySelector('.announcement-bar span');
+    const bar = document.querySelector('.announcement-text') || document.querySelector('.announcement-bar span:not(.announcement-tag)');
     if (!bar) return;
     const top = list.slice(0, 2).map(p => {
       const val = p.tipe === 'persen' ? `${p.nilai}%` : formatRupiah(p.nilai);

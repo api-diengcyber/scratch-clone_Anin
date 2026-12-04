@@ -142,6 +142,10 @@
       transform: translateY(-1px);
     }
 
+    .lang-wrap {
+      position: relative;
+    }
+
     .lang-selector {
       display: flex;
       align-items: center;
@@ -154,10 +158,73 @@
       border-radius: 6px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
+      font-family: inherit;
+    }
+
+    .lang-selector:hover {
+      border-color: var(--primary);
+    }
+
+    .lang-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 165px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+      padding: 6px;
+      z-index: 80;
+    }
+
+    .lang-dropdown.open {
+      display: block;
+    }
+
+    .lang-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-body);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .lang-option:hover {
+      background: #f1f5f9;
+    }
+
+    .lang-option.active {
+      background: var(--primary-subtle);
+      color: var(--primary-hover);
+    }
+
+    .mobile-nav-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 1rem;
+      cursor: pointer;
     }
 
     .flag-icon {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       line-height: 1;
     }
 
@@ -544,29 +611,105 @@
     @media (max-width: 900px) {
       .registration-grid {
         grid-template-columns: 1fr;
-        gap: 36px;
+        gap: 30px;
+      }
+
+      .main-wrapper {
+        margin: 28px auto 72px;
+      }
+
+      .left-hero-col {
+        padding-top: 0;
       }
 
       .highlight-green {
-        font-size: 2.4rem;
+        font-size: 2.3rem;
       }
 
       .title-black {
-        font-size: 2.8rem;
+        font-size: 2.6rem;
+        margin-bottom: 16px;
+      }
+
+      .nav-container {
+        position: relative;
+        padding: 12px 16px;
+        gap: 10px;
       }
 
       .nav-links {
         display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 12px 16px 16px;
+        z-index: 60;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links a {
+        padding: 10px 12px;
+        border-radius: 8px;
+      }
+
+      .nav-links a:hover {
+        background: #f8fafc;
+      }
+
+      .mobile-nav-btn {
+        display: inline-flex;
       }
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 540px) {
+      .main-wrapper {
+        margin: 20px auto 72px;
+        padding: 0 16px;
+      }
+
+      .brand-logo {
+        font-size: 1rem;
+      }
+
+      .brand-logo img {
+        width: 30px;
+        height: 30px;
+      }
+
+      .nav-actions {
+        gap: 8px;
+      }
+
+      .btn-gratis-first {
+        padding: 7px 12px;
+        font-size: 0.74rem;
+      }
+
       .highlight-green {
-        font-size: 2rem;
+        font-size: 1.9rem;
       }
 
       .title-black {
-        font-size: 2.3rem;
+        font-size: 2.15rem;
+      }
+
+      .floating-wa-wrap {
+        bottom: 16px;
+        right: 16px;
+      }
+
+      .wa-bubble-hint {
+        display: none;
       }
     }
   </style>
@@ -578,26 +721,40 @@
        ============================================================ -->
   <header class="site-header">
     <div class="nav-container">
-      <a href="/index.html" class="brand-logo" title="Kembali ke Beranda">
+      <a href="/" class="brand-logo" title="Kembali ke Beranda">
         <img src="Assets/logo.webp" alt="Logo Dieng Cyber" width="36" height="36" onerror="this.src='/Assets/logo.webp'">
         <span>DIENG <span class="brand-accent">CYBER</span></span>
       </a>
 
       <nav>
-        <ul class="nav-links">
-          <li><a href="/index.html#cerita-kami">Tentang Kami <i class="fa-solid fa-chevron-down chevron"></i></a></li>
-          <li><a href="/index.html#kurikulum">Kurikulum & Jalur Belajar <i class="fa-solid fa-chevron-down chevron"></i></a></li>
-          <li><a href="/index.html#paket">Paket & Biaya</a></li>
-          <li><a href="/index.html#faq">FAQ</a></li>
+        <ul class="nav-links" id="regNavLinks">
+          <li><a href="/#cerita-kami" data-i18n="navAbout">Tentang Kami</a></li>
+          <li><a href="/#kurikulum" data-i18n="navCurriculum">Kurikulum &amp; Jalur Belajar</a></li>
+          <li><a href="/#paket" data-i18n="navPricing">Paket &amp; Biaya</a></li>
+          <li><a href="/#faq" data-i18n="navFaq">FAQ</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
-        <a href="#trialForm" class="btn-gratis-first">GRATIS Kelas Pertama</a>
-        <div class="lang-selector" title="Bahasa Indonesia">
-          <span class="flag-icon">🇮🇩</span>
-          <i class="fa-solid fa-chevron-down" style="font-size: 0.65rem; color: #64748b;"></i>
+        <a href="#trialForm" class="btn-gratis-first" data-i18n="navCta">GRATIS Kelas Pertama</a>
+        <div class="lang-wrap" id="langWrap">
+          <button type="button" class="lang-selector" id="langToggleBtn" aria-haspopup="menu" aria-expanded="false" title="Pilih Bahasa / Select Language">
+            <span class="flag-icon" id="langFlag">🇮🇩</span>
+            <span id="langCode">ID</span>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.65rem; color: #64748b;"></i>
+          </button>
+          <div class="lang-dropdown" id="langDropdown" role="menu">
+            <button type="button" class="lang-option active" data-lang="id" role="menuitem">
+              <span>🇮🇩</span><span>Indonesia (ID)</span>
+            </button>
+            <button type="button" class="lang-option" data-lang="en" role="menuitem">
+              <span>🇬🇧</span><span>English (EN)</span>
+            </button>
+          </div>
         </div>
+        <button type="button" class="mobile-nav-btn" id="regMobileMenuBtn" aria-label="Buka menu navigasi" aria-expanded="false">
+          <i class="fa-solid fa-bars"></i>
+        </button>
       </div>
     </div>
   </header>
@@ -1201,6 +1358,174 @@
           }
         });
       }
+
+      // Mobile Navigation Toggle
+      const regMobileMenuBtn = document.getElementById('regMobileMenuBtn');
+      const regNavLinks = document.getElementById('regNavLinks');
+      if (regMobileMenuBtn && regNavLinks) {
+        regMobileMenuBtn.addEventListener('click', function () {
+          const open = regNavLinks.classList.toggle('open');
+          regMobileMenuBtn.setAttribute('aria-expanded', String(open));
+          const icon = regMobileMenuBtn.querySelector('i');
+          if (icon) icon.className = open ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+        });
+        regNavLinks.querySelectorAll('a').forEach(a => {
+          a.addEventListener('click', () => {
+            regNavLinks.classList.remove('open');
+            regMobileMenuBtn.setAttribute('aria-expanded', 'false');
+            const icon = regMobileMenuBtn.querySelector('i');
+            if (icon) icon.className = 'fa-solid fa-bars';
+          });
+        });
+      }
+
+      // Language Switcher (ID / EN)
+      const langToggleBtn = document.getElementById('langToggleBtn');
+      const langDropdown = document.getElementById('langDropdown');
+      const langFlag = document.getElementById('langFlag');
+      const langCode = document.getElementById('langCode');
+      const LANG_KEY = 'dc_register_lang';
+
+      const I18N = {
+        id: {
+          flag: '🇮🇩',
+          code: 'ID',
+          navAbout: 'Tentang Kami',
+          navCurriculum: 'Kurikulum & Jalur Belajar',
+          navPricing: 'Paket & Biaya',
+          navFaq: 'FAQ',
+          navCta: 'GRATIS Kelas Pertama',
+          heroHighlight: 'Daftar',
+          heroTitle: 'Kelas Trial Gratis',
+          heroDesc: 'Bimbing anak menjadi pencipta teknologi masa depan bersama Dieng Cyber Coding Academy. Dapatkan 1 sesi trial interaktif gratis dengan mentor ahli, tanpa komitmen biaya, dan <strong>langsung akses dashboard belajar</strong>.',
+          benefits: [
+            '1 Sesi Live Zoom Interaktif Eksklusif',
+            'Langsung Akses Editor Koding Web & Proyek Seru',
+            'Konsultasi Kurikulum Sesuai Bakat & Usia Anak',
+            'Rasio Kelas Terbimbing & Ramah Anak'
+          ],
+          switchText: 'Ingin langsung berlangganan paket resmi?',
+          switchLink: 'Beli Paket & Checkout →',
+          lblParentName: 'Nama Orangtua *',
+          phParentName: 'contoh: Lisa Valencia',
+          lblParentEmail: 'Email Orangtua *',
+          phParentEmail: 'contoh: lisavalencia@gmail.com',
+          lblPhone: 'Nomor WhatsApp Orangtua *',
+          lblAge: 'Usia Anak *',
+          phAge: 'contoh: 10 (antara 6 - 18 tahun)',
+          ageHint: 'Isi usia anak terlebih dahulu agar pilihan kursus terbuka sesuai jenjangnya.',
+          lblCourse: 'Pilih Kursus *',
+          lblCity: 'Kota Domisili *',
+          phCity: 'contoh: Wonosobo atau Jakarta',
+          lblReferral: 'Darimana Anda Mengetahui Tentang Dieng Cyber? *',
+          submit: 'Daftar Trial Gratis',
+          loginFooter: 'Sudah memiliki akun? <a href="index.html">Masuk di sini</a>',
+          waHint: 'Ada yang bisa kami bantu?'
+        },
+        en: {
+          flag: '🇬🇧',
+          code: 'EN',
+          navAbout: 'About Us',
+          navCurriculum: 'Curriculum & Tracks',
+          navPricing: 'Plans & Pricing',
+          navFaq: 'FAQ',
+          navCta: 'FREE First Class',
+          heroHighlight: 'Sign Up',
+          heroTitle: 'Free Trial Class',
+          heroDesc: 'Guide your child to become a future tech creator with Dieng Cyber Coding Academy. Get 1 free interactive live trial session with an expert mentor, zero commitment, and <strong>instant access to the learning dashboard</strong>.',
+          benefits: [
+            '1 Exclusive Interactive Live Zoom Session',
+            'Instant Access to Web Coding Editor & Fun Projects',
+            'Curriculum Consultation Tailored to Age & Interests',
+            'Guided Small-Group & Kid-Friendly Classes'
+          ],
+          switchText: 'Want to subscribe to an official plan right away?',
+          switchLink: 'Buy Plan & Checkout →',
+          lblParentName: 'Parent Name *',
+          phParentName: 'e.g., Lisa Valencia',
+          lblParentEmail: 'Parent Email *',
+          phParentEmail: 'e.g., lisavalencia@gmail.com',
+          lblPhone: 'Parent WhatsApp Number *',
+          lblAge: 'Child Age *',
+          phAge: 'e.g., 10 (between 6 - 18 years)',
+          ageHint: 'Enter your child’s age first to unlock suitable courses.',
+          lblCourse: 'Choose Course *',
+          lblCity: 'City of Residence *',
+          phCity: 'e.g., Wonosobo or Jakarta',
+          lblReferral: 'How Did You Hear About Dieng Cyber? *',
+          submit: 'Register Free Trial',
+          loginFooter: 'Already have an account? <a href="index.html">Sign in here</a>',
+          waHint: 'Need any help?'
+        }
+      };
+
+      function applyLanguage(lang) {
+        const t = I18N[lang] || I18N.id;
+        try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
+        if (langFlag) langFlag.textContent = t.flag;
+        if (langCode) langCode.textContent = t.code;
+        document.querySelectorAll('.lang-option').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.lang === lang);
+        });
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (t[key]) el.textContent = t[key];
+        });
+        const setHtml = (sel, val) => { const el = document.querySelector(sel); if (el) el.innerHTML = val; };
+        const setText = (sel, val) => { const el = document.querySelector(sel); if (el) el.textContent = val; };
+        const setPh = (id, val) => { const el = document.getElementById(id); if (el) el.placeholder = val; };
+
+        setText('.highlight-green', t.heroHighlight);
+        setText('.title-black', t.heroTitle);
+        setHtml('.hero-subdesc', t.heroDesc);
+        document.querySelectorAll('.benefit-item span:last-child').forEach((el, idx) => {
+          if (t.benefits[idx]) el.textContent = t.benefits[idx];
+        });
+        const switchSpan = document.querySelector('.right-form-col > div span');
+        if (switchSpan) switchSpan.innerHTML = `<i class="fa-solid fa-graduation-cap" style="color: #059669;"></i> ${t.switchText}`;
+        const switchA = document.querySelector('.right-form-col > div a');
+        if (switchA) switchA.textContent = t.switchLink;
+
+        setText('label[for="parentName"]', t.lblParentName);
+        setPh('parentName', t.phParentName);
+        setText('label[for="parentEmail"]', t.lblParentEmail);
+        setPh('parentEmail', t.phParentEmail);
+        setText('label[for="parentPhone"]', t.lblPhone);
+        setText('label[for="childAge"]', t.lblAge);
+        setPh('childAge', t.phAge);
+        setHtml('#ageHelper', `<i class="fa-solid fa-circle-info" style="color: #059669;"></i> ${t.ageHint}`);
+        setText('label[for="courseTrack"]', t.lblCourse);
+        setText('label[for="cityOrigin"]', t.lblCity);
+        setPh('cityOrigin', t.phCity);
+        setText('label[for="referralSource"]', t.lblReferral);
+        if (!submitBtn.disabled) setText('#submitBtn span', t.submit);
+        setHtml('.login-footer-link', t.loginFooter);
+        setText('#waBubbleHint span:first-child', t.waHint);
+      }
+
+      if (langToggleBtn && langDropdown) {
+        langToggleBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const open = langDropdown.classList.toggle('open');
+          langToggleBtn.setAttribute('aria-expanded', String(open));
+        });
+        document.querySelectorAll('.lang-option').forEach(btn => {
+          btn.addEventListener('click', function () {
+            applyLanguage(this.dataset.lang || 'id');
+            langDropdown.classList.remove('open');
+            langToggleBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+        document.addEventListener('click', function () {
+          langDropdown.classList.remove('open');
+          langToggleBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      try {
+        const savedLang = localStorage.getItem(LANG_KEY);
+        if (savedLang && I18N[savedLang]) applyLanguage(savedLang);
+      } catch (_) {}
 
     })();
   </script>

@@ -529,7 +529,7 @@
               </div>
             </div>
             <div class="tdb-right">
-              <a href="/index.html#paket" class="tdb-btn">Buka Semua Jalur Belajar 🚀</a>
+              <a href="/#paket" class="tdb-btn">Buka Semua Jalur Belajar 🚀</a>
             </div>
           `;
           gradeArea.parentNode.insertBefore(banner, gradeArea);

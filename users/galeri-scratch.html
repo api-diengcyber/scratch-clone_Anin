@@ -1081,6 +1081,36 @@
         object-fit: contain;
       }
     }
+    .stage-wrapper.is-fullscreen,
+    .stage-wrapper:fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      background: #0f172a;
+    }
+    .stage-wrapper.is-fullscreen .stage-canvas-box,
+    .stage-wrapper:fullscreen .stage-canvas-box {
+      flex: 1;
+      height: auto !important;
+      min-height: 0;
+      width: 100%;
+      aspect-ratio: auto;
+    }
+    .stage-wrapper.is-fullscreen #activeCanvas,
+    .stage-wrapper:fullscreen #activeCanvas {
+      width: min(100vw, calc((100vh - 42px) * 4 / 3)) !important;
+      height: min(calc(100vh - 42px), calc(100vw * 3 / 4)) !important;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 0;
+    }
 
     /* Giant Play Button di awal sebelum bendera hijau ditekan */
     .giant-flag-overlay {
@@ -1899,7 +1929,9 @@
                 </span>
               </div>
               <div style="font-size: 0.8rem; color: var(--text-muted);">
-                <i class="fa-solid fa-expand" style="cursor: pointer;" title="Perbesar layar" onclick="alert('Tampilan penuh aktif.')"></i>
+                <button type="button" id="btnGalleryFullscreen" title="Perbesar layar" style="background:none;border:none;color:inherit;cursor:pointer;padding:4px 6px;display:flex;align-items:center;font-size:0.95rem;">
+                  <i class="fa-solid fa-expand" id="iconGalleryFullscreen"></i>
+                </button>
               </div>
             </div>
 
@@ -3116,6 +3148,48 @@
 
     document.getElementById('btnGreenFlag').addEventListener('click', triggerGreenFlag);
     document.getElementById('btnRedStop').addEventListener('click', togglePauseProject);
+
+    (function initGalleryFullscreen() {
+      const stageWrap = document.querySelector('#detailView .stage-wrapper');
+      const fsBtn = document.getElementById('btnGalleryFullscreen');
+      const fsIcon = document.getElementById('iconGalleryFullscreen');
+      if (!stageWrap || !fsBtn) return;
+
+      function syncFsUI(isFs) {
+        stageWrap.classList.toggle('is-fullscreen', isFs);
+        if (fsIcon) {
+          fsIcon.classList.toggle('fa-expand', !isFs);
+          fsIcon.classList.toggle('fa-compress', isFs);
+        }
+        fsBtn.title = isFs ? 'Keluar layar penuh (Esc)' : 'Perbesar layar';
+      }
+
+      fsBtn.addEventListener('click', async () => {
+        const nativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+        const isCurrentlyFs = !!nativeFs || stageWrap.classList.contains('is-fullscreen');
+        if (!isCurrentlyFs) {
+          syncFsUI(true);
+          try {
+            if (stageWrap.requestFullscreen) await stageWrap.requestFullscreen();
+            else if (stageWrap.webkitRequestFullscreen) stageWrap.webkitRequestFullscreen();
+          } catch (e) {}
+        } else {
+          syncFsUI(false);
+          try {
+            if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch (e) {}
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => syncFsUI(!!document.fullscreenElement));
+      document.addEventListener('webkitfullscreenchange', () => syncFsUI(!!document.webkitFullscreenElement));
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && stageWrap.classList.contains('is-fullscreen') && !document.fullscreenElement) {
+          syncFsUI(false);
+        }
+      });
+    })();
 
     function startActiveProject() {
       if (isRunning && !isPaused) return;

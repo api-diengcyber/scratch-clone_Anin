@@ -1045,6 +1045,42 @@
     } else if (type === "ai_last_speech") {
       blockObj.lastValue = (state.aiVision && state.aiVision.lastSpeech) || "";
     }
+    // Micro:bit
+    else if (type === "microbit_display") {
+      const msg = String(val0 || "Hello!");
+      state.microbit = state.microbit || {};
+      state.microbit.display = msg;
+      if (typeof showScratchToast === "function") {
+        showScratchToast(`micro:bit LED: ${msg}`, "📟");
+      }
+    }
+    // LEGO EV3
+    else if (type === "ev3_motor") {
+      const secs = Math.max(0, Number.isNaN(parseFloat(val0)) ? 1 : parseFloat(val0));
+      const motor = selectedOption || "A";
+      if (typeof showScratchToast === "function") {
+        showScratchToast(`EV3 Motor ${motor}: berputar ${secs} dtk`, "🤖");
+      }
+      if (secs > 0) await new Promise(r => setTimeout(r, secs * 1000));
+    }
+    // LEGO Boost
+    else if (type === "boost_motor") {
+      const secs = Math.max(0, Number.isNaN(parseFloat(val0)) ? 1 : parseFloat(val0));
+      const motor = selectedOption || "A";
+      if (typeof showScratchToast === "function") {
+        showScratchToast(`LEGO Boost Motor ${motor}: menyala ${secs} dtk`, "🧱");
+      }
+      if (secs > 0) await new Promise(r => setTimeout(r, secs * 1000));
+    }
+    // LEGO WeDo 2.0
+    else if (type === "wedo_motor") {
+      const secs = Math.max(0, Number.isNaN(parseFloat(val0)) ? 1 : parseFloat(val0));
+      const target = selectedOption || "motor";
+      if (typeof showScratchToast === "function") {
+        showScratchToast(`LEGO WeDo 2.0 (${target}): menyala ${secs} dtk`, "⚙️");
+      }
+      if (secs > 0) await new Promise(r => setTimeout(r, secs * 1000));
+    }
   };
 
   // ---------- MODAL PILIH EKSTENSI (CHOOSE AN EXTENSION) ----------
@@ -1132,7 +1168,7 @@
   window.closeExtensionLibrary = closeExtensionLibrary;
 
   // ---------- MENAMBAHKAN EKSTENSI KE WORKSPACE ----------
-  function addExtension(extId) {
+  function addExtension(extId, silent) {
     const ext = EXTENSIONS_LIST.find(e => e.id === extId);
     if (!ext) return;
 
@@ -1171,27 +1207,29 @@
       if (typeof initPalette === "function") initPalette();
       if (typeof setupSidebarNavigation === "function") setupSidebarNavigation();
 
-      if (typeof showScratchToast === "function") {
+      if (typeof showScratchToast === "function" && !silent) {
         showScratchToast(`Ekstensi "${ext.name}" berhasil ditambahkan!`, "🧩");
       }
     }
 
     // Scroll palette langsung ke header ekstensi yang baru ditambahkan
-    setTimeout(() => {
-      const header = document.getElementById(`cat-header-${extId}`);
-      const paletteScroll = document.getElementById("palette-scroll");
-      if (header && paletteScroll) {
-        paletteScroll.scrollTo({
-          top: header.offsetTop - paletteScroll.offsetTop,
-          behavior: "smooth"
-        });
-      }
-      const item = document.querySelector(`.cat-item[data-cat="${extId}"]`);
-      if (item) {
-        document.querySelectorAll(".cat-item").forEach(i => i.classList.remove("active"));
-        item.classList.add("active");
-      }
-    }, 120);
+    if (!silent) {
+      setTimeout(() => {
+        const header = document.getElementById(`cat-header-${extId}`);
+        const paletteScroll = document.getElementById("palette-scroll");
+        if (header && paletteScroll) {
+          paletteScroll.scrollTo({
+            top: header.offsetTop - paletteScroll.offsetTop,
+            behavior: "smooth"
+          });
+        }
+        const item = document.querySelector(`.cat-item[data-cat="${extId}"]`);
+        if (item) {
+          document.querySelectorAll(".cat-item").forEach(i => i.classList.remove("active"));
+          item.classList.add("active");
+        }
+      }, 120);
+    }
 
     // Dialog untuk hardware extensions
     if (["microbit", "ev3", "boost", "wedo2", "godirect", "makeymakey"].includes(extId)) {
