@@ -1879,7 +1879,8 @@
             body: JSON.stringify({
               key: `${selectedPackage.grade}|${selectedPackage.name}`,
               months: selectedDuration,
-              promoCode: activePromo ? (activePromo.code || promoCodeInput.value.trim().toUpperCase()) : ''
+              promoCode: activePromo ? (activePromo.code || promoCodeInput.value.trim().toUpperCase()) : '',
+              method: document.querySelector('input[name="payMethod"]:checked')?.value === 'transfer' ? 'Transfer Bank' : 'QRIS'
             })
           });
 
@@ -2072,13 +2073,31 @@
         document.getElementById('invBank').textContent = bankNameDisplay;
         document.getElementById('invAccount').textContent = bankAccDisplay;
 
-        // Bangun QRIS Dinamis Asli (Mengikuti setting Admin bila ada)
+        // Bangun QRIS Dinamis Asli (mengutamakan payload dari backend, fallback lokal)
         const merchantName = (paySettings.qrisMerchantName || 'RUANG KKA DIENG CYBER').toUpperCase();
-        const basePayload = paySettings.qrisPayload || '00020101021226590014ID.LINKAJA.WWW0118936009110020261126520458125303360540';
-        const qrisData = `${basePayload}${String(totalClean).length}${totalClean}5802ID5922${merchantName}6013KOTA SEMARANG61055013562070703${paymentCode}6304`;
-        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&data=${encodeURIComponent(qrisData)}`;
+        let qrisData = instructions?.qrisPayload || '';
+        let qrUrl = instructions?.qrImageUrl || '';
+        if (!qrisData && !qrUrl) {
+          // Fallback lokal jika backend tidak mengirim payload (mis. mode demo/offline)
+          const basePayload = paySettings.qrisPayload || '00020101021226590014ID.LINKAJA.WWW0118936009110020261126520458125303360540';
+          qrisData = `${basePayload}${String(totalClean).length}${totalClean}5802ID5922${merchantName}6013KOTA SEMARANG61055013562070703${paymentCode}6304`;
+        }
+        if (!qrUrl) {
+          qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&data=${encodeURIComponent(qrisData)}`;
+        }
+        const elMerchantName = document.querySelector('.qris-merchant-name');
+        if (elMerchantName) elMerchantName.textContent = merchantName;
+        const elNmid = document.querySelector('.qris-merchant-nmid');
+        if (elNmid) elNmid.textContent = 'NMID: ' + (paySettings.qrisNmid || 'ID1020261126789');
         const elQrImg = document.getElementById('qrisQrImage');
-        if (elQrImg) elQrImg.src = qrUrl;
+        if (elQrImg) {
+          elQrImg.onerror = function () {
+            this.alt = 'QR gagal dimuat. Gunakan instruksi transfer bank yang tersedia.';
+            this.style.display = 'none';
+          };
+          elQrImg.onload = function () { this.style.display = 'block'; };
+          elQrImg.src = qrUrl;
+        }
 
         // Tampilkan HANYA kartu metode pembayaran yang dipilih saat mengisi data di Step 1
         const chosenMethod = document.querySelector('input[name="payMethod"]:checked')?.value || 'qris';

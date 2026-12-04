@@ -271,6 +271,49 @@ async function main() {
     ok(inst.paymentUrl && inst.paymentUrl.includes("simulator"), "URL pembayaran simulator gateway tersedia");
   });
 
+  await t("qris-admin: setting pembayaran QRIS via Admin dan verifikasi", async () => {
+    // 1. Simpan konfigurasi QRIS dari Admin (placeholder merchant)
+    const putRes = await api("PUT", "/api/admin/finance/payment-settings", {
+      token: adminToken,
+      body: {
+        settings: {
+          qrisActive: true,
+          qrisMode: "gateway",
+          qrisMerchantName: "RUANG KKA TEST",
+          qrisNmid: "ID9999999999999"
+        }
+      }
+    });
+    eq(putRes.r.status, 200, "simpan setting QRIS admin 200");
+
+    // 2. Verifikasi endpoint publik metode pembayaran
+    const methodsRes = await api("GET", "/api/payment/methods");
+    eq(methodsRes.r.status, 200, "GET payment methods 200");
+    ok(methodsRes.d.methods.qris.active, "QRIS aktif di metode pembayaran publik");
+    ok(methodsRes.d.methods.qris.merchantName === "RUANG KKA TEST", "Nama merchant terupdate");
+    ok(methodsRes.d.methods.qris.nmid === "ID9999999999999", "Nmid terupdate");
+
+    // 3. Checkout dengan method QRIS dan verifikasi payload
+    const pkgRow = db.prepare("SELECT id FROM subscription_packages WHERE grade = 'SD' AND path_key = 'sd_basic'").get();
+    // Buat siswa baru untuk checkout (agar invoice tidak digunakan ulang dari test sebelumnya)
+    const newStudentSaltHash = auth.hashPassword("QRISAdminStudent123!");
+    const newStudentId = db.prepare(`
+      INSERT INTO users (username, email, password_hash, password_salt, role, status, full_name)
+      VALUES ('qr_admin_stud', 'qr_admin_stud@diengcyber.com', ?, ?, 'student', 'active', 'QRISTester')
+    `).run(newStudentSaltHash.hash, newStudentSaltHash.salt).lastInsertRowid;
+    const newStudentToken = auth.createSession(newStudentId);
+    const checkout = await api("POST", "/api/subscription/checkout", {
+      token: newStudentToken,
+      body: { packageId: pkgRow.id, method: "QRIS" }
+    });
+    eq([200, 201].includes(checkout.r.status), true, "checkout qris status 200/201");
+    const payload = checkout.d.instructions.qrisPayload;
+    ok(payload && payload.length > 20, "payload QRIS terbentuk");
+    // Verifikasi payload memiliki tag 63 + nilai CRC-16 4 karakter hex
+    eq(payload.slice(-8, -4), "6304", "payload memuat tag CRC-16 6304");
+    ok(/^[0-9A-F]{4}$/.test(payload.slice(-4)), "nilai CRC-16 4 digit hex");
+  });
+
   await t("gallery-moderation: admin dapat melihat list, mengubah status moderasi, dan menghapus proyek", async () => {
     // 1. List admin dengan stats
     const listRes = await api("GET", "/api/admin/gallery/projects", { token: adminToken });

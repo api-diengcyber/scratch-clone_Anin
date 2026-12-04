@@ -33,6 +33,21 @@ function paymentExpiry(payment) {
   return payment.expiresOn || payment.expires_on || null;
 }
 
+// Kalkulasi CRC-16/CCITT-FALSE untuk standar EMVCo
+function calcCRC16(data) {
+  // Polinium 0x1021, Inisial 0xFFFF, tanpa reflection, final XOR 0x0000
+  let crc = 0xFFFF;
+  for (let i = 0; i < data.length; i++) {
+    crc ^= data.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      if (crc & 0x8000) crc = (crc << 1) ^ 0x1021;
+      else crc = crc << 1;
+    }
+    crc &= 0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+
 // Membaca setting pembayaran dari DB (admin_settings) dengan fallback ke env
 function getPaymentConfig(db, env = process.env) {
   const fallback = {
@@ -77,7 +92,10 @@ function generateDynamicQrisPayload(basePayload, amount) {
   const prefix = (basePayload && basePayload.length > 20)
     ? basePayload.slice(0, 50)
     : "00020101021226590014ID.LINKAJA.WWW0118936009110020261126520";
-  return `${prefix}${tag54}5802ID53033606304`;
+  // Hitung CRC-16/CCITT-FALSE atas prefix + tag54, lalu ganti placeholder CRC
+  const dataForCrc = `${prefix}${tag54}`;
+  const crcValue = calcCRC16(dataForCrc);
+  return `${dataForCrc}6304${crcValue}`;
 }
 
 // Instruksi transfer manual / bank
@@ -142,6 +160,34 @@ function dynamicQrisInstructions(payment, config) {
   };
 }
 
+// Instruksi QRIS statis (gambar/payload merchant yang sudah terdaftar)
+function staticQrisInstructions(payment, config) {
+  const total = paymentTotal(payment);
+  const code = payment.code || "";
+  const qrisPayload = config.qrisPayload || null;
+  const qrImageUrl = config.qrisImageUrl || (qrisPayload
+    ? `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(qrisPayload)}`
+    : null);
+
+  return {
+    provider: "manual",
+    method: "QRIS",
+    code,
+    total,
+    expiresOn: paymentExpiry(payment),
+    environment: "static",
+    bankName: null,
+    accountNumber: null,
+    accountHolder: null,
+    note: `Pindai QRIS statis lalu masukkan nominal Rp${rupiah(total)}. Cantumkan kode ${code} pada berita pembayaran bila diminta.`,
+    paymentUrl: null,
+    redirectUrl: null,
+    qrisUrl: null,
+    qrisPayload,
+    qrImageUrl
+  };
+}
+
 function instructionsFor(payment, env = process.env) {
   let db = null;
   let envObj = env;
@@ -153,8 +199,9 @@ function instructionsFor(payment, env = process.env) {
   const methodRaw = String(payment.method || "").toLowerCase();
   const config = getPaymentConfig(db, envObj);
 
-  // Jika metode secara eksplisit QRIS dan QRIS aktif, berikan payload dinamis
+  // Jika metode secara eksplisit QRIS dan QRIS aktif, berikan payload dinamis/statis
   if (methodRaw.includes("qris") && config.qrisActive) {
+    if (String(config.qrisMode) === "static") return staticQrisInstructions(payment, config);
     return dynamicQrisInstructions(payment, config);
   }
 
