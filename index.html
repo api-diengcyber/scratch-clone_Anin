@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ruang KKA • Dieng Cyber Coding Academy | Sekolah Koding & Game Anak</title>
+  <script>
+    try {
+      if (localStorage.getItem('payment_pending') === 'true' && localStorage.getItem('dc_pending_checkout_order')) {
+        window.location.replace('users/checkout.html');
+      }
+    } catch (_) {}
+  </script>
   <meta name="description" content="Akademi koding anak dan remaja berstandar industri di Wonosobo. Belajar Scratch, Game 3D, Web Development, hingga Python & AI bersama mentor profesional.">
   <link rel="icon" type="image/webp" href="users/Assets/logo.webp">
 

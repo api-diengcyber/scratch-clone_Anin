@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="/shared/js/theme.js?v=202612041243"></script>
+  <script src="/shared/js/theme.js?v=202612041344"></script>
   <title>Pembayaran & Pendaftaran Paket • Ruang KKA Dieng Cyber</title>
   <meta name="description" content="Checkout paket belajar koding dan AI resmi Ruang KKA Dieng Cyber. Buat akun, pilih metode pembayaran, dan mulai belajar bersama mentor.">
   <link rel="icon" type="image/webp" href="/Assets/logo.webp">
@@ -1243,14 +1243,40 @@
         if (sessionChildAgeInput) sessionChildAgeInput.value = initialAgeParam;
       }
 
+      function isSessionLoggedIn() {
+        const t = localStorage.getItem('authToken');
+        const u = localStorage.getItem('username');
+        const e = localStorage.getItem('email');
+        return Boolean(t && (u || e));
+      }
+
       function getActiveAgeInput() {
-        const isLogged = authToken && (currentUsername || currentEmail);
-        return isLogged ? sessionChildAgeInput : childAgeInput;
+        return isSessionLoggedIn() ? sessionChildAgeInput : childAgeInput;
       }
 
       function getActiveAgeFeedback() {
-        const isLogged = authToken && (currentUsername || currentEmail);
-        return isLogged ? sessionAgeFeedback : ageValidationFeedback;
+        return isSessionLoggedIn() ? sessionAgeFeedback : ageValidationFeedback;
+      }
+
+      function syncSessionViewUI() {
+        const logged = isSessionLoggedIn();
+        const uname = localStorage.getItem('username');
+        const uemail = localStorage.getItem('email');
+        if (logged) {
+          if (userSessionCard) userSessionCard.style.display = 'flex';
+          if (registerSection) registerSection.style.display = 'none';
+          if (sessionAgeGroup) sessionAgeGroup.style.display = 'block';
+          const elName = document.getElementById('sessionUserName');
+          const elEmail = document.getElementById('sessionUserEmail');
+          const elInit = document.getElementById('sessionAvatarInitial');
+          if (elName) elName.textContent = uname || 'Siswa Terdaftar';
+          if (elEmail) elEmail.textContent = uemail || 'Akun Aktif';
+          if (elInit) elInit.textContent = (uname || 'S').charAt(0).toUpperCase();
+        } else {
+          if (userSessionCard) userSessionCard.style.display = 'none';
+          if (sessionAgeGroup) sessionAgeGroup.style.display = 'none';
+          if (registerSection) registerSection.style.display = 'block';
+        }
       }
 
       // Validasi Kecocokan Usia dengan Jenjang Paket
@@ -1422,7 +1448,7 @@
             summaryAgeWarning.innerHTML = `<div><i class="fa-solid fa-triangle-exclamation"></i> <strong>Usia belum sesuai:</strong> ${res.message}</div>${switchBtnHtml}`;
           }
 
-          btnSubmitCheckout.disabled = true;
+          btnSubmitCheckout.disabled = false;
           btnSubmitCheckout.classList.add('btn-age-mismatch');
           btnSubmitCheckout.innerHTML = '<i class="fa-solid fa-lock"></i><span>Usia Belum Sesuai dengan Paket</span>';
           return false;
@@ -1469,7 +1495,7 @@
         checkoutAlert.className = 'checkout-alert ' + (type === 'error' ? 'alert-error' : 'alert-success');
         checkoutAlert.innerHTML = text;
         checkoutAlert.style.display = 'block';
-        checkoutAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        checkoutAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
 
       function hideAlert() {
@@ -1554,21 +1580,7 @@
       }
 
       // Check User Session
-      const authToken = localStorage.getItem('authToken');
-      const currentUsername = localStorage.getItem('username');
-      const currentEmail = localStorage.getItem('email');
-
-      if (authToken && (currentUsername || currentEmail)) {
-        userSessionCard.style.display = 'flex';
-        registerSection.style.display = 'none';
-        if (sessionAgeGroup) sessionAgeGroup.style.display = 'block';
-        document.getElementById('sessionUserName').textContent = currentUsername || 'Siswa Terdaftar';
-        document.getElementById('sessionUserEmail').textContent = currentEmail || 'Akun Aktif';
-        document.getElementById('sessionAvatarInitial').textContent = (currentUsername || 'S').charAt(0).toUpperCase();
-      } else {
-        if (sessionAgeGroup) sessionAgeGroup.style.display = 'none';
-        if (registerSection) registerSection.style.display = 'block';
-      }
+      syncSessionViewUI();
 
       // Event listener input usia siswa
       if (childAgeInput) {
@@ -1603,10 +1615,12 @@
       // Duration selector
       const cycleBtns = document.querySelectorAll('.cycle-btn');
       cycleBtns.forEach(btn => {
+        const m = parseInt(btn.getAttribute('data-months'), 10) || 1;
+        btn.classList.toggle('active', m === selectedDuration);
         btn.addEventListener('click', () => {
           cycleBtns.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-          selectedDuration = parseInt(btn.getAttribute('data-months'), 10) || 1;
+          selectedDuration = m;
           updateCalculations();
         });
       });
@@ -1803,8 +1817,8 @@
         hideAlert();
         clearAllFieldErrors();
 
-        let token = localStorage.getItem('authToken');
-        const isLogged = Boolean(token && (localStorage.getItem('username') || localStorage.getItem('email')));
+        const isLogged = isSessionLoggedIn();
+        let token = isLogged ? localStorage.getItem('authToken') : '';
 
         // 0. Validasi Semua Kolom Wajib Bertanda Bintang (*)
         const requiredFields = isLogged
@@ -1947,11 +1961,13 @@
               return;
             }
 
-            token = regData.token;
+            token = regData.token || regData.data?.token || '';
             localStorage.setItem('authToken', token);
             localStorage.setItem('username', regData.username || email.split('@')[0]);
             localStorage.setItem('email', regData.email || email);
             localStorage.setItem('role', 'student');
+            if (sessionChildAgeInput) sessionChildAgeInput.value = ageNum;
+            syncSessionViewUI();
 
             const gradeCode = selectedPackage.grade.toLowerCase() === 'smk' ? 'smak' : selectedPackage.grade.toLowerCase();
             const activeTrackId = selectedTrack ? selectedTrack.id : (selectedPackage.trackId || '');
@@ -2397,6 +2413,7 @@
           document.getElementById('invoiceScreen').style.display = 'none';
           document.getElementById('checkoutFormScreen').style.display = 'grid';
 
+          syncSessionViewUI();
           btnSubmitCheckout.disabled = false;
           btnSubmitCheckout.innerHTML = '<span>Lanjutkan ke Pembayaran</span><i class="fa-solid fa-arrow-right"></i>';
           validateAgeAndUI();

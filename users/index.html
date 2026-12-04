@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="/shared/js/theme.js?v=202612041243"></script>
+  <script src="/shared/js/theme.js?v=202612041344"></script>
   <title>Masuk ke Akun • Ruang KKA Dieng Cyber</title>
   <meta name="description" content="Masuk ke portal belajar koding dan AI Dieng Cyber Coding Academy. Scratch, Game 3D, Web, dan Python.">
   <link rel="icon" type="image/webp" href="/Assets/logo.webp">
@@ -770,6 +770,7 @@
         localStorage.removeItem("pending_invoice_code");
         localStorage.removeItem("pending_invoice_total");
         localStorage.removeItem("pending_invoice_expiry_ts");
+        localStorage.removeItem("dc_pending_checkout_order");
         localStorage.setItem("account_type", "paid_subscription");
 
         const loginSuccess = document.getElementById("loginSuccess");
@@ -777,6 +778,8 @@
           loginSuccess.innerHTML = '<div style="display:flex;align-items:center;gap:8px;"><i class="fa-solid fa-circle-check" style="font-size:1.2rem;color:#16a34a;"></i><div><strong>Pembayaran Berhasil Dikonfirmasi!</strong><br><span style="font-size:12px;font-weight:500;">Akun belajar anak Anda telah aktif. Silakan masuk menggunakan email dan password yang didaftarkan.</span></div></div>';
           loginSuccess.style.display = "block";
         }
+      } else if (localStorage.getItem("payment_pending") === "true" && localStorage.getItem("dc_pending_checkout_order")) {
+        window.location.replace("checkout.html");
       } else if (regSuccess) {
         const loginSuccess = document.getElementById("loginSuccess");
         if (loginSuccess) {

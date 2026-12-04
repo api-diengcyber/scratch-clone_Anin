@@ -462,6 +462,10 @@
 
       // Jika akun merupakan pembeli paket resmi yang menunggu pembayaran / verifikasi
       if (localStorage.getItem("account_type") === "paid_subscription" && localStorage.getItem("payment_pending") === "true") {
+        if (localStorage.getItem("dc_pending_checkout_order") && !window.location.pathname.includes("checkout.html")) {
+          window.location.replace("/users/checkout.html");
+          return;
+        }
         let subBanner = document.getElementById("subPendingBanner");
         if (!subBanner) {
           subBanner = document.createElement("div");
