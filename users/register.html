@@ -8,25 +8,30 @@
   <link rel="icon" type="image/webp" href="/Assets/logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   
   <style>
     /* ============================================================
-       RESET & THEME DIENG CYBER (EMERALD GREEN PALETTE)
+       RESET & THEME DIENG CYBER (PLAYFUL MODERN EDTECH)
        ============================================================ */
     :root {
-      --primary: #059669;
-      --primary-hover: #047857;
+      --primary: #057a55;
+      --primary-hover: #046345;
       --primary-light: #10b981;
       --primary-subtle: #ecfdf5;
-      --primary-glow: rgba(5, 150, 105, 0.22);
+      --primary-glow: rgba(5, 122, 85, 0.18);
+      --accent: #f59e0b;
+      --accent-subtle: #fef3c7;
       --text-main: #0f172a;
       --text-body: #334155;
       --text-muted: #64748b;
       --border-color: #cbd5e1;
-      --border-focus: #059669;
+      --border-light: #e2e8f0;
+      --border-focus: #057a55;
+      --bg-page: #fbf9f4;
       --bg-surface: #ffffff;
+      --font-display: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
     }
 
     *, *::before, *::after {
@@ -35,15 +40,25 @@
       padding: 0;
     }
 
+    html {
+      overflow-x: clip;
+    }
+
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #ffffff;
+      background-color: var(--bg-page);
       color: var(--text-body);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
     }
 
     a {
@@ -55,8 +70,10 @@
        TOP NAVBAR
        ============================================================ */
     .site-header {
-      background: #ffffff;
-      border-bottom: 1px solid #f1f5f9;
+      background: rgba(251, 249, 244, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
       position: sticky;
       top: 0;
       z-index: 50;
@@ -126,20 +143,24 @@
     }
 
     .btn-gratis-first {
-      background: var(--text-main);
+      background: var(--primary);
       color: #ffffff;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 700;
-      padding: 9px 20px;
-      border-radius: 9999px;
-      letter-spacing: 0.01em;
+      padding: 9px 18px;
+      border-radius: 12px;
+      box-shadow: 0 3px 0 #04593e;
       transition: all 0.2s ease;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
     }
 
     .btn-gratis-first:hover {
-      background: var(--primary);
+      background: var(--primary-hover);
       transform: translateY(-1px);
+      box-shadow: 0 4px 0 #04593e;
     }
 
     .lang-wrap {
@@ -252,22 +273,52 @@
     }
 
     .highlight-green {
-      color: var(--primary); /* Hijau Khas Dieng Cyber */
-      font-size: 3rem;
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.03em;
-      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+      color: var(--primary);
+      font-size: clamp(2.1rem, 4vw, 2.85rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      font-family: var(--font-display);
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+    }
+
+    .highlight-green::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      bottom: 2px;
+      height: 10px;
+      background: var(--accent-subtle);
+      border-radius: 6px;
+      z-index: -1;
     }
 
     .title-black {
       color: var(--text-main);
-      font-size: 3.4rem;
-      font-weight: 800;
+      font-size: clamp(2.25rem, 4.4vw, 3.1rem);
+      font-weight: 700;
       line-height: 1.1;
-      letter-spacing: -0.03em;
-      margin: 6px 0 24px;
-      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.02em;
+      margin: 4px 0 18px;
+      font-family: var(--font-display);
+    }
+
+    .left-visual-card {
+      margin-top: 28px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1.5px solid #d1fae5;
+      background: #ffffff;
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.08);
+    }
+
+    .left-visual-card img {
+      width: 100%;
+      height: auto;
+      display: block;
     }
 
     .hero-subdesc {
@@ -307,10 +358,20 @@
       border: 1px solid rgba(5, 150, 105, 0.2);
     }
 
-    /* Right Side: Clean Form */
+    /* Right Side: Clean Grounded Card Form */
     .right-form-col {
       background: #ffffff;
-      padding: 6px 0;
+      border: 1.5px solid var(--border-light);
+      border-radius: 24px;
+      padding: 28px 30px;
+      box-shadow: 0 14px 36px -10px rgba(15, 23, 42, 0.07);
+    }
+
+    @media (max-width: 540px) {
+      .right-form-col {
+        padding: 20px 16px;
+        border-radius: 18px;
+      }
     }
 
     .form-group {
@@ -437,7 +498,7 @@
       padding: 8px 10px;
     }
 
-    /* Submit Button (Hijau Emerald Dieng Cyber) */
+    /* Submit Button (Tactile Hijau Emerald Dieng Cyber) */
     .btn-submit-green {
       width: 100%;
       background: var(--primary);
@@ -445,12 +506,13 @@
       font-family: inherit;
       font-size: 1rem;
       font-weight: 700;
-      padding: 14px 20px;
+      min-height: 48px;
+      padding: 13px 20px;
       border: none;
-      border-radius: 8px;
+      border-radius: 14px;
       cursor: pointer;
       transition: all 0.2s ease;
-      box-shadow: 0 4px 14px var(--primary-glow);
+      box-shadow: 0 4px 0 #04593e, 0 8px 18px var(--primary-glow);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -458,10 +520,15 @@
       margin-top: 10px;
     }
 
-    .btn-submit-green:hover {
+    .btn-submit-green:hover:not(:disabled) {
       background: var(--primary-hover);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.35);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #04593e, 0 10px 22px rgba(5, 122, 85, 0.3);
+    }
+
+    .btn-submit-green:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #04593e;
     }
 
     .btn-submit-green:disabled {
@@ -788,9 +855,13 @@
           </li>
           <li class="benefit-item">
             <span class="benefit-check"><i class="fa-solid fa-check"></i></span>
-            <span>Rasio Kelas Terbimbing & Ramah Anak</span>
+            <span>Rasio Kelas Terbimbing &amp; Ramah Anak</span>
           </li>
         </ul>
+
+        <div class="left-visual-card">
+          <img src="Assets/register-trial-3d.svg" alt="Ilustrasi Sesi Kelas Trial Live 1-on-1 Ruang KKA" width="560" height="320" onerror="this.onerror=null; this.src='/Assets/register-trial-3d.svg';">
+        </div>
       </div>
 
       <!-- Right Column: Registration Form -->

@@ -9,36 +9,41 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <style>
     :root {
-      --primary: #059669;
-      --primary-hover: #047857;
+      --primary: #057a55;
+      --primary-hover: #046345;
       --primary-subtle: #ecfdf5;
-      --primary-glow: rgba(5, 150, 105, 0.28);
-      --secondary: #0d9488;
-      --bg-page: #f8fafc;
+      --primary-glow: rgba(5, 122, 85, 0.25);
+      --secondary: #0f766e;
+      --accent: #f59e0b;
+      --accent-dark: #92400e;
+      --accent-subtle: #fef3c7;
+      --bg-page: #fbf9f4;
       --bg-surface: #ffffff;
-      --bg-surface-soft: #f1f5f9;
+      --bg-surface-soft: #f2f5f2;
+      --bg-surface-warm: #f3efe6;
       --text-main: #0f172a;
       --text-body: #334155;
       --text-muted: #64748b;
       --text-subtle: #94a3b8;
       --border-light: #e2e8f0;
       --border-card: #e2e8f0;
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 18px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
       --radius-xl: 24px;
       --radius-pill: 9999px;
+      --font-display: 'Fredoka', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 4px 14px -2px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 18px -2px rgba(15, 23, 42, 0.08);
       --shadow-lg: 0 16px 32px -4px rgba(15, 23, 42, 0.12);
-      --shadow-primary: 0 8px 20px -2px rgba(5, 150, 105, 0.35);
+      --shadow-primary: 0 8px 20px -2px rgba(5, 122, 85, 0.28);
     }
 
     * {
@@ -48,12 +53,27 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
+    html {
+      overflow-x: clip;
+    }
+
     body {
       background-color: var(--bg-page);
       color: var(--text-body);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: clip;
+    }
+
+    h1, h2, h3, .brand-title-text, .feed-box-title, .explore-title, .detail-title, .pricing-main-title, .age-level-title, .package-name, .ideas-hero-content h2 {
+      font-family: var(--font-display);
+      letter-spacing: -0.01em;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
     }
 
     /* ============================================================
@@ -83,9 +103,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       flex-grow: 1;
-      margin: 0 20px;
+      min-width: 0;
+      margin: 0 14px;
     }
 
     .brand-logo-wrap {
@@ -130,20 +151,22 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
     .nav-item {
-      color: rgba(255, 255, 255, 0.92);
+      color: rgba(255, 255, 255, 0.94);
       text-decoration: none;
-      padding: 8px 14px;
+      padding: 8px 11px;
       border-radius: var(--radius-sm);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
       transition: all 0.2s ease;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
       cursor: pointer;
+      white-space: nowrap;
+      min-height: 40px;
     }
     .nav-item:hover {
       background: rgba(255, 255, 255, 0.15);
@@ -227,6 +250,52 @@
       color: #ffffff;
     }
 
+    /* Topbar Responsive Media Queries */
+    @media (max-width: 1180px) {
+      .ruang-nav { padding: 0 16px; }
+      .nav-center { margin: 0 10px; gap: 8px; }
+      .search-input { width: 130px; }
+      .ruang-nav .btn-buy-package span { display: none; }
+    }
+    @media (max-width: 860px) {
+      .ruang-nav {
+        height: auto;
+        min-height: 56px;
+        padding: 8px 12px;
+        flex-wrap: wrap;
+        gap: 6px;
+        max-width: 100%;
+      }
+      .nav-left { order: 1; min-width: 0; }
+      .nav-right { order: 2; margin-left: auto; gap: 6px; flex-shrink: 0; }
+      .nav-center {
+        order: 3;
+        width: 100%;
+        max-width: 100%;
+        margin: 4px 0 0 0;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+      .nav-center::-webkit-scrollbar { display: none; }
+      .nav-links { gap: 4px; flex-shrink: 0; }
+      .nav-item { padding: 6px 10px; font-size: 0.82rem; white-space: nowrap; min-height: 36px; }
+      .search-box-wrap { flex-shrink: 0; padding: 5px 10px; margin-left: auto; }
+      .search-input { width: 120px; font-size: 0.8rem; }
+      .brand-title-text { font-size: 0.95rem; }
+      .brand-logo-wrap { padding: 4px 8px; }
+    }
+    @media (max-width: 480px) {
+      .ruang-nav { padding: 8px 10px; }
+      .brand-badge { display: none; }
+      .btn-signin { padding: 6px 11px; font-size: 0.78rem; white-space: nowrap; }
+      .ruang-nav .btn-buy-package { padding: 7px 10px; }
+      .search-input { width: 100px; }
+      .nav-item { padding: 6px 9px; font-size: 0.78rem; }
+    }
+
     /* ============================================================
        VIEW 0: HOME / LANDING RUANG KKA (PERSIS GAMBAR 2)
        ============================================================ */
@@ -235,9 +304,11 @@
     }
 
     .home-hero {
-      background: linear-gradient(135deg, #065f46 0%, #059669 60%, #0d9488 100%);
-      padding: 34px 24px;
+      background: linear-gradient(135deg, #046345 0%, #057a55 58%, #0f766e 100%);
+      padding: clamp(28px, 4vw, 42px) 20px;
       color: #ffffff;
+      position: relative;
+      overflow: hidden;
     }
     .home-hero-inner {
       max-width: 1140px;
@@ -245,34 +316,43 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 28px;
+    }
+    .home-hero-text {
+      min-width: 0;
+      flex: 1;
     }
     .home-hero-text h1 {
-      font-size: 1.85rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
-      line-height: 1.2;
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+      line-height: 1.18;
     }
     .home-hero-text p {
-      font-size: 0.92rem;
-      color: rgba(255, 255, 255, 0.92);
-      max-width: 580px;
-      line-height: 1.5;
-      margin-bottom: 16px;
+      font-size: 0.96rem;
+      color: rgba(255, 255, 255, 0.94);
+      max-width: 560px;
+      line-height: 1.6;
+      margin-bottom: 20px;
     }
     .home-hero-graphic {
-      font-size: 3.2rem;
       user-select: none;
-      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.22));
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: center;
       flex-shrink: 0;
     }
+    .home-hero-graphic svg {
+      width: 240px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.22));
+    }
     @media (max-width: 768px) {
-      .home-hero-inner { flex-direction: column; align-items: flex-start; }
-      .home-hero-graphic { font-size: 2.6rem; margin-top: 10px; }
+      .home-hero-inner { flex-direction: column; align-items: flex-start; gap: 20px; }
+      .home-hero-graphic { align-self: center; }
+      .home-hero-graphic svg { width: 200px; }
     }
 
     .home-feed-container {
@@ -1213,10 +1293,55 @@
     }
     #activeCanvas {
       width: 480px;
+      max-width: 100%;
       height: 360px;
       background: #ffffff;
       border-radius: 4px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    @media (max-width: 540px) {
+      .stage-wrapper {
+        width: 100% !important;
+      }
+      .stage-canvas-box {
+        height: auto !important;
+        aspect-ratio: 4 / 3;
+      }
+      #activeCanvas {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain;
+      }
+    }
+    .stage-wrapper.is-fullscreen,
+    .stage-wrapper:fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      background: #0f172a;
+    }
+    .stage-wrapper.is-fullscreen .stage-canvas-box,
+    .stage-wrapper:fullscreen .stage-canvas-box {
+      flex: 1;
+      height: auto !important;
+      min-height: 0;
+      width: 100%;
+      aspect-ratio: auto;
+    }
+    .stage-wrapper.is-fullscreen #activeCanvas,
+    .stage-wrapper:fullscreen #activeCanvas {
+      width: min(100vw, calc((100vh - 42px) * 4 / 3)) !important;
+      height: min(calc(100vh - 42px), calc(100vw * 3 / 4)) !important;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 0;
     }
 
     /* Giant Play Button di awal sebelum bendera hijau ditekan */
@@ -1583,18 +1708,23 @@
       gap: 10px;
       font-weight: 700;
       font-size: 0.92rem;
-      padding: 13px 20px;
-      border-radius: var(--radius-pill);
-      background: #059669;
-      color: #ffffff;
-      border: none;
+      min-height: 44px;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-main);
+      border: 1.5px solid var(--border-light);
       cursor: pointer;
       transition: all 0.2s ease;
     }
+    .age-level-card:hover .age-level-btn,
+    .age-level-card:focus-within .age-level-btn,
     .age-level-btn:hover {
-      background: #047857;
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.3);
+      box-shadow: 0 4px 0 #04593e, 0 8px 16px rgba(5, 122, 85, 0.24);
     }
 
     /* Detail View Per Jenjang Paket */
@@ -1675,8 +1805,17 @@
 
     .pricing-cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 480px) {
+      .pricing-cards-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .package-card {
+        padding: 20px 16px;
+      }
     }
     .package-card {
       background: var(--bg-surface);
@@ -1764,11 +1903,12 @@
     }
     .btn-select-package {
       width: 100%;
-      background: #059669;
-      color: #ffffff;
-      border: none;
+      background: transparent;
+      color: var(--text-main);
+      border: 1.5px solid var(--border-light);
+      min-height: 44px;
       padding: 12px 20px;
-      border-radius: var(--radius-pill);
+      border-radius: var(--radius-md);
       font-weight: 700;
       font-size: 0.9rem;
       display: flex;
@@ -1779,10 +1919,14 @@
       text-decoration: none;
       transition: all 0.2s ease;
     }
+    .package-card:hover .btn-select-package,
+    .package-card:focus-within .btn-select-package,
     .btn-select-package:hover {
-      background: #047857;
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.35);
+      box-shadow: 0 4px 0 #04593e, 0 8px 16px rgba(5, 122, 85, 0.24);
     }
   </style>
 </head>
@@ -1805,7 +1949,7 @@
     <!-- Posisi di Tengah Halaman -->
     <div class="nav-center">
       <div class="nav-links">
-        <a href="users/tools/Scratch/index.html" class="nav-item" target="_blank" rel="noopener" title="Buka Studio Pembuat Koding">
+        <a href="tools/Scratch/index.html" class="nav-item" target="_blank" rel="noopener" title="Buka Studio Pembuat Koding">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
           <span>Buat Karya</span>
         </a>
@@ -1848,7 +1992,7 @@
           <h1>Kreasi Tanpa Batas Siswa Ruang KKA</h1>
           <p>Kumpulan karya animasi interaktif, game logika seru, dan studio kolaborasi karya siswa coding usia 6–15 tahun.</p>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="users/tools/Scratch/index.html" target="_blank" rel="noopener" class="btn-buy-package" style="padding:9px 18px; font-size:0.88rem;">
+            <a href="tools/Scratch/index.html" target="_blank" rel="noopener" class="btn-buy-package" style="padding:9px 18px; font-size:0.88rem;">
               <i class="fa-solid fa-wand-magic-sparkles"></i>
               <span>Mulai Buat Karya</span>
             </a>
@@ -1858,10 +2002,46 @@
             </button>
           </div>
         </div>
-        <div class="home-hero-graphic">
-          <span>🎨</span>
-          <span>🐱</span>
-          <span>🎮</span>
+        <div class="home-hero-graphic" aria-hidden="true">
+          <svg viewBox="0 0 260 180" width="260" height="180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Back Card Left: Art Palette -->
+            <g transform="translate(18, 28) rotate(-7 54 62)">
+              <rect width="108" height="124" rx="16" fill="#FEF3C7" stroke="#FCD34D" stroke-width="2"/>
+              <circle cx="54" cy="48" r="24" fill="#F59E0B" opacity="0.22"/>
+              <circle cx="44" cy="42" r="5.5" fill="#EF4444"/>
+              <circle cx="58" cy="36" r="5.5" fill="#057A55"/>
+              <circle cx="66" cy="50" r="5.5" fill="#0F766E"/>
+              <circle cx="46" cy="56" r="5.5" fill="#F59E0B"/>
+              <rect x="20" y="88" width="68" height="7" rx="3.5" fill="#92400E"/>
+              <rect x="30" y="102" width="48" height="5" rx="2.5" fill="#B45309" opacity="0.65"/>
+            </g>
+            <!-- Back Card Right: Music Equalizer -->
+            <g transform="translate(136, 26) rotate(7 54 62)">
+              <rect width="108" height="124" rx="16" fill="#CCFBF1" stroke="#5EEAD4" stroke-width="2"/>
+              <rect x="26" y="54" width="10" height="24" rx="5" fill="#0F766E"/>
+              <rect x="42" y="34" width="10" height="44" rx="5" fill="#057A55"/>
+              <rect x="58" y="42" width="10" height="36" rx="5" fill="#14B8A6"/>
+              <rect x="74" y="28" width="10" height="50" rx="5" fill="#F59E0B"/>
+              <rect x="20" y="92" width="68" height="7" rx="3.5" fill="#0F172A"/>
+              <rect x="28" y="105" width="52" height="5" rx="2.5" fill="#0F766E" opacity="0.75"/>
+            </g>
+            <!-- Front Center Card: Interactive Game Stage -->
+            <g transform="translate(66, 14)">
+              <rect width="128" height="148" rx="18" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="2"/>
+              <rect x="12" y="12" width="104" height="78" rx="12" fill="#0F172A"/>
+              <!-- Game Star & Rocket Elements -->
+              <circle cx="34" cy="34" r="4" fill="#34D399"/>
+              <circle cx="94" cy="30" r="3" fill="#FBBF24"/>
+              <circle cx="88" cy="68" r="3.5" fill="#38BDF8"/>
+              <polygon points="64,26 78,56 64,49 50,56" fill="#FBBF24"/>
+              <rect x="60" y="54" width="8" height="12" rx="4" fill="#F97316"/>
+              <!-- Play Bar -->
+              <rect x="12" y="102" width="70" height="8" rx="4" fill="#0F172A"/>
+              <rect x="12" y="116" width="48" height="6" rx="3" fill="#64748B"/>
+              <circle cx="102" cy="112" r="14" fill="#057A55"/>
+              <polygon points="98,106 109,112 98,118" fill="#FFFFFF"/>
+            </g>
+          </svg>
         </div>
       </div>
     </div>
@@ -1995,7 +2175,7 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:10px;">
-          <a href="users/tools/Scratch/index.html" class="btn-see-inside" target="_blank" rel="noopener" title="Lihat susunan blok koding di Scratch Studio">
+          <a href="tools/Scratch/index.html" class="btn-see-inside" target="_blank" rel="noopener" title="Lihat susunan blok koding di Scratch Studio">
             <i class="fa-solid fa-code"></i>
             <span>Lihat Kodingan</span>
           </a>
@@ -2027,7 +2207,9 @@
                 </span>
               </div>
               <div style="font-size: 0.8rem; color: var(--text-muted);">
-                <i class="fa-solid fa-expand" style="cursor: pointer;" title="Perbesar layar" onclick="showGalleryToast('Mode Layar Penuh', 'Gunakan F11 pada keyboard untuk tampilan layar penuh.', 'fa-expand')"></i>
+                <button type="button" id="btnGalleryFullscreen" title="Perbesar layar" style="background:none;border:none;color:inherit;cursor:pointer;padding:4px 6px;display:flex;align-items:center;font-size:0.95rem;">
+                  <i class="fa-solid fa-expand" id="iconGalleryFullscreen"></i>
+                </button>
               </div>
             </div>
 
@@ -2101,7 +2283,7 @@
             Apresiasi Mentor & Wali Murid
           </h4>
           <div class="comment-item">
-            <div class="comment-avatar">👨‍🏫</div>
+            <div class="comment-avatar"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></div>
             <div>
               <div class="comment-user">Kak Ridwan (Mentor Senior)</div>
               <div class="comment-text">Struktur blok logika dan pemilihan warnanya sangat rapi! Terus tingkatkan kemampuan eksplorasi kodingnya ya!</div>
@@ -2109,7 +2291,7 @@
             </div>
           </div>
           <div class="comment-item">
-            <div class="comment-avatar">👩‍💼</div>
+            <div class="comment-avatar"><i class="fa-solid fa-user-check" aria-hidden="true"></i></div>
             <div>
               <div class="comment-user">Bunda Sarah (Wali Murid)</div>
               <div class="comment-text">Bangga sekali melihat karya koding mandiri seperti ini. Anak jadi makin antusias belajar matematika dan logika.</div>
@@ -2147,7 +2329,7 @@
             <span style="font-size: 0.72rem; color: #94a3b8; font-weight: 700; margin-left: 6px;">RUANG KKA IDEAS</span>
           </div>
           <div class="generator-canvas-box">
-            <div class="generator-cat" id="generatorEmoji">🐱</div>
+            <div class="generator-cat" id="generatorEmoji"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></div>
             <div class="generator-flag-badge" onclick="generateRandomIdea()" title="Acak Ide Baru!">
               <i class="fa-solid fa-flag"></i>
             </div>
@@ -2307,12 +2489,12 @@
         <div class="age-level-card" onclick="openPricingGrade('SD')">
           <div>
             <div class="age-level-header">
-              <div class="age-level-icon" style="background: #fce7f3; color: #db2777;">
-                <span>🎒</span>
+              <div class="age-level-icon" style="background: #ecfdf5; color: #057a55;">
+                <i class="fa-solid fa-shapes" aria-hidden="true"></i>
               </div>
               <div>
                 <h3 class="age-level-title">Jenjang SD (Visual & Cerita)</h3>
-                <div class="age-level-subtitle">👶 Usia 6 – 12 Tahun • 3 Paket Pilihan</div>
+                <div class="age-level-subtitle">Usia 6 – 12 Tahun • 3 Paket Pilihan</div>
               </div>
             </div>
             <p class="age-level-desc">
@@ -2338,12 +2520,12 @@
         <div class="age-level-card" onclick="openPricingGrade('SMP')">
           <div>
             <div class="age-level-header">
-              <div class="age-level-icon" style="background: #e0e7ff; color: #4f46e5;">
-                <span>🎮</span>
+              <div class="age-level-icon" style="background: #f0fdfa; color: #0f766e;">
+                <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
               </div>
               <div>
                 <h3 class="age-level-title">Jenjang SMP (Game & Logika)</h3>
-                <div class="age-level-subtitle">👶 Usia 12 – 15 Tahun • 4 Paket Pilihan</div>
+                <div class="age-level-subtitle">Usia 12 – 15 Tahun • 4 Paket Pilihan</div>
               </div>
             </div>
             <p class="age-level-desc">
@@ -2369,12 +2551,12 @@
         <div class="age-level-card" onclick="openPricingGrade('SMK')">
           <div>
             <div class="age-level-header">
-              <div class="age-level-icon" style="background: #e0f2fe; color: #0284c7;">
-                <span>💻</span>
+              <div class="age-level-icon" style="background: #fef3c7; color: #92400e;">
+                <i class="fa-solid fa-laptop-code" aria-hidden="true"></i>
               </div>
               <div>
                 <h3 class="age-level-title">Jenjang SMA/SMK (Karier & Industri)</h3>
-                <div class="age-level-subtitle">👶 Usia 15 – 18+ Tahun • 4 Paket Pilihan</div>
+                <div class="age-level-subtitle">Usia 15 – 18+ Tahun • 4 Paket Pilihan</div>
               </div>
             </div>
             <p class="age-level-desc">
@@ -3445,6 +3627,48 @@
 
     document.getElementById('btnGreenFlag').addEventListener('click', triggerGreenFlag);
     document.getElementById('btnRedStop').addEventListener('click', togglePauseProject);
+
+    (function initGalleryFullscreen() {
+      const stageWrap = document.querySelector('#detailView .stage-wrapper');
+      const fsBtn = document.getElementById('btnGalleryFullscreen');
+      const fsIcon = document.getElementById('iconGalleryFullscreen');
+      if (!stageWrap || !fsBtn) return;
+
+      function syncFsUI(isFs) {
+        stageWrap.classList.toggle('is-fullscreen', isFs);
+        if (fsIcon) {
+          fsIcon.classList.toggle('fa-expand', !isFs);
+          fsIcon.classList.toggle('fa-compress', isFs);
+        }
+        fsBtn.title = isFs ? 'Keluar layar penuh (Esc)' : 'Perbesar layar';
+      }
+
+      fsBtn.addEventListener('click', async () => {
+        const nativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+        const isCurrentlyFs = !!nativeFs || stageWrap.classList.contains('is-fullscreen');
+        if (!isCurrentlyFs) {
+          syncFsUI(true);
+          try {
+            if (stageWrap.requestFullscreen) await stageWrap.requestFullscreen();
+            else if (stageWrap.webkitRequestFullscreen) stageWrap.webkitRequestFullscreen();
+          } catch (e) {}
+        } else {
+          syncFsUI(false);
+          try {
+            if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch (e) {}
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => syncFsUI(!!document.fullscreenElement));
+      document.addEventListener('webkitfullscreenchange', () => syncFsUI(!!document.webkitFullscreenElement));
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && stageWrap.classList.contains('is-fullscreen') && !document.fullscreenElement) {
+          syncFsUI(false);
+        }
+      });
+    })();
 
     function startActiveProject() {
       if (isRunning && !isPaused) return;

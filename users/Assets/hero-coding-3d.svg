@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" width="640" height="460" fill="none">
+  <defs>
+    <linearGradient id="bgGlow" x1="80" y1="30" x2="560" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ECFDF5"/>
+      <stop offset="55%" stop-color="#FBF9F4"/>
+      <stop offset="100%" stop-color="#FEF3C7"/>
+    </linearGradient>
+    <linearGradient id="emeraldFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="tealFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14B8A6"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+    <linearGradient id="amberFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#057A55" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <!-- Soft Warm Backdrop -->
+  <rect width="640" height="460" rx="28" fill="url(#bgGlow)"/>
+
+  <!-- Subtle Geometric Accents (Playful EdTech) -->
+  <circle cx="96" cy="92" r="46" fill="#D1FAE5" opacity="0.7"/>
+  <circle cx="548" cy="368" r="58" fill="#FDE68A" opacity="0.55"/>
+  <rect x="498" y="64" width="64" height="64" rx="18" transform="rotate(14 498 64)" fill="#CCFBF1" opacity="0.8"/>
+
+  <!-- Main 3D Code Workspace Window -->
+  <g filter="url(#softShadow)">
+    <rect x="108" y="72" width="424" height="292" rx="22" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+    <!-- Window Top Bar -->
+    <rect x="108" y="72" width="424" height="42" rx="22" fill="#F8FAFC"/>
+    <rect x="108" y="96" width="424" height="18" fill="#F8FAFC"/>
+    <line x1="108" y1="114" x2="532" y2="114" stroke="#E2E8F0" stroke-width="1.5"/>
+    <!-- Window Controls -->
+    <circle cx="134" cy="93" r="6" fill="#F87171"/>
+    <circle cx="154" cy="93" r="6" fill="#FBBF24"/>
+    <circle cx="174" cy="93" r="6" fill="#34D399"/>
+    <!-- Workspace Tab Pills -->
+    <rect x="206" y="83" width="96" height="20" rx="8" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+    <rect x="218" y="90" width="54" height="6" rx="3" fill="#057A55"/>
+    <rect x="312" y="83" width="84" height="20" rx="8" fill="#F1F5F9"/>
+    <rect x="324" y="90" width="48" height="6" rx="3" fill="#64748B"/>
+
+    <!-- Left Panel: Visual Scratch-Style Logic Blocks -->
+    <rect x="126" y="130" width="180" height="214" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+    <!-- Block 1: When Start -->
+    <path d="M140 148 H282 A8 8 0 0 1 290 156 V174 A8 8 0 0 1 282 182 H188 L180 189 H164 L156 182 H140 A8 8 0 0 1 132 174 V156 A8 8 0 0 1 140 148 Z" fill="url(#amberFace)"/>
+    <circle cx="148" cy="165" r="5" fill="#FEF3C7"/>
+    <rect x="160" y="161" width="88" height="8" rx="4" fill="#FFFFFF" opacity="0.92"/>
+
+    <!-- Block 2: Repeat / Loop -->
+    <path d="M140 192 H156 L164 199 H180 L188 192 H282 A8 8 0 0 1 290 200 V218 A8 8 0 0 1 282 226 H188 L180 233 H164 L156 226 H140 A8 8 0 0 1 132 218 V200 A8 8 0 0 1 140 192 Z" fill="url(#emeraldFace)"/>
+    <rect x="146" y="205" width="70" height="8" rx="4" fill="#FFFFFF" opacity="0.92"/>
+    <rect x="224" y="202" width="26" height="14" rx="7" fill="#ECFDF5"/>
+    <rect x="231" y="206" width="12" height="6" rx="3" fill="#047857"/>
+
+    <!-- Block 3: Move / Action -->
+    <path d="M150 238 H166 L174 245 H190 L198 238 H282 A8 8 0 0 1 290 246 V264 A8 8 0 0 1 282 272 H198 L190 279 H174 L166 272 H150 A8 8 0 0 1 142 264 V246 A8 8 0 0 1 150 238 Z" fill="url(#tealFace)"/>
+    <rect x="156" y="251" width="96" height="8" rx="4" fill="#FFFFFF" opacity="0.92"/>
+
+    <!-- Block 4: Score +10 -->
+    <rect x="142" y="286" width="148" height="34" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
+    <circle cx="160" cy="303" r="7" fill="#057A55"/>
+    <path d="M157 303 L159.5 305.5 L164 300.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="176" y="299" width="84" height="8" rx="4" fill="#047857"/>
+
+    <!-- Right Panel: Dark Code Editor & Live Output -->
+    <rect x="320" y="130" width="194" height="126" rx="14" fill="url(#screenGrad)"/>
+    <!-- Code Lines -->
+    <rect x="336" y="148" width="38" height="7" rx="3.5" fill="#34D399"/>
+    <rect x="380" y="148" width="66" height="7" rx="3.5" fill="#FBBF24"/>
+    <rect x="350" y="166" width="54" height="7" rx="3.5" fill="#38BDF8"/>
+    <rect x="410" y="166" width="74" height="7" rx="3.5" fill="#E2E8F0" opacity="0.85"/>
+    <rect x="350" y="184" width="84" height="7" rx="3.5" fill="#A7F3D0"/>
+    <rect x="336" y="202" width="48" height="7" rx="3.5" fill="#FBBF24"/>
+    <rect x="390" y="202" width="58" height="7" rx="3.5" fill="#34D399"/>
+    <rect x="336" y="220" width="108" height="7" rx="3.5" fill="#94A3B8" opacity="0.7"/>
+
+    <!-- Bottom Right: 3D Stage Preview -->
+    <rect x="320" y="268" width="194" height="76" rx="14" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+    <!-- Isometric 3D Cube inside Preview -->
+    <g transform="translate(362, 282)">
+      <polygon points="24,0 48,13 24,26 0,13" fill="#34D399"/>
+      <polygon points="0,13 24,26 24,50 0,37" fill="#057A55"/>
+      <polygon points="48,13 24,26 24,50 48,37" fill="#0F766E"/>
+    </g>
+    <!-- Progress Bars beside Cube -->
+    <rect x="424" y="290" width="70" height="8" rx="4" fill="#057A55"/>
+    <rect x="424" y="306" width="52" height="7" rx="3.5" fill="#14B8A6"/>
+    <rect x="424" y="321" width="62" height="7" rx="3.5" fill="#F59E0B"/>
+  </g>
+
+  <!-- Floating 3D Code Bracket Badge (Top Left) -->
+  <g filter="url(#cardShadow)" transform="translate(46, 128)">
+    <rect width="84" height="72" rx="18" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="2"/>
+    <rect x="6" y="6" width="72" height="60" rx="14" fill="#ECFDF5"/>
+    <path d="M31 24 C25 24 25 29 25 32 C25 34 22 36 20 36 C22 36 25 38 25 40 C25 43 25 48 31 48" stroke="#057A55" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M53 24 C59 24 59 29 59 32 C59 34 62 36 64 36 C62 36 59 38 59 40 C59 43 59 48 53 48" stroke="#057A55" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="45" y1="24" x2="39" y2="48" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Floating 3D Isometric Cube (Top Right) -->
+  <g filter="url(#cardShadow)" transform="translate(506, 154)">
+    <polygon points="44,0 88,24 44,48 0,24" fill="#FBBF24"/>
+    <polygon points="0,24 44,48 44,92 0,68" fill="#D97706"/>
+    <polygon points="88,24 44,48 44,92 88,68" fill="#B45309"/>
+    <polygon points="44,12 66,24 44,36 22,24" fill="#FEF3C7" opacity="0.7"/>
+  </g>
+
+  <!-- Floating 3D Play / Run Pill (Bottom Left) -->
+  <g filter="url(#cardShadow)" transform="translate(64, 316)">
+    <rect width="128" height="54" rx="16" fill="#057A55"/>
+    <rect x="0" y="48" width="128" height="6" rx="3" fill="#04593E"/>
+    <circle cx="30" cy="26" r="14" fill="#FFFFFF" opacity="0.2"/>
+    <polygon points="26,19 38,26 26,33" fill="#FFFFFF"/>
+    <rect x="52" y="19" width="56" height="6" rx="3" fill="#FFFFFF"/>
+    <rect x="52" y="29" width="38" height="5" rx="2.5" fill="#A7F3D0"/>
+  </g>
+
+  <!-- Floating 3D Trophy / Achievement Card (Bottom Right) -->
+  <g filter="url(#cardShadow)" transform="translate(454, 326)">
+    <rect width="124" height="56" rx="16" fill="#FFFFFF" stroke="#FDE68A" stroke-width="2"/>
+    <circle cx="28" cy="28" r="16" fill="#FEF3C7"/>
+    <path d="M22 22 H34 V28 C34 31.3 31.3 34 28 34 C24.7 34 22 31.3 22 28 V22 Z" fill="#F59E0B"/>
+    <rect x="26" y="34" width="4" height="4" fill="#D97706"/>
+    <rect x="23" y="38" width="10" height="3" rx="1.5" fill="#D97706"/>
+    <rect x="52" y="20" width="56" height="7" rx="3.5" fill="#0F172A"/>
+    <rect x="52" y="32" width="40" height="6" rx="3" fill="#64748B"/>
+  </g>
+</svg>

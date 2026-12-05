@@ -3,21 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="/shared/js/theme.js?v=202612041437"></script>
+  <script src="/shared/js/theme.js?v=202612051235"></script>
   <title>Masuk ke Akun • Ruang KKA Dieng Cyber</title>
   <meta name="description" content="Masuk ke portal belajar koding dan AI Dieng Cyber Coding Academy. Scratch, Game 3D, Web, dan Python.">
   <link rel="icon" type="image/webp" href="/Assets/logo.webp">
 
-  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <style>
     /* ============================================================
-       CLEAN, WARM & KIDS-FRIENDLY LOGIN DESIGN
-       Simpel, Estetis, & Menampilkan Suasana Belajar Anak yang Hangat
+       PLAYFUL MODERN EDTECH LOGIN DESIGN — RUANG KKA
        ============================================================ */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -27,20 +26,42 @@
 
     :root {
       --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-heading: 'Outfit', sans-serif;
+      --font-heading: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
 
-      /* Primary Gradients & Accents */
-      --btn-grad: linear-gradient(135deg, #4f46e5 0%, #3b82f6 50%, #10b981 100%);
-      --btn-grad-hover: linear-gradient(135deg, #4338ca 0%, #2563eb 50%, #059669 100%);
-      --primary: #4f46e5;
-      --emerald: #059669;
+      /* Core Palette: Dieng Emerald + Warm Cream Paper + Ocean Teal + Amber Accent */
+      --primary: #057a55;
+      --primary-hover: #046345;
+      --primary-subtle: #ecfdf5;
+      --secondary: #0f766e;
+      --accent: #f59e0b;
+      --accent-subtle: #fef3c7;
 
-      /* Backgrounds & Text */
-      --canvas-bg: linear-gradient(125deg, #eef2ff 0%, #fdf4ff 35%, #f0fdf4 70%, #ede9fe 100%);
+      /* Surfaces & Text */
+      --canvas-bg: #fbf9f4;
       --card-bg: #ffffff;
       --input-bg: #f8fafc;
+      --border-light: #e2e8f0;
       --text-dark: #0f172a;
+      --text-body: #334155;
       --text-subtle: #64748b;
+    }
+
+    html[data-theme="dark"],
+    body.dark-mode {
+      --canvas-bg: #0b1410;
+      --card-bg: #12201a;
+      --input-bg: #172821;
+      --border-light: #253d32;
+      --text-dark: #f1f5f9;
+      --text-body: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #34d399;
+      --primary-subtle: rgba(16, 185, 129, 0.14);
+    }
+
+    html {
+      overflow-x: clip;
     }
 
     body {
@@ -50,53 +71,51 @@
       align-items: center;
       justify-content: center;
       background: var(--canvas-bg);
-      background-attachment: fixed;
       padding: 24px 16px;
       color: var(--text-dark);
       position: relative;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
-    /* Ambient Soft Pastel Glows */
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Subtle Warm EdTech Ambient Shapes */
     .ambient-glow {
       position: fixed;
       border-radius: 50%;
-      filter: blur(100px);
+      filter: blur(110px);
       z-index: 0;
       pointer-events: none;
-      opacity: 0.55;
+      opacity: 0.42;
     }
     .glow-1 {
-      width: 500px;
-      height: 500px;
-      background: #c7d2fe;
-      top: -140px;
+      width: 460px;
+      height: 460px;
+      background: #d1fae5;
+      top: -150px;
       left: -120px;
     }
     .glow-2 {
-      width: 540px;
-      height: 540px;
-      background: #fbcfe8;
+      width: 480px;
+      height: 480px;
+      background: #fde68a;
       bottom: -160px;
       right: -120px;
     }
+    html[data-theme="dark"] .glow-1,
+    body.dark-mode .glow-1 { background: rgba(5, 122, 85, 0.25); }
+    html[data-theme="dark"] .glow-2,
+    body.dark-mode .glow-2 { background: rgba(15, 118, 110, 0.2); }
 
-    /* Outer Frosted Glass Dock Container */
+    /* Outer Frame */
     .outer-glass-dock {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 1060px;
-      padding: 12px;
-      background: rgba(255, 255, 255, 0.55);
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
-      border-radius: 36px;
-      box-shadow: 
-        0 30px 70px -15px rgba(79, 70, 229, 0.12),
-        0 15px 35px -10px rgba(0, 0, 0, 0.04),
-        inset 0 1px 2px rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      max-width: 1040px;
     }
 
     /* Main Solid Card */
@@ -104,40 +123,63 @@
       display: grid;
       grid-template-columns: 1fr 1.05fr;
       background: var(--card-bg);
-      border-radius: 30px;
+      border: 1.5px solid var(--border-light);
+      border-radius: 28px;
       overflow: hidden;
-      box-shadow: 0 12px 36px rgba(30, 41, 59, 0.04);
-      min-height: 600px;
+      box-shadow: 0 20px 48px -12px rgba(15, 23, 42, 0.1);
+      min-height: 590px;
     }
 
     /* ============================================================
        KOLOM KIRI: FORM LOGIN
        ============================================================ */
     .form-column {
-      padding: 48px 46px 44px 50px;
+      padding: 40px 44px 38px 46px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      background: #ffffff;
+      background: var(--card-bg);
       position: relative;
       z-index: 2;
+      min-width: 0;
+    }
+
+    .top-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-subtle);
+      text-decoration: none;
+      margin-bottom: 18px;
+      align-self: flex-start;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-light);
+      transition: all 0.2s ease;
+    }
+    .top-back-link:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+      background: var(--primary-subtle);
     }
 
     .brand-header {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 26px;
+      margin-bottom: 22px;
     }
     .brand-logo-wrap {
       width: 44px;
       height: 44px;
       border-radius: 14px;
-      background: #f0fdf4;
-      border: 1px solid #dcfce7;
+      background: var(--primary-subtle);
+      border: 1.5px solid rgba(5, 122, 85, 0.2);
       display: grid;
       place-items: center;
-      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15);
       flex-shrink: 0;
     }
     .brand-logo-wrap img {
@@ -147,34 +189,34 @@
     }
     .brand-text h2 {
       font-family: var(--font-heading);
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: -0.2px;
-      color: #0f172a;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-dark);
       line-height: 1.15;
     }
     .brand-text span {
       font-size: 11px;
       font-weight: 700;
-      color: var(--emerald);
+      color: var(--primary);
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       display: block;
     }
 
     .welcome-title {
       font-family: var(--font-heading);
-      font-size: 28px;
-      font-weight: 800;
-      color: #0f172a;
-      letter-spacing: -0.5px;
+      font-size: 29px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.01em;
       margin-bottom: 6px;
     }
     .welcome-subtitle {
       font-size: 13.5px;
       color: var(--text-subtle);
-      margin-bottom: 26px;
-      line-height: 1.45;
+      margin-bottom: 24px;
+      line-height: 1.5;
     }
 
     /* Form Fields */
@@ -188,20 +230,19 @@
       margin-bottom: 8px;
     }
     .input-label {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
-      color: #334155;
-      letter-spacing: 0.1px;
+      color: var(--text-body);
     }
     .forgot-link {
-      font-size: 12px;
-      font-weight: 600;
-      color: #4f46e5;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
       text-decoration: none;
-      transition: color 0.2s, text-decoration 0.2s;
+      transition: color 0.2s;
     }
     .forgot-link:hover {
-      color: #3730a3;
+      color: var(--primary-hover);
       text-decoration: underline;
     }
 
@@ -222,13 +263,13 @@
       width: 100%;
       height: 48px;
       background: var(--input-bg);
-      border: 1.5px solid #e2e8f0;
+      border: 1.5px solid var(--border-light);
       border-radius: 14px;
       padding: 0 16px 0 42px;
       font-family: var(--font-body);
-      font-size: 13.5px;
+      font-size: 14px;
       color: var(--text-dark);
-      transition: all 0.22s ease;
+      transition: all 0.2s ease;
     }
     .custom-input::placeholder {
       color: #94a3b8;
@@ -236,13 +277,12 @@
     }
     .custom-input:focus {
       outline: none;
-      background: #ffffff;
-      border-color: #6366f1;
-      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+      background: var(--card-bg);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(5, 122, 85, 0.14);
     }
-    .custom-input:focus + .input-icon-left,
     .input-wrapper:focus-within .input-icon-left {
-      color: #4f46e5;
+      color: var(--primary);
     }
 
     /* Toggle Password Button */
@@ -275,17 +315,17 @@
       user-select: none;
     }
     .custom-checkbox {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       border-radius: 5px;
       border: 1.5px solid #cbd5e1;
-      accent-color: #4f46e5;
+      accent-color: var(--primary);
       cursor: pointer;
     }
     .checkbox-label {
       font-size: 13px;
       font-weight: 500;
-      color: #64748b;
+      color: var(--text-subtle);
       cursor: pointer;
     }
 
@@ -321,35 +361,33 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Submit Button (SIGN IN) */
+    /* Submit Button (Tactile Dieng Emerald) */
     .btn-signin {
       width: 100%;
       height: 48px;
       border: none;
       border-radius: 14px;
-      background: var(--btn-grad);
+      background: var(--primary);
       color: #ffffff;
-      font-family: var(--font-heading);
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 8px 22px -3px rgba(79, 70, 229, 0.38);
-      transition: all 0.25s ease;
+      box-shadow: 0 4px 0 #04593e, 0 8px 18px -3px rgba(5, 122, 85, 0.3);
+      transition: all 0.2s ease;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
     }
-    .btn-signin:hover {
-      background: var(--btn-grad-hover);
-      box-shadow: 0 10px 26px -3px rgba(79, 70, 229, 0.48);
-      transform: translateY(-1.5px);
+    .btn-signin:hover:not(:disabled) {
+      background: var(--primary-hover);
+      box-shadow: 0 6px 0 #04593e, 0 10px 22px -3px rgba(5, 122, 85, 0.38);
+      transform: translateY(-2px);
     }
-    .btn-signin:active {
-      transform: translateY(0.5px);
-      box-shadow: 0 4px 14px -2px rgba(79, 70, 229, 0.35);
+    .btn-signin:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #04593e;
     }
     .btn-signin:disabled {
       opacity: 0.7;
@@ -360,64 +398,86 @@
     /* Footer Register Link */
     .register-footer {
       text-align: center;
-      margin-top: 24px;
+      margin-top: 22px;
       font-size: 13px;
-      color: #64748b;
+      color: var(--text-subtle);
     }
     .register-footer a {
-      color: #4f46e5;
+      color: var(--primary);
       font-weight: 700;
       text-decoration: none;
       transition: color 0.2s;
     }
     .register-footer a:hover {
-      color: #3730a3;
+      color: var(--primary-hover);
       text-decoration: underline;
     }
 
     /* ============================================================
-       KOLOM KANAN: CLEAN & KIDS-FRIENDLY VECTOR ILLUSTRATION
-       Fokus Gambar Vektor Belajar Koding Anak (Tanpa Tulisan)
+       KOLOM KANAN: PLAYFUL 3D CODING WORKSPACE ILLUSTRATION
        ============================================================ */
     .visual-column {
       position: relative;
-      background: #ffffff;
+      background: var(--card-bg);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 14px 14px 14px 0;
+      padding: 16px 16px 16px 0;
     }
 
     .vector-hero-panel {
       width: 100%;
       height: 100%;
-      min-height: 568px;
-      border-radius: 24px;
+      min-height: 556px;
+      border-radius: 22px;
       position: relative;
       overflow: hidden;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 32px 24px;
-      background: linear-gradient(145deg, #f0f4ff 0%, #faf5ff 45%, #ecfeff 100%);
-      box-shadow: inset 0 0 50px rgba(99, 102, 241, 0.05);
-      border: 1px solid rgba(224, 231, 255, 0.7);
+      gap: 18px;
+      padding: 28px 24px;
+      background: linear-gradient(145deg, #ecfdf5 0%, #fbf9f4 55%, #fef3c7 100%);
+      border: 1.5px solid #d1fae5;
+    }
+    html[data-theme="dark"] .vector-hero-panel,
+    body.dark-mode .vector-hero-panel {
+      background: linear-gradient(145deg, #10251c 0%, #162a22 55%, #232114 100%);
+      border-color: var(--border-light);
     }
 
     .vector-hero-img {
       width: 100%;
-      max-width: 490px;
+      max-width: 460px;
       height: auto;
-      max-height: 530px;
       object-fit: contain;
-      filter: drop-shadow(0 16px 36px rgba(79, 70, 229, 0.12));
-      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-radius: 18px;
+      filter: drop-shadow(0 14px 28px rgba(15, 23, 42, 0.1));
+      transition: transform 0.35s ease;
       user-select: none;
       -webkit-user-drag: none;
     }
     .vector-hero-panel:hover .vector-hero-img {
-      transform: scale(1.03) translateY(-6px);
+      transform: translateY(-4px);
+    }
+
+    .visual-caption-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #d1fae5;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .visual-caption-pill i {
+      color: var(--primary);
     }
 
     /* ============================================================
@@ -527,14 +587,15 @@
         padding: 12px 12px 0 12px;
       }
       .vector-hero-panel {
-        min-height: 220px;
-        max-height: 280px;
+        min-height: auto;
+        max-height: none;
         border-radius: 18px;
-        padding: 16px;
+        padding: 18px 16px;
+        gap: 12px;
       }
       .vector-hero-img {
-        max-width: 260px;
-        max-height: 220px;
+        max-width: 280px;
+        max-height: 200px;
       }
 
       .form-column {
@@ -609,6 +670,11 @@
            KOLOM KIRI: FORM LOGIN
            ========================================== -->
       <div class="form-column">
+        <a href="/" class="top-back-link">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          <span>Kembali ke Beranda</span>
+        </a>
+
         <!-- Brand Header -->
         <div class="brand-header">
           <div class="brand-logo-wrap">
@@ -620,8 +686,8 @@
           </div>
         </div>
 
-        <h1 class="welcome-title">Sign In to your Account</h1>
-        <p class="welcome-subtitle">Lanjutkan petualangan seru belajar koding & AI bersama mentor ramah.</p>
+        <h1 class="welcome-title">Masuk ke Akun</h1>
+        <p class="welcome-subtitle">Lanjutkan petualangan seru belajar koding dan AI bersama mentor Ruang KKA.</p>
 
         <!-- Form Login -->
         <form id="loginForm" autocomplete="on">
@@ -649,7 +715,7 @@
           <div class="input-group">
             <div class="label-row">
               <label for="password" class="input-label">Password</label>
-              <a href="#" id="forgotBtn" class="forgot-link">Forgot password?</a>
+              <a href="#" id="forgotBtn" class="forgot-link">Lupa password?</a>
             </div>
             <div class="input-wrapper">
               <i class="fa-solid fa-lock input-icon-left" aria-hidden="true"></i>
@@ -680,34 +746,40 @@
           <!-- Remember Me Checkbox -->
           <div class="checkbox-row">
             <input type="checkbox" id="rememberMe" class="custom-checkbox">
-            <label for="rememberMe" class="checkbox-label">Remember me</label>
+            <label for="rememberMe" class="checkbox-label">Ingat saya di perangkat ini</label>
           </div>
 
           <!-- Submit Button -->
           <button type="submit" id="submitBtn" class="btn-signin">
-            <span>SIGN IN</span>
+            <span>Masuk Sekarang</span>
             <i class="fa-solid fa-arrow-right" style="font-size: 13px;"></i>
           </button>
         </form>
 
         <!-- Register Link -->
         <div class="register-footer">
-          Not registered yet? <a href="register.html">Create an account</a>
+          Belum punya akun? <a href="register.html">Daftar sekarang</a>
         </div>
       </div>
 
       <!-- ==========================================
-           KOLOM KANAN: VECTOR ILLUSTRATION (NO TEXT)
-           Murni Gambar Vektor Belajar Koding Anak
+           KOLOM KANAN: 3D CODING WORKSPACE ILLUSTRATION
            ========================================== -->
       <div class="visual-column">
         <div class="vector-hero-panel">
           <img 
-            src="Assets/kids-coding-vector.svg" 
-            alt="Ilustrasi Belajar Koding Anak Ruang KKA Dieng Cyber" 
+            src="Assets/login-portal-3d.svg" 
+            alt="Ilustrasi Portal Belajar Siswa Ruang KKA Dieng Cyber" 
+            width="640"
+            height="460"
+            fetchpriority="high"
             class="vector-hero-img"
-            loading="eager"
+            onerror="this.onerror=null; this.src='/Assets/login-portal-3d.svg';"
           >
+          <div class="visual-caption-pill">
+            <i class="fa-solid fa-code" aria-hidden="true"></i>
+            <span>Portal Belajar Koding Visual, Python &amp; AI</span>
+          </div>
         </div>
       </div>
 
