@@ -20,7 +20,7 @@
   // Task yang memakai materi ini baru bisa dimulai setelah itu (lihat /shared/js/materi-gate.js).
   if (!window.MateriGate) {
     var mg = document.createElement("script");
-    mg.src = "/shared/js/materi-gate.js?v=202612041437";
+    mg.src = "/shared/js/materi-gate.js?v=202612051235";
     document.head.appendChild(mg);
   }
 
@@ -59,7 +59,7 @@
 
   // ---------- 2. alamat paling tepat dari data kurikulum ----------
   var s = document.createElement("script");
-  s.src = grade === "smk" ? "/kurikulum/data/jalur-data-smak.js?v=202612041437" : "/kurikulum/data/jalur-data-smp.js?v=202612041437";
+  s.src = grade === "smk" ? "/kurikulum/data/jalur-data-smak.js?v=202612051235" : "/kurikulum/data/jalur-data-smp.js?v=202612051235";
   s.onload = function () {
     var data = (grade === "smk" ? window.LP_SMAK : window.LP_SMP) || [];
     var low = path.toLowerCase(), found = null;

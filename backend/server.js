@@ -368,6 +368,19 @@ app.use(
     })
 );
 
+// Aset landing page root (/assets/...)
+app.use(
+    "/assets",
+    express.static(path.join(ROOT_DIR, "assets"), {
+        index: false,
+        setHeaders(res, filePath) {
+            if (STATIC_CACHE_EXT.test(filePath)) {
+                res.setHeader("Cache-Control", "public, max-age=3600");
+            }
+        }
+    })
+);
+
 // Halaman admin: http://localhost:3000/admin/
 app.use("/admin", express.static(ADMIN_ROOT, { index: "index.html" }));
 
@@ -395,6 +408,14 @@ app.get("/", (req, res) => {
         return res.sendFile(rootLanding);
     }
     res.sendFile(path.join(PROJECT_ROOT, "index.html"));
+});
+
+app.get("/galeri-scratch.html", (req, res) => {
+    const galeriFile = path.join(ROOT_DIR, "galeri-scratch.html");
+    if (fs.existsSync(galeriFile)) {
+        return res.sendFile(galeriFile);
+    }
+    res.status(404).send("Not Found");
 });
 
 app.get("/login", (req, res) => {

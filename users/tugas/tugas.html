@@ -3,28 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="/shared/js/theme.js?v=202612041437"></script>
+<script src="/shared/js/theme.js?v=202612051235"></script>
 <title>Tugas &amp; Projek Akhir • Ruang KKA</title>
 <meta name="description" content="Tugas tambahan dan projek akhir dari instruktur Ruang KKA, lengkap dengan tenggat dan nilai minimal lulus.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/webp" href="/Assets/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:"Trebuchet MS","Nunito",Arial,sans-serif;color:#2b3350;background:linear-gradient(180deg,#e8f4ff,#fff8e8);min-height:100vh}
-.eh{display:flex;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:3px solid #e3e9ff}.eh img{width:34px;height:34px;object-fit:contain}.eh h1{flex:1;margin:0;font-size:20px}
-.eh a{text-decoration:none;background:#eef1ff;color:#5a6bd8;padding:9px 14px;border-radius:14px;font-weight:bold;font-size:14px}
-main{max-width:920px;margin:0 auto;padding:16px;display:grid;gap:16px}
-.card{background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 6px 16px rgba(60,80,140,.1)}
-.card>h2{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.card>.sub{margin:0 0 12px;color:#6b7494;font-size:13px;line-height:1.45}
-.cnt{font-size:12px;font-weight:bold;background:#eef1ff;color:#5a6bd8;border-radius:10px;padding:2px 9px}
-.it{border:3px solid #eef1ff;border-radius:18px;padding:12px 14px;margin-bottom:10px}.it:last-child{margin-bottom:0}
-.it.open{border-color:#bfe9d1}.it.closed{opacity:.65}
-.it h3{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.it p{margin:3px 0;color:#6b7494;font-size:14px;line-height:1.45;white-space:pre-wrap}
-.meta{font-size:13px;color:#6b7494;margin-top:6px}.meta b{color:#2b3350}
-.act{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.fb{background:#f4f7ff;border-radius:12px;padding:8px 11px;font-size:13px;color:#2b3350;margin-top:8px;white-space:pre-wrap}
-.pill{font-size:11px;border-radius:10px;padding:2px 8px;font-weight:bold;background:#eef1ff;color:#5a6bd8}.pill.ok{background:#e3f8ec;color:#1a7f45}.pill.soon{background:#fff4d6;color:#a86a00}.pill.off{background:#f1f3fa;color:#6b7494}.pill.bad{background:#ffe9e6;color:#b3321e}
-.empty{text-align:center;color:#6b7494;padding:18px 8px;line-height:1.5}.empty span{display:block;font-size:34px;margin-bottom:4px}
-.err{background:#fff4d6;border-left:8px solid #ffc94d;border-radius:14px;padding:12px 14px;line-height:1.5;font-size:14px;color:#6b4a00}.err p{margin:0 0 8px}
-.btn{border:0;cursor:pointer;font:inherit;font-weight:bold;font-size:14px;padding:9px 14px;border-radius:14px;background:#eef1ff;color:#5a6bd8}.btn:focus-visible{outline:3px solid #2d8cff;outline-offset:2px}
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans","Trebuchet MS","Nunito",Arial,sans-serif;color:#182230;background:#faf8f3;min-height:100vh}
+h1,h2,h3{font-family:"Fredoka","Plus Jakarta Sans",sans-serif}
+.eh{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#ffffff;border-bottom:1.5px solid #e2e8f0}.eh img{width:34px;height:34px;object-fit:contain}.eh h1{flex:1;margin:0;font-size:20px;color:#0f172a}
+.eh a{text-decoration:none;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:10px 14px;min-height:42px;display:inline-flex;align-items:center;border-radius:12px;font-weight:bold;font-size:14px}
+.eh a:focus-visible{outline:3px solid #057a55;outline-offset:2px}
+main{max-width:920px;margin:0 auto;padding:18px 16px 32px;display:grid;gap:16px}
+.card{background:#ffffff;border:1.5px solid #e2e8f0;border-radius:18px;padding:18px 20px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.card>h2{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#0f172a}.card>.sub{margin:0 0 12px;color:#526074;font-size:13px;line-height:1.45}
+.cnt{font-size:12px;font-weight:bold;background:#ecfdf5;color:#065f46;border-radius:10px;padding:2px 9px}
+.it{border:1.5px solid #e2e8f0;border-radius:16px;padding:12px 14px;margin-bottom:10px}.it:last-child{margin-bottom:0}
+.it.open{border-color:#a7f3d0;background:#fcfffe}.it.closed{opacity:.72}
+.it h3{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.it p{margin:3px 0;color:#526074;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.meta{font-size:13px;color:#526074;margin-top:6px}.meta b{color:#182230}
+.act{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.fb{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px 11px;font-size:13px;color:#182230;margin-top:8px;white-space:pre-wrap}
+.pill{font-size:11px;border-radius:10px;padding:2px 8px;font-weight:bold;background:#ecfdf5;color:#065f46}.pill.ok{background:#d1fae5;color:#065f46}.pill.soon{background:#fef3c7;color:#854d0e}.pill.off{background:#f1f5f9;color:#475569}.pill.bad{background:#fee2e2;color:#b91c1c}
+.empty{text-align:center;color:#526074;padding:18px 8px;line-height:1.5}.empty span{display:block;font-size:34px;margin-bottom:4px}
+.err{background:#fef3c7;border-left:6px solid #d97706;border-radius:12px;padding:12px 14px;line-height:1.5;font-size:14px;color:#78350f}.err p{margin:0 0 8px}
+.btn{border:1px solid #a7f3d0;cursor:pointer;font:inherit;font-weight:bold;font-size:14px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:#ecfdf5;color:#065f46}.btn:focus-visible{outline:3px solid #057a55;outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:480px){main{padding:12px}.card{padding:14px}.eh{padding:10px 14px}.eh a{padding:8px 12px;font-size:13px}}
 </style>
@@ -44,9 +49,9 @@ main{max-width:920px;margin:0 auto;padding:16px;display:grid;gap:16px}
   </section>
 </main>
 
-<script src="/shared/js/utils.js?v=202612041437"></script>
-<script src="/shared/js/tugas-tambahan.js?v=202612041437"></script>
-<script src="/shared/js/ujian-kelulusan.js?v=202612041437"></script>
+<script src="/shared/js/utils.js?v=202612051235"></script>
+<script src="/shared/js/tugas-tambahan.js?v=202612051235"></script>
+<script src="/shared/js/ujian-kelulusan.js?v=202612051235"></script>
 <script>
 // ============================================================
 // Halaman siswa: menampilkan tugas dan ujian yang dibuat instruktur. Hanya MEMBACA dari server.
@@ -170,6 +175,6 @@ main{max-width:920px;margin:0 auto;padding:16px;display:grid;gap:16px}
   loadAllowed().then(function () { loadTugas(); loadUjian(); });
 })();
 </script>
-<script src="/shared/js/icons.js?v=202612041437"></script>
+<script src="/shared/js/icons.js?v=202612051235"></script>
 </body>
 </html>

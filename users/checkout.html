@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="/shared/js/theme.js?v=202612041437"></script>
+  <script src="/shared/js/theme.js?v=202612051235"></script>
   <title>Pembayaran & Pendaftaran Paket • Ruang KKA Dieng Cyber</title>
   <meta name="description" content="Checkout paket belajar koding dan AI resmi Ruang KKA Dieng Cyber. Buat akun, pilih metode pembayaran, dan mulai belajar bersama mentor.">
   <link rel="icon" type="image/webp" href="/Assets/logo.webp">
@@ -51,6 +51,11 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
     }
 
     /* Header Navbar */
@@ -213,10 +218,13 @@
       background: none;
       border: none;
       color: #15803d;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       text-decoration: underline;
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: 8px;
     }
 
     /* Payment Method Selector */

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ruang KKA | Dieng Cyber Coding Academy Wonosobo</title>
+  <title>Ruang KKA • Dieng Cyber Coding Academy | Sekolah Koding & Game Anak</title>
   <script>
     try {
       if (localStorage.getItem('payment_pending') === 'true' && localStorage.getItem('dc_pending_checkout_order')) {
@@ -11,163 +11,2320 @@
       }
     } catch (_) {}
   </script>
-  <meta name="description" content="Akademi koding anak dan remaja di Wonosobo. Belajar Scratch, Game 3D, Web Development, hingga Python dan AI bersama mentor profesional.">
+  <meta name="description" content="Akademi koding anak dan remaja berstandar industri di Wonosobo. Belajar Scratch, Game 3D, Web Development, hingga Python & AI bersama mentor profesional.">
   <link rel="icon" type="image/webp" href="users/Assets/logo.webp">
 
-  <!-- Google Fonts (Fredoka Display + Plus Jakarta Sans + JetBrains Mono) -->
+  <!-- Google Fonts & Font Awesome Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <!-- Master Stylesheet -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20261205-playful">
+  <!-- Master Stylesheet (External + Inlined for Zero-Fail Rendering) -->
+  <link rel="stylesheet" href="assets/css/style.css?v=20261202-scroll-reveal-v4">
+  <style>
+/* ============================================================
+   RUANG KKA • DIENG CYBER CODING ACADEMY
+   Clean, Trustworthy, Modern EdTech Stylesheet
+   Official Dieng Cyber Green Signature Palette
+   ============================================================ */
+
+:root {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Official Dieng Cyber Green Signature Palette */
+  --primary: #059669;
+  --primary-hover: #047857;
+  --primary-subtle: #ecfdf5;
+  --primary-glow: rgba(5, 150, 105, 0.2);
+
+  --secondary: #0d9488;
+  --secondary-hover: #0f766e;
+  --secondary-subtle: #f0fdfa;
+
+  --accent-amber: #f59e0b;
+  --accent-amber-subtle: #fef3c7;
+  --accent-emerald: #10b981;
+  --accent-emerald-subtle: #d1fae5;
+  --accent-rose: #f43f5e;
+  --accent-blue: #0284c7;
+
+  /* Surfaces & Backgrounds - Light Mode */
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-soft: #f1f5f9;
+  --bg-surface-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.92);
+
+  /* Typography */
+  --text-main: #0f172a;
+  --text-body: #334155;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+
+  /* Borders & Dividers */
+  --border-light: #e2e8f0;
+  --border-card: #e2e8f0;
+  --border-focus: #059669;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 14px -2px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 30px -4px rgba(15, 23, 42, 0.1);
+  --shadow-primary: 0 8px 20px -2px rgba(5, 150, 105, 0.28);
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Layout Constants */
+  --container-max: 1240px;
+  --nav-height: 74px;
+}
+
+/* Dark Mode Palette */
+html[data-theme="dark"],
+body.dark-mode {
+  --bg-page: #0b1310;
+  --bg-surface: #101c17;
+  --bg-surface-soft: #162620;
+  --bg-surface-elevated: #1a2e26;
+  --bg-card: #12201a;
+  --bg-glass: rgba(16, 28, 23, 0.92);
+
+  --text-main: #f8fafc;
+  --text-body: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+
+  --border-light: #20352c;
+  --border-card: #20352c;
+  --border-focus: #10b981;
+
+  --primary: #10b981;
+  --primary-hover: #059669;
+  --primary-subtle: rgba(16, 185, 129, 0.14);
+  --primary-glow: rgba(16, 185, 129, 0.25);
+
+  --secondary: #14b8a6;
+  --secondary-subtle: rgba(20, 184, 166, 0.15);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --shadow-primary: 0 8px 22px rgba(16, 185, 129, 0.3);
+}
+
+/* Base Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text-body);
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  outline: none;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* Typography Gradient */
+.text-gradient {
+  background: linear-gradient(135deg, var(--primary) 0%, #10b981 60%, #0d9488 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.badge-primary {
+  background: var(--primary-subtle);
+  color: var(--primary);
+  border: 1px solid rgba(5, 150, 105, 0.2);
+}
+
+.badge-emerald {
+  background: var(--accent-emerald-subtle);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.badge-amber {
+  background: var(--accent-amber-subtle);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  transition: all 0.2s ease;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 0.9375rem;
+}
+
+.btn-sm {
+  padding: 8px 18px;
+  font-size: 0.85rem;
+}
+
+.btn-md {
+  padding: 11px 22px;
+}
+
+.btn-lg {
+  padding: 13px 26px;
+  font-size: 1rem;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: var(--shadow-primary);
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -2px rgba(5, 150, 105, 0.35);
+  color: #ffffff;
+}
+
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-surface-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  border: 1.5px solid var(--border-light);
+  color: var(--text-main);
+  background: transparent;
+}
+
+.btn-outline:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-subtle);
+}
+
+.btn-whatsapp {
+  background: #25d366;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(37, 211, 102, 0.28);
+}
+
+.btn-whatsapp:hover {
+  background: #20bd5a;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(37, 211, 102, 0.35);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* ============================================================
+   TOP ANNOUNCEMENT BAR
+   ============================================================ */
+.announcement-bar {
+  background: linear-gradient(90deg, #047857 0%, #059669 50%, #0d9488 100%);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  text-align: center;
+  position: relative;
+  z-index: 60;
+}
+
+.announcement-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.announcement-tag {
+  background: rgba(255, 255, 255, 0.22);
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.announcement-code {
+  font-family: var(--font-mono);
+  background: #ffffff;
+  color: #047857;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-weight: 800;
+}
+
+.announcement-marquee {
+  display: contents;
+}
+
+.announcement-text {
+  display: inline;
+}
+
+@keyframes announcementMarquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* ============================================================
+   STICKY NAVBAR (3-COLUMN GRID: LOGO LEFT, MENU CENTER, ACTIONS RIGHT)
+   ============================================================ */
+.navbar {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-height);
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-light);
+  z-index: 50;
+  transition: all 0.25s ease;
+}
+
+.navbar.scrolled {
+  box-shadow: var(--shadow-sm);
+}
+
+.navbar .container {
+  max-width: 100%;
+  padding-left: clamp(20px, 3.5vw, 48px);
+  padding-right: clamp(20px, 3.5vw, 48px);
+}
+
+.navbar-inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  gap: 16px;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+}
+
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 3px;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+}
+
+.brand-subtitle {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  justify-self: center;
+  flex-wrap: nowrap;
+}
+
+.nav-mobile-cta {
+  display: none;
+}
+
+.nav-link {
+  font-size: 0.925rem;
+  font-weight: 600;
+  color: var(--text-body);
+  position: relative;
+  padding: 8px 0;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--primary);
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: var(--primary);
+  border-radius: var(--radius-pill);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.22s ease;
+}
+
+.nav-link.active::after,
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: end;
+}
+
+.theme-toggle-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-body);
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-light);
+  transition: all 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+  color: var(--text-main);
+  border-color: var(--primary);
+}
+
+.theme-icon-sun { display: none; }
+.theme-icon-moon { display: block; }
+
+html[data-theme="dark"] .theme-icon-sun { display: block; }
+html[data-theme="dark"] .theme-icon-moon { display: none; }
+
+.mobile-menu-toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  font-size: 1.25rem;
+}
+
+/* ============================================================
+   SECTIONS & SECTION HEADERS
+   ============================================================ */
+.section {
+  padding: 80px 0;
+  position: relative;
+  scroll-margin-top: calc(var(--nav-height) + 16px);
+}
+
+.hero {
+  position: relative;
+  padding: 72px 0 80px;
+  background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 65%, #ffffff 100%);
+  overflow: hidden;
+  scroll-margin-top: calc(var(--nav-height) + 16px);
+}
+
+.section-alt {
+  background-color: var(--bg-surface-soft);
+  border-top: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.section-header {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 52px;
+}
+
+.section-title {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 12px 0;
+}
+
+.section-desc {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+
+.hero-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 36px;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.hero-headline {
+  font-size: 3.15rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--text-main);
+}
+
+.hero-subtitle {
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.hero-cta-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hero-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+  margin-top: 8px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-light);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-number {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Hero Collage Card */
+.hero-visual {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.hero-collage-card {
+  width: 100%;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.hero-image-banner {
+  height: auto;
+  aspect-ratio: 680 / 390;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-image-overlay-text {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.88) 100%);
+  color: #ffffff;
+  padding: 14px 18px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.hero-mini-code-box {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 16px 20px;
+  font-family: var(--font-mono);
+  font-size: 0.825rem;
+  line-height: 1.5;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.floating-pill {
+  position: absolute;
+  background: var(--bg-surface);
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-light);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 4;
+}
+
+.floating-pill-top {
+  top: -14px;
+  right: -10px;
+}
+
+.floating-pill-bottom {
+  bottom: -14px;
+  left: -10px;
+}
+
+/* ============================================================
+   TENTANG KAMI / STORY SECTION
+   ============================================================ */
+.story-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.story-lead {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.4;
+  margin-bottom: 16px;
+}
+
+.story-body {
+  font-size: 1rem;
+  color: var(--text-body);
+  line-height: 1.7;
+}
+
+.story-body p {
+  margin-bottom: 14px;
+}
+
+.story-cards-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.story-value-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.story-value-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary);
+  box-shadow: 0 8px 24px -2px rgba(5, 150, 105, 0.16);
+}
+
+.story-value-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.story-value-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.story-value-desc {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ============================================================
+   TIM PENGAJAR / EXPERT TEAM
+   ============================================================ */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.team-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.team-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+.team-avatar-wrap {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.team-avatar-placeholder {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.team-badge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-subtle);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.team-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.team-role {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+
+.team-bio {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+/* ============================================================
+   KURIKULUM BERJENJANG (SD, SMP, SMK)
+   ============================================================ */
+.grade-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+
+.grade-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-xl);
+  padding: 32px 26px;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.25s ease;
+}
+
+.grade-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.grade-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.grade-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--primary-subtle);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.grade-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.grade-age {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.grade-summary {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+.grade-module-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 28px;
+  flex-grow: 1;
+}
+
+.module-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--text-body);
+}
+
+.module-bullet {
+  color: var(--primary);
+  margin-top: 3px;
+  font-size: 0.8rem;
+}
+
+/* Tombol Aksi di Kartu Jenjang (Elegan, Proporsional & Modern) */
+.grade-card .btn {
+  border-radius: var(--radius-md) !important;
+  padding: 13px 20px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.25s ease;
+  letter-spacing: 0.01em;
+  margin-top: auto;
+}
+
+.grade-card .btn-outline {
+  background: rgba(5, 150, 105, 0.04);
+  color: #059669;
+  border: 1.5px solid #059669;
+  box-shadow: 0 2px 5px rgba(5, 150, 105, 0.06);
+}
+
+.grade-card .btn-outline:hover {
+  background: #059669;
+  color: #ffffff;
+  border-color: #059669;
+  box-shadow: 0 6px 18px rgba(5, 150, 105, 0.3);
+  transform: translateY(-2px);
+}
+
+.grade-card .btn-primary {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28);
+}
+
+.grade-card .btn-primary:hover {
+  background: linear-gradient(135deg, #047857 0%, #059669 100%);
+  box-shadow: 0 8px 22px rgba(5, 150, 105, 0.4);
+  transform: translateY(-2px);
+}
+
+/* ============================================================
+   INTERACTIVE PLAYGROUND TABS
+   ============================================================ */
+.playground-section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  margin-top: 50px;
+  box-shadow: var(--shadow-sm);
+}
+
+.playground-nav {
+  display: flex;
+  gap: 10px;
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.playground-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--bg-surface-soft);
+  transition: all 0.2s ease;
+}
+
+.playground-tab-btn:hover {
+  color: var(--text-main);
+}
+
+.playground-tab-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.tab-pane {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.tab-pane.active {
+  display: grid;
+}
+
+.playground-desc h4 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.playground-desc p {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.playground-visual-frame {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   PRICING / PAKET SECTION (REFINED NEW PACKAGES)
+   ============================================================ */
+.pricing-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 48px;
+}
+
+.billing-switcher {
+  display: inline-flex;
+  background: var(--bg-surface-soft);
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-light);
+  gap: 4px;
+}
+
+.billing-cycle-btn {
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.billing-cycle-btn:hover {
+  color: var(--text-main);
+}
+
+.billing-cycle-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.discount-pill {
+  background: #10b981;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.grade-filter-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.grade-filter-btn {
+  padding: 7px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-body);
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-light);
+  transition: all 0.15s ease;
+}
+
+.grade-filter-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.grade-filter-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Pricing Grid */
+.pricing-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 28px;
+  margin-bottom: 50px;
+}
+
+/* Age Level Overview Cards (Tampilan Awal Jenjang Usia & Range Biaya) */
+.age-level-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.age-level-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-card);
+  border-radius: var(--radius-xl);
+  padding: 32px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.25s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.age-level-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--primary) !important;
+  box-shadow: 0 16px 36px -4px rgba(5, 150, 105, 0.22);
+}
+
+.age-level-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.age-level-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  flex-shrink: 0;
+}
+
+.age-level-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 2px;
+}
+
+.age-level-subtitle {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.age-level-desc {
+  font-size: 0.88rem;
+  color: var(--text-body);
+  line-height: 1.55;
+  margin-bottom: 22px;
+}
+
+.age-level-price-box {
+  background: var(--bg-surface-soft);
+  border: 1px dashed var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  margin-bottom: 20px;
+}
+
+.age-level-price-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.age-level-price-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.age-level-price-val span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.age-level-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 12px 20px;
+}
+
+.package-detail-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: var(--bg-surface-soft);
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 14px 22px;
+  margin-bottom: 28px;
+}
+
+.btn-back-overview {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-back-overview:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateX(-2px);
+}
+
+.pricing-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-card);
+  border-radius: var(--radius-xl);
+  padding: 34px 26px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+/* Card yang sedang disentuh kursor (Card A) menjadi hijau bercahaya */
+.pricing-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 14px 34px -4px rgba(5, 150, 105, 0.24);
+  border-color: var(--primary) !important;
+}
+
+/* Card Paling Diminati: Badge tetap stay, namun border default tetap netral hingga di-hover */
+.pricing-card.popular {
+  border-color: var(--border-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.pricing-card.popular:hover {
+  border-color: var(--primary) !important;
+  box-shadow: 0 16px 36px -4px rgba(5, 150, 105, 0.28);
+  transform: translateY(-8px);
+}
+
+.pricing-card:hover .select-package-btn.btn-outline {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 4px 14px var(--primary-glow);
+}
+
+.popular-badge {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--primary) 0%, #10b981 100%);
+  color: #ffffff;
+  padding: 5px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px var(--primary-glow);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pricing-header {
+  margin-bottom: 18px;
+}
+
+.pricing-grade-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-subtle);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 10px;
+}
+
+.pricing-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.pricing-desc {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  min-height: 44px;
+  line-height: 1.5;
+}
+
+/* Track selector on SD Explore package */
+.track-selection-box {
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin: 14px 0;
+}
+
+.track-selection-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.track-options-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.track-option-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-body);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s ease;
+}
+
+.track-option-item:hover {
+  background: rgba(5, 150, 105, 0.08);
+}
+
+.track-option-item input[type="radio"] {
+  accent-color: var(--primary);
+}
+
+.pricing-price-wrap {
+  margin: 18px 0 22px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.pricing-amount {
+  font-size: 2.15rem;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.03em;
+}
+
+.pricing-period {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.pricing-features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 28px;
+  flex-grow: 1;
+}
+
+.pricing-feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--text-body);
+  line-height: 1.45;
+}
+
+.pricing-feature-item i {
+  color: var(--primary);
+  font-size: 0.9rem;
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+/* Redesain Tombol Pilih Paket (Modern, Elegan & Nyaman Dilihat) */
+.select-package-btn {
+  width: 100%;
+  padding: 14px 20px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  letter-spacing: 0.01em;
+  margin-top: auto;
+}
+
+.select-package-btn i {
+  transition: transform 0.25s ease;
+  font-size: 0.88rem;
+}
+
+.select-package-btn:hover i {
+  transform: translateX(4px);
+}
+
+.select-package-btn.btn-primary,
+.select-package-btn.btn-outline {
+  background: transparent;
+  color: #059669;
+  border: 1.5px solid #059669;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.08);
+}
+
+.select-package-btn.btn-primary:hover,
+.select-package-btn.btn-outline:hover,
+.pricing-card:hover .select-package-btn.btn-outline,
+.pricing-card:hover .select-package-btn.btn-primary {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  color: #ffffff;
+  border-color: #059669;
+  box-shadow: 0 8px 24px rgba(5, 150, 105, 0.35);
+  transform: translateY(-2px);
+}
+
+.auto-disc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+html[data-theme="dark"] .auto-disc-badge,
+body.dark-mode .auto-disc-badge {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+/* ============================================================
+   COMPARISON TABLE
+   ============================================================ */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  margin-top: 40px;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.compare-table th {
+  background: var(--bg-surface-soft);
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* ============================================================
+   TESTIMONIALS
+   ============================================================ */
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.testimonial-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-xl);
+  padding: 30px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.testimonial-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--primary);
+  box-shadow: 0 10px 24px -2px rgba(5, 150, 105, 0.16);
+}
+
+.testi-stars {
+  color: #f59e0b;
+  margin-bottom: 14px;
+  display: flex;
+  gap: 4px;
+}
+
+.testi-quote {
+  font-size: 0.9375rem;
+  color: var(--text-body);
+  line-height: 1.65;
+  margin-bottom: 22px;
+}
+
+.testi-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.author-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary-subtle);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+.author-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.author-role {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   FAQ ACCORDION
+   ============================================================ */
+.faq-accordion {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.faq-item {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.faq-item.open {
+  border-color: var(--primary);
+}
+
+.faq-question {
+  width: 100%;
+  padding: 20px 24px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.faq-icon {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  transition: transform 0.25s ease;
+}
+
+.faq-item.open .faq-icon {
+  transform: rotate(180deg);
+  color: var(--primary);
+}
+
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s cubic-bezier(0, 1, 0, 1);
+}
+
+.faq-answer-inner {
+  padding: 0 24px 22px;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+/* ============================================================
+   CTA BANNER
+   ============================================================ */
+.cta-banner {
+  background: linear-gradient(135deg, #047857 0%, #059669 50%, #0d9488 100%);
+  color: #ffffff;
+  border-radius: var(--radius-xl);
+  padding: 56px 36px;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(5, 150, 105, 0.25);
+  margin-top: 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-banner h2 {
+  font-size: 2.35rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 14px;
+  letter-spacing: -0.025em;
+}
+
+.cta-banner p {
+  font-size: 1.05rem;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 600px;
+  margin: 0 auto 30px;
+  line-height: 1.6;
+}
+
+.cta-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer {
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-light);
+  padding: 64px 0 32px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+  gap: 40px;
+  margin-bottom: 48px;
+}
+
+.footer-desc {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin: 16px 0 20px;
+  max-width: 320px;
+}
+
+.footer-col h5 {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 18px;
+  letter-spacing: -0.01em;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.8125rem;
+  color: var(--text-subtle);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  padding: 20px;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: 34px;
+  max-width: 480px;
+  width: 100%;
+  position: relative;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(20px);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-overlay.open .modal-box {
+  transform: translateY(0);
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bg-surface-soft);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Modal Primary Action Button */
+.btn-modal-checkout {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 52px !important;
+  padding: 14px 24px !important;
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  font-family: inherit !important;
+  font-size: 1rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2px !important;
+  border-radius: 12px !important;
+  text-decoration: none !important;
+  box-shadow: 0 8px 22px rgba(5, 150, 105, 0.32) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer !important;
+}
+
+.btn-modal-checkout:hover {
+  background: linear-gradient(135deg, #047857 0%, #065f46 100%) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 12px 28px rgba(5, 150, 105, 0.42) !important;
+  color: #ffffff !important;
+}
+
+.btn-modal-checkout:active {
+  transform: scale(0.98) !important;
+}
+
+.btn-modal-checkout i {
+  font-size: 1.05rem !important;
+  color: #ffffff !important;
+  transition: transform 0.2s ease !important;
+}
+
+.btn-modal-checkout:hover i {
+  transform: translateX(4px) !important;
+}
+
+/* ============================================================
+   RESPONSIVE MEDIA QUERIES (COMPREHENSIVE MULTI-DEVICE SUPPORT)
+   ============================================================ */
+@media (max-width: 1200px) {
+  .nav-menu {
+    gap: 16px;
+  }
+  .nav-link {
+    font-size: 0.875rem;
+  }
+  .brand-title {
+    font-size: 1rem;
+  }
+  .hero-headline {
+    font-size: 2.85rem;
+  }
+  .team-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 1120px) {
+  .navbar {
+    position: sticky;
+  }
+  .navbar-inner {
+    display: flex;
+    justify-content: space-between;
+    position: static;
+  }
+  .nav-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: 100%;
+    background: var(--bg-surface);
+    border-bottom: 2px solid var(--border-light);
+    padding: 18px 20px 24px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    display: none !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
+    z-index: 9999;
+    max-height: calc(100vh - var(--nav-height) - 30px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-menu.mobile-open {
+    display: flex !important;
+    animation: slideDownMenu 0.22s ease-out;
+  }
+  @keyframes slideDownMenu {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .nav-link {
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .nav-link:hover, .nav-link.active {
+    background: var(--bg-surface-soft);
+  }
+  .nav-link::after {
+    display: none;
+  }
+  .nav-mobile-cta {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-light);
+    flex-shrink: 0;
+  }
+  .nav-mobile-cta .btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .mobile-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .hero-content {
+    max-width: 680px;
+  }
+  .story-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .grade-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .tab-pane.active {
+    grid-template-columns: 1fr;
+  }
+  .pricing-cards-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+  .age-level-overview-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+  .testimonials-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+  }
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding: 56px 0;
+  }
+  .hero {
+    padding: 40px 0 60px;
+  }
+  .announcement-bar {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+  .announcement-inner {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .announcement-tag {
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+  .announcement-marquee {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  }
+  .announcement-text {
+    display: inline-block;
+    padding-left: 100%;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    animation: announcementMarquee 16s linear infinite;
+  }
+  .announcement-marquee:hover .announcement-text,
+  .announcement-marquee:active .announcement-text {
+    animation-play-state: paused;
+  }
+  .announcement-cta {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 3px 10px !important;
+    font-size: 0.7rem !important;
+  }
+  .navbar .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+  }
+  .brand-title {
+    font-size: 0.95rem;
+  }
+  .brand-subtitle {
+    font-size: 0.65rem;
+  }
+  .nav-actions {
+    gap: 8px;
+  }
+  .nav-actions .btn-secondary {
+    display: none;
+  }
+  .nav-actions .btn-primary span {
+    display: none;
+  }
+  .nav-actions .btn-primary {
+    padding: 8px 12px;
+  }
+  .hero-headline {
+    font-size: 2.15rem;
+  }
+  .hero-subtitle {
+    font-size: 0.98rem;
+  }
+  .hero-visual {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .floating-pill-top {
+    top: -10px;
+    right: 8px;
+  }
+  .floating-pill-bottom {
+    bottom: -10px;
+    left: 8px;
+  }
+  .floating-pill {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+  }
+  .hero-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .team-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .section-title {
+    font-size: 1.85rem;
+  }
+  .section-desc {
+    font-size: 0.95rem;
+  }
+  .section-header {
+    margin-bottom: 36px;
+  }
+  .playground-section {
+    padding: 20px 16px;
+  }
+  .testimonials-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .cta-banner {
+    padding: 34px 20px;
+    border-radius: var(--radius-lg);
+  }
+  .cta-banner h2 {
+    font-size: 1.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-headline {
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+  .hero-cta-group {
+    flex-direction: column;
+    width: 100%;
+    gap: 10px;
+  }
+  .hero-cta-group .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .hero-image-banner {
+    height: auto;
+    aspect-ratio: 680 / 390;
+  }
+  .hero-mini-code-box {
+    padding: 12px 14px;
+    font-size: 0.75rem;
+  }
+  .stat-number {
+    font-size: 1.35rem;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+  }
+  .nav-actions .btn-primary {
+    display: none;
+  }
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+  .pricing-cards-grid,
+  .age-level-overview-grid {
+    grid-template-columns: 1fr;
+  }
+  .package-card,
+  .age-level-card {
+    padding: 22px 18px;
+  }
+  .grade-card {
+    padding: 22px 18px;
+  }
+  .modal-box {
+    padding: 24px 18px;
+    border-radius: var(--radius-lg);
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-headline {
+    font-size: 1.55rem;
+  }
+  .stat-number {
+    font-size: 1.2rem;
+  }
+  .brand-title {
+    font-size: 0.88rem;
+  }
+}
+
+/* ============================================================
+   SCROLL REVEAL (FADE-IN ON SCROLL)
+   ============================================================ */
+html.reveal-ready .reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+html.reveal-ready .reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.reveal-ready .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+  </style>
 </head>
 <body>
-  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
   <!-- Top Announcement Promo Bar -->
-  <aside class="announcement-bar" id="announcementBar" aria-label="Pengumuman promo">
-    <div class="announcement-marquee">
-      <div class="announcement-track">
-        <div class="announcement-inner">
-          <span class="announcement-tag">Promo</span>
-          <span class="announcement-text">Gunakan kode <span class="announcement-code">HEMAT10</span> untuk ekstra diskon 10% atau <span class="announcement-code">SD25K</span> khusus siswa baru.</span>
-          <a href="#paket" class="announcement-cta">Lihat Paket</a>
-        </div>
-        <div class="announcement-inner announcement-clone" aria-hidden="true">
-          <span class="announcement-tag">Promo</span>
-          <span class="announcement-text">Gunakan kode <span class="announcement-code">HEMAT10</span> untuk ekstra diskon 10% atau <span class="announcement-code">SD25K</span> khusus siswa baru.</span>
-          <a href="#paket" class="announcement-cta" tabindex="-1">Lihat Paket</a>
-        </div>
+  <aside class="announcement-bar" aria-label="Pengumuman promo">
+    <div class="announcement-inner">
+      <span class="announcement-tag"><i class="fa-solid fa-gift"></i> Promo</span>
+      <div class="announcement-marquee">
+        <span class="announcement-text">Gunakan kode promo <span class="announcement-code">HEMAT10</span> untuk ekstra diskon 10% atau <span class="announcement-code">SD25K</span> khusus siswa baru!</span>
       </div>
+      <a href="#paket" class="btn btn-sm btn-secondary announcement-cta" style="padding: 3px 14px; font-size: 0.75rem; border-radius: 9999px;">Klaim Diskon</a>
     </div>
-    <button type="button" class="announcement-close" id="closeAnnouncementBtn" aria-label="Tutup pengumuman promo">
-      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-    </button>
   </aside>
 
   <!-- Sticky Navbar -->
   <header class="navbar" id="navbar">
     <div class="container navbar-inner">
-      <a href="#beranda" class="brand-link" aria-label="Beranda Dieng Cyber Ruang KKA">
-        <img src="users/Assets/logo.webp" onerror="this.onerror=null; this.src='assets/logo.webp';" alt="Logo Dieng Cyber" class="brand-logo" width="42" height="42">
+      <!-- Brand Logo (Pojok Kiri) -->
+      <a href="#" class="brand-link" aria-label="Beranda Dieng Cyber">
+        <img src="users/Assets/logo.webp" onerror="this.onerror=null; this.src='assets/logo.webp';" alt="Logo Dieng Cyber" class="brand-logo" width="44" height="44">
         <div class="brand-text">
-          <span class="brand-title">DIENG CYBER</span>
-          <span class="brand-subtitle">Ruang KKA Academy</span>
+          <span class="brand-title">RuangKKA</span>
+          <span class="brand-subtitle">by Dieng Cyber</span>
         </div>
       </a>
 
+      <!-- Desktop Navigation Menu (Di Tengah) -->
       <nav class="nav-menu" id="navMenu" aria-label="Navigasi Utama">
         <a href="#beranda" class="nav-link active">Beranda</a>
         <a href="#cerita-kami" class="nav-link">Tentang Kami</a>
         <a href="#tim-mentor" class="nav-link">Tim Pengajar</a>
         <a href="#kurikulum" class="nav-link">Kurikulum</a>
-        <a href="#paket" class="nav-link">Paket &amp; Biaya</a>
+        <a href="#paket" class="nav-link">Paket & Biaya</a>
         <a href="galeri-scratch.html" class="nav-link">Galeri Scratch</a>
         <a href="#faq" class="nav-link">FAQ</a>
         <div class="nav-mobile-cta">
-          <a href="users/index.html" class="btn btn-secondary btn-block">
-            <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
-            <span>Login Siswa / Ortu</span>
+          <a href="users/index.html" class="btn btn-secondary" style="width: 100%; justify-content: center;">
+            <i class="fa-solid fa-right-to-bracket"></i> <span>Login Siswa / Ortu</span>
           </a>
-          <a href="users/register.html" class="btn btn-primary btn-block">
-            <i class="fa-solid fa-code" aria-hidden="true"></i>
-            <span>Daftar Trial Gratis</span>
+          <a href="users/register.html" class="btn btn-primary" style="width: 100%; justify-content: center;">
+            <i class="fa-solid fa-sparkles"></i> <span>Daftar Coba Gratis</span>
           </a>
         </div>
       </nav>
 
+      <!-- Action Buttons (Pojok Kanan) -->
       <div class="nav-actions">
-        <button type="button" class="theme-toggle-btn" aria-label="Ganti mode gelap atau terang" title="Ganti Mode Gelap/Terang">
-          <i class="fa-solid fa-sun theme-icon-sun" aria-hidden="true"></i>
-          <i class="fa-solid fa-moon theme-icon-moon" aria-hidden="true"></i>
+        <!-- Theme Toggle -->
+        <button type="button" class="theme-toggle-btn" aria-label="Ganti mode gelap/terang" title="Ganti Mode Gelap/Terang">
+          <i class="fa-solid fa-sun theme-icon-sun"></i>
+          <i class="fa-solid fa-moon theme-icon-moon"></i>
         </button>
 
-        <a href="users/index.html" class="btn btn-sm btn-secondary">
-          <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+        <!-- Tombol Login -->
+        <a href="users/index.html" class="btn btn-sm btn-secondary" title="Login ke Akun">
+          <i class="fa-solid fa-right-to-bracket"></i>
           <span>Login</span>
         </a>
 
-        <a href="users/register.html" class="btn btn-sm btn-primary">
-          <i class="fa-solid fa-code" aria-hidden="true"></i>
-          <span>Daftar Trial</span>
+        <!-- Coba Gratis CTA -->
+        <a href="users/register.html" class="btn btn-sm btn-primary" title="Coba Gratis">
+          <i class="fa-solid fa-sparkles"></i>
+          <span>Coba Gratis</span>
         </a>
 
-        <button type="button" class="mobile-menu-toggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navMenu" id="mobileMenuBtn">
-          <i class="fa-solid fa-bars" aria-hidden="true"></i>
-          <span>Menu</span>
+        <!-- Mobile Menu Toggle -->
+        <button type="button" class="mobile-menu-toggle" aria-label="Buka menu navigasi" id="mobileMenuBtn">
+          <i class="fa-solid fa-bars"></i>
         </button>
       </div>
     </div>
   </header>
 
-  <main id="main-content">
+  <main>
     <!-- ============================================================
-         SECTION 1: HERO (Asymmetric Split + Code-Block Motif)
+         HERO SECTION (CERITA & INSPIRATIF)
          ============================================================ -->
     <section class="hero" id="beranda">
       <div class="container">
         <div class="hero-grid">
+          <!-- Left Text Content -->
           <div class="hero-content">
-            <p class="hero-kicker">
-              <span class="hero-kicker-mark" aria-hidden="true"></span>
-              <span>Wonosobo · Kelas Koding SD, SMP &amp; SMA/SMK</span>
-            </p>
-
             <h1 class="hero-headline">
-              Membentuk Anak Menjadi <span class="hero-headline-highlight">Pencipta Teknologi</span>, Bukan Sekadar Pengguna
+              Membentuk Masa Depan Anak Menjadi <span class="text-gradient">Pencipta Teknologi Digital</span>
             </h1>
 
             <p class="hero-subtitle">
-              Dieng Cyber Coding Academy (Ruang KKA) membimbing siswa SD, SMP, hingga SMA/SMK menguasai logika pemrograman, pembuatan game, desain 3D, web interaktif, serta Python dengan kurikulum bertahap yang menyenangkan.
+              Dieng Cyber Coding Academy (Ruang KKA) membimbing siswa SD, SMP, hingga SMK menguasai Computational Thinking, pembuatan game mandiri, robotika visual, web interaktif, serta AI dengan kurikulum berjenjang yang menyenangkan.
             </p>
 
             <div class="hero-cta-group">
               <a href="users/register.html" class="btn btn-lg btn-primary">
-                <i class="fa-solid fa-play" aria-hidden="true"></i>
-                <span>Daftar Trial Gratis</span>
+                <i class="fa-solid fa-sparkles"></i>
+                <span>Coba Kelas Gratis</span>
               </a>
               <a href="#paket" class="btn btn-lg btn-secondary">
+                <i class="fa-solid fa-tags"></i>
                 <span>Lihat Pilihan Paket</span>
               </a>
-            </div>
-
-            <div class="hero-facts-strip" aria-label="Ringkasan struktur program">
-              <div class="hero-fact">
-                <span class="hero-fact-title">3 Jenjang</span>
-                <span class="hero-fact-desc">SD, SMP &amp; SMA/SMK</span>
-              </div>
-              <div class="hero-fact">
-                <span class="hero-fact-title">4 Jalur</span>
-                <span class="hero-fact-desc">Scratch, 3D, Web, Python</span>
-              </div>
-              <div class="hero-fact">
-                <span class="hero-fact-title">Di Browser</span>
-                <span class="hero-fact-desc">Praktik tanpa instalasi</span>
-              </div>
-              <div class="hero-fact">
-                <span class="hero-fact-title">Laporan Wali</span>
-                <span class="hero-fact-desc">Rekap rutin via WhatsApp</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="hero-visual">
-            <div class="hero-visual-frame">
-              <div class="hero-image-wrap">
-                <img src="users/Assets/hero-coding-3d.svg" onerror="this.onerror=null; this.src='assets/hero-coding-3d.svg';" width="640" height="460" fetchpriority="high" alt="Ilustrasi 3D ruang belajar koding visual Scratch, Python, dan desain 3D di Ruang KKA">
-                <div class="hero-image-caption">
-                  <i class="fa-solid fa-video" aria-hidden="true"></i>
-                  <span>Sesi Live Zoom Interaktif &amp; Pendampingan Mentor</span>
-                </div>
-              </div>
-              <div class="hero-card-footer">
-                <span class="hero-card-footer-text">Mainkan hasil karya game &amp; animasi siswa kami</span>
-                <a href="galeri-scratch.html" class="btn btn-sm btn-outline">
-                  <span>Buka Galeri Scratch</span>
-                </a>
-              </div>
             </div>
           </div>
         </div>
@@ -175,55 +2332,63 @@
     </section>
 
     <!-- ============================================================
-         SECTION 2: TENTANG KAMI (Editorial Narrative + Numbered Pillars)
+         TENTANG KAMI / CERITA KAMI (ABOUT SECTION)
          ============================================================ -->
-    <section class="section section-warm" id="cerita-kami">
+    <section class="section section-alt" id="cerita-kami">
       <div class="container">
-        <div class="section-header section-header-left">
-          <h2 class="section-title">Cerita &amp; Misi Dieng Cyber Coding Academy</h2>
-          <p class="section-desc">Berawal dari komitmen praktisi software engineering dan pendidik di Wonosobo untuk membekali anak-anak dengan literasi komputasi sejak dini.</p>
+        <div class="section-header">
+          <span class="badge badge-primary">Tentang Kami</span>
+          <h2 class="section-title">Cerita & Misi Dieng Cyber Coding Academy</h2>
+          <p class="section-desc">Berawal dari komitmen bersama para praktisi software engineering dan pendidik di Wonosobo untuk mengubah masa depan anak-anak Indonesia melalui literasi komputasi kelas dunia.</p>
         </div>
 
         <div class="story-grid">
           <div class="story-content-col">
-            <h3 class="story-lead">Mengubah waktu layar pasif anak menjadi pengalaman berkarya yang produktif dan terarah.</h3>
+            <h3 class="story-lead">Mengubah screen time pasif anak menjadi pengalaman berkarya yang produktif dan membanggakan keluarga.</h3>
             <div class="story-body">
               <p>
-                Di tengah perkembangan teknologi yang cepat, pemrograman bukan sekadar keterampilan teknis, melainkan cara berpikir terstruktur: <strong>Computational Thinking</strong> (memecah masalah, mengenali pola, dan merancang solusi langkah demi langkah).
+                Di era perkembangan kecerdasan buatan dan transformasi digital yang kian cepat, kemampuan pemrograman bukan lagi sekadar keterampilan teknis, melainkan cara berpikir baru: <strong>Computational Thinking</strong> (kemampuan memecah masalah kompleks, mengenali pola, dan merancang solusi terstruktur).
               </p>
               <p>
-                <strong>Ruang KKA (Dieng Cyber)</strong> menghadirkan ruang belajar yang aman dan ramah anak. Melalui pembelajaran berbasis proyek, siswa tidak hanya memainkan game, tetapi belajar merancang logika di balik layar, membuat animasi, hingga membangun aplikasi web sendiri.
+                <strong>Ruang KKA • Dieng Cyber</strong> didirikan untuk memberikan ruang belajar koding yang aman, ramah anak, dan berkualitas tinggi. Melalui kurikulum berbasis proyek (Project-Based Learning), anak tidak hanya bermain game, namun belajar mendesain logika di balik layar, membuat karakter animasi, hingga membangun platform cerdas mereka sendiri.
               </p>
-              <div class="story-badges">
-                <span class="badge badge-primary"><i class="fa-solid fa-check" aria-hidden="true"></i> Pendekatan Ramah Anak</span>
-                <span class="badge badge-primary"><i class="fa-solid fa-check" aria-hidden="true"></i> Kurikulum Berjenjang</span>
-                <span class="badge badge-amber"><i class="fa-solid fa-check" aria-hidden="true"></i> Laporan Rutin ke Orang Tua</span>
+              <div style="margin-top: 14px; display: flex; gap: 12px; flex-wrap: wrap;">
+                <span class="badge badge-emerald"><i class="fa-solid fa-check"></i> Pendekatan Humanis & Empati</span>
+                <span class="badge badge-primary"><i class="fa-solid fa-check"></i> Standar Kurikulum Teruji</span>
+                <span class="badge badge-amber"><i class="fa-solid fa-check"></i> Komunikasi Rutin ke Orang Tua</span>
               </div>
             </div>
           </div>
 
-          <div class="story-pillars">
-            <div class="story-pillar-row">
-              <div class="story-pillar-num" aria-hidden="true">01</div>
+          <!-- Value Cards Column -->
+          <div class="story-cards-col">
+            <div class="story-value-card">
+              <div class="story-value-icon" style="background: var(--primary-subtle); color: var(--primary);">
+                <i class="fa-solid fa-lightbulb"></i>
+              </div>
               <div>
-                <h4 class="story-pillar-title">Project-Based Learning</h4>
-                <p class="story-pillar-desc">Setiap topik menghasilkan karya nyata, mulai dari game 2D hingga aplikasi web yang bisa dimainkan dan dibagikan ke keluarga.</p>
+                <h4 class="story-value-title">Project-Based Learning</h4>
+                <p class="story-value-desc">Setiap materi selalu menghasilkan karya nyata yang dapat dipamerkan dan dimainkan oleh teman maupun keluarga.</p>
               </div>
             </div>
 
-            <div class="story-pillar-row">
-              <div class="story-pillar-num" aria-hidden="true">02</div>
+            <div class="story-value-card">
+              <div class="story-value-icon" style="background: var(--accent-emerald-subtle); color: #047857;">
+                <i class="fa-solid fa-heart"></i>
+              </div>
               <div>
-                <h4 class="story-pillar-title">Kelas Kecil &amp; Terbimbing</h4>
-                <p class="story-pillar-desc">Pendampingan personal memastikan setiap siswa berani bertanya, mencoba, dan tidak tertinggal dari teman sekelasnya.</p>
+                <h4 class="story-value-title">Kelas Nyaman & Terbimbing</h4>
+                <p class="story-value-desc">Rasio kelas kecil memastikan setiap anak mendapatkan perhatian personal mentor tanpa takut tertinggal atau merasa minder.</p>
               </div>
             </div>
 
-            <div class="story-pillar-row">
-              <div class="story-pillar-num" aria-hidden="true">03</div>
+            <div class="story-value-card">
+              <div class="story-value-icon" style="background: var(--accent-amber-subtle); color: #b45309;">
+                <i class="fa-solid fa-chart-line"></i>
+              </div>
               <div>
-                <h4 class="story-pillar-title">Transparansi untuk Wali Murid</h4>
-                <p class="story-pillar-desc">Progres tugas, kehadiran, dan catatan mentor dikirimkan secara berkala ke WhatsApp orang tua.</p>
+                <h4 class="story-value-title">Transparansi Perkembangan</h4>
+                <p class="story-value-desc">Laporan kemajuan belajar, portofolio tugas, dan kehadiran terkirim otomatis ke WhatsApp wali murid secara periodik.</p>
               </div>
             </div>
           </div>
@@ -232,254 +2397,254 @@
     </section>
 
     <!-- ============================================================
-         SECTION 3: TIM PENGAJAR (2x2 Horizontal Profile Grid)
+         TIM PENGAJAR & MENTOR (OUR EXPERT TEAM)
          ============================================================ -->
     <section class="section" id="tim-mentor">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title">Dibimbing oleh Mentor Berpengalaman</h2>
-          <p class="section-desc">Instruktur Dieng Cyber adalah praktisi teknologi dan pendidik yang terbiasa membimbing anak dengan sabar dan komunikatif.</p>
+          <span class="badge badge-primary">Tim Pengajar Kami</span>
+          <h2 class="section-title">Dibimbing oleh Mentor Ahli Berpengalaman</h2>
+          <p class="section-desc">Instruktur Dieng Cyber merupakan praktisi teknologi profesional dan pendidik terlatih yang berdedikasi membimbing anak dengan sabar dan menyenangkan.</p>
         </div>
 
         <div class="team-grid">
-          <article class="team-card">
-            <div class="team-avatar" aria-hidden="true">BP</div>
-            <div>
-              <span class="team-role">Head of Curriculum &amp; Tech</span>
-              <h3 class="team-name">Bagus Prasetyo, S.Kom., M.T.</h3>
-              <p class="team-bio">Praktisi arsitektur perangkat lunak dan konsultan IT yang merancang kurikulum koding anak secara bertahap dan mudah diikuti.</p>
-              <span class="team-tag"><i class="fa-solid fa-laptop-code" aria-hidden="true"></i> 10+ Thn Engineering</span>
+          <!-- Mentor 1 -->
+          <div class="team-card">
+            <div class="team-avatar-wrap">
+              <div class="team-avatar-placeholder">BP</div>
+              <span class="team-badge-tag"><i class="fa-solid fa-laptop-code"></i> 10+ Thn Engineering</span>
             </div>
-          </article>
+            <div class="team-info">
+              <h4 class="team-name">Bagus Prasetyo, S.Kom., M.T.</h4>
+              <span class="team-role">Head of Curriculum & Tech</span>
+              <p class="team-bio">Praktisi arsitektur perangkat lunak dan konsultan IT. Telah merancang kurikulum koding anak yang adaptif dan telah mengajar ratusan siswa di Jawa Tengah.</p>
+            </div>
+          </div>
 
-          <article class="team-card">
-            <div class="team-avatar" aria-hidden="true">FN</div>
-            <div>
+          <!-- Mentor 2 -->
+          <div class="team-card">
+            <div class="team-avatar-wrap">
+              <div class="team-avatar-placeholder">FN</div>
+              <span class="team-badge-tag"><i class="fa-solid fa-shapes"></i> Kids Pedagogi Specialist</span>
+            </div>
+            <div class="team-info">
+              <h4 class="team-name">Fadhilah Nurul, S.Pd.</h4>
               <span class="team-role">Lead Kids Educator (SD)</span>
-              <h3 class="team-name">Fadhilah Nurul, S.Pd.</h3>
-              <p class="team-bio">Pendidik spesialis anak dan visual coding. Berpengalaman mengajar Scratch, animasi dongeng digital, serta logika komputasi usia 6-12 tahun.</p>
-              <span class="team-tag"><i class="fa-solid fa-shapes" aria-hidden="true"></i> Kids Pedagogi Specialist</span>
+              <p class="team-bio">Pakar pendidikan anak dan visual coding. Sangat berpengalaman mengajar Scratch, animasi dongeng digital, dan logika komputasi untuk siswa usia 6–12 tahun.</p>
             </div>
-          </article>
+          </div>
 
-          <article class="team-card">
-            <div class="team-avatar" aria-hidden="true">RH</div>
-            <div>
-              <span class="team-role">Senior Python &amp; AI Mentor</span>
-              <h3 class="team-name">Rian Hidayat, M.Cs.</h3>
-              <p class="team-bio">Spesialis kecerdasan buatan dan algoritma. Membimbing siswa SMP dan SMA/SMK memahami Python modern serta pengolahan data terapan.</p>
-              <span class="team-tag"><i class="fa-brands fa-python" aria-hidden="true"></i> AI &amp; Data Specialist</span>
+          <!-- Mentor 3 -->
+          <div class="team-card">
+            <div class="team-avatar-wrap">
+              <div class="team-avatar-placeholder">RH</div>
+              <span class="team-badge-tag"><i class="fa-brands fa-python"></i> AI & Data Specialist</span>
             </div>
-          </article>
+            <div class="team-info">
+              <h4 class="team-name">Rian Hidayat, M.Cs.</h4>
+              <span class="team-role">Senior Python & AI Mentor</span>
+              <p class="team-bio">Spesialis kecerdasan buatan dan matematika algoritma. Membimbing siswa SMP dan SMK memahami fondasi Python modern serta pengolahan data terapan.</p>
+            </div>
+          </div>
 
-          <article class="team-card">
-            <div class="team-avatar" aria-hidden="true">DA</div>
-            <div>
-              <span class="team-role">Fullstack &amp; Game Mentor</span>
-              <h3 class="team-name">Dewi Anggraini, S.Kom.</h3>
-              <p class="team-bio">Pengembang game dan aplikasi web interaktif. Berfokus pada bimbingan 3D Studio, Roblox builder, dan persiapan portofolio siswa.</p>
-              <span class="team-tag"><i class="fa-solid fa-gamepad" aria-hidden="true"></i> Game &amp; Web Lead</span>
+          <!-- Mentor 4 -->
+          <div class="team-card">
+            <div class="team-avatar-wrap">
+              <div class="team-avatar-placeholder">DA</div>
+              <span class="team-badge-tag"><i class="fa-solid fa-gamepad"></i> Game & Web Lead</span>
             </div>
-          </article>
+            <div class="team-info">
+              <h4 class="team-name">Dewi Anggraini, S.Kom.</h4>
+              <span class="team-role">Fullstack & Game Mentor</span>
+              <p class="team-bio">Pengembang game dan aplikasi web interaktif. Berfokus pada bimbingan 3D Studio, Roblox game builder, serta persiapan portofolio siswa menuju dunia industri.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ============================================================
-         SECTION 4: KURIKULUM & INTERACTIVE PLAYGROUND LAB
+         KURIKULUM BERJENJANG (SD, SMP, SMK)
          ============================================================ -->
-    <section class="section section-soft" id="kurikulum">
+    <section class="section section-alt" id="kurikulum">
       <div class="container">
-        <div class="section-header section-header-left">
-          <h2 class="section-title">Kurikulum Dirancang Sesuai Usia Anak</h2>
-          <p class="section-desc">Mulai dari blok koding visual tanpa mengetik hingga pengembangan web dan Python berstandar industri.</p>
+        <div class="section-header">
+          <span class="badge badge-primary">Jalur Pembelajaran Terstruktur</span>
+          <h2 class="section-title">Kurikulum Dirancang Khusus Sesuai Usia Anak</h2>
+          <p class="section-desc">Mulai dari koding visual tanpa mengetik yang menyenangkan hingga arsitektur software profesional berstandar industri.</p>
         </div>
 
         <div class="grade-cards-grid">
           <!-- Jenjang SD -->
-          <article class="grade-card grade-sd">
-            <div>
-              <span class="grade-step-label">Tahap 1 · Fondasi Visual</span>
-              <div class="grade-header">
-                <div class="grade-icon" aria-hidden="true"><i class="fa-solid fa-shapes"></i></div>
-                <div>
-                  <h3 class="grade-title">Kids Explorer (SD)</h3>
-                  <span class="grade-age">Usia 6 - 12 Tahun</span>
-                </div>
-              </div>
-              <p class="grade-summary">Membangun cara berpikir sistematis lewat blok visual yang seru dan bebas salah ketik.</p>
-              <div class="grade-module-list">
-                <div class="module-item"><i class="fa-solid fa-check module-bullet" aria-hidden="true"></i><span>Animasi Interaktif &amp; Dongeng Visual Scratch</span></div>
-                <div class="module-item"><i class="fa-solid fa-check module-bullet" aria-hidden="true"></i><span>Membuat Game 2D Mandiri (Maze &amp; Arcade)</span></div>
-                <div class="module-item"><i class="fa-solid fa-check module-bullet" aria-hidden="true"></i><span>Desain Dunia 3D Sederhana &amp; Aset Roblox</span></div>
-                <div class="module-item"><i class="fa-solid fa-check module-bullet" aria-hidden="true"></i><span>Dasar Pembuatan Website Profil Pribadi</span></div>
+          <div class="grade-card grade-sd">
+            <div class="grade-header">
+              <div class="grade-icon"><i class="fa-solid fa-shapes"></i></div>
+              <div class="grade-meta">
+                <h3 class="grade-title">Kids Explorer (SD)</h3>
+                <span class="grade-age">Usia 6 – 12 Tahun</span>
               </div>
             </div>
-            <a href="#paket" class="btn btn-outline btn-block" data-jump-grade="SD">Lihat Biaya Paket SD</a>
-          </article>
+            <p class="grade-summary">Membangun fondasi logika berpikir sistematis (Computational Thinking) lewat koding blok visual yang seru dan penuh warna.</p>
+            <div class="grade-module-list">
+              <div class="module-item">
+                <i class="fa-solid fa-check module-bullet"></i>
+                <span>Animasi Interaktif & Dongeng Visual Scratch</span>
+              </div>
+              <div class="module-item">
+                <i class="fa-solid fa-check module-bullet"></i>
+                <span>Membuat Game 2D Mandiri (Maze & Arcade)</span>
+              </div>
+              <div class="module-item">
+                <i class="fa-solid fa-check module-bullet"></i>
+                <span>Mendesain Dunia 3D Sederhana & Aset Roblox</span>
+              </div>
+              <div class="module-item">
+                <i class="fa-solid fa-check module-bullet"></i>
+                <span>Dasar Pembuatan Website Profil Pribadi</span>
+              </div>
+            </div>
+            <a href="#paket" class="btn btn-outline" style="width: 100%;">Lihat Biaya Paket SD</a>
+          </div>
 
           <!-- Jenjang SMP -->
-          <article class="grade-card grade-smp">
-            <div>
-              <span class="grade-step-label">Tahap 2 · Transisi Teks &amp; Logika</span>
-              <div class="grade-header">
-                <div class="grade-icon" aria-hidden="true"><i class="fa-solid fa-code"></i></div>
-                <div>
-                  <h3 class="grade-title">Junior Developer (SMP)</h3>
-                  <span class="grade-age">Usia 12 - 15 Tahun</span>
-                </div>
-              </div>
-              <p class="grade-summary">Transisi mulus dari blok visual ke bahasa pemrograman Python, logika game 3D, dan AI terapan.</p>
-              <div class="grade-module-list">
-                <div class="module-item"><i class="fa-solid fa-check module-bullet" aria-hidden="true"></i><span>Sintaks &amp; Struktur Logika Python Modern</span></div>
-                <div class="module-item"><i class="fa-solid fa-check module-bullet" aria-hidden="true"></i><span>Algoritma Pemecahan Masalah</span></div>
-                <div class="module-item"><i class="fa-solid fa-check module-bullet" aria-hidden="true"></i><span>Eksplorasi Generative AI &amp; Chatbot</span></div>
-                <div class="module-item"><i class="fa-solid fa-check module-bullet" aria-hidden="true"></i><span>Pembangunan Web Interaktif (HTML, CSS, JS)</span></div>
+          <div class="grade-card grade-smp">
+            <div class="grade-header">
+              <div class="grade-icon"><i class="fa-solid fa-code"></i></div>
+              <div class="grade-meta">
+                <h3 class="grade-title">Junior Developer (SMP)</h3>
+                <span class="grade-age">Usia 12 – 15 Tahun</span>
               </div>
             </div>
-            <a href="#paket" class="btn btn-outline btn-block" data-jump-grade="SMP">Lihat Biaya Paket SMP</a>
-          </article>
+            <p class="grade-summary">Transisi mulus dari blok visual ke bahasa pemrograman teks nyata Python, matematika terapan, dan pengenalan AI kreatif.</p>
+            <div class="grade-module-list">
+              <div class="module-item">
+                <i class="fa-solid fa-check module-bullet"></i>
+                <span>Sintaks & Struktur Logika Python Modern</span>
+              </div>
+              <div class="module-item">
+                <i class="fa-solid fa-check module-bullet"></i>
+                <span>Algoritma Pemecahan Masalah & Problem Solving</span>
+              </div>
+              <div class="module-item">
+                <i class="fa-solid fa-check module-bullet"></i>
+                <span>Eksplorasi Artificial Intelligence & Chatbot</span>
+              </div>
+              <div class="module-item">
+                <i class="fa-solid fa-check module-bullet"></i>
+                <span>Pembangunan Web Interaktif (HTML, CSS & JS)</span>
+              </div>
+            </div>
+            <a href="#paket" class="btn btn-outline" style="width: 100%;">Lihat Biaya Paket SMP</a>
+          </div>
 
-          <!-- Jenjang SMK -->
-          <article class="grade-card grade-smk">
-            <div>
-              <span class="grade-step-label">Tahap 3 · Portofolio Industri</span>
-              <div class="grade-header">
-                <div class="grade-icon" aria-hidden="true"><i class="fa-solid fa-laptop-code"></i></div>
-                <div>
-                  <h3 class="grade-title">Pro Career Path (SMA/K)</h3>
-                  <span class="grade-age">Usia 15 - 18+ Tahun</span>
-                </div>
-              </div>
-              <p class="grade-summary">Fokus keahlian industri nyata, fullstack web, basis data, dan persiapan portofolio kuliah atau kerja.</p>
-              <div class="grade-module-list">
-                <div class="module-item"><i class="fa-solid fa-check module-bullet" aria-hidden="true"></i><span>Fullstack Web Development (Frontend &amp; REST API)</span></div>
-                <div class="module-item"><i class="fa-solid fa-check module-bullet" aria-hidden="true"></i><span>Python Lanjutan &amp; Analisis Data</span></div>
-                <div class="module-item"><i class="fa-solid fa-check module-bullet" aria-hidden="true"></i><span>Basis Data SQLite &amp; Backend Server</span></div>
-                <div class="module-item"><i class="fa-solid fa-check module-bullet" aria-hidden="true"></i><span>Bimbingan Portofolio GitHub &amp; Karir</span></div>
+          <!-- Jenjang SMK / SMA -->
+          <div class="grade-card grade-smk">
+            <div class="grade-header">
+              <div class="grade-icon"><i class="fa-solid fa-laptop-code"></i></div>
+              <div class="grade-meta">
+                <h3 class="grade-title">Pro Career Path (SMK)</h3>
+                <span class="grade-age">Usia 15 – 18+ Tahun</span>
               </div>
             </div>
-            <a href="#paket" class="btn btn-outline btn-block" data-jump-grade="SMK">Lihat Biaya Paket SMA/K</a>
-          </article>
+            <p class="grade-summary">Fokus keahlian industri nyata, arsitektur software, fullstack web development, basis data, dan persiapan portofolio kerja/magang.</p>
+            <div class="grade-module-list">
+              <div class="module-item">
+                <i class="fa-solid fa-check module-bullet"></i>
+                <span>Fullstack Web Development (Frontend & REST API)</span>
+              </div>
+              <div class="module-item">
+                <i class="fa-solid fa-check module-bullet"></i>
+                <span>Pemrograman Python Lanjutan & Olah Data</span>
+              </div>
+              <div class="module-item">
+                <i class="fa-solid fa-check module-bullet"></i>
+                <span>Basis Data Relasional SQLite & Backend Server</span>
+              </div>
+              <div class="module-item">
+                <i class="fa-solid fa-check module-bullet"></i>
+                <span>Bimbingan Portofolio GitHub & Persiapan Karir</span>
+              </div>
+            </div>
+            <a href="#paket" class="btn btn-outline" style="width: 100%;">Lihat Biaya Paket SMK</a>
+          </div>
         </div>
 
-        <!-- Interactive Playground Lab -->
-        <div class="playground-section" aria-label="Simulasi Ruang Belajar Interaktif">
-          <div class="playground-top">
-            <span class="playground-label">Coba Pengalaman Lab Belajar di Browser</span>
-            <div class="playground-nav" role="tablist" aria-label="Pilihan editor belajar">
-              <button type="button" class="playground-tab-btn active" data-target="tabScratch" role="tab" aria-selected="true" aria-controls="tabScratch" id="btnTabScratch">
-                <i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>
-                <span>Scratch Visual</span>
-              </button>
-              <button type="button" class="playground-tab-btn" data-target="tabPython" role="tab" aria-selected="false" aria-controls="tabPython" id="btnTabPython">
-                <i class="fa-brands fa-python" aria-hidden="true"></i>
-                <span>Python Runner</span>
-              </button>
-              <button type="button" class="playground-tab-btn" data-target="tab3D" role="tab" aria-selected="false" aria-controls="tab3D" id="btnTab3D">
-                <i class="fa-solid fa-cubes" aria-hidden="true"></i>
-                <span>3D Studio</span>
-              </button>
-            </div>
+        <!-- Interactive Playground Tabs -->
+        <div class="playground-section">
+          <div class="playground-nav" role="tablist">
+            <button type="button" class="playground-tab-btn active" data-target="tabScratch" role="tab" aria-selected="true">
+              <i class="fa-solid fa-puzzle-piece"></i>
+              <span>Scratch Editor Visual</span>
+            </button>
+            <button type="button" class="playground-tab-btn" data-target="tabPython" role="tab" aria-selected="false">
+              <i class="fa-brands fa-python"></i>
+              <span>Python Runner + AI Tutor</span>
+            </button>
+            <button type="button" class="playground-tab-btn" data-target="tab3D" role="tab" aria-selected="false">
+              <i class="fa-solid fa-cubes"></i>
+              <span>3D Studio & Game Designer</span>
+            </button>
           </div>
 
-          <div class="tab-pane active" id="tabScratch" role="tabpanel" aria-labelledby="btnTabScratch">
+          <!-- Tab Scratch -->
+          <div class="tab-pane active" id="tabScratch">
             <div class="playground-desc">
-              <h4>Koding Visual Tanpa Takut Salah Ketik</h4>
-              <p>Siswa SD menyusun blok logika seperti merakit balok warna. Coba klik blok perintah di samping untuk menggerakkan karakter di panggung mini.</p>
-              <div class="playground-chips">
-                <span class="playground-chip">Blok Logika Interaktif</span>
-                <span class="playground-chip">Suara &amp; Animasi</span>
-                <span class="playground-chip">Kontrol Game 2D</span>
+              <h4>Koding Visual Tanpa Rasa Takut Typo</h4>
+              <p>Siswa SD menyusun blok algoritma seperti bermain lego. Setiap perintah memiliki warna dan konektor khusus, mencegah error penulisan dan langsung melihat hasilnya secara visual.</p>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <span class="badge badge-emerald"><i class="fa-solid fa-check"></i> Blok Logika Interaktif</span>
+                <span class="badge badge-primary"><i class="fa-solid fa-music"></i> Suara & Animasi</span>
+                <span class="badge badge-amber"><i class="fa-solid fa-gamepad"></i> Kontrol Game</span>
               </div>
             </div>
             <div class="playground-visual-frame">
-              <div class="scratch-sim-wrap">
-                <div class="scratch-blocks-col" role="group" aria-label="Blok perintah Scratch">
-                  <button type="button" class="scratch-block-btn scratch-block-motion" id="btnScratchMove">
-                    <i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i>
-                    <span>Geser 25 Langkah</span>
-                  </button>
-                  <button type="button" class="scratch-block-btn scratch-block-turn" id="btnScratchTurn">
-                    <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
-                    <span>Putar 45 Derajat</span>
-                  </button>
-                  <button type="button" class="scratch-block-btn scratch-block-looks" id="btnScratchColor">
-                    <i class="fa-solid fa-palette" aria-hidden="true"></i>
-                    <span>Ubah Warna Karakter</span>
-                  </button>
-                  <button type="button" class="scratch-block-btn scratch-block-reset" id="btnScratchReset">
-                    <i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i>
-                    <span>Reset Posisi</span>
-                  </button>
-                </div>
-                <div class="scratch-stage">
-                  <div class="scratch-sprite" id="scratchSprite" aria-hidden="true">KKA</div>
-                  <div class="scratch-stage-status" id="scratchStatus" aria-live="polite">Posisi: x=0, sudut=0°</div>
-                </div>
+              <div style="color: #f59e0b; margin-bottom: 8px;"><i class="fa-solid fa-flag"></i> KETIKA BENDERA HIJAU DIKLIK:</div>
+              <div style="background: rgba(99,102,241,0.25); padding: 8px 12px; border-radius: 6px; margin-bottom: 6px; border-left: 3px solid #6366f1;">
+                &bull; Ulangi Selamanya:
+                <div style="margin-left: 15px; color: #38bdf8;">&rarr; Bergerak 10 Langkah</div>
+                <div style="margin-left: 15px; color: #4ade80;">&rarr; Jika Menyentuh Tepi, Pantulkan</div>
               </div>
-              <a href="galeri-scratch.html" class="btn btn-sm btn-primary">
-                <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
-                <span>Buka Galeri Karya Scratch</span>
-              </a>
+              <div style="color: #94a3b8; font-size: 0.78rem;">Sprite Karakter berjalan mulus di canvas 60 FPS!</div>
             </div>
           </div>
 
-          <div class="tab-pane" id="tabPython" role="tabpanel" aria-labelledby="btnTabPython">
+          <!-- Tab Python -->
+          <div class="tab-pane" id="tabPython">
             <div class="playground-desc">
-              <h4>Jalankan Python Langsung di Browser</h4>
-              <p>Siswa SMP dan SMA/K berlatih sintaks Python langsung di browser tanpa instalasi rumit, lengkap dengan bimbingan AI Tutor saat menemui error.</p>
+              <h4>Jalankan Python Langsung di Web Browser</h4>
+              <p>Didukung oleh WebAssembly Pyodide di browser siswa. Tidak perlu instalasi rumit di laptop! Ditambah asisten AI Tutor yang membimbing saat anak menemui error.</p>
               <button type="button" class="btn btn-sm btn-primary" id="runDemoPyBtn">
-                <i class="fa-solid fa-play" aria-hidden="true"></i>
-                <span>Jalankan Kode</span>
+                <i class="fa-solid fa-play"></i>
+                <span>Jalankan Kode Contoh</span>
               </button>
             </div>
             <div class="playground-visual-frame">
-              <div class="py-snippet-bar" role="group" aria-label="Pilih contoh kode Python">
-                <button type="button" class="py-preset-btn active" data-preset="sapa">1. Fungsi Sapaan</button>
-                <button type="button" class="py-preset-btn" data-preset="skor">2. Hitung Skor Game</button>
-                <button type="button" class="py-preset-btn" data-preset="pola">3. Pola Bintang</button>
+              <div style="color: #38bdf8; margin-bottom: 8px;">// Python In-Browser Runner</div>
+              <div style="color: #cbd5e1; margin-bottom: 12px;">
+                def sapa(nama):<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;return f"Halo {nama}, selamat datang di Dieng Cyber!"<br><br>
+                print(sapa("Siswa Baru"))
               </div>
-              <pre class="py-code-box" id="demoPyCode">def sapa(nama):
-    return f"Halo {nama}, selamat datang di Ruang KKA!"
-
-print(sapa("Siswa Baru"))</pre>
-              <div id="demoPyOutput" class="py-output-box" aria-live="polite">
-                Pilih contoh kode di atas lalu tekan "Jalankan Kode".
+              <div id="demoPyOutput" style="background: #1e293b; padding: 12px; border-radius: 6px; font-size: 0.8rem; border-left: 3px solid #10b981;">
+                Klik tombol "Jalankan Kode Contoh" di samping untuk mencoba!
               </div>
             </div>
           </div>
 
-          <div class="tab-pane" id="tab3D" role="tabpanel" aria-labelledby="btnTab3D">
+          <!-- Tab 3D -->
+          <div class="tab-pane" id="tab3D">
             <div class="playground-desc">
-              <h4>Editor 3D &amp; Desain Properti Game</h4>
-              <p>Melatih imajinasi spasial 3 dimensi dengan menyusun objek geometri, pencahayaan, dan rotasi sumbu X/Y untuk merancang arena game sendiri.</p>
-              <div class="playground-chips">
-                <span class="playground-chip">Rotasi 3 Sumbu</span>
-                <span class="playground-chip">Pencahayaan &amp; Kamera</span>
+              <h4>Editor 3D & Desain Properti Game</h4>
+              <p>Mengasah imajinasi spasial 3 dimensi anak dengan menyusun objek ruang geometri, pencahayaan, material, dan fisika sederhana untuk mempersiapkan mereka menciptakan game masa depan.</p>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <span class="badge badge-primary"><i class="fa-solid fa-cube"></i> Rotasi 3 Sumbu</span>
+                <span class="badge badge-emerald"><i class="fa-solid fa-lightbulb"></i> Pencahayaan & Kamera</span>
               </div>
             </div>
-            <div class="playground-visual-frame">
-              <div class="cube-stage">
-                <div class="cube-3d" id="demoCube3d" aria-hidden="true">
-                  <div class="cube-face cube-front">DEPAN</div>
-                  <div class="cube-face cube-back">BELAKANG</div>
-                  <div class="cube-face cube-right">KANAN</div>
-                  <div class="cube-face cube-left">KIRI</div>
-                  <div class="cube-face cube-top">ATAS</div>
-                  <div class="cube-face cube-bottom">BAWAH</div>
-                </div>
-              </div>
-              <div class="cube-controls" role="group" aria-label="Kontrol rotasi kubus 3D">
-                <button type="button" class="cube-ctrl-btn" data-cube-rot="left">Putar Kiri</button>
-                <button type="button" class="cube-ctrl-btn" data-cube-rot="right">Putar Kanan</button>
-                <button type="button" class="cube-ctrl-btn" data-cube-rot="up">Miring Atas</button>
-                <button type="button" class="cube-ctrl-btn" data-cube-rot="reset">Reset</button>
-              </div>
-              <a href="users/index.html" class="btn btn-sm btn-primary">
-                <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
-                <span>Masuk Portal Siswa</span>
-              </a>
+            <div class="playground-visual-frame" style="text-align: center; padding: 36px 20px;">
+              <i class="fa-solid fa-vr-cardboard" style="font-size: 3rem; color: #818cf8; margin-bottom: 14px;"></i>
+              <div style="font-size: 1rem; font-weight: 700; color: #f8fafc;">3D Canvas Viewport Aktif</div>
+              <p style="font-size: 0.8rem; color: #94a3b8; max-width: 320px; margin: 8px auto 0;">Objek ter-render menggunakan WebGL Three.js secara langsung di portal belajar siswa.</p>
             </div>
           </div>
         </div>
@@ -487,17 +2652,19 @@ print(sapa("Siswa Baru"))</pre>
     </section>
 
     <!-- ============================================================
-         SECTION 5: KATALOG PAKET & DAFTAR HARGA
+         KATALOG PAKET & DAFTAR HARGA (BAGIAN UTAMA)
          ============================================================ -->
     <section class="section" id="paket">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title">Pilihan Paket Belajar &amp; Daftar Biaya</h2>
-          <p class="section-desc">Pilih jenjang pendidikan anak di bawah ini untuk melihat rincian paket, durasi langganan, serta opsi jalur peminatan.</p>
+          <span class="badge badge-primary">Investasi Masa Depan</span>
+          <h2 class="section-title">Pilihan Paket Belajar & Daftar Biaya</h2>
+          <p class="section-desc">Pilih jalur belajar sesuai jenjang anak: <strong>SD</strong> (Basic, Explore, All-in-One), <strong>SMP</strong> (Python Start, AI & Creative Tech, Game Dev 3D, Semua Path), dan <strong>SMA/K</strong> (Python Algo, Web Dev, Data & AI, Semua Path).</p>
         </div>
 
         <!-- Filter & Switcher Controls -->
         <div class="pricing-controls" id="pricingControlsWrap" style="display: none;">
+          <!-- Billing Cycle Switcher (Durasi) -->
           <div class="billing-switcher" role="group" aria-label="Pilihan Durasi Berlangganan">
             <button type="button" class="billing-cycle-btn" data-cycle="1">
               <span>1 Bulan</span>
@@ -516,11 +2683,12 @@ print(sapa("Siswa Baru"))</pre>
             </button>
           </div>
 
+          <!-- Grade Filter Group -->
           <div class="grade-filter-group" role="group" aria-label="Filter Jenjang">
             <button type="button" class="grade-filter-btn" data-grade="ALL">Semua Paket</button>
             <button type="button" class="grade-filter-btn" data-grade="SD">Jenjang SD</button>
             <button type="button" class="grade-filter-btn" data-grade="SMP">Jenjang SMP</button>
-            <button type="button" class="grade-filter-btn" data-grade="SMK">Jenjang SMA/SMK</button>
+            <button type="button" class="grade-filter-btn" data-grade="SMK">Jenjang SMK/SMA</button>
           </div>
         </div>
 
@@ -529,37 +2697,33 @@ print(sapa("Siswa Baru"))</pre>
           <!-- Injected dynamically by script.js -->
         </div>
 
-        <!-- Bar Navigasi Kembali ke Overview Jenjang -->
+        <!-- Bar Navigasi Kembali ke Overview Jenjang (Tampil saat jenjang dipilih) -->
         <div id="packageDetailBar" class="package-detail-bar" style="display: none;">
-          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 10px;">
             <button type="button" id="btnBackToOverview" class="btn-back-overview">
-              <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+              <i class="fa-solid fa-arrow-left"></i>
               <span>Pilih Jenjang Lain</span>
             </button>
             <span id="packageDetailHeading" style="font-weight: 800; font-size: 1.05rem; color: var(--text-main);">
               Paket Belajar Jenjang SD
             </span>
           </div>
-          <span class="billing-note" style="font-size: 0.84rem; color: var(--text-muted);">
+          <span style="font-size: 0.82rem; color: var(--text-muted);">
             Klik durasi langganan di atas untuk melihat diskon s/d 25%
           </span>
         </div>
 
-        <!-- 2. Dynamic Pricing Cards Container -->
+        <!-- 2. Dynamic Pricing Cards Container (Pilihan Lengkap) -->
         <div class="pricing-cards-grid" id="pricingCardsGrid" style="display: none;">
           <!-- Injected dynamically by script.js -->
         </div>
 
-        <!-- Tabel Komparasi Fitur -->
-        <p class="table-scroll-hint" aria-hidden="true">
-          <i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i>
-          <span>Geser tabel ke samping untuk melihat semua jenjang</span>
-        </p>
+        <!-- Tabel Komparasi Fitur Lengkap -->
         <div class="table-responsive">
-          <table class="compare-table" aria-label="Tabel perbandingan fasilitas antar jenjang">
+          <table class="compare-table" aria-label="Tabel perbandingan fitur paket">
             <thead>
               <tr>
-                <th style="width: 30%;">Fasilitas &amp; Layanan</th>
+                <th style="width: 31%;">Fasilitas & Layanan</th>
                 <th>SD (Basic / Explore / All)</th>
                 <th>SMP (Python / AI / Game / All)</th>
                 <th>SMA/K (Algo / Web / Data / All)</th>
@@ -574,39 +2738,39 @@ print(sapa("Siswa Baru"))</pre>
               </tr>
               <tr>
                 <td><strong>Akses Editor Koding Web</strong></td>
-                <td>Scratch, 3D Roblox &amp; Web Builder</td>
-                <td>Python Runner, AI Tools &amp; 3D Engine</td>
-                <td>Fullstack IDE, Git, DB &amp; Data Tools</td>
+                <td>Scratch, 3D Roblox & Web Builder</td>
+                <td>Python Runner, AI Tools & 3D Engine</td>
+                <td>Fullstack IDE, Git, DB & Data Tools</td>
               </tr>
               <tr>
-                <td><strong>Pilihan Peminatan</strong></td>
-                <td>Game Dev, 3D Roblox, Web Dev</td>
-                <td>Python, AI Tech, Game 3D</td>
-                <td>Algo Python, Web, Data &amp; AI</td>
+                <td><strong>Pilihan Track / Peminatan</strong></td>
+                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Game Dev, 3D Roblox, Web Dev</td>
+                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Python, AI Tech, Game 3D</td>
+                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Algo Python, Web, Data & AI</td>
               </tr>
               <tr>
-                <td><strong>AI Tutor 24/7</strong></td>
-                <td>Tersedia di Explore &amp; All-in-One</td>
-                <td>Aktif di semua paket</td>
-                <td>Aktif di semua paket</td>
+                <td><strong>Bantuan AI Tutor Pintar 24/7</strong></td>
+                <td>Tersedia di Explore & All-in-One</td>
+                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Aktif di Semua Paket</td>
+                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Aktif di Semua Paket</td>
               </tr>
               <tr>
-                <td><strong>Laporan ke WhatsApp Wali</strong></td>
-                <td>Setiap bulan</td>
-                <td>Setiap bulan</td>
-                <td>Setiap bulan</td>
+                <td><strong>Laporan Otomatis ke WhatsApp Wali</strong></td>
+                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Setiap Bulan</td>
+                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Setiap Bulan</td>
+                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Setiap Bulan</td>
               </tr>
               <tr>
-                <td><strong>Review Tugas &amp; Portofolio</strong></td>
-                <td>Review &amp; pameran karya</td>
-                <td>Review kode &amp; logika</td>
-                <td>Code review standar industri</td>
+                <td><strong>Review Personal Tugas & Portofolio</strong></td>
+                <td>Review & Pameran Karya</td>
+                <td>Review Kode & Logika</td>
+                <td>Code Review Standar Industri</td>
               </tr>
               <tr>
-                <td><strong>E-Sertifikat Kelulusan</strong></td>
-                <td>Terverifikasi</td>
-                <td>Terverifikasi</td>
-                <td>Terverifikasi industri</td>
+                <td><strong>E-Sertifikat Resmi Kelulusan</strong></td>
+                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Terverifikasi</td>
+                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Terverifikasi</td>
+                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Terverifikasi Industri</td>
               </tr>
             </tbody>
           </table>
@@ -615,85 +2779,136 @@ print(sapa("Siswa Baru"))</pre>
     </section>
 
     <!-- ============================================================
-         SECTION 6: FAQ (Split Layout) & CTA BANNER
+         TESTIMONI ORANG TUA & SISWA
          ============================================================ -->
-    <section class="section section-warm" id="faq">
+    <section class="section section-alt" id="testimoni">
       <div class="container">
-        <div class="faq-layout">
-          <div>
-            <h2 class="section-title">Pertanyaan yang Sering Diajukan</h2>
-            <p class="section-desc">Informasi seputar persiapan perangkat, jadwal kelas, dan sistem pembayaran di Ruang KKA.</p>
+        <div class="section-header">
+          <span class="badge badge-amber">Apa Kata Mereka</span>
+          <h2 class="section-title">Cerita Sukses Orang Tua & Siswa Kami</h2>
+          <p class="section-desc">Ratusan keluarga telah merasakan manfaat positif dari beralihnya kebiasaan bermain game menjadi pembuat karya digital sejati.</p>
+        </div>
 
-            <div class="faq-helper-card">
-              <h3>Masih bingung memilih jenjang?</h3>
-              <p>Daftarkan akun trial gratis agar mentor kami dapat membantu memetakan minat dan level belajar anak.</p>
-              <a href="users/register.html" class="btn btn-sm btn-primary">Jadwalkan Trial Gratis</a>
+        <div class="testimonials-grid">
+          <div class="testimonial-card">
+            <div class="testi-stars">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="testi-quote">"Anak saya (SD kelas 4) dulu kecanduan main game seharian di tablet. Setelah 3 bulan ikut kelas Scratch di Ruang KKA, sekarang dia malah sibuk bikin game sendiri dan bangga ditunjukkan ke keluarga!"</p>
+            <div class="testi-author">
+              <div class="author-avatar">RD</div>
+              <div>
+                <div class="author-name">Ibu Ratna Dewi</div>
+                <div class="author-role">Wali dari Farhan (Siswa SD)</div>
+              </div>
             </div>
           </div>
 
-          <div class="faq-accordion">
-            <div class="faq-item open">
-              <button type="button" class="faq-question" aria-expanded="true">
-                <span>Apakah anak yang belum pernah koding sama sekali bisa ikut?</span>
-                <i class="fa-solid fa-chevron-down faq-icon" aria-hidden="true"></i>
-              </button>
-              <div class="faq-answer" style="max-height: 220px;">
-                <div class="faq-answer-inner">
-                  Tentu saja. Kurikulum kami disusun bertahap dari nol. Untuk pemula SD, materi diawali dengan Scratch blok koding visual tanpa mengetik teks sehingga anak belajar logika lewat animasi dan game sederhana.
-                </div>
+          <div class="testimonial-card">
+            <div class="testi-stars">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="testi-quote">"Mentornya sangat sabar dan kurikulum Python-nya gampang dipahami. Fitur AI Tutor di browser ngebantu banget saat saya ngerjain tugas malem-malem dan ada error koding."</p>
+            <div class="testi-author">
+              <div class="author-avatar">AP</div>
+              <div>
+                <div class="author-name">Aditya Pratama</div>
+                <div class="author-role">Siswa SMP Kelas 8</div>
               </div>
             </div>
+          </div>
 
-            <div class="faq-item">
-              <button type="button" class="faq-question" aria-expanded="false">
-                <span>Perangkat apa yang perlu disiapkan untuk belajar?</span>
-                <i class="fa-solid fa-chevron-down faq-icon" aria-hidden="true"></i>
-              </button>
-              <div class="faq-answer">
-                <div class="faq-answer-inner">
-                  Cukup laptop atau komputer standar dengan browser modern (Google Chrome atau Edge) dan koneksi internet stabil. Seluruh editor (Scratch, Python, 3D, Web Editor) berjalan langsung di browser tanpa instalasi aplikasi berat.
-                </div>
+          <div class="testimonial-card">
+            <div class="testi-stars">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="testi-quote">"Sebagai orang tua yang bekerja, fitur laporan WhatsApp wali murid sangat melegakan. Saya bisa melihat grafik kehadiran anak, nilai latihan, dan catatan mentor kapan saja tanpa perlu ribet login."</p>
+            <div class="testi-author">
+              <div class="author-avatar">BS</div>
+              <div>
+                <div class="author-name">Pak Bambang Santoso</div>
+                <div class="author-role">Wali dari Naufal (Siswa SMK)</div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-            <div class="faq-item">
-              <button type="button" class="faq-question" aria-expanded="false">
-                <span>Bagaimana jika anak berhalangan hadir saat sesi Zoom?</span>
-                <i class="fa-solid fa-chevron-down faq-icon" aria-hidden="true"></i>
-              </button>
-              <div class="faq-answer">
-                <div class="faq-answer-inner">
-                  Materi modul, latihan mandiri, dan rangkuman sesi tetap tersedia di portal siswa 24/7. Siswa juga bisa bertanya langsung ke mentor lewat fitur tanya jawab atau berlatih dengan AI Tutor.
-                </div>
+    <!-- ============================================================
+         FAQ (PERTANYAAN UMUM)
+         ============================================================ -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-primary">Pusat Bantuan</span>
+          <h2 class="section-title">Pertanyaan yang Sering Diajukan</h2>
+          <p class="section-desc">Punya pertanyaan seputar teknis kelas, perangkat, atau sistem pembayaran? Temukan jawabannya di sini.</p>
+        </div>
+
+        <div class="faq-accordion">
+          <div class="faq-item open">
+            <button type="button" class="faq-question">
+              <span>Apakah anak yang belum pernah koding sama sekali bisa ikut?</span>
+              <i class="fa-solid fa-chevron-down faq-icon"></i>
+            </button>
+            <div class="faq-answer" style="max-height: 200px;">
+              <div class="faq-answer-inner">
+                Tentu saja! Kurikulum kami didesain bertahap dari nol (Level 0). Untuk pemula SD, materi diawali dengan Scratch blok koding visual tanpa mengetik teks, melatih logika pemecahan masalah dengan animasi yang menyenangkan.
               </div>
             </div>
+          </div>
 
-            <div class="faq-item">
-              <button type="button" class="faq-question" aria-expanded="false">
-                <span>Bagaimana metode pembayaran dan aktivasi langganan?</span>
-                <i class="fa-solid fa-chevron-down faq-icon" aria-hidden="true"></i>
-              </button>
-              <div class="faq-answer">
-                <div class="faq-answer-inner">
-                  Pembayaran mendukung Transfer Bank (BCA, Mandiri, BRI, BNI) dan QRIS. Setelah konfirmasi diverifikasi, akses kelas dan materi langsung aktif di akun siswa.
-                </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Perangkat apa yang perlu disiapkan untuk belajar?</span>
+              <i class="fa-solid fa-chevron-down faq-icon"></i>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Cukup menggunakan Laptop atau Komputer (PC) standar dengan browser modern (Google Chrome / Edge) dan koneksi internet stabil. Semua editor (Scratch, Python, 3D, Text Editor) berjalan langsung di web browser tanpa perlu instalasi aplikasi berat.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Bagaimana jika anak berhalangan hadir saat sesi Zoom?</span>
+              <i class="fa-solid fa-chevron-down faq-icon"></i>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Seluruh materi modul, latihan mandiri, dan rekaman rangkuman selalu tersedia di dashboard portal siswa 24/7. Siswa juga dapat bertanya langsung ke mentor di inbox pertanyaan atau dibimbing oleh asisten AI Tutor cerdas kapan saja.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Bagaimana metode pembayaran dan konfirmasi langganan?</span>
+              <i class="fa-solid fa-chevron-down faq-icon"></i>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Pembayaran mendukung Transfer Bank (BCA, Mandiri, BRI, BNI) serta QRIS nasional. Setelah transfer, invoice akan diverifikasi secara otomatis atau oleh tim finance akademi, dan akses kelas langsung aktif seketika.
               </div>
             </div>
           </div>
         </div>
 
+        <!-- Banner Ajakan Bawah -->
         <div class="cta-banner">
-          <h2>Jadwalkan Kelas Trial Gratis Anak Anda Sekarang</h2>
-          <p>Daftarkan akun gratis, konsultasikan minat belajar anak bersama mentor kami, dan pilih jalur belajar yang paling sesuai.</p>
+          <h2>Jadwalkan Kelas Trial Gratis Anak Anda Sekarang!</h2>
+          <p>Daftarkan akun gratis sekarang, konsultasikan minat belajar anak bersama mentor kami, dan dapatkan penawaran diskon terbaik.</p>
           <div class="cta-buttons">
             <a href="users/register.html" class="btn btn-lg btn-secondary">
-              <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+              <i class="fa-solid fa-calendar-check"></i>
               <span>Daftar Trial Gratis</span>
             </a>
-            <button type="button" id="btnWaConsult" class="btn btn-lg btn-whatsapp">
-              <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+            <a href="javascript:void(0)" onclick="window.dcShowWaNotice && window.dcShowWaNotice()" class="btn btn-lg btn-whatsapp" style="cursor: pointer;">
+              <i class="fa-brands fa-whatsapp"></i>
               <span>Konsultasi WhatsApp</span>
-            </button>
+            </a>
           </div>
         </div>
       </div>
@@ -706,65 +2921,66 @@ print(sapa("Siswa Baru"))</pre>
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
+        <!-- Col 1: Brand & Bio -->
         <div class="footer-brand">
           <div class="brand-link">
-            <img src="users/Assets/logo.webp" onerror="this.onerror=null; this.src='assets/logo.webp';" alt="Logo Dieng Cyber" class="brand-logo" width="42" height="42">
+            <img src="users/Assets/logo.webp" onerror="this.onerror=null; this.src='assets/logo.webp';" alt="Logo Dieng Cyber" class="brand-logo" width="44" height="44">
             <div class="brand-text">
-              <span class="brand-title">DIENG CYBER</span>
-              <span class="brand-subtitle">Ruang KKA Academy</span>
+              <span class="brand-title">RuangKKA</span>
+              <span class="brand-subtitle">by Dieng Cyber</span>
             </div>
           </div>
           <p class="footer-desc">
-            Pusat pendidikan pemrograman komputer dan teknologi kreatif untuk anak dan remaja di Wonosobo.
+            Pusat pendidikan pemrograman komputer dan teknologi kreatif untuk anak dan remaja di Wonosobo. Membina generasi pencipta inovasi masa depan Indonesia.
           </p>
+          <div style="display: flex; gap: 14px; color: var(--text-muted); font-size: 1.15rem;">
+            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+            <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="#" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+          </div>
         </div>
 
+        <!-- Col 2: Program & Kurikulum -->
         <div class="footer-col">
-          <h3>Program Kami</h3>
+          <h5>Program Kami</h5>
           <div class="footer-links">
             <a href="#kurikulum">Kids Explorer (SD 6-12 Thn)</a>
             <a href="#kurikulum">Junior Developer (SMP 12-15 Thn)</a>
-            <a href="#kurikulum">Pro Career Path (SMA/K 15-18+ Thn)</a>
-            <a href="#paket">Paket &amp; Biaya Belajar</a>
-            <a href="#cerita-kami">Tentang Kami &amp; Misi</a>
+            <a href="#kurikulum">Pro Career Path (SMK 15-18+ Thn)</a>
+            <a href="#paket">Paket & Biaya Belajar</a>
+            <a href="#cerita-kami">Tentang Kami & Misi</a>
           </div>
         </div>
 
+        <!-- Col 3: Akses Portal -->
         <div class="footer-col">
-          <h3>Portal &amp; Karya</h3>
+          <h5>Akses Portal & Karya</h5>
           <div class="footer-links">
-            <a href="galeri-scratch.html">Galeri Karya Scratch</a>
+            <a href="galeri-scratch.html">Galeri Karya Scratch Siswa</a>
             <a href="users/index.html">Masuk ke Akun (Login)</a>
             <a href="users/register.html">Pendaftaran Siswa Baru</a>
-            <a href="users/orangtua/laporan.html">Cek Laporan Belajar</a>
+            <a href="users/orangtua/laporan.html">Cek Laporan Belajar Siswa</a>
           </div>
         </div>
 
+        <!-- Col 4: Kontak & Lokasi -->
         <div class="footer-col">
-          <h3>Hubungi Kami</h3>
+          <h5>Hubungi Kami</h5>
           <div class="footer-links">
-            <div class="footer-contact-item">
-              <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-              <span>Semagung, Jl. S. Parman, RT.3/RW.3, Sukoyoso, Pagerkukuh, Kec. Wonosobo, Jawa Tengah</span>
-            </div>
-            <a href="tel:+6281222334455">
-              <i class="fa-solid fa-phone" aria-hidden="true"></i>
-              <span>+62 812-2233-4455</span>
-            </a>
-            <a href="mailto:info@diengcyber.com">
-              <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-              <span>info@diengcyber.com</span>
-            </a>
+            <span style="font-size: 0.875rem; color: var(--text-muted);"><i class="fa-solid fa-location-dot"></i> Semagung, Jl. S. Parman, RT.3/RW.3, Sukoyoso, Pagerkukuh, Kec. Wonosobo, Kabupaten Wonosobo, Jawa Tengah</span>
+            <span style="font-size: 0.875rem; color: var(--text-muted);"><i class="fa-solid fa-phone"></i> +62 812-2233-4455</span>
+            <span style="font-size: 0.875rem; color: var(--text-muted);"><i class="fa-solid fa-envelope"></i> info@diengcyber.com</span>
           </div>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <div>&copy; 2026 Ruang KKA - PT Dieng Cyber Indonesia.</div>
-        <div class="footer-legal-links">
-          <button type="button" class="footer-link-btn" data-info-modal="privacy">Kebijakan Privasi</button>
-          <button type="button" class="footer-link-btn" data-info-modal="terms">Syarat &amp; Ketentuan</button>
-          <button type="button" class="footer-link-btn" data-info-modal="help">Bantuan &amp; CS</button>
+        <div>&copy; 2026 Ruang KKA - PT Dieng Cyber Indonesia. Seluruh hak cipta dilindungi undang-undang.</div>
+        <div style="display: flex; gap: 20px;">
+          <a href="#">Kebijakan Privasi</a>
+          <a href="#">Syarat & Ketentuan</a>
+          <a href="#">Bantuan & CS</a>
         </div>
       </div>
     </div>
@@ -775,61 +2991,57 @@ print(sapa("Siswa Baru"))</pre>
        ============================================================ -->
   <div class="modal-overlay" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="modalPkgTitle">
     <div class="modal-box">
-      <button type="button" class="modal-close-btn" id="closeModalBtn" aria-label="Tutup modal konfirmasi paket">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      <button type="button" class="modal-close-btn" id="closeModalBtn" aria-label="Tutup modal">
+        <i class="fa-solid fa-xmark"></i>
       </button>
 
-      <div style="margin-bottom: 18px; padding-right: 44px;">
-        <span class="badge badge-primary" style="margin-bottom: 8px;">Konfirmasi Pilihan Paket</span>
-        <h3 id="modalPkgTitle" style="font-size: 1.45rem; font-weight: 700;">Nama Paket</h3>
-        <div id="modalPkgGrade" style="font-size: 0.9rem; color: var(--text-muted); margin-top: 4px;">Jenjang: SD</div>
-        <div id="modalPkgDuration" style="font-size: 0.9rem; color: var(--primary-text); font-weight: 700; margin-top: 4px;">Durasi: 3 Bulan</div>
+      <div style="margin-bottom: 20px;">
+        <span class="badge badge-primary" style="margin-bottom: 6px;">Konfirmasi Pilihan Paket</span>
+        <h3 id="modalPkgTitle" style="font-size: 1.5rem; font-weight: 800; color: var(--text-main);">Nama Paket</h3>
+        <div id="modalPkgGrade" style="font-size: 0.875rem; color: var(--text-muted); margin-top: 2px;">Jenjang: SD</div>
+        <div id="modalPkgDuration" style="font-size: 0.875rem; color: var(--primary); font-weight: 700; margin-top: 2px;">Durasi: 3 Bulan</div>
       </div>
 
-      <div class="modal-promo-box">
-        <label for="modalPromoInput" class="modal-promo-label">Punya Kode Promo? (cth: HEMAT10 atau SD25K)</label>
-        <div class="modal-promo-row">
-          <input type="text" id="modalPromoInput" class="modal-promo-input" placeholder="Masukkan kode promo" autocomplete="off">
-          <button type="button" id="btnApplyModalPromo" class="btn btn-sm btn-secondary">Terapkan</button>
+      <div style="background: var(--bg-surface-soft); border-radius: var(--radius-md); padding: 18px; margin-bottom: 24px; border: 1px solid var(--border-light);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.9rem; color: var(--text-muted);">Total Biaya Pembelajaran:</span>
+          <span id="modalPkgTotal" style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">Rp 0</span>
         </div>
-        <div id="modalPromoFeedback" class="modal-promo-feedback" aria-live="polite"></div>
+        <small style="color: var(--text-subtle); display: block; margin-top: 6px;">Sudah termasuk fasilitas kelas live, akses semua modul & AI tutor, serta laporan berkala wali.</small>
       </div>
 
-      <div class="modal-summary-box">
-        <div id="modalPriceBreakdown" class="modal-breakdown"></div>
-        <div class="modal-total-row">
-          <span class="modal-total-label">Total Biaya Pembelajaran:</span>
-          <span id="modalPkgTotal" class="modal-total-value">Rp 0</span>
-        </div>
-        <small class="modal-total-note">Sudah termasuk fasilitas kelas live, akses modul &amp; AI tutor, serta laporan berkala wali.</small>
-      </div>
-
-      <div style="display: flex; flex-direction: column; gap: 10px;">
-        <a href="users/checkout.html" class="btn btn-lg btn-primary btn-block" id="modalRegisterBtn">
-          <span>Lanjutkan ke Pembayaran &amp; Buat Akun</span>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <a
+          href="users/checkout.html"
+          class="btn btn-primary btn-block btn-modal-checkout"
+          id="modalRegisterBtn"
+          style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; padding: 14px 24px; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff !important; font-size: 1rem; font-weight: 800; border-radius: 12px; text-decoration: none; box-shadow: 0 8px 20px rgba(5, 150, 105, 0.32); border: 1px solid rgba(255, 255, 255, 0.15); transition: all 0.2s ease; cursor: pointer;"
+        >
+          <span style="color: #ffffff; font-weight: 800;">Lanjutkan ke Pembayaran & Buat Akun</span>
+          <i class="fa-solid fa-arrow-right" style="color: #ffffff;"></i>
         </a>
-        <div style="text-align: center; font-size: 0.82rem; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 6px;">
-          <i class="fa-solid fa-shield-halved" style="color: var(--primary-text);" aria-hidden="true"></i>
-          <span>Transaksi terverifikasi &amp; akses aktif setelah konfirmasi</span>
+        <div style="text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+          <i class="fa-solid fa-shield-halved" style="color: #059669;"></i>
+          <span>Transaksi aman, terverifikasi otomatis & akses langsung aktif</span>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- ============================================================
-       INFO / LEGAL MODAL (Kebijakan Privasi, Syarat, Bantuan)
-       ============================================================ -->
-  <div class="modal-overlay" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
-    <div class="modal-box">
-      <button type="button" class="modal-close-btn" id="closeInfoModalBtn" aria-label="Tutup dialog informasi">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-      </button>
-      <h3 id="infoModalTitle" style="font-size: 1.35rem; font-weight: 700; margin-bottom: 12px; padding-right: 44px;">Informasi</h3>
-      <div id="infoModalBody" style="font-size: 0.94rem; line-height: 1.65; color: var(--text-body);"></div>
     </div>
   </div>
 
   <!-- Master Frontend Script -->
-  <script src="assets/js/script.js?v=20261205-playful"></script>
+  <script src="assets/js/script.js?v=20261203-packages-sync-v2"></script>
+  <script>
+    window.dcShowWaNotice = function () {
+      const old = document.getElementById('dcWaNoticeToast');
+      if (old) old.remove();
+      const toast = document.createElement('div');
+      toast.id = 'dcWaNoticeToast';
+      toast.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:10050;max-width:360px;background:#0f172a;color:#f8fafc;padding:15px 18px;border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,0.28);display:flex;align-items:flex-start;gap:12px;font-family:inherit;font-size:0.86rem;line-height:1.5;border:1px solid rgba(52,211,153,0.3);';
+      toast.innerHTML = '<div style="width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,0.18);color:#34d399;display:grid;place-items:center;flex-shrink:0;font-size:1.1rem;"><i class="fa-brands fa-whatsapp"></i></div><div style="flex:1;"><strong style="display:block;margin-bottom:3px;color:#34d399;font-size:0.9rem;">Layanan Konsultasi WhatsApp</strong><span>Sedang disiapkan. Silakan gunakan tombol <strong>Daftar Trial Gratis</strong> atau langsung pilih paket belajar di website.</span></div><button type="button" style="background:none;border:none;color:#94a3b8;font-size:1.15rem;cursor:pointer;line-height:1;padding:2px;" aria-label="Tutup">&times;</button>';
+      toast.querySelector('button').addEventListener('click', () => toast.remove());
+      document.body.appendChild(toast);
+      setTimeout(() => { if (toast.parentNode) toast.remove(); }, 5000);
+    };
+  </script>
 </body>
 </html>

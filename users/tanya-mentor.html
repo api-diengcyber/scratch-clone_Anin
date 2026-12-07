@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="/shared/js/theme.js?v=202612041437"></script>
+<script src="/shared/js/theme.js?v=202612051235"></script>
 <title>Tanya Mentor • Ruang KKA</title>
 <meta name="description" content="Kirim pertanyaan seputar materi coding, tugas, atau proyekmu langsung ke mentor Ruang KKA.">
 <link rel="icon" type="image/webp" href="/Assets/logo.webp">
@@ -11,11 +11,12 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: "Trebuchet MS", "Nunito", Arial, sans-serif;
+    font-family: "Plus Jakarta Sans", "Trebuchet MS", "Nunito", Arial, sans-serif;
     color: #1e293b;
     background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 45%, #fefce8 100%);
     min-height: 100vh;
   }
+  :focus-visible { outline: 3px solid #057a55; outline-offset: 2px; }
   html.dark body, html[data-theme="dark"] body {
     background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
     color: #e2e8f0;
@@ -30,8 +31,8 @@
   .topbar img { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; }
   .topbar h1 { flex: 1; margin: 0; font-size: 1.15rem; font-weight: 800; min-width: 0; }
   .back-btn {
-    text-decoration: none; background: #eef2ff; color: #4338ca;
-    padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
+    text-decoration: none; background: #eef2ff; color: #3730a3;
+    padding: 9px 14px; min-height: 42px; display: inline-flex; align-items: center; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
     white-space: nowrap; flex-shrink: 0;
   }
   html.dark .back-btn, html[data-theme="dark"] .back-btn { background: #312e81; color: #c7d2fe; }
@@ -77,8 +78,8 @@
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
   .btn-pri {
-    width: 100%; padding: 12px 16px; border: none; border-radius: 14px;
-    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    width: 100%; min-height: 46px; padding: 12px 16px; border: none; border-radius: 14px;
+    background: linear-gradient(135deg, #057a55 0%, #046345 100%);
     color: #ffffff; font: inherit; font-weight: 800; font-size: 0.95rem;
     cursor: pointer; transition: transform .12s, box-shadow .12s;
   }
@@ -140,13 +141,13 @@
   }
   html.dark .reply-box input, html[data-theme="dark"] .reply-box input { background: #0f172a; border-color: #334155; color: #f1f5f9; }
   .btn-sm {
-    padding: 8px 14px; border-radius: 12px; border: none; font: inherit;
+    padding: 9px 14px; min-height: 40px; border-radius: 12px; border: none; font: inherit;
     font-weight: 800; font-size: 0.82rem; cursor: pointer; flex-shrink: 0;
-    background: #059669; color: #fff;
+    background: #057a55; color: #fff;
   }
   .btn-done {
-    padding: 7px 12px; border-radius: 10px; border: 1.5px solid #059669;
-    background: transparent; color: #059669; font: inherit; font-weight: 800;
+    padding: 8px 14px; min-height: 40px; border-radius: 10px; border: 1.5px solid #057a55;
+    background: transparent; color: #057a55; font: inherit; font-weight: 800;
     font-size: 0.78rem; cursor: pointer;
   }
   html.dark .btn-done, html[data-theme="dark"] .btn-done { border-color: #34d399; color: #6ee7b7; }
@@ -215,7 +216,7 @@
     </section>
   </main>
 
-  <script src="/shared/js/utils.js?v=202612041437"></script>
+  <script src="/shared/js/utils.js?v=202612051235"></script>
   <script>
     (function () {
       'use strict';

@@ -175,8 +175,9 @@
       font-weight: 600;
       color: #475569;
       cursor: pointer;
-      padding: 6px 10px;
-      border-radius: 6px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 8px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       font-family: inherit;
@@ -234,14 +235,18 @@
       display: none;
       align-items: center;
       justify-content: center;
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
       border: 1px solid #e2e8f0;
       background: #f8fafc;
       color: var(--text-main);
       font-size: 1rem;
       cursor: pointer;
+    }
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
     }
 
     .flag-icon {
@@ -622,9 +627,19 @@
     }
 
     .wa-bubble-close {
-      color: #94a3b8;
+      color: #64748b;
       cursor: pointer;
       font-size: 0.9rem;
+      min-width: 36px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wa-bubble-hint { animation: none; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
 
     .wa-bubble-close:hover {

@@ -101,7 +101,7 @@ if (LP.hadiahAktif) {
     // bingkai yang sama untuk foto di tombol navbar (hanya kalau fotonya sedang tampil)
     if (!$('menuAvatarBox').hidden) AvatarFrame.apply($('menuAvatarBox'), act.bingkai, { size: 42 });
   }
-  if (act.gelar) $('displayUsername').textContent += ' · ' + act.gelar.emoji + ' ' + act.gelar.nama;
+  if (act.gelar) $('displayUsername').textContent += ' · ' + act.gelar.nama;
 }
 
 // ---------- Burger menu ----------
@@ -137,11 +137,11 @@ function tahapBlock(th) {
 
   let text, btn;
   if (pilih && th.pembelajaran.length > 1) {
-    text = tp.chosen ? `Jalurmu: ${esc(tp.chosen.emoji)} ${esc(tp.chosen.judul)} • ${tp.done} dari ${tp.total} langkah selesai` : 'Kamu belum memilih jalur';
-    btn = !tp.chosen ? 'Pilih Jalurmu →' : tp.done === tp.total ? 'Lihat Lagi 🎉' : 'Lanjutkan Belajar →';
+    text = tp.chosen ? `Jalurmu: ${esc(tp.chosen.judul)} • ${tp.done} dari ${tp.total} langkah selesai` : 'Kamu belum memilih jalur';
+    btn = !tp.chosen ? 'Pilih Jalurmu →' : tp.done === tp.total ? 'Lihat Lagi →' : 'Lanjutkan Belajar →';
   } else {
     text = `${tp.done} dari ${tp.total} langkah selesai`;
-    btn = tp.done === 0 ? 'Mulai Petualangan →' : tp.done === tp.total ? 'Lihat Lagi 🎉' : 'Lanjutkan Belajar →';
+    btn = tp.done === 0 ? 'Mulai Petualangan →' : tp.done === tp.total ? 'Lihat Lagi →' : 'Lanjutkan Belajar →';
   }
 
   // Grid menyesuaikan jumlah kartu: <=4 kartu memenuhi satu baris (tidak ada kolom kosong),
@@ -153,12 +153,23 @@ function tahapBlock(th) {
   const cards = th.pembelajaran.map((pb, i) => {
     const p = LP.progressOf(pb);
     const dots = pb.tasks.map(t => `<i class="${LP.isDone(t.id) ? 'on' : ''}"></i>`).join('') +
-      `<i class="trophy ${p.projectDone ? 'on' : ''}">🏆</i>`;
+      `<i class="trophy ${p.projectDone ? 'on' : ''}"><i class="fa-solid fa-trophy" aria-hidden="true"></i></i>`;
     const status = p.done === 0 ? (pilih && th.pembelajaran.length > 1 ? 'Ayo pilih!' : 'Belum mulai') : p.done === p.total ? '✓ Selesai!' : `${p.done}/${p.total} selesai`;
+    const sdIcons = {
+      p1: '<i class="fa-solid fa-clapperboard" aria-hidden="true"></i>',
+      p2: '<i class="fa-solid fa-desktop" aria-hidden="true"></i>',
+      p3: '<i class="fa-solid fa-shapes" aria-hidden="true"></i>',
+      p4: '<i class="fa-solid fa-house" aria-hidden="true"></i>',
+      p5: '<i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>',
+      g1: '<i class="fa-solid fa-gamepad" aria-hidden="true"></i>',
+      g2: '<i class="fa-solid fa-cube" aria-hidden="true"></i>',
+      g3: '<i class="fa-solid fa-globe" aria-hidden="true"></i>'
+    };
     const isMine = chosenId === pb.id || th.pembelajaran.length === 1;
+    const ico = sdIcons[pb.id] || '<i class="fa-solid fa-code" aria-hidden="true"></i>';
     return `<a class="tg-card ${p.done === p.total ? 'complete' : ''} ${isMine ? 'mine' : ''}" href="/belajar.html?p=${pb.id}" style="--c:${pb.warna}; --d:${i * 0.07}s">
-      ${isMine ? '<span class="tg-chip">⭐ Jalurmu</span>' : ''}
-      <div class="tg-emoji">${esc(pb.emoji)}</div>
+      ${isMine ? '<span class="tg-chip"><i class="fa-solid fa-star" aria-hidden="true"></i> Jalurmu</span>' : ''}
+      <div class="tg-emoji">${ico}</div>
       <h3>${esc(pb.judul)}</h3>
       <p>${esc(pilih ? pb.tagline : pb.desc)}</p>
       <div class="tg-dots">${dots}</div>
@@ -175,7 +186,7 @@ function tahapBlock(th) {
         <p>${esc(th.slogan || th.desc)}</p>
         <div class="tb-track">
           <div class="tb-bar"><i style="width:${pct}%"></i></div>
-          <span class="tb-rocket" style="left:calc(${pct}% * 0.94)">🚀</span>
+          <span class="tb-rocket" style="left:calc(${pct}% * 0.94)"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>
         </div>
         <small>${text}</small>
       </div>
@@ -283,7 +294,7 @@ function renderGrade(grade) {
     }
   } else {
     area.innerHTML = `<section class="coming-soon">
-      <div class="cs-emoji">🚧</div>
+      <div class="cs-emoji"><i class="fa-solid fa-compass-drafting" aria-hidden="true"></i></div>
       <h3>Materi ${gradeNames[normGrade] || normGrade.toUpperCase()} segera hadir!</h3>
       <p>Kami sedang menyiapkan petualangan seru untuk jenjang ini.</p>
     </section>`;

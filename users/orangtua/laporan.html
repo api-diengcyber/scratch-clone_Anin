@@ -3,48 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="/shared/js/theme.js?v=202612041437"></script>
+<script src="/shared/js/theme.js?v=202612051235"></script>
 <title>Perkembangan Anak • Ruang KKA</title>
 <meta name="description" content="Pantau perkembangan belajar anak di Ruang KKA: kecenderungan minat, rincian nilai per task, dan perkembangan tiap jalur.">
 <meta name="robots" content="noindex,nofollow">
   <link rel="icon" type="image/webp" href="/Assets/logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:"Trebuchet MS","Nunito",Arial,sans-serif;color:#2b3350;background:linear-gradient(180deg,#e8f4ff,#fff8e8);min-height:100vh}
-.eh{display:flex;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:3px solid #e3e9ff}.eh img{width:34px;height:34px;object-fit:contain}.eh h1{flex:1;margin:0;font-size:inherit}
-.eh a{text-decoration:none;background:#eef1ff;color:#5a6bd8;padding:9px 14px;border-radius:14px;font-weight:bold;font-size:14px}.chip{background:#fff4d6;color:#a86a00;padding:8px 14px;border-radius:20px;font-weight:bold;font-size:14px}
-main{max-width:920px;margin:0 auto;padding:16px;display:grid;gap:16px}
-.card{background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 6px 16px rgba(60,80,140,.1)}.card h3{margin:0 0 10px;font-size:18px}
-.hi{background:linear-gradient(135deg,#6d7eea,#9a7bea);color:#fff}.hi h2{margin:0 0 4px}.hi p{margin:0;opacity:.95}
-.sum{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.sum div{background:#fff3;border-radius:14px;padding:8px 14px;font-weight:bold}
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans","Trebuchet MS","Nunito",Arial,sans-serif;color:#182230;background:#faf8f3;min-height:100vh}
+h1,h2,h3{font-family:"Fredoka","Plus Jakarta Sans",sans-serif}
+.eh{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#ffffff;border-bottom:1.5px solid #e2e8f0;flex-wrap:wrap}.eh img{width:34px;height:34px;object-fit:contain;flex-shrink:0}.eh h1{flex:1;margin:0;font-size:20px;min-width:0;color:#0f172a}
+.eh-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.eh a,.eh button{text-decoration:none;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:9px 14px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;font-weight:bold;font-size:14px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.eh a:focus-visible,.eh button:focus-visible,.rec a:focus-visible,.note-btn:focus-visible{outline:3px solid #057a55;outline-offset:2px}
+.chip{background:#fef3c7;color:#854d0e;padding:8px 14px;border-radius:20px;font-weight:bold;font-size:14px}
+main{max-width:920px;margin:0 auto;padding:18px 16px 32px;display:grid;gap:16px}
+.card{background:#ffffff;border:1.5px solid #e2e8f0;border-radius:18px;padding:18px 20px;box-shadow:0 2px 8px rgba(15,23,42,.04)}.card h3{margin:0 0 10px;font-size:18px;color:#0f172a}
+.hi{background:#057a55;border-color:#046345;color:#ffffff}.hi h2{margin:0 0 4px}.hi p{margin:0;opacity:.96}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.sum div{background:rgba(255,255,255,.18);border-radius:12px;padding:8px 14px;font-weight:bold}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.j{border:3px solid #eef1ff;border-radius:18px;padding:12px 14px}.j.mine{border-color:var(--c)}.j .top{display:flex;align-items:center;gap:10px}
-.j .em{width:46px;height:46px;border-radius:16px;background:var(--c);display:grid;place-items:center;font-size:26px}.j h4{margin:0;font-size:15px}.j small{color:#6b7494}
-.track{height:12px;border-radius:8px;background:#eef1ff;margin:10px 0 6px;overflow:hidden}.track i{display:block;height:100%;background:var(--c);border-radius:8px}
-.stage{font-weight:bold;font-size:13px}.tag{font-size:11px;background:#fff4d6;color:#a86a00;border-radius:10px;padding:2px 8px;margin-left:6px}
-.rec{display:flex;gap:12px;align-items:center;background:#f3f5fd;border-radius:16px;padding:12px 14px;margin-bottom:8px}.rec span{font-size:26px}.rec p{margin:0;flex:1;line-height:1.45}
-.rec a{background:#34c06f;color:#fff;text-decoration:none;font-weight:bold;padding:9px 14px;border-radius:14px;white-space:nowrap;font-size:14px}
-.badges{display:flex;gap:10px;flex-wrap:wrap}.b{background:#fff4d6;border-radius:16px;padding:10px 14px;font-weight:bold}.b.lock{background:#eef1ff;color:#9aa3c4}.b small{display:block;font-weight:normal;font-size:12px;color:#6b7494;margin-top:2px}.bg-h{margin:14px 0 8px;font-size:14px;color:#6b7494}.bg-h:first-child{margin-top:0}
-.note{background:#fffbea;border-left:8px solid #ffc94d;border-radius:14px;padding:12px 14px;line-height:1.5;white-space:pre-wrap}
-.note-btn{margin-top:8px;border:0;background:#eef1ff;color:#5a6bd8;font:inherit;font-weight:bold;font-size:13px;padding:7px 12px;border-radius:12px;cursor:pointer}
+.j{border:1.5px solid #e2e8f0;border-radius:16px;padding:14px}.j.mine{border-color:var(--c)}.j .top{display:flex;align-items:center;gap:10px}
+.j .em{width:46px;height:46px;border-radius:14px;background:var(--c);display:grid;place-items:center;font-size:26px}.j h4{margin:0;font-size:15px}.j small{color:#526074}
+.track{height:12px;border-radius:8px;background:#e2e8f0;margin:10px 0 6px;overflow:hidden}.track i{display:block;height:100%;background:var(--c);border-radius:8px}
+.stage{font-weight:bold;font-size:13px}.tag{font-size:11px;background:#fef3c7;color:#854d0e;border-radius:10px;padding:2px 8px;margin-left:6px}
+.rec{display:flex;gap:12px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;margin-bottom:8px}.rec span{font-size:26px}.rec p{margin:0;flex:1;line-height:1.45}
+.rec a{background:#057a55;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;white-space:nowrap;font-size:14px}
+.badges{display:flex;gap:10px;flex-wrap:wrap}.b{background:#fef3c7;border-radius:14px;padding:10px 14px;font-weight:bold}.b.lock{background:#f1f5f9;color:#475569}.b small{display:block;font-weight:normal;font-size:12px;color:#526074;margin-top:2px}.bg-h{margin:14px 0 8px;font-size:14px;color:#526074}.bg-h:first-child{margin-top:0}
+.note{background:#fffbeb;border-left:6px solid #d97706;border-radius:12px;padding:12px 14px;line-height:1.5;white-space:pre-wrap}
+.note-btn{margin-top:8px;border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;font:inherit;font-weight:bold;font-size:13px;padding:9px 14px;min-height:42px;border-radius:12px;cursor:pointer}
 .mc{display:flex;gap:14px;align-items:flex-end}.col{flex:1;text-align:center}
 .bar{height:200px;border-radius:22px;background:color-mix(in srgb,var(--c) 18%,#fff);display:flex;align-items:flex-end;overflow:hidden}
-.bar i{width:100%;background:var(--c);border-radius:22px;display:grid;place-items:center;transition:height .5s}.bar b{color:#fff;font-size:18px;text-shadow:0 1px 3px #0003}
+.bar i{width:100%;background:var(--c);border-radius:22px;display:grid;place-items:center;transition:height .5s}.bar b{color:#fff;font-size:18px;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .cn{margin-top:8px;font-weight:bold;font-size:14px}.col.top .bar{outline:4px solid var(--c);outline-offset:3px}
-@media(max-width:480px){.bar{height:150px}.eh{flex-wrap:wrap;padding:10px 14px}.eh a{padding:8px 12px;font-size:13px}.chip{font-size:13px;padding:7px 12px}main{padding:12px}.card{padding:14px}.rec{flex-wrap:wrap}.rec a{width:100%;text-align:center}.mc{gap:8px}}@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-.tw{overflow-x:auto}.tb{width:100%;border-collapse:collapse;font-size:14px}.tb th{text-align:left;color:#6b7494;font-size:12px;padding:6px 8px;border-bottom:2px solid #eef1ff}.tb td{padding:8px;border-bottom:1px solid #eef1ff;vertical-align:top}.tb small{color:#8a93b3}
+.table-scroll-hint{display:none;font-size:12px;color:#525f75;margin:0 0 6px}
+@media(max-width:640px){.table-scroll-hint{display:block}.tw .tb th:first-child,.tw .tb td:first-child{position:sticky;left:0;background:#fff;z-index:1}}
+@media(max-width:480px){.bar{height:150px}.eh{padding:10px 14px}.eh h1{font-size:17px}.eh a,.eh button{padding:8px 12px;font-size:13px}.chip{font-size:13px;padding:7px 12px}main{padding:12px}.card{padding:14px}.rec{flex-wrap:wrap}.rec a{width:100%;text-align:center}.mc{gap:8px}}@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}.tb{width:100%;border-collapse:collapse;font-size:14px}.tb th{text-align:left;color:#525f75;font-size:12px;padding:6px 8px;border-bottom:2px solid #eef1ff}.tb td{padding:8px;border-bottom:1px solid #eef1ff;vertical-align:top}.tb small{color:#5b6482}
 textarea{width:100%;min-height:80px;margin-top:8px;border:2px solid #e3e9ff;border-radius:12px;padding:8px;font:inherit}
-
-.eh{justify-content:center;position:relative;min-height:56px}.eh h1{flex:none;font-size:20px;text-align:center}.eh img{position:absolute;left:18px;top:50%;transform:translateY(-50%)}.eh button{position:absolute;right:18px;top:50%;transform:translateY(-50%)}
-@media(max-width:480px){.eh img{left:14px}.eh button{right:14px}.eh h1{font-size:17px}}
-.eh button{border:0;background:#eef1ff;color:#5a6bd8;padding:9px 14px;border-radius:14px;font:inherit;font-weight:bold;font-size:14px;cursor:pointer}
-.msg{text-align:center;padding:28px 18px}.msg .big{font-size:44px;line-height:1}.msg h3{margin:10px 0 6px}.msg p{margin:0;color:#6b7494;line-height:1.5}
-.demo{background:#fff4d6;color:#a86a00;border-radius:14px;padding:8px 14px;font-weight:bold;font-size:13px;text-align:center}
-.mods{display:grid;gap:6px;margin-top:10px}.mod{display:flex;justify-content:space-between;gap:10px;background:#f7f8ff;border-radius:12px;padding:7px 10px;font-size:13px;line-height:1.35}.mod b{white-space:nowrap;color:#5a6bd8}
-.sub-h{margin:18px 0 8px;font-size:14px;color:#6b7494;font-weight:bold}.sub-h:first-child{margin-top:0}
+.msg{text-align:center;padding:28px 18px}.msg .big{font-size:44px;line-height:1}.msg h3{margin:10px 0 6px}.msg p{margin:0;color:#525f75;line-height:1.5}
+.demo{background:#fff4d6;color:#854d0e;border-radius:14px;padding:8px 14px;font-weight:bold;font-size:13px;text-align:center}
+.mods{display:grid;gap:6px;margin-top:10px}.mod{display:flex;justify-content:space-between;gap:10px;background:#f7f8ff;border-radius:12px;padding:7px 10px;font-size:13px;line-height:1.35}.mod b{white-space:nowrap;color:#4353c4}
+.sub-h{margin:18px 0 8px;font-size:14px;color:#525f75;font-weight:bold}.sub-h:first-child{margin-top:0}
+@media print{.eh-actions{display:none}body{background:#fff}.card{box-shadow:none;border:1px solid #d6dcf3}}
 </style>
 </head>
 <body>
-<header class="eh"><img src="/Assets/logo.webp" alt="Logo Ruang KKA" width="256" height="256"><h1>👨‍👩‍👧 Perkembangan Anak</h1></header>
+<header class="eh"><img src="/Assets/logo.webp" alt="Logo Ruang KKA" width="256" height="256"><h1>👨‍👩‍👧 Perkembangan Anak</h1><div class="eh-actions"><a href="/orangtua/jadwal.html" id="jadwalHeaderLink">📅 Jadwal</a><button type="button" onclick="window.print()">🖨️ Cetak</button></div></header>
 <main id="main">
   <section class="card msg" id="status"><div class="big">⏳</div><h3>Memuat data…</h3></section>
   <div id="laporan" hidden style="display:grid;gap:16px">
@@ -58,12 +64,12 @@ textarea{width:100%;min-height:80px;margin-top:8px;border:2px solid #e3e9ff;bord
   <section class="card"><h3>🌱 Perkembangan di setiap jalur</h3><div id="tahap"></div></section>
   </div>
 </main>
-<script src="/kurikulum/data/jalur-data.js?v=202612041437"></script>
-<script src="/kurikulum/core/jalur-belajar.js?v=202612041437"></script>
-<script src="/kurikulum/data/jalur-data-smp.js?v=202612041437"></script>
-<script src="/kurikulum/data/jalur-data-smak.js?v=202612041437"></script>
-<script src="/shared/js/utils.js?v=202612041437"></script>
-<script src="/shared/js/rekap-absen.js?v=202612041437"></script>
+<script src="/kurikulum/data/jalur-data.js?v=202612051235"></script>
+<script src="/kurikulum/core/jalur-belajar.js?v=202612051235"></script>
+<script src="/kurikulum/data/jalur-data-smp.js?v=202612051235"></script>
+<script src="/kurikulum/data/jalur-data-smak.js?v=202612051235"></script>
+<script src="/shared/js/utils.js?v=202612051235"></script>
+<script src="/shared/js/rekap-absen.js?v=202612051235"></script>
 <script>
 (function () {
   var box = document.getElementById("rekapAbsen"), an = document.getElementById("anak");
@@ -114,6 +120,8 @@ function jadwalUrl(token) {
 function pasangTautan(token) {
   const link = $("jadwalLink");
   if (link) link.href = jadwalUrl(token);
+  const hLink = $("jadwalHeaderLink");
+  if (hLink) hLink.href = jadwalUrl(token);
 }
 
 function pesan(ikon, judul, teks) {
@@ -307,7 +315,7 @@ function renderRincian(rows, subHead) {
   if (!rows.length) { box.innerHTML = head + '<p style="margin:0;color:#6b7494;font-size:14px">Belum ada task Tahap 2 (Game, Web, atau 3D &amp; Roblox) yang selesai.</p>'; return; }
   const tr = rows.map((r) => "<tr><td>" + esc(r.t.title) + "</td><td>" + (r.waktuSaja ? "–" : r.gagal === 0 ? "✅ 1x" : (r.gagal + 1) + "x") + "</td><td>" +
     (r.detik > 0 ? fmtWaktu(r.detik) + ' <small>(target ' + fmtWaktu(r.target) + ")</small>" : "–") + "</td><td><b>" + (r.nilai === null ? "–" : Math.round(r.nilai * 100) + "%") + "</b></td></tr>").join("");
-  box.innerHTML = head + '<div class="tw"><table class="tb"><thead><tr><th>Task</th><th>Percobaan</th><th>Waktu aktif</th><th>Nilai</th></tr></thead><tbody>' + tr + "</tbody></table></div>" +
+  box.innerHTML = head + '<p class="table-scroll-hint">Geser ke samping untuk melihat semua kolom &rarr;</p><div class="tw"><table class="tb"><thead><tr><th>Task</th><th>Percobaan</th><th>Waktu aktif</th><th>Nilai</th></tr></thead><tbody>' + tr + "</tbody></table></div>" +
     '<p style="margin:10px 0 0;color:#6b7494;font-size:13px">Nilai = ' + Math.round(W_COBA * 100) + "% percobaan + " + Math.round(W_CEPAT * 100) + "% kecepatan. Tanda – berarti waktu belum tercatat (task selesai sebelum pencatatan waktu ada), nilainya dari percobaan saja. Task 3D dicek otomatis (tidak ada kata gagal), jadi dinilai dari waktu saja dan baru dihitung kalau waktunya tercatat.</p>";
 }
 
@@ -332,7 +340,7 @@ function renderTrackRincian(tracks) {
     }
     const tr = rows.map((r) => "<tr><td>" + esc(r.judul) + " <small>" + esc(r.modul || "") + "</small></td><td>" + (r.done ? "✅ Selesai" : "✏️ Dikerjakan") + "</td><td>" +
       (r.gagal === 0 ? (r.done ? "✅ 1x" : "–") : (r.gagal + 1) + "x") + "</td><td>" + (r.detik > 0 ? fmtWaktu(r.detik) : "–") + "</td></tr>").join("");
-    box.appendChild(el("div", "", '<div class="tw"><table class="tb"><thead><tr><th>Aktivitas</th><th>Status</th><th>Percobaan</th><th>Waktu aktif</th></tr></thead><tbody>' + tr + "</tbody></table></div>" +
+    box.appendChild(el("div", "", '<p class="table-scroll-hint">Geser ke samping untuk melihat semua kolom &rarr;</p><div class="tw"><table class="tb"><thead><tr><th>Aktivitas</th><th>Status</th><th>Percobaan</th><th>Waktu aktif</th></tr></thead><tbody>' + tr + "</tbody></table></div>" +
       '<p style="margin:10px 0 0;color:#6b7494;font-size:13px">Percobaan = berapa kali cek misi dilakukan sampai berhasil. Waktu aktif dihitung saat anak benar-benar mengerjakan, bukan saat tab ditinggal.</p>'));
   });
 }
@@ -422,7 +430,7 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) mulai(); });
 mulai();
 </script>
 <script>window.JADWAL_BADGE = { audience: "ortu", tokenFromHash: true, api: "/api/reports/{token}/jadwal", link: "/orangtua/jadwal.html", mount: "#laporan" };</script>
-<script src="/shared/js/jadwal-badge.js?v=202612041437"></script>
-  <script src="/shared/js/icons.js?v=202612041437"></script>
+<script src="/shared/js/jadwal-badge.js?v=202612051235"></script>
+  <script src="/shared/js/icons.js?v=202612051235"></script>
 </body>
 </html>

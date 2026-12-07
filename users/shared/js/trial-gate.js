@@ -574,7 +574,7 @@
           if (!card.querySelector(".tg-trial-active-badge")) {
             const badge = document.createElement("span");
             badge.className = "tg-trial-active-badge";
-            badge.innerHTML = "⭐ Jalur Pilihanmu";
+            badge.innerHTML = '<i class="fa-solid fa-star" aria-hidden="true"></i> Jalur Pilihanmu';
             card.style.position = "relative";
             card.appendChild(badge);
           }
