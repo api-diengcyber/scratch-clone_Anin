@@ -140,6 +140,72 @@ async function main() {
     db.prepare("DELETE FROM instructor_stages WHERE instructor_user_id = ?").run(guruA);
   });
 
+  // ---------------- pantau siswa ----------------
+  // Seed data bersama untuk tes daftar + detail pantau siswa.
+  db.prepare("INSERT INTO instructor_students (instructor_user_id, student_user_id, grade, tahap) VALUES (?, ?, ?, ?)").run(guruA, siswaSmp, "SMP", 2);
+  db.prepare("INSERT OR IGNORE INTO modules (grade, module_id) VALUES ('SMP', 'siswa-mod')").run();
+  db.prepare(`INSERT OR IGNORE INTO tasks (grade, module_id, task_id, task_index, title, is_project, points)
+    VALUES ('SMP', 'siswa-mod', 'siswa-t1', 0, 'Tugas Pantau 1', 0, 10)`).run();
+  db.prepare(`INSERT OR IGNORE INTO progress (user_id, task_id, completed, completed_at)
+    VALUES (?, 'siswa-t1', 1, CURRENT_TIMESTAMP)`).run(siswaSmp);
+  const tugasPantau = await api("POST", "/api/instruktur/tugas", {
+    token: tokenA,
+    body: { title: "Tugas Pantau", description: "Pantau", grade: "SMP", status: "terbit" }
+  });
+  await api("PUT", `/api/tugas-tambahan/${tugasPantau.d.item.id}/submission`, {
+    token: studentSmpToken,
+    body: { text: "Jawaban pantau" }
+  });
+  db.prepare(`INSERT INTO mentoring_schedules (judul, tanggal, mulai, selesai, grades, created_by)
+    VALUES ('Mentoring Pantau', '2020-01-01', '15:00', '16:00', '["SMP"]', ?)`).run(guruA);
+  const jadwalPantau = db.prepare("SELECT id FROM mentoring_schedules WHERE judul = 'Mentoring Pantau'").get();
+  db.prepare(`INSERT OR IGNORE INTO mentoring_attendance (student_user_id, jadwal_id, checked_in_at)
+    VALUES (?, ?, ?)`).run(siswaSmp, jadwalPantau.id, new Date().toISOString());
+
+  await t("siswa: tanpa token 401 dan murid 403", async () => {
+    const anon = await api("GET", "/api/instruktur/siswa");
+    eq(anon.r.status, 401, "tanpa token");
+    const murid = await api("GET", "/api/instruktur/siswa", { token: studentSmpToken });
+    eq(murid.r.status, 403, "murid ditolak");
+  });
+
+  await t("siswa: daftar binaan berisi field frontend", async () => {
+    const { r, d } = await api("GET", "/api/instruktur/siswa", { token: tokenA });
+    eq(r.status, 200, "status");
+    ok(Array.isArray(d.items), "items array");
+    const item = d.items.find((x) => String(x.id) === String(siswaSmp));
+    ok(item, "siswa binaan tidak muncul");
+    eq(item.nama, "Siswa SMP", "nama");
+    eq(item.grade, "SMP", "grade");
+    eq(item.tahap, 2, "tahap");
+    eq(item.pendingReview, 1, "pendingReview");
+    ok(item.lastActive, "lastActive terisi");
+  });
+
+  await t("siswa: instruktur lain tidak melihat binaan orang", async () => {
+    const { r, d } = await api("GET", "/api/instruktur/siswa", { token: tokenB });
+    eq(r.status, 200, "status");
+    ok(!d.items.some((x) => String(x.id) === String(siswaSmp)), "bocor ke instruktur lain");
+  });
+
+  await t("siswa: detail mengembalikan tugas, aktivitas, dan kehadiran", async () => {
+    const { r, d } = await api("GET", `/api/instruktur/siswa/${siswaSmp}`, { token: tokenA });
+    eq(r.status, 200, "status");
+    eq(d.item.id, String(siswaSmp), "id");
+    ok(Array.isArray(d.item.tugas) && d.item.tugas.length >= 1, "tugas terisi");
+    ok(Array.isArray(d.item.aktivitas) && d.item.aktivitas.length >= 1, "aktivitas terisi");
+    ok(d.item.kehadiran && typeof d.item.kehadiran === "object", "kehadiran object");
+    eq(d.item.kehadiran.hadir, 1, "hadir");
+    eq(d.item.kehadiran.alpa, 0, "alpa");
+    eq(d.item.kehadiran.persen, 100, "persen kehadiran");
+    ok(d.item.kehadiran.riwayat.some((x) => x.status === "hadir"), "riwayat hadir");
+  });
+
+  await t("siswa: detail siswa bukan binaan 404", async () => {
+    const { r } = await api("GET", `/api/instruktur/siswa/${siswaSmp}`, { token: tokenB });
+    eq(r.status, 404, "status");
+  });
+
   // ---------------- tugas tambahan ----------------
   await t("tugas: murid ditolak", async () => {
     const { r } = await api("GET", "/api/instruktur/tugas", { token: studentSmpToken });

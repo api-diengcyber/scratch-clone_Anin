@@ -815,6 +815,248 @@ function registerInstrukturApi(app, deps) {
   });
 
   // ----------------------------------------------------------
+  // Daftar siswa yang dipandu instruktur (GET /api/instruktur/siswa)
+  // ----------------------------------------------------------
+  const siswaGuard = [auth.requireAuth, auth.requireStaff];
+
+  function buildStudentSiswa(db, studentUserId, studentGrade) {
+    // Aktivitas terbaru (task terakhir yang completed)
+    const progRow = db.prepare(`
+      SELECT completed, completed_at FROM progress
+      WHERE user_id = ?
+      ORDER BY completed_at DESC LIMIT 1
+    `).get(studentUserId);
+    const lastActive = progRow && progRow.completed_at
+      ? sqliteIso(progRow.completed_at)
+      : null;
+
+    // Jumlah task selesai total (hanya task yang sesuai grade murid)
+    const totalTasksRow = db.prepare(`
+      SELECT COUNT(*) AS n FROM progress p
+      JOIN tasks t ON t.task_id = p.task_id
+      WHERE p.user_id = ? AND p.completed = 1 AND t.grade = ?
+    `).get(studentUserId, studentGrade);
+    const tasksDone = totalTasksRow ? Number(totalTasksRow.n) : 0;
+
+    // Total task yang dipelajari untuk grade murid (dari tasks table)
+    let tasksTotal = 0;
+    if (studentGrade) {
+      const tasksCnt = db.prepare(`
+        SELECT COUNT(*) AS n FROM tasks WHERE grade = ?
+      `).get(studentGrade);
+      tasksTotal = tasksCnt ? Number(tasksCnt.n) : 0;
+    }
+
+    // Pending review = task submissions belum dinilai
+    const pendingRow = db.prepare(`
+      SELECT COUNT(*) AS n FROM instruktur_task_submissions
+      WHERE student_user_id = ? AND status = 'dikumpulkan'
+    `).get(studentUserId);
+    const pendingReview = pendingRow ? Number(pendingRow.n) : 0;
+
+    // Avatar & nama dari users table
+    const userRow = db.prepare("SELECT full_name, username, avatar_url FROM users WHERE id = ?").get(studentUserId);
+
+    // Nama learning path = module terakhir yang dikerjakan (jika ada)
+    let pathName = "-";
+    let pathKey = "";
+    if (studentGrade) {
+      const lastModule = db.prepare(`
+        SELECT t.module_id FROM progress p
+        JOIN tasks t ON t.task_id = p.task_id
+        WHERE p.user_id = ? AND p.completed = 1 AND t.grade = ?
+        ORDER BY p.completed_at DESC LIMIT 1
+      `).get(studentUserId, studentGrade);
+      if (lastModule && lastModule.module_id) {
+        pathName = String(lastModule.module_id);
+        pathKey = String(lastModule.module_id);
+      }
+    }
+
+    // Status berdasarkan lastActive
+    let status = "tidak_aktif";
+    if (lastActive) {
+      const diffDays = Math.floor((Date.now() - new Date(lastActive).getTime()) / 86400000);
+      status = diffDays <= 7 ? "aktif" : diffDays <= 14 ? "perlu_perhatian" : "tidak_aktif";
+    }
+
+    // Progress 0-100 berdasarkan task selesai / total task
+    const progress = tasksTotal > 0
+      ? Math.min(100, Math.round((tasksDone / tasksTotal) * 100))
+      : 0;
+
+    return {
+      id: String(studentUserId),
+      nama: String(userRow ? userRow.full_name : "").trim() || (userRow ? userRow.username : "Tanpa nama"),
+      username: userRow ? userRow.username : "",
+      grade: studentGrade || "",
+      tahap: null,
+      progress,
+      tasksDone,
+      tasksTotal,
+      pendingReview,
+      pathName,
+      pathKey,
+      status,
+      lastActive,
+      avatarUrl: userRow ? userRow.avatar_url : ""
+    };
+  }
+
+  app.get("/api/instruktur/siswa", siswaGuard, (req, res) => {
+    const instructorId = req.userId;
+
+    // Ambil daftar siswa yang dipandu instruktur dari instructor_students JOIN users
+    const siswaRows = db.prepare(`
+      SELECT s.student_user_id, s.grade, s.tahap, u.full_name, u.username, u.avatar_url
+      FROM instructor_students s
+      JOIN users u ON u.id = s.student_user_id
+      WHERE s.instructor_user_id = ?
+      ORDER BY s.grade, s.tahap, s.student_user_id
+    `).all(instructorId);
+
+    // Bangun data untuk setiap siswa
+    const items = siswaRows.map((s) => {
+      const base = buildStudentSiswa(db, s.student_user_id, s.grade);
+      base.tahap = Number(s.tahap);
+      return base;
+    });
+
+    return sendApiSuccess(res, { items });
+  });
+
+  // ----------------------------------------------------------
+  // Detail siswa (satu murid) beserta tugas, aktivitas, kehadiran (GET /api/instruktur/siswa/:id)
+  // ----------------------------------------------------------
+  app.get("/api/instruktur/siswa/:id", siswaGuard, (req, res) => {
+    const studentUserId = req.params.id;
+
+    // Validasi siswa terdaftar di daftar instruktur
+    const assigned = db.prepare(
+      "SELECT 1 FROM instructor_students WHERE instructor_user_id = ? AND student_user_id = ?"
+    ).get(req.userId, studentUserId);
+
+    if (!assigned) return sendApiError(res, 404, "Siswa tidak terdaftar pada instruktur ini.", "NOT_FOUND");
+
+    // Ambil grade siswa dari instructor_students
+    const gradeRow = db.prepare("SELECT grade FROM instructor_students WHERE student_user_id = ?").get(studentUserId);
+    const studentGrade = gradeRow ? gradeRow.grade : "";
+
+    // Bangun data dasar siswa
+    const base = buildStudentSiswa(db, studentUserId, studentGrade);
+
+    // Daftar tugas (instruktur_task_submissions)
+    const tugasRows = db.prepare(`
+      SELECT s.id, t.title, s.text, s.link, s.status, s.nilai, s.submitted_at, s.feedback
+      FROM instruktur_task_submissions s
+      JOIN instruktur_tasks t ON t.id = s.task_id
+      WHERE s.student_user_id = ?
+      ORDER BY s.submitted_at DESC
+    `).all(studentUserId);
+
+    const tugas = tugasRows.map((t) => ({
+      id: t.id,
+      judul: t.title || t.text || "-",
+      submittedAt: t.submitted_at ? sqliteIso(t.submitted_at) : "-",
+      status: t.status || "dikumpulkan",
+      nilai: t.nilai,
+      feedback: t.feedback || ""
+    }));
+
+    // Aktivitas belajar (dari progress completed tasks)
+    const aktifRows = db.prepare(`
+      SELECT t.title, p.completed_at
+      FROM progress p
+      JOIN tasks t ON t.task_id = p.task_id
+      WHERE p.user_id = ? AND p.completed = 1
+      ORDER BY p.completed_at DESC LIMIT 20
+    `).all(studentUserId);
+
+    const aktivitas = aktifRows.map((r) => ({
+      teks: r.title,
+      at: sqliteIso(r.completed_at)
+    }));
+
+    // Kehadiran mentoring (dari mentoring_schedules + mentoring_attendance)
+    const allSchedules = db.prepare(`
+      SELECT ms.id, ms.judul, ms.tanggal, ms.mulai, ms.selesai, ms.grades
+      FROM mentoring_schedules ms
+    `).all();
+
+    let hadir = 0;
+    let alpa = 0;
+    const izin = 0;
+    const riwayat = [];
+    const today = jakartaToday();
+
+    // Filter jadwal yang relevan untuk jenjang siswa dan sudah lewat (tanggal <= hari ini)
+    const schedulesRel = allSchedules.filter((s) => {
+      const grades = JSON.parse(s.grades || "[]");
+      const gradeOk = grades.includes(studentGrade) || grades.length === 0;
+      const past = String(s.tanggal) <= today;
+      return gradeOk && past;
+    });
+
+    // Hitung hadir/alpa per jadwal relevan
+    if (schedulesRel.length > 0) {
+      const relevantScheduleIds = schedulesRel.map((s) => s.id);
+
+      // Cek attendance per jadwal
+      const placeholders = relevantScheduleIds.map(() => "?").join(",");
+      const attRows = db.prepare(`
+        SELECT student_user_id, jadwal_id, checked_in_at FROM mentoring_attendance
+        WHERE student_user_id = ? AND jadwal_id IN (${placeholders})
+      `).all(studentUserId, ...relevantScheduleIds);
+
+      const checkedInMap = new Map();
+      for (const r of attRows) {
+        checkedInMap.set(Number(r.jadwal_id), r.checked_in_at ? "checked_in" : null);
+      }
+
+      for (const sid of relevantScheduleIds) {
+        const row = schedulesRel.find((s) => s.id == sid);
+        if (!row) continue;
+
+        const checkedIn = checkedInMap.has(Number(sid));
+        if (checkedIn) {
+          hadir += 1;
+          riwayat.push({
+            judul: row.judul || "Mentoring",
+            tanggal: row.tanggal,
+            status: "hadir"
+          });
+        } else {
+          alpa += 1;
+          riwayat.push({
+            judul: row.judul || "Mentoring",
+            tanggal: row.tanggal,
+            status: "alpa"
+          });
+        }
+      }
+    }
+
+    const totalSesi = hadir + alpa + izin;
+    const pct = totalSesi ? Math.round((hadir * 100) / totalSesi) : null;
+
+    return sendApiSuccess(res, {
+      item: {
+        ...base,
+        tugas,
+        aktivitas,
+        kehadiran: {
+          hadir,
+          izin,
+          alpa,
+          total: totalSesi,
+          persen: pct,
+          riwayat: riwayat.slice(0, 20)
+        }
+      }
+    });
+  });
+
+  // ----------------------------------------------------------
   // Profil, keamanan akun, dan ketersediaan instruktur
   // ----------------------------------------------------------
   const profilGuard = [auth.requireAuth, auth.requireStaff];

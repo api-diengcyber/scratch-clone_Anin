@@ -173,6 +173,8 @@ Sumber data portal `/instruktur` (tugas tambahan, ujian kelulusan, jadwal Zoom).
 | POST | `/api/instruktur/profil/password` | login staf | `{ ok }`; `{ lama, baru }` |
 | GET | `/api/instruktur/sesi-login` | login | `{ items: [{ id, perangkat, lokasi, terakhir, saatIni }] }` |
 | POST | `/api/instruktur/sesi-login/:id/keluarkan` | login | `{ id }`; sesi milik akun sendiri saja |
+| GET | `/api/instruktur/siswa` | login staf | `{ items }`; daftar siswa yang dipandu instruktur beserta progress, tugas, dan status kehadiran. Filter berdasarkan jenjang yang diampu. |
+| GET | `/api/instruktur/siswa/:id` | login staf | `{ item: { id, nama, username, grade, tahap, progress, tasksDone, tasksTotal, pendingReview, pathName, pathKey, status, lastActive, avatarUrl }, tugas: [{ id, judul, submittedAt, status, nilai }], aktivitas: [{ teks, at }], kehadiran: { hadir, alpa, izin, total, persen, riwayat: [{ judul, tanggal, status }] } }`; detail lengkap satu murid beserta tugas, aktivitas belajar, dan kehadiran mentoring. |
 | GET | `/api/instruktur/ketersediaan` | login staf | `{ items, jenjang, maxSesi, catatan }` |
 | PUT | `/api/instruktur/ketersediaan` | login staf | `{ items, jenjang, maxSesi, catatan }` |
 | GET | `/api/tugas-tambahan?grade=SD\|SMP\|SMK` | login | `{ items, total }`; hanya `status='terbit'`, tiap item membawa `submission` milik siswa |
@@ -192,6 +194,7 @@ Sumber data portal `/instruktur` (tugas tambahan, ujian kelulusan, jadwal Zoom).
 - Ganti password instruktur memakai `POST /api/instruktur/profil/password` dengan minimal 8 karakter, huruf besar, huruf kecil, dan angka; sesi lain dicabut tetapi sesi yang sedang dipakai tetap hidup.
 - Sesi login: `GET` menandai sesi yang sedang dipakai (`saatIni: true`, `terakhir: "Aktif sekarang"`) dan menampilkan sesi lain yang belum kedaluwarsa. `POST .../keluarkan` hanya bisa mengeluarkan sesi akun sendiri dan menolak sesi yang sedang dipakai (`400`).
 - Ketersediaan: satu baris per instruktur per hari (`1` = Senin ... `7` = Minggu) berisi `aktif`, `mulai`, `selesai`; preferensi `jenjang`, `maxSesi` (1-7), dan `catatan` (200) disimpan terpisah. `PUT` mengganti seluruh daftar hari.
+- Pantau siswa (`GET /api/instruktur/siswa` dan `/api/instruktur/siswa/:id`) hanya mengembalikan murid yang terdaftar di `instructor_students` milik instruktur (admin melihat semua bila tanpa penugasan). `progress` dihitung dari `tasksDone/tasksTotal` pada jenjang murid; `status` = `aktif` (≤7 hari), `perlu_perhatian` (≤14 hari), atau `tidak_aktif`. `kehadiran` hanya menghitung jadwal yang sudah lewat dan relevan dengan jenjang murid; `izin` belum dilacak di skema sehingga selalu `0`, `alpa` = jadwal lewat tanpa baris `mentoring_attendance`. Detail murid di luar binaan dibalas `404 NOT_FOUND`.
 - Endpoint murid tidak pernah mengirim `hasil` (nama dan nilai peserta adalah data pribadi). Murid dengan `allowed_grades` hanya menerima konten jenjang yang diizinkan; `PUT` jawaban untuk tugas/ujian jenjang lain dibalas `404`.
 - Semua perubahan dicatat di `admin_audit` dengan aksi `instruktur_tugas.*`, `instruktur_ujian.*`, `instruktur_jadwal.*`, `instruktur_profil.*`, `instruktur_sesi.*`, dan `instruktur_ketersediaan.*`.
 - Endpoint tulis dibatasi 60 permintaan per menit per akun (`429 RATE_LIMITED`).
