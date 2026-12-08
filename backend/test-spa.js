@@ -166,6 +166,32 @@ async function main() {
     eq(r.status, 404, "status");
   });
 
+  // Aset landing page root: /assets/... (ditambahkan bersama redesign landing).
+  await t("spa: aset landing /assets tersedia", async () => {
+    const r = await fetch(`${B}/assets/logo.webp`);
+    eq(r.status, 200, "status logo.webp");
+    ok(String(r.headers.get("content-type") || "").startsWith("image/"), "content-type bukan gambar");
+  });
+
+  await t("spa: aset landing /assets yang tidak ada tetap 404", async () => {
+    const r = await fetch(`${B}/assets/tidak-ada.webp`);
+    eq(r.status, 404, "status");
+  });
+
+  await t("spa: galeri-scratch.html disajikan", async () => {
+    const r = await fetch(`${B}/galeri-scratch.html`);
+    eq(r.status, 200, "status");
+    const html = await r.text();
+    ok(html.length > 1000, "isi galeri-scratch.html terlalu pendek");
+    ok(/<!doctype html/i.test(html), "bukan dokumen HTML");
+  });
+
+  await t("spa: path traversal /assets tidak membocorkan berkas backend", async () => {
+    const r = await fetch(`${B}/assets/%2e%2e/backend/server.js`);
+    ok(r.status !== 200, `status ${r.status}`);
+    ok(!(await r.text()).includes("ADMIN_VIEWS"), "isi server.js terbaca");
+  });
+
   await t("spa: path traversal tidak membocorkan berkas backend", async () => {
     const r = await fetch(`${B}/admin/%2e%2e/backend/server.js`);
     ok(r.status !== 200, `status ${r.status}`);
