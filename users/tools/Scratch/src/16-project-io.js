@@ -6663,9 +6663,18 @@ function getCatCostumeObjects(costumeName = "costume1") {
       });
     }
 
-    // Auto-open tutorial jika URL mengandung '?tutorial=getStarted'
+    // Auto-open tutorial jika URL mengandung '?tutorial=all' atau '?tutorial=<id>'
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get("tutorial") === "getStarted" || urlParams.has("tutorial")) {
+    const tutParam = urlParams.get("tutorial");
+    if (tutParam === "all") {
+      if (typeof window.openTutorialLibrary === "function") {
+        setTimeout(window.openTutorialLibrary, 250);
+      }
+    } else if (tutParam && tutParam !== "getStarted" && typeof window.openTutorialById === "function") {
+      setTimeout(() => {
+        if (!window.openTutorialById(tutParam)) openTutorialCard();
+      }, 300);
+    } else if (tutParam === "getStarted" || urlParams.has("tutorial")) {
       setTimeout(openTutorialCard, 450);
     }
 

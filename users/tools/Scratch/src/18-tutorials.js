@@ -710,6 +710,19 @@
     if (modalEl) modalEl.classList.add("tut-hidden");
   }
 
+  function openTutorialById(id) {
+    for (const group of TUTORIAL_GROUPS) {
+      const found = group.items.find(item => item.id === id);
+      if (found) {
+        closeTutorialLibrary();
+        renderFloatingTutorial(found);
+        return true;
+      }
+    }
+    return false;
+  }
+
   window.openTutorialLibrary = openTutorialLibrary;
   window.closeTutorialLibrary = closeTutorialLibrary;
+  window.openTutorialById = openTutorialById;
 })();
