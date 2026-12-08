@@ -45,7 +45,7 @@
   let items = [];
   let loading = false;
   let loaded = false;
-  const filter = { q: '', grade: '', modul: '', status: '' };
+  const filter = { q: '', grade: '', modul: '', status: '', page: 1, size: 10 };
 
   const statusOf = (item) => String(get(item, 'status') || 'terbit').toLowerCase();
 
@@ -178,14 +178,18 @@
       return;
     }
 
+    const pages = Math.max(1, Math.ceil(rows.length / filter.size));
+    filter.page = Math.min(Math.max(1, filter.page), pages);
+    const slice = rows.slice((filter.page - 1) * filter.size, filter.page * filter.size);
+
     const TH = 'text-left font-mono font-semibold uppercase tracking-wider text-[11px] text-slate-500 dark:text-slate-400 px-4 py-3';
-    list.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-card overflow-x-auto">
-      <table class="w-full text-sm">
+    list.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-card overflow-hidden">
+      <div class="overflow-x-auto"><table class="w-full text-sm">
         <thead class="border-b border-slate-200 dark:border-slate-800"><tr>
           <th class="${TH}">Judul</th><th class="${TH}">Jenjang</th><th class="${TH}">Modul</th><th class="${TH}">Link</th><th class="${TH}">Urutan</th><th class="${TH}">Status</th><th class="${TH} text-right">Aksi</th>
         </tr></thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-          ${rows.map((item) => {
+          ${slice.map((item) => {
             const id = get(item, 'id');
             const judul = get(item, 'judul') || '(tanpa judul)';
             const ket = get(item, 'keterangan');
@@ -203,7 +207,12 @@
             </tr>`;
           }).join('')}
         </tbody>
-      </table></div>`;
+      </table></div>
+      <div id="matPager" class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-slate-100 dark:border-slate-800">
+        ${window.dcPagerInfoHtml ? window.dcPagerInfoHtml(rows.length, filter.page, filter.size, 'materi') : ''}
+        ${window.dcPagerHtml ? window.dcPagerHtml(filter.page, pages) : ''}
+      </div></div>`;
+    if (window.dcBindPager) window.dcBindPager(list.querySelector('#matPager'), (p) => { if (p !== filter.page) { filter.page = p; renderList(); } }, (sz) => { filter.size = sz; filter.page = 1; renderList(); });
   }
 
   async function load(force) {

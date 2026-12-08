@@ -69,7 +69,7 @@
   const loadDetail = (id) => fetchOr('/api/instruktur/siswa/' + encodeURIComponent(id), () => window.DCSiswaMock.detail(id));
 
   // ---------- state ----------
-  const S = { root: null, items: [], expanded: new Set(), q: '', grade: '', path: '', status: '', sort: 'aktivitas', quick: '', tab: 'overview', detail: null };
+  const S = { root: null, items: [], expanded: new Set(), q: '', grade: '', path: '', status: '', sort: 'aktivitas', quick: '', page: 1, size: 10, tab: 'overview', detail: null };
 
   const banner = () => (isMock ? `<div class="flex items-start gap-2.5 text-xs rounded-xl px-4 py-3 bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30"><i class="fa-solid fa-flask mt-0.5"></i><span><b>Mode contoh:</b> endpoint <code>/api/instruktur/siswa</code> belum tersedia. Yang tampil adalah data contoh, bukan siswa sungguhan.</span></div>` : '');
   const empty = (icon, title, msg, btn) => `<div class="px-6 py-14 text-center"><span class="mx-auto w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center text-lg"><i class="fa-solid ${icon}"></i></span><h3 class="mt-4 font-bold text-slate-800 dark:text-white">${esc(title)}</h3><p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">${esc(msg)}</p>${btn || ''}</div>`;
@@ -189,10 +189,18 @@
     const a = filtered();
     if (!S.items.length) { $('#smResults').innerHTML = empty('fa-user-graduate', 'Belum ada siswa', 'Siswa yang kamu dampingi akan muncul di sini setelah ditugaskan oleh admin.'); return; }
     if (!a.length) { $('#smResults').innerHTML = empty('fa-magnifying-glass', 'Tidak ada siswa yang cocok', 'Coba ubah kata kunci atau hapus sebagian filter.', '<button type="button" data-sm="reset" class="dc-btn dc-btn-sec mt-5">Reset filter</button>'); return; }
+    const pages = Math.max(1, Math.ceil(a.length / S.size));
+    S.page = Math.min(Math.max(1, S.page), pages);
+    const slice = a.slice((S.page - 1) * S.size, S.page * S.size);
     $('#smResults').innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 mb-2.5" aria-live="polite">${a.length === S.items.length ? a.length + ' siswa' : a.length + ' dari ' + S.items.length + ' siswa'}</p>
       <div class="border border-slate-200/90 dark:border-slate-800 rounded-2xl overflow-hidden">
         <div class="hidden xl:grid ${COLS} gap-x-4 px-5 py-2.5 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200/90 dark:border-slate-800"><span>Siswa</span><span>Learning Path</span><span>Progress</span><span>Aktivitas terakhir</span><span>Status</span><span></span></div>
-        <div class="divide-y divide-slate-100 dark:divide-slate-800">${a.map(row).join('')}</div></div>`;
+        <div class="divide-y divide-slate-100 dark:divide-slate-800">${slice.map(row).join('')}</div>
+        <div id="smPager" class="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+          ${window.dcPagerInfoHtml ? window.dcPagerInfoHtml(a.length, S.page, S.size, 'siswa') : ''}
+          ${window.dcPagerHtml ? window.dcPagerHtml(S.page, pages) : ''}
+        </div></div>`;
+    if (window.dcBindPager) window.dcBindPager($('#smPager'), (p) => { if (p !== S.page) { S.page = p; drawResults(); } }, (sz) => { S.size = sz; S.page = 1; drawResults(); });
   }
 
   // ---------- detail ----------

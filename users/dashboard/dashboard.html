@@ -44,6 +44,7 @@
             </div>
           </div>
           <a class="um-item" role="menuitem" href="/profil/profil.html"><i class="fa-solid fa-gear um-ico" aria-hidden="true"></i> Pengaturan Profil</a>
+          <a class="um-item" role="menuitem" href="/paket/paket.html"><i class="fa-solid fa-box-open um-ico" aria-hidden="true"></i> Paket Saya</a>
           <a class="um-item" role="menuitem" href="/laporan/laporan.html"><i class="fa-solid fa-chart-simple um-ico" aria-hidden="true"></i> Laporan Saya</a>
           <a class="um-item" role="menuitem" href="/jadwal/jadwal.html"><i class="fa-solid fa-calendar-days um-ico" aria-hidden="true"></i> Jadwal Saya</a>
           <a class="um-item" role="menuitem" href="/tanya-mentor.html"><i class="fa-solid fa-comments um-ico" aria-hidden="true"></i> Tanya Mentor</a>
@@ -119,6 +120,19 @@
       </div>
     </section>
 
+    <div id="subReminderBanner" class="student-promo-banner" style="display:none; background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%); border-color:#fcd34d;">
+      <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+        <div id="subReminderIcon" style="width:40px; height:40px; border-radius:12px; background:#d97706; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;"><i class="fa-solid fa-bell" aria-hidden="true"></i></div>
+        <div style="min-width:0;">
+          <div id="subReminderTitle" style="font-weight:800; font-size:0.95rem; color:#92400e;"></div>
+          <div id="subReminderDesc" style="font-size:0.82rem; color:#b45309; margin-top:2px;"></div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <a id="subReminderCta" href="/paket/paket.html" style="background:#d97706; color:#fff; padding:8px 16px; border-radius:9999px; font-weight:700; font-size:0.82rem; text-decoration:none; white-space:nowrap;">Perpanjang Paket</a>
+      </div>
+    </div>
+
     <div id="tahapArea"></div>
   </main>
 
@@ -133,7 +147,7 @@
   <script src="/shared/js/avatar-default.js?v=202612041437"></script>
   <script src="/shared/js/avatar-frame.js?v=202612041437"></script>
   <script src="/shared/js/trial-gate.js?v=202612041437"></script>
-  <script src="/dashboard/dashboard.js?v=202612041437"></script>
+  <script src="/dashboard/dashboard.js?v=20261208-paket"></script>
   <script src="/shared/js/profil-gate.js?v=202612041437" data-mode="banner"></script>
   <script src="/shared/js/jadwal-badge.js?v=202612041437"></script>
   <script src="/shared/js/icons.js?v=202612041437"></script>

@@ -109,7 +109,7 @@
   const badge = (key, map) => { const d = BD[map[key][1]]; return '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold whitespace-nowrap ' + d[1] + '"><span class="w-1.5 h-1.5 rounded-full ' + d[2] + '"></span>' + map[key][0] + '</span>'; };
   const card = (l, v, s2) => '<div class="' + CARD + ' p-4"><div class="text-sm text-slate-500 dark:text-slate-400">' + l + '</div><div class="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">' + v + '</div><div class="text-xs text-slate-400 mt-0.5">' + s2 + '</div></div>';
   const sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
-  const pager = (id, p, pages, n, label) => '<span class="text-sm text-slate-500">' + n + ' ' + label + ' · halaman ' + p + ' dari ' + pages + '</span><span class="flex flex-wrap items-center gap-2"><button type="button" data-co="' + id + '" data-id="-1" class="' + BTN + '" ' + (p <= 1 ? 'disabled style="opacity:.4"' : '') + '>Sebelumnya</button><label class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">Hal <input type="number" min="1" max="' + pages + '" value="' + p + '" data-co-jump="' + id + '" data-co-max="' + pages + '" aria-label="Loncat ke halaman" class="w-12 h-8 text-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-1 focus:ring-jade-500"> <span class="font-mono">/ ' + pages + '</span></label><button type="button" data-co="' + id + '" data-id="1" class="' + BTN + '" ' + (p >= pages ? 'disabled style="opacity:.4"' : '') + '>Berikutnya</button></span>';
+  const pager = (id, p, pages, n, label, size) => (window.dcPagerInfoHtml ? window.dcPagerInfoHtml(n, p, size || 10, label) : '<span class="text-sm text-slate-500">' + n + ' ' + label + '</span>') + (window.dcPagerHtml ? window.dcPagerHtml(p, pages) : '');
   const lab = (id, t) => '<label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1" for="' + id + '">' + t + '</label>';
   const sel = (id, opts, cur) => '<select id="' + id + '" class="' + FIELD + ' w-full">' + opts.map((o) => '<option value="' + o + '"' + (o === cur ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>';
   const modal = (html) => {
@@ -164,7 +164,9 @@
     $('#coInc').innerHTML = '<thead><tr class="text-slate-500">' + ['Tanggal', 'Sumber', 'Kategori', 'Keterangan', 'Nominal', 'Aksi'].map((h) => '<th class="py-2 font-semibold">' + h + '</th>').join('') + '</tr></thead><tbody>' +
       (rows.slice((PI.page - 1) * PI.size, PI.page * PI.size).map((r) => '<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-2.5 whitespace-nowrap">' + fmt(r.tanggal) + '</td><td>' + (r.sumber === 'siswa' ? '<span class="text-xs font-semibold text-jade-700 dark:text-jade-300">Otomatis</span>' : '<span class="text-xs font-semibold text-slate-500">Manual</span>') + '</td><td>' + esc(r.kategori) + '</td><td>' + esc(r.ket) + '</td><td class="font-semibold whitespace-nowrap">' + rp(r.nominal) + '</td><td><div class="flex items-center justify-end gap-1.5">' +
         (r.sumber === 'siswa' ? ib('data-co-inc-detail', r.ref, 'fa-eye', IBTN, 'Lihat transaksi siswa') : ib('data-co-inc-edit', r.ref, 'fa-pen', IBTN, 'Ubah pemasukan') + ib('data-co-inc-del', r.ref, 'fa-trash', 'border-rose-100 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 text-rose-500 hover:bg-rose-100', 'Hapus pemasukan')) + '</div></td></tr>').join('') || '<tr><td colspan="6" class="py-10 text-center text-slate-400">Tidak ada pemasukan pada filter ini.</td></tr>') + '</tbody>';
-    $('#coIncPager').innerHTML = pager('inc-page', PI.page, pages, rows.length, 'catatan');
+    const cip = $('#coIncPager');
+    cip.innerHTML = pager('inc-page', PI.page, pages, rows.length, 'catatan', PI.size);
+    if (window.dcBindPager) window.dcBindPager(cip, (p) => { if (p !== PI.page) { PI.page = p; drawIncTable(); } }, (sz) => { PI.size = sz; PI.page = 1; drawIncTable(); });
   }
   function openInc(id) {
     const o = id ? INC.find((x) => x.id === id) : null; if (id && !o) return;
@@ -237,7 +239,9 @@
     const rows = expFiltered(), pages = Math.max(1, Math.ceil(rows.length / PE.size)); PE.page = Math.min(PE.page, pages);
     $('#coExp').innerHTML = '<thead><tr class="text-slate-500">' + ['ID', 'Tanggal', 'Kategori', 'Keterangan', 'Nominal', 'Bukti', 'Status', 'Aksi'].map((h) => '<th class="py-2 font-semibold">' + h + '</th>').join('') + '</tr></thead><tbody>' +
       (rows.slice((PE.page - 1) * PE.size, PE.page * PE.size).map((x) => '<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-2.5 font-mono text-xs">' + x.id + '</td><td class="whitespace-nowrap">' + fmt(x.tanggal) + '</td><td>' + esc(x.kategori) + '</td><td>' + esc(x.ket) + '</td><td class="font-semibold whitespace-nowrap">' + rp(x.nominal) + '</td><td>' + (x.bukti ? '<i class="fa-solid fa-paperclip text-slate-400" title="' + esc(x.bukti) + '"></i>' : '<span class="text-slate-300">–</span>') + '</td><td>' + badge(x.status, ES) + '</td><td><div class="flex items-center justify-end gap-1.5">' + expActions(x) + '</div></td></tr>').join('') || '<tr><td colspan="8" class="py-10 text-center text-slate-400">Tidak ada pengeluaran pada filter ini.</td></tr>') + '</tbody>';
-    $('#coExpPager').innerHTML = pager('exp-page', PE.page, pages, rows.length, 'pengeluaran');
+    const cep = $('#coExpPager');
+    cep.innerHTML = pager('exp-page', PE.page, pages, rows.length, 'pengeluaran', PE.size);
+    if (window.dcBindPager) window.dcBindPager(cep, (p) => { if (p !== PE.page) { PE.page = p; drawExpTable(); } }, (sz) => { PE.size = sz; PE.page = 1; drawExpTable(); });
   }
   function openExp(id) {
     const o = id ? EXP.find((x) => x.id === id) : null; if (id && (!o || (o.status !== 'submitted' && o.status !== 'rejected'))) return;

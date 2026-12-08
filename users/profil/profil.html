@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="/shared/css/tailwind.generated.css?v=202612051235">
   <link rel="stylesheet" href="/shared/css/frames.css?v=202612051235">
   
@@ -33,13 +34,6 @@
           <span class="hidden sm:inline">Dashboard</span>
           <span class="sm:hidden">Kembali</span>
         </a>
-
-        <!-- Breadcrumb Navigasi -->
-        <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-400">
-          <a href="/dashboard.html" class="hover:text-slate-600 transition-colors">Dashboard</a>
-          <span class="text-slate-300">/</span>
-          <span class="text-brand-600 font-bold">Pengaturan Profil</span>
-        </div>
       </div>
 
       <!-- Identitas Platform E-learning -->
@@ -69,7 +63,7 @@
   <div class="w-full px-4 sm:px-8 pt-4">
     <div id="toastNotification" class="hidden max-w-7xl mx-auto rounded-2xl p-4 text-sm font-semibold flex items-center justify-between shadow-sm transition-all duration-300">
       <div class="flex items-center gap-3">
-        <span id="toastIcon" class="text-xl">✨</span>
+        <span id="toastIcon" class="text-lg"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></span>
         <span id="toastMessage">Pesan sistem</span>
       </div>
       <button type="button" id="toastClose" class="text-slate-400 hover:text-slate-700 font-bold text-xs px-2 py-1">✕</button>
@@ -121,14 +115,14 @@
         <!-- Aksi Acak Avatar -->
         <div class="w-full mt-5 pt-4 border-t border-slate-100 flex flex-col gap-2">
           <button type="button" id="btnRandomAvatar" class="w-full py-2.5 px-4 rounded-xl bg-sky-50 hover:bg-sky-100 text-brand-700 font-bold text-xs sm:text-sm border border-sky-200 transition-all active:scale-95 flex items-center justify-center gap-2">
-            <span>🎲</span> Acak Karakter Robot Baru
+            <i class="fa-solid fa-shuffle" aria-hidden="true"></i> Acak Karakter Robot Baru
           </button>
         </div>
 
         <!-- Panduan Ramah Anak -->
         <div class="mt-6 w-full p-4 rounded-2xl bg-amber-50/80 border border-amber-200/60 text-left">
-          <h4 class="text-xs font-bold text-amber-900 flex items-center gap-1.5 mb-1">
-            <span>💡</span> Tips Siswa Cerdas
+          <h4 class="text-xs font-bold text-amber-900 mb-1">
+            Tips Siswa Cerdas
           </h4>
           <p class="text-[11px] text-amber-800 leading-normal">
             Pastikan nama lengkap sesuai dengan yang terdaftar di kelas agar tugasmu tercatat dengan tepat!
@@ -141,7 +135,7 @@
         <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs">
           <div class="border-b border-slate-100 pb-4 mb-6">
             <h2 class="text-lg font-extrabold text-slate-800 font-display flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-sky-100 text-brand-600 flex items-center justify-center text-sm">📝</span>
+              <span class="w-8 h-8 rounded-xl bg-sky-100 text-brand-600 flex items-center justify-center text-sm"><i class="fa-solid fa-user-pen" aria-hidden="true"></i></span>
               Informasi Data Diri Siswa
             </h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">Lengkapi informasi belajarmu agar guru dan teman sekelas dapat mengenalimu.</p>
@@ -200,8 +194,7 @@
         <!-- Tampilan: saklar Mode Gelap (logika di /shared/js/theme.js) -->
         <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs mt-6">
           <div class="border-b border-slate-100 pb-4 mb-5">
-            <h2 class="text-lg font-extrabold text-slate-800 font-display flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-sky-100 text-brand-600 flex items-center justify-center text-sm">🎨</span>
+            <h2 class="text-lg font-extrabold text-slate-800 font-display">
               Tampilan
             </h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">Pilih tampilan yang nyaman untuk matamu. Pilihan ini berlaku di semua halaman belajar.</p>
@@ -209,7 +202,7 @@
           <button type="button" id="themeSwitch" role="switch" aria-checked="false"
                   class="w-full flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 text-left transition-all">
             <span>
-              <span class="block text-sm font-bold text-slate-800">🌙 Mode Gelap</span>
+              <span class="block text-sm font-bold text-slate-800">Mode Gelap</span>
               <span class="block text-xs text-slate-500 mt-1">Latar gelap yang nyaman dipakai malam hari</span>
             </span>
             <span class="dc-sw" aria-hidden="true"></span>
@@ -352,13 +345,13 @@
       toast.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-sky-50', 'text-sky-800', 'border-sky-200');
 
       if (type === 'success') {
-        toastIcon.textContent = '🎉';
+        toastIcon.innerHTML = '<i class="fa-solid fa-circle-check" aria-hidden="true"></i>';
         toast.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
       } else if (type === 'error') {
-        toastIcon.textContent = '⚠️';
+        toastIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>';
         toast.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
       } else {
-        toastIcon.textContent = '🚀';
+        toastIcon.innerHTML = '<i class="fa-solid fa-circle-info" aria-hidden="true"></i>';
         toast.classList.add('bg-sky-50', 'text-sky-800', 'border', 'border-sky-200');
       }
 

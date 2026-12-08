@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id" data-dark="manual">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="/shared/js/theme.js?v=20261208"></script>
+  <title>Katalog Paket Belajar • Ruang KKA</title>
+  <meta name="description" content="Daftar lengkap paket belajar Ruang KKA untuk jenjang SD, SMP, dan SMA/SMK.">
+  <link rel="icon" type="image/webp" href="/Assets/logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="/shared/css/dark.css?v=20261208">
+  <style>
+    :root {
+      --primary: #5a6bd8;
+      --primary-dark: #4a5bc7;
+      --primary-soft: #eef1ff;
+      --bg-page: #f5f8ff;
+      --bg-card: #ffffff;
+      --border: #e3e8f3;
+      --text-main: #25324a;
+      --text-muted: #68758c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg-card); border-bottom: 1px solid var(--border);
+      padding: 12px 5%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      text-decoration: none; font-weight: 700; font-size: 0.9rem;
+      color: #5a6bd8; background: #eef1ff; padding: 8px 14px; border-radius: 12px;
+      transition: background 0.15s;
+    }
+    .back-btn:hover { background: #e2e7ff; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1rem; }
+    .brand img { width: 28px; height: 28px; object-fit: contain; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 64px; }
+    .page-head { margin-bottom: 20px; }
+    .page-head h1 { margin: 0 0 6px; font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; }
+    .page-head p { margin: 0; color: var(--text-muted); font-size: 0.94rem; }
+
+    .filter-row {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;
+      border-bottom: 1px solid var(--border); padding-bottom: 14px;
+    }
+    .filter-btn {
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted);
+      padding: 9px 16px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s;
+    }
+    .filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .grade-section { margin-bottom: 30px; }
+    .grade-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .grade-head h2 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+    .grade-head span { font-size: 0.84rem; color: var(--text-muted); font-weight: 600; }
+
+    .pkg-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;
+    }
+    .pkg-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pkg-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 1023px) {
+      .pkg-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .pkg-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 580px) {
+      .pkg-grid.cols-3,
+      .pkg-grid.cols-4 { grid-template-columns: 1fr; }
+    }
+    .pkg-card {
+      background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 20px;
+      padding: 20px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .pkg-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .pkg-card.featured { border-color: var(--primary); background: linear-gradient(180deg, var(--primary-soft) 0%, var(--bg-card) 42%); }
+
+    .pkg-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pkg-badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: 9999px; font-size: 0.74rem; font-weight: 800;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .pkg-badge.all { background: #dcfce7; color: #166534; }
+    .pkg-name { margin: 0; font-size: 1.08rem; font-weight: 800; }
+    .pkg-desc { margin: 0; font-size: 0.86rem; color: var(--text-muted); line-height: 1.5; }
+    .pkg-choices {
+      margin: 2px 0 0; padding-left: 16px; font-size: 0.8rem; color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .pkg-price-box { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); }
+    .pkg-price { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .pkg-price small { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    .pkg-disc-note { font-size: 0.76rem; color: #059669; font-weight: 700; margin-top: 2px; }
+
+    .btn-pick {
+      margin-top: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 10px 16px; border-radius: 9999px; font-weight: 700; font-size: 0.88rem;
+      background: var(--primary); color: #fff; text-decoration: none; transition: background 0.15s;
+    }
+    .btn-pick:hover { background: var(--primary-dark); }
+
+    html[data-theme="dark"] {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary-soft: rgba(113, 129, 236, 0.18);
+    }
+    html[data-theme="dark"] .back-btn { background: #334155; color: #f1f5f9; }
+    html[data-theme="dark"] .pkg-badge.all { background: rgba(22, 163, 74, 0.22); color: #86efac; }
+    @media (max-width: 600px) {
+      .topbar { padding: 10px 14px; }
+      .back-btn { padding: 7px 10px; font-size: 0.82rem; }
+      .brand span { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-btn" href="/paket/paket.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Paket Saya</a>
+    <div class="brand">
+      <img src="/Assets/logo.webp" alt="Logo Ruang KKA" width="28" height="28">
+      <span>Ruang KKA</span>
+    </div>
+    <a class="back-btn" href="/dashboard.html"><i class="fa-solid fa-house" aria-hidden="true"></i> Dashboard</a>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1>Katalog Paket Belajar</h1>
+      <p>Pilih jenjang SD, SMP, atau SMA/SMK untuk melihat daftar paket belajar yang tersedia.</p>
+    </div>
+
+    <div class="filter-row" role="tablist">
+      <button type="button" class="filter-btn active" data-grade="ALL">Semua Jenjang</button>
+      <button type="button" class="filter-btn" data-grade="SD">Jenjang SD</button>
+      <button type="button" class="filter-btn" data-grade="SMP">Jenjang SMP</button>
+      <button type="button" class="filter-btn" data-grade="SMK">Jenjang SMA / SMK</button>
+    </div>
+
+    <div id="catalogContainer"></div>
+  </main>
+
+  <script src="/shared/js/utils.js?v=20261208"></script>
+  <script>
+    (function () {
+      const esc = (window.DCUtils && window.DCUtils.esc) || ((s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+      const fmtRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+      const GRADE_INFO = {
+        SD: { title: 'Jenjang SD (Sekolah Dasar)', age: 'Usia 6 – 12 Tahun' },
+        SMP: { title: 'Jenjang SMP (Sekolah Menengah Pertama)', age: 'Usia 13 – 15 Tahun' },
+        SMK: { title: 'Jenjang SMA / SMK', age: 'Usia 16 – 18+ Tahun' }
+      };
+
+      const PACKAGES = [
+        {
+          id: 'sd_basic', name: 'SD Basic', grade: 'SD', monthlyPrice: 350000,
+          desc: 'Fondasi logika komputasi visual, Scratch block coding, dan animasi ceria.'
+        },
+        {
+          id: 'sd_explore', name: 'SD Explore', grade: 'SD', monthlyPrice: 450000,
+          desc: 'Pilih 1 fokus peminatan favorit sesuai minat siswa.',
+          choices: ['Game Development (2D Arcade)', '3D Design & Roblox World', 'Website Development (Web Kreatif)']
+        },
+        {
+          id: 'sd_all', name: 'SD All-in-One', grade: 'SD', monthlyPrice: 600000, featured: true,
+          desc: 'Akses semua materi koding jenjang SD: Basic, Game 2D, 3D Roblox, dan Web.'
+        },
+        {
+          id: 'smp_python', name: 'Python Start (SMP)', grade: 'SMP', monthlyPrice: 550000,
+          desc: 'Pemrograman teks nyata Python, sintaks modern, dan logika algoritma.'
+        },
+        {
+          id: 'smp_ai', name: 'AI & Creative Tech (SMP)', grade: 'SMP', monthlyPrice: 650000,
+          desc: 'Kecerdasan Buatan, prompt engineering, generative AI, dan aset kreatif.'
+        },
+        {
+          id: 'smp_gamedev3d', name: 'Game Dev 3D Lanjutan (SMP)', grade: 'SMP', monthlyPrice: 700000,
+          desc: 'Pembuatan game 3D interaktif, fisika game, dan aset 3D WebGL.'
+        },
+        {
+          id: 'smp_all', name: 'Semua Learning Path (SMP)', grade: 'SMP', monthlyPrice: 950000, featured: true,
+          desc: 'Paket terlengkap SMP: Python Start, AI & Creative Tech, dan Game Dev 3D.'
+        },
+        {
+          id: 'smk_algo', name: 'Python Lanjutan (SMA/K)', grade: 'SMK', monthlyPrice: 750000,
+          desc: 'Struktur data advance, algoritma komputasi, dan OOP terapan.'
+        },
+        {
+          id: 'smk_webdev', name: 'Web Development (SMA/K)', grade: 'SMK', monthlyPrice: 800000,
+          desc: 'Fullstack Web: Frontend modern, REST API, dan Database SQLite/MySQL.'
+        },
+        {
+          id: 'smk_data_ai', name: 'Data & AI Terapan (SMA/K)', grade: 'SMK', monthlyPrice: 850000,
+          desc: 'Data science dengan Pandas, visualisasi data, dan Machine Learning.'
+        },
+        {
+          id: 'smk_all', name: 'Semua Learning Path (SMA/K)', grade: 'SMK', monthlyPrice: 1150000, featured: true,
+          desc: 'Jalur karir terlengkap SMA/SMK: Python, Web Dev, dan Data & AI.'
+        }
+      ];
+
+      let activeFilter = 'ALL';
+      const container = document.getElementById('catalogContainer');
+      const filterBtns = document.querySelectorAll('.filter-btn');
+
+      function renderCatalog() {
+        const grades = activeFilter === 'ALL' ? ['SD', 'SMP', 'SMK'] : [activeFilter];
+        container.innerHTML = grades.map((g) => {
+          const info = GRADE_INFO[g];
+          const items = PACKAGES.filter((p) => p.grade === g);
+          return `
+            <section class="grade-section">
+              <div class="grade-head">
+                <h2>${esc(info.title)}</h2>
+                <span>${esc(info.age)}</span>
+              </div>
+              <div class="pkg-grid ${items.length === 4 ? 'cols-4' : items.length === 3 ? 'cols-3' : ''}">
+                ${items.map((p) => `
+                  <article class="pkg-card ${p.featured ? 'featured' : ''}">
+                    <div class="pkg-top">
+                      <span class="pkg-badge ${p.featured ? 'all' : ''}">${p.featured ? 'Paket Terlengkap' : ('Jenjang ' + (g === 'SMK' ? 'SMA/SMK' : g))}</span>
+                    </div>
+                    <h3 class="pkg-name">${esc(p.name)}</h3>
+                    <p class="pkg-desc">${esc(p.desc)}</p>
+                    ${p.choices ? `<ul class="pkg-choices">${p.choices.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+                    <div class="pkg-price-box">
+                      <div class="pkg-price">${esc(fmtRp(p.monthlyPrice))} <small>/ bulan</small></div>
+                      <div class="pkg-disc-note">Diskon s/d 25% untuk paket 3 – 12 bulan</div>
+                      <a class="btn-pick" href="/checkout.html?package=${encodeURIComponent(p.id)}">
+                        Pilih Paket <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                      </a>
+                    </div>
+                  </article>
+                `).join('')}
+              </div>
+            </section>`;
+        }).join('');
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.grade;
+          filterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          renderCatalog();
+        });
+      });
+
+      renderCatalog();
+    })();
+  </script>
+</body>
+</html>

@@ -23,7 +23,7 @@
   const ST = { belum: ['Belum Dijawab', TONE.warn, 'bg-amber-500'], dijawab: ['Sudah Dijawab', TONE.proc, 'bg-indigo-500'], selesai: ['Selesai', TONE.ok, 'bg-emerald-500'] };
   const GR = { SD: 'SD', SMP: 'SMP', SMK: 'SMA/SMK' };
   const pill = (t, c) => `<span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${c}">${esc(t)}</span>`;
-  const S = { el: null, ctx: null, items: null, f: 'belum', q: '', sel: null, drafts: {}, busy: false };
+  const S = { el: null, ctx: null, items: null, f: 'belum', q: '', page: 1, size: 10, sel: null, drafts: {}, busy: false };
 
   const key = (x) => (ST[x.status] ? x.status : 'belum');
   const last = (x) => { const b = (x.balasan || []).slice(-1)[0]; return Date.parse((b && b.at) || x.createdAt) || 0; };
@@ -77,10 +77,18 @@
     const box = $('#pqList'), list = visible();
     if (!S.items.length) { box.innerHTML = empty('fa-inbox', 'Belum ada pertanyaan', 'Pertanyaan dari siswa akan muncul di sini.'); return; }
     if (!list.length) { box.innerHTML = empty('fa-magnifying-glass', 'Tidak ada pertanyaan', S.f === 'belum' && !S.q ? 'Semua pertanyaan sudah kamu jawab.' : 'Coba ubah filter atau kata kunci.'); return; }
-    box.innerHTML = `<div class="divide-y divide-slate-100 dark:divide-slate-800">${list.map((x) => { const k = key(x), on = String(x.id) === S.sel; return `<article data-pq="open" data-id="${esc(x.id)}" class="bg-white dark:bg-slate-900 flex gap-3 px-4 py-3.5 cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50 ${on ? '!bg-sky-50 dark:!bg-sky-500/10' : ''}">
+    const pages = Math.max(1, Math.ceil(list.length / S.size));
+    S.page = Math.min(Math.max(1, S.page), pages);
+    const slice = list.slice((S.page - 1) * S.size, S.page * S.size);
+    box.innerHTML = `<div class="divide-y divide-slate-100 dark:divide-slate-800">${slice.map((x) => { const k = key(x), on = String(x.id) === S.sel; return `<article data-pq="open" data-id="${esc(x.id)}" class="bg-white dark:bg-slate-900 flex gap-3 px-4 py-3.5 cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50 ${on ? '!bg-sky-50 dark:!bg-sky-500/10' : ''}">
       ${avatar(x.siswaNama)}<div class="min-w-0 flex-1"><div class="flex items-baseline justify-between gap-2"><button type="button" data-pq="open" data-id="${esc(x.id)}" class="text-left text-sm truncate focus:outline-none focus-visible:underline ${k === 'belum' ? 'font-bold text-slate-900 dark:text-white' : 'font-medium text-slate-700 dark:text-slate-200'}">${esc(x.siswaNama || 'Siswa')}</button><span class="text-[11px] text-slate-400 shrink-0">${esc(ago(x.createdAt))}</span></div>
         <p class="text-sm truncate ${k === 'belum' ? 'text-slate-800 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300'}">${esc(x.judul)}</p>
-        <div class="flex items-center gap-1.5 mt-1 text-[11px] text-slate-500 dark:text-slate-400"><span class="w-1.5 h-1.5 rounded-full ${ST[k][2]}"></span>${esc(ST[k][0])}${x.learningPathName ? '<span class="truncate">&middot; ' + esc(x.learningPathName) + '</span>' : ''}</div></div></article>`; }).join('')}</div>`;
+        <div class="flex items-center gap-1.5 mt-1 text-[11px] text-slate-500 dark:text-slate-400"><span class="w-1.5 h-1.5 rounded-full ${ST[k][2]}"></span>${esc(ST[k][0])}${x.learningPathName ? '<span class="truncate">&middot; ' + esc(x.learningPathName) + '</span>' : ''}</div></div></article>`; }).join('')}</div>
+      <div id="pqPager" class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-t border-slate-100 dark:border-slate-800">
+        ${window.dcPagerInfoHtml ? window.dcPagerInfoHtml(list.length, S.page, S.size, 'pertanyaan') : ''}
+        ${window.dcPagerHtml ? window.dcPagerHtml(S.page, pages) : ''}
+      </div>`;
+    if (window.dcBindPager) window.dcBindPager($('#pqPager'), (p) => { if (p !== S.page) { S.page = p; drawList(); } }, (sz) => { S.size = sz; S.page = 1; drawList(); });
   }
 
   function drawDetail() {

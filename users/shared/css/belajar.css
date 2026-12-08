@@ -71,10 +71,10 @@ button { font: inherit; cursor: pointer; }
 .badge { display: inline-block; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 12px; margin-top: 6px; background: #f1f3fb; color: #55608a; }
 .btn { border: 0; border-radius: 16px; padding: 12px 20px; font-weight: bold; font-size: 15px; background: #6d7eea; color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
 .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
-.btn.green { background: #34c06f; }
+.btn.green { background: #059669; color: #fff; }
 .btn.gold { background: #ffb02e; color: #4a3200; }
-.btn.grey { background: #c9cfe4; color: #fff; box-shadow: none; cursor: not-allowed; }
-.btn.ghost { background: #eef1ff; color: #5a6bd8; box-shadow: none; }
+.btn.grey { background: #e2e8f0; color: #475569; box-shadow: none; cursor: not-allowed; }
+.btn.ghost { background: #eef1ff; color: #4353c4; box-shadow: none; }
 
 /* ----- Detail task ----- */
 .tcard { background: #fff; border-radius: 28px; padding: 24px 26px; box-shadow: 0 8px 22px rgba(60,80,140,.1); }
@@ -238,8 +238,10 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- Tombol Materi di kartu task (daftar jalur) ---------- */
 .nacts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.mlink { display: inline-block; text-decoration: none; background: #e3f0ff; color: #2f6fd0; }
+.mlink { display: inline-block; text-decoration: none; background: #e3f0ff; color: #1d4ed8; }
 .mlink:hover { background: #d3e6ff; }
+.btn.green.mlink { background: #059669; color: #fff; }
+.btn.green.mlink:hover { background: #047857; }
 @media (max-width: 600px) {
   .nacts { width: 100%; }
   .nacts .btn { flex: 1; text-align: center; padding: 12px 10px; font-size: 14px; }

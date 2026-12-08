@@ -40,6 +40,72 @@
     if (open && typeof toggleModal === 'function') toggleModal(open.id);
   });
 
+  // Pagination ringkas seragam: << < [input] / [total] > >>
+  window.dcPagerHtml = function (page, pages) {
+    const total = Math.max(1, parseInt(pages, 10) || 1);
+    const cur = Math.min(Math.max(1, parseInt(page, 10) || 1), total);
+    const disPrev = cur <= 1 ? 'disabled' : '';
+    const disNext = cur >= total ? 'disabled' : '';
+    return `<div class="dc-pager" data-dc-pager data-dc-total="${total}">
+      <button type="button" class="dc-pager-btn" data-dc-page="1" ${disPrev} title="Halaman pertama" aria-label="Halaman pertama"><i class="fa-solid fa-angles-left"></i></button>
+      <button type="button" class="dc-pager-btn" data-dc-page="${cur - 1}" ${disPrev} title="Halaman sebelumnya" aria-label="Halaman sebelumnya"><i class="fa-solid fa-angle-left"></i></button>
+      <span class="dc-pager-jump">
+        <input type="number" class="dc-pager-input" data-dc-jump min="1" max="${total}" value="${cur}" aria-label="Nomor halaman">
+        <span>/</span>
+        <span>${total}</span>
+      </span>
+      <button type="button" class="dc-pager-btn" data-dc-page="${cur + 1}" ${disNext} title="Halaman berikutnya" aria-label="Halaman berikutnya"><i class="fa-solid fa-angle-right"></i></button>
+      <button type="button" class="dc-pager-btn" data-dc-page="${total}" ${disNext} title="Halaman terakhir" aria-label="Halaman terakhir"><i class="fa-solid fa-angles-right"></i></button>
+    </div>`;
+  };
+
+  // Info kiri pagination: "Menampilkan X–Y dari Z [noun]  Per halaman [select]"
+  window.dcPagerInfoHtml = function (total, page, size, noun, sizes) {
+    const n = Math.max(0, parseInt(total, 10) || 0);
+    const sz = Math.max(1, parseInt(size, 10) || 10);
+    const pages = Math.max(1, Math.ceil(n / sz));
+    const cur = Math.min(Math.max(1, parseInt(page, 10) || 1), pages);
+    const from = n ? (cur - 1) * sz + 1 : 0;
+    const to = Math.min(n, cur * sz);
+    const opts = Array.from(new Set([...(Array.isArray(sizes) && sizes.length ? sizes : [10, 25, 50, 100]), sz])).sort((a, b) => a - b);
+    const label = n ? `Menampilkan ${from.toLocaleString('id-ID')}–${to.toLocaleString('id-ID')} dari ${n.toLocaleString('id-ID')} ${esc(noun || 'data')}` : `Belum ada ${esc(noun || 'data')}`;
+    return `<div class="dc-pager-left">
+      <span>${label}</span>
+      <label class="dc-pager-size">Per halaman
+        <select class="dc-pager-select" data-dc-size aria-label="Jumlah data per halaman">${opts.map((v) => `<option value="${v}"${v === sz ? ' selected' : ''}>${v}</option>`).join('')}</select>
+      </label>
+    </div>`;
+  };
+
+  window.dcBindPager = function (root, onPage, onSize) {
+    if (!root) return;
+    const pager = root.matches('[data-dc-pager]') ? root : root.querySelector('[data-dc-pager]');
+    if (pager && typeof onPage === 'function') {
+      const total = Math.max(1, parseInt(pager.getAttribute('data-dc-total'), 10) || 1);
+      pager.querySelectorAll('[data-dc-page]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          const target = Math.min(Math.max(1, parseInt(btn.getAttribute('data-dc-page'), 10) || 1), total);
+          onPage(target);
+        });
+      });
+      const inp = pager.querySelector('[data-dc-jump]');
+      if (inp) {
+        const go = () => {
+          const target = Math.min(Math.max(1, parseInt(inp.value, 10) || 1), total);
+          inp.value = String(target);
+          onPage(target);
+        };
+        inp.addEventListener('change', go);
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+      }
+    }
+    const sel = root.querySelector('[data-dc-size]');
+    if (sel && typeof onSize === 'function') {
+      sel.addEventListener('change', () => onSize(Math.max(1, parseInt(sel.value, 10) || 10)));
+    }
+  };
+
   // Tombol berikon tanpa teks: pakai title sebagai aria-label.
   const label = (root) => root.querySelectorAll('button:not([aria-label]), a[title]:not([aria-label])').forEach((b) => {
     const t = (b.getAttribute('title') || b.getAttribute('data-tip') || '').trim();

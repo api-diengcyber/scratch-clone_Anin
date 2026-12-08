@@ -9,49 +9,57 @@
   <link rel="icon" type="image/webp" href="/Assets/logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="/shared/css/dark.css?v=20261208">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans","Trebuchet MS","Nunito",Arial,sans-serif;color:#182230;background:#faf8f3;min-height:100vh}
-h1,h2,h3{font-family:"Fredoka","Plus Jakarta Sans",sans-serif}
-.eh{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#ffffff;border-bottom:1.5px solid #e2e8f0}.eh img{width:34px;height:34px;object-fit:contain}.eh h1{flex:1;margin:0;font-size:20px;color:#0f172a}
-.eh a{text-decoration:none;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:10px 14px;min-height:42px;display:inline-flex;align-items:center;border-radius:12px;font-weight:bold;font-size:14px}.chip{background:#fef3c7;color:#854d0e;padding:8px 14px;border-radius:20px;font-weight:bold;font-size:14px}
-.eh a:focus-visible,.rec a:focus-visible,.note-btn:focus-visible{outline:3px solid #057a55;outline-offset:2px}
-main{max-width:920px;margin:0 auto;padding:18px 16px 32px;display:grid;gap:16px}
-.card{background:#ffffff;border:1.5px solid #e2e8f0;border-radius:18px;padding:18px 20px;box-shadow:0 2px 8px rgba(15,23,42,.04)}.card h3{margin:0 0 10px;font-size:18px;color:#0f172a}
-.hi{background:#057a55;border-color:#046345;color:#ffffff}.hi h2{margin:0 0 4px}.hi p{margin:0;opacity:.96}
-.sum{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.sum div{background:rgba(255,255,255,.18);border-radius:12px;padding:8px 14px;font-weight:bold}
+:root{--primary:#5a6bd8;--primary-dark:#4a5bc7;--primary-soft:#eef1ff;--bg-page:#f5f8ff;--bg-card:#ffffff;--border:#e3e8f3;--text-main:#25324a;--text-muted:#68758c}
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--text-main);background:var(--bg-page);min-height:100vh}
+h1,h2,h3,h4{font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-weight:700;letter-spacing:-0.01em}
+.eh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 5%;background:var(--bg-card);border-bottom:1px solid var(--border)}.eh-brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;color:var(--text-main)}.eh-brand img{width:30px;height:30px;object-fit:contain}.eh h1{margin:0;font-size:17px;color:var(--text-main);display:flex;align-items:center;gap:8px;text-align:right}
+.eh a{text-decoration:none;background:var(--primary-soft);color:var(--primary);border:1px solid #d5dcff;padding:9px 14px;min-height:40px;display:inline-flex;align-items:center;gap:6px;border-radius:12px;font-weight:600;font-size:14px}.eh a:hover{background:#e2e7ff}
+.eh a:focus-visible,.rec a:focus-visible,.note-btn:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+main{max-width:960px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:16px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;box-shadow:0 4px 16px rgba(15,23,42,.04)}.card h3{margin:0 0 10px;font-size:17px;color:var(--text-main);display:flex;align-items:center;gap:8px}
+.card h3 i{color:var(--primary)}
+.hi{background:linear-gradient(125deg,#5a6bd8,#7181ec);border-color:transparent;color:#ffffff}.hi h2{margin:0 0 4px;font-size:21px;font-weight:700}.hi p{margin:0;opacity:.95;font-size:14px}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.sum div{background:rgba(255,255,255,.18);border-radius:12px;padding:8px 14px;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:7px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.j{border:1.5px solid #e2e8f0;border-radius:16px;padding:14px}.j.mine{border-color:var(--c)}.j .top{display:flex;align-items:center;gap:10px}
-.j .em{width:46px;height:46px;border-radius:14px;background:var(--c);display:grid;place-items:center;font-size:26px}.j h4{margin:0;font-size:15px}.j small{color:#526074}
-.track{height:12px;border-radius:8px;background:#e2e8f0;margin:10px 0 6px;overflow:hidden}.track i{display:block;height:100%;background:var(--c);border-radius:8px}
-.stage{font-weight:bold;font-size:13px}.tag{font-size:11px;background:#fef3c7;color:#854d0e;border-radius:10px;padding:2px 8px;margin-left:6px}
-.rec{display:flex;gap:12px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;margin-bottom:8px}.rec span{font-size:26px}.rec p{margin:0;flex:1;line-height:1.45}
-.rec a{background:#057a55;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;white-space:nowrap;font-size:14px}
-.badges{display:flex;gap:10px;flex-wrap:wrap}.b{background:#fef3c7;border-radius:14px;padding:10px 14px;font-weight:bold}.b.lock{background:#f1f5f9;color:#475569}.b small{display:block;font-weight:normal;font-size:12px;color:#526074;margin-top:2px}.bg-h{margin:14px 0 8px;font-size:14px;color:#526074}.bg-h:first-child{margin-top:0}
-.note{background:#fffbeb;border-left:6px solid #d97706;border-radius:12px;padding:12px 14px;line-height:1.5;white-space:pre-wrap}
-.note-btn{margin-top:8px;border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;font:inherit;font-weight:bold;font-size:13px;padding:9px 14px;min-height:42px;border-radius:12px;cursor:pointer}
+.j{border:1px solid var(--border);border-radius:16px;padding:14px;background:var(--bg-card)}.j.mine{border-color:var(--c)}.j .top{display:flex;align-items:center;gap:10px}
+.j .em{width:44px;height:44px;border-radius:13px;background:var(--c);color:#fff;display:grid;place-items:center;font-size:18px;flex-shrink:0}.j h4{margin:0;font-size:15px;font-weight:600}.j small{color:var(--text-muted)}
+.track{height:10px;border-radius:9999px;background:#e5e8f0;margin:10px 0 6px;overflow:hidden}.track i{display:block;height:100%;background:var(--c);border-radius:9999px}
+.stage{font-weight:600;font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:6px}.tag{font-size:11px;background:var(--primary-soft);color:var(--primary);border-radius:10px;padding:2px 8px;margin-left:6px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.rec{display:flex;gap:12px;align-items:center;background:var(--bg-page);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:8px}.rec .rec-ico{width:36px;height:36px;border-radius:10px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:16px;flex-shrink:0}.rec p{margin:0;flex:1;line-height:1.5;font-size:14px}
+.rec a{background:var(--primary);color:#ffffff;text-decoration:none;font-weight:600;padding:9px 16px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:9999px;white-space:nowrap;font-size:13.5px}.rec a:hover{background:var(--primary-dark)}
+.badges{display:flex;gap:10px;flex-wrap:wrap}.b{background:#fef3c7;color:#854d0e;border-radius:14px;padding:10px 14px;font-weight:600;font-size:13.5px;display:inline-flex;flex-direction:column;gap:2px}.b.lock{background:var(--bg-page);border:1px solid var(--border);color:var(--text-muted)}.b small{display:block;font-weight:400;font-size:12px;color:var(--text-muted);margin-top:2px}.bg-h{margin:14px 0 8px;font-size:14px;color:var(--text-muted);font-weight:600}.bg-h:first-child{margin-top:0}
+.note{background:var(--bg-page);border-left:4px solid var(--primary);border-radius:12px;padding:12px 14px;line-height:1.55;white-space:pre-wrap;font-size:14px}
+.note-btn{margin-top:10px;border:1px solid #d5dcff;background:var(--primary-soft);color:var(--primary);font:inherit;font-weight:600;font-size:13px;padding:9px 14px;min-height:40px;border-radius:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .mc{display:flex;gap:14px;align-items:flex-end}.col{flex:1;text-align:center}
-.bar{height:200px;border-radius:22px;background:color-mix(in srgb,var(--c) 18%,#fff);display:flex;align-items:flex-end;overflow:hidden}
-.bar i{width:100%;background:var(--c);border-radius:22px;display:grid;place-items:center;transition:height .5s}.bar b{color:#fff;font-size:18px;text-shadow:0 1px 3px rgba(0,0,0,.45)}
-.cn{margin-top:8px;font-weight:bold;font-size:14px}.col.top .bar{outline:4px solid var(--c);outline-offset:3px}
-.table-scroll-hint{display:none;font-size:12px;color:#525f75;margin:0 0 6px}
-@media(max-width:640px){.table-scroll-hint{display:block}.tw .tb th:first-child,.tw .tb td:first-child{position:sticky;left:0;background:#fff;z-index:1}}
+.bar{height:200px;border-radius:20px;background:color-mix(in srgb,var(--c) 16%,#fff);display:flex;align-items:flex-end;overflow:hidden}
+.bar i{width:100%;background:var(--c);border-radius:20px;display:grid;place-items:center;transition:height .5s}.bar .bar-val{color:#fff;font-size:17px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.cn{margin-top:8px;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px}.col.top .bar{outline:3px solid var(--c);outline-offset:3px}
+.table-scroll-hint{display:none;font-size:12px;color:var(--text-muted);margin:0 0 6px}
+@media(max-width:640px){.table-scroll-hint{display:block}.tw .tb th:first-child,.tw .tb td:first-child{position:sticky;left:0;background:var(--bg-card);z-index:1}}
 @media(max-width:480px){.bar{height:150px}.eh{flex-wrap:wrap;padding:10px 14px}.eh a{padding:8px 12px;font-size:13px}.chip{font-size:13px;padding:7px 12px}main{padding:12px}.card{padding:14px}.rec{flex-wrap:wrap}.rec a{width:100%;text-align:center}.mc{gap:8px}}@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}.tb{width:100%;border-collapse:collapse;font-size:14px}.tb th{text-align:left;color:#525f75;font-size:12px;padding:6px 8px;border-bottom:2px solid #eef1ff}.tb td{padding:8px;border-bottom:1px solid #eef1ff;vertical-align:top}.tb small{color:#5b6482}
-textarea{width:100%;min-height:80px;margin-top:8px;border:2px solid #e3e9ff;border-radius:12px;padding:8px;font:inherit}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}.tb{width:100%;border-collapse:collapse;font-size:14px}.tb th{text-align:left;color:var(--text-muted);font-size:12px;font-weight:600;padding:8px;border-bottom:2px solid var(--border)}.tb td{padding:9px 8px;border-bottom:1px solid var(--border);vertical-align:top}.tb small{color:var(--text-muted)}
+textarea{width:100%;min-height:80px;margin-top:8px;border:1.5px solid var(--border);border-radius:12px;padding:10px;font:inherit;background:var(--bg-card);color:var(--text-main)}
+html[data-theme="dark"]{--bg-page:#0f172a;--bg-card:#1e293b;--border:#334155;--text-main:#f8fafc;--text-muted:#94a3b8;--primary-soft:rgba(113,129,236,0.18)}
+html[data-theme="dark"] .eh a{border-color:#475569;color:#c7d2fe}
+html[data-theme="dark"] .bar{background:rgba(255,255,255,0.08)}
+html[data-theme="dark"] .track{background:#334155}
 </style>
 </head>
 <body>
-<header class="eh"><img src="/Assets/logo.webp" alt="Logo Ruang KKA" width="256" height="256"><h1>📊 Laporan Saya</h1><a href="/dashboard.html">← Dashboard</a><span class="chip">⭐ <span id="pts">0</span> koin</span></header>
+<header class="eh"><a href="/dashboard.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Dashboard</a><div class="eh-brand"><img src="/Assets/logo.webp" alt="Logo Ruang KKA" width="256" height="256"><span>Ruang KKA</span></div><h1><i class="fa-solid fa-chart-simple" style="color:var(--primary)" aria-hidden="true"></i> Laporan Saya</h1></header>
 <main>
-  <section class="card hi"><h2 id="hello">Halo!</h2><p>Ini perjalanan belajarmu sejauh ini. Terus semangat ya! 🚀</p><div class="sum" id="sum"></div></section>
-  <section class="card"><h3>📅 Kehadiran Mentoring</h3><div id="rekapAbsen"></div></section>
-  <section class="card"><h3>🧭 Kecenderungan minat</h3><p style="margin:0 0 12px;color:#6b7494;font-size:14px">Dinilai dari seberapa lancar anak mengerjakan task di Tahap 2: berhasil dalam 1 percobaan dan selesai lebih cepat = nilai lebih tinggi. Bukan dari nama jalurnya.</p><div class="mc" id="minatCols"></div><div class="rec" id="arah" style="margin:14px 0 0"></div></section>
-  <section class="card"><h3>⏱️ Rincian nilai per task</h3><div id="rincian"></div></section>
-  <section class="card"><h3>💡 Saran untukmu</h3><div id="recs"></div></section>
-  <section class="card"><h3>🌱 Perkembangan di setiap jalur</h3><div id="tahap"></div></section>
-  <section class="card"><h3>🏅 Lencana</h3><p style="margin:0 0 12px;color:#6b7494;font-size:14px">Lencana didapat kalau <b>semua task</b> di satu jalur selesai <b>dan</b> Project Akhir / Capstone-nya juga selesai.</p><div id="badges"></div></section>
-  <section class="card"><h3>💌 Pesan dari Kak Mentor</h3><div class="note" id="note"></div><button type="button" class="note-btn" id="noteBtn">✏️ Tulis / ubah pesan (untuk mentor)</button><div id="noteEdit" hidden><textarea id="noteTa" maxlength="400" placeholder="Tulis pesan untuk anak ini…"></textarea><button type="button" class="note-btn" id="noteSave">Simpan pesan</button></div></section>
+  <section class="card hi"><h2 id="hello">Halo!</h2><p>Ini perjalanan belajarmu sejauh ini. Terus semangat ya!</p><div class="sum" id="sum"></div></section>
+  <section class="card"><h3><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Kehadiran Mentoring</h3><div id="rekapAbsen"></div></section>
+  <section class="card"><h3><i class="fa-solid fa-compass" aria-hidden="true"></i> Kecenderungan minat</h3><p style="margin:0 0 12px;color:var(--text-muted);font-size:14px">Dinilai dari seberapa lancar anak mengerjakan task di Tahap 2: berhasil dalam 1 percobaan dan selesai lebih cepat = nilai lebih tinggi. Bukan dari nama jalurnya.</p><div class="mc" id="minatCols"></div><div class="rec" id="arah" style="margin:14px 0 0"></div></section>
+  <section class="card"><h3><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Rincian nilai per task</h3><div id="rincian"></div></section>
+  <section class="card"><h3><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Saran untukmu</h3><div id="recs"></div></section>
+  <section class="card"><h3><i class="fa-solid fa-seedling" aria-hidden="true"></i> Perkembangan di setiap jalur</h3><div id="tahap"></div></section>
+  <section class="card"><h3><i class="fa-solid fa-medal" aria-hidden="true"></i> Lencana</h3><p style="margin:0 0 12px;color:var(--text-muted);font-size:14px">Lencana didapat kalau semua task di satu jalur selesai dan Project Akhir / Capstone-nya juga selesai.</p><div id="badges"></div></section>
+  <section class="card"><h3><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i> Pesan dari Kak Mentor</h3><div class="note" id="note"></div><button type="button" class="note-btn" id="noteBtn"><i class="fa-solid fa-pen" aria-hidden="true"></i> Tulis / ubah pesan (untuk mentor)</button><div id="noteEdit" hidden><textarea id="noteTa" maxlength="400" placeholder="Tulis pesan untuk anak ini…"></textarea><button type="button" class="note-btn" id="noteSave">Simpan pesan</button></div></section>
 </main>
 <script src="/kurikulum/data/jalur-data.js?v=202612051235"></script>
 <script src="/kurikulum/core/jalur-belajar.js?v=202612051235"></script>
@@ -70,7 +78,14 @@ if (localStorage.getItem("isLoggedIn") !== "true") location.replace("/index.html
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = window.DCUtils.esc;
-const stage = (d, t) => !d ? "🌰 Belum dicoba" : d === t ? "🌳 Hebat, selesai!" : d / t < .5 ? "🌱 Baru tumbuh" : "🌿 Sedang tumbuh";
+const stripEmoji = (s) => String(s || '').replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '').trim();
+const stage = (d, t) => !d
+  ? '<i class="fa-regular fa-circle" aria-hidden="true"></i> Belum dicoba'
+  : d === t
+    ? '<i class="fa-solid fa-circle-check" style="color:#059669" aria-hidden="true"></i> Selesai'
+    : d / t < .5
+      ? '<i class="fa-solid fa-seedling" style="color:#5a6bd8" aria-hidden="true"></i> Baru mulai'
+      : '<i class="fa-solid fa-chart-line" style="color:#5a6bd8" aria-hidden="true"></i> Sedang berjalan';
 
 // ---------- kumpulkan data ----------
 function buildReport() {
@@ -90,12 +105,12 @@ function buildReport() {
 function saran(jalur) {
   const r = [], aktif = jalur.filter((j) => j.done > 0 && j.done < j.total);
   const fokus = [...aktif].sort((a, b) => b.done / b.total - a.done / a.total)[0];
-  if (fokus && fokus.next) r.push({ e: "🚀", t: "Lanjutkan " + fokus.pb.judul + ": " + (fokus.next.type === "project" ? "Project Akhir" : "Task " + fokus.next.no) + " — " + fokus.next.title + ".", id: fokus.next.id, b: "Lanjut" });
+  if (fokus && fokus.next) r.push({ ico: "fa-rocket", t: "Lanjutkan " + fokus.pb.judul + ": " + (fokus.next.type === "project" ? "Project Akhir" : "Task " + fokus.next.no) + " — " + fokus.next.title + ".", id: fokus.next.id, b: "Lanjut" });
   const baru = jalur.find((j) => j.th.id === "explore" && !j.done && j.next && LP.isUnlocked(j.next.id) && (!fokus || fokus.pb.id !== j.pb.id));
-  if (baru) r.push({ e: "🔍", t: "Penasaran dengan " + baru.pb.judul + "? Coba satu task dulu, cuma beberapa menit!", id: baru.next.id, b: "Coba" });
+  if (baru) r.push({ ico: "fa-magnifying-glass", t: "Penasaran dengan " + baru.pb.judul + "? Coba satu task dulu, cuma beberapa menit!", id: baru.next.id, b: "Coba" });
   const tamat = jalur.find((j) => j.done === j.total && j.total);
-  if (tamat) r.push({ e: "🎉", t: "Hebat! Kamu sudah menyelesaikan jalur " + tamat.pb.judul + ". Mau menjelajah jalur lain?" });
-  if (!r.length) { const j = jalur.find((x) => x.next); r.push({ e: "🌟", t: "Yuk mulai petualanganmu! Coba salah satu jalur dulu.", id: j && j.next.id, b: "Mulai" }); }
+  if (tamat) r.push({ ico: "fa-trophy", t: "Hebat! Kamu sudah menyelesaikan jalur " + tamat.pb.judul + ". Mau menjelajah jalur lain?" });
+  if (!r.length) { const j = jalur.find((x) => x.next); r.push({ ico: "fa-star", t: "Yuk mulai petualanganmu! Coba salah satu jalur dulu.", id: j && j.next.id, b: "Mulai" }); }
   return r.slice(0, 3);
 }
 
@@ -107,7 +122,7 @@ function saran(jalur) {
 // Task yang dikerjakan sebelum pencatatan waktu aktif (tidak ada data waktu) dinilai dari percobaan saja.
 // Jalur 3D & Roblox (g2) dicek otomatis lewat kartu misi, tidak ada "gagal", jadi dinilai dari KECEPATAN saja
 // dan baru ikut dihitung kalau waktunya tercatat.
-const BIDANG = { P: { k: "Programming", e: "💻", c: "#4c7dff" }, M: { k: "Menggambar", e: "🎨", c: "#ec5fa8" }, D: { k: "Desain", e: "🧊", c: "#84b816" } };
+const BIDANG = { P: { k: "Programming", ico: "fa-code", c: "#4c7dff" }, M: { k: "Menggambar", ico: "fa-palette", c: "#ec5fa8" }, D: { k: "Desain", ico: "fa-cube", c: "#84b816" } };
 const W_COBA = 0.65, W_CEPAT = 0.35, CEPAT_MIN = 0.2, TARGET_DEFAULT = 300;   // bobot & batas bawah kecepatan; target bawaan 300 detik
 // urutan = urutan task di jalur. Atur bobot bidang (BOBOT) dan waktu target dalam DETIK (TARGET) di sini.
 const BOBOT = {
@@ -145,20 +160,20 @@ function renderMinat(jalur) {
   const ada = m.filter((x) => x.pct !== null).sort((a, b) => b.pct - a.pct);
   const top = ada.length >= 2 && ada[0].pct - ada[1].pct >= 10 ? ada[0] : null;
   m.forEach((x) => {
-    const c = el("div", "col" + (top && top === x ? " top" : ""), '<div class="bar"><i style="height:' + Math.max(x.pct || 0, 14) + '%"><b>' + (x.pct === null ? "–" : x.pct + "%") + '</b></i></div><div class="cn">' + x.e + " " + x.k + "</div>");
+    const c = el("div", "col" + (top && top === x ? " top" : ""), '<div class="bar"><i style="height:' + Math.max(x.pct || 0, 14) + '%"><span class="bar-val">' + (x.pct === null ? "–" : x.pct + "%") + '</span></i></div><div class="cn"><i class="fa-solid ' + x.ico + '" aria-hidden="true"></i> ' + x.k + "</div>");
     c.style.setProperty("--c", x.c); $("minatCols").appendChild(c);
   });
   const box = $("arah"), cat = "";
-  if (!top) { box.innerHTML = "<span>🔎</span><p>" + (ada.length < 2 ? "Belum cukup data. Anak perlu menyelesaikan lebih banyak task Tahap 2 di beberapa bidang." : "Belum ada bidang yang menonjol.") + cat + "</p>"; }
-  else box.innerHTML = "<span>" + top.e + "</span><p>Condong ke <b>" + top.k + "</b>. Rekomendasi: jalur <b>" + top.k + "</b> di tahap selanjutnya. Dukung ananda mendalami bidang ini dan tanyakan bagian mana yang paling seru.</p>";
+  if (!top) { box.innerHTML = '<div class="rec-ico"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div><p>' + (ada.length < 2 ? "Belum cukup data. Anak perlu menyelesaikan lebih banyak task Tahap 2 di beberapa bidang." : "Belum ada bidang yang menonjol.") + cat + "</p>"; }
+  else box.innerHTML = '<div class="rec-ico"><i class="fa-solid ' + top.ico + '" aria-hidden="true"></i></div><p>Condong ke ' + top.k + '. Rekomendasi: jalur ' + top.k + ' di tahap selanjutnya. Dukung ananda mendalami bidang ini dan tanyakan bagian mana yang paling seru.</p>';
   renderRincian(rows);
 }
 // rincian per task: transparan untuk mentor / orang tua
 function renderRincian(rows) {
   const box = $("rincian");
-  if (!rows.length) { box.innerHTML = '<p style="margin:0;color:#6b7494;font-size:14px">Belum ada task Tahap 2 (Game, Web, atau 3D &amp; Roblox) yang selesai.</p>'; return; }
-  const tr = rows.map((r) => "<tr><td>" + esc(r.t.title) + "</td><td>" + (r.waktuSaja ? "–" : r.gagal === 0 ? "✅ 1x" : (r.gagal + 1) + "x") + "</td><td>" +
-    (r.detik > 0 ? fmtWaktu(r.detik) + ' <small>(target ' + fmtWaktu(r.target) + ")</small>" : "–") + "</td><td><b>" + (r.nilai === null ? "–" : Math.round(r.nilai * 100) + "%") + "</b></td></tr>").join("");
+  if (!rows.length) { box.innerHTML = '<p style="margin:0;color:var(--text-muted);font-size:14px">Belum ada task Tahap 2 (Game, Web, atau 3D &amp; Roblox) yang selesai.</p>'; return; }
+  const tr = rows.map((r) => "<tr><td>" + esc(r.t.title) + "</td><td>" + (r.waktuSaja ? "–" : r.gagal === 0 ? '<i class="fa-solid fa-check" style="color:#059669" aria-hidden="true"></i> 1x' : (r.gagal + 1) + "x") + "</td><td>" +
+    (r.detik > 0 ? fmtWaktu(r.detik) + ' <small>(target ' + fmtWaktu(r.target) + ")</small>" : "–") + '</td><td style="font-weight:600">' + (r.nilai === null ? "–" : Math.round(r.nilai * 100) + "%") + "</td></tr>").join("");
   box.innerHTML = '<p class="table-scroll-hint">Geser ke samping untuk melihat semua kolom &rarr;</p><div class="tw"><table class="tb"><thead><tr><th>Task</th><th>Percobaan</th><th>Waktu aktif</th><th>Nilai</th></tr></thead><tbody>' + tr + "</tbody></table></div>" +
     '<p style="margin:10px 0 0;color:#6b7494;font-size:13px">Nilai = ' + Math.round(W_COBA * 100) + "% percobaan + " + Math.round(W_CEPAT * 100) + "% kecepatan. Tanda – berarti waktu belum tercatat (task selesai sebelum pencatatan waktu ada), nilainya dari percobaan saja. Task 3D dicek otomatis (tidak ada kata gagal), jadi dinilai dari waktu saja dan baru dihitung kalau waktunya tercatat.</p>";
 }
@@ -175,7 +190,7 @@ function statusLencana(grade, judul, nama, done, total, capDone, istilah) {
 }
 function lencanaList(jalur) {
   const out = [];
-  if (GRADE_BOLEH.includes("sd")) jalur.forEach((j) => out.push(statusLencana("sd", j.pb.judul, j.pb.project.lencana || "🏅 Lencana " + j.pb.judul, j.done, j.total, LP.isDone(j.pb.project.id), "Project Akhir")));
+  if (GRADE_BOLEH.includes("sd")) jalur.forEach((j) => out.push(statusLencana("sd", j.pb.judul, stripEmoji(j.pb.project.lencana) || ("Lencana " + j.pb.judul), j.done, j.total, LP.isDone(j.pb.project.id), "Project Akhir")));
   const sel = LP._get("smpTasks", {});   // task SMP & SMA/SMK: id "modul:nomor"
   [["smp", window.LP_SMP], ["smak", window.LP_SMAK]].forEach(([g, tracks]) => {
     if (!GRADE_BOLEH.includes(g)) return;
@@ -184,7 +199,7 @@ function lencanaList(jalur) {
       (tr.nodes || []).forEach((nd) => nd.tasks.forEach((t, i) => {
         const id = nd.id + ":" + i; total++; lastId = id; if (sel[id]) done++; if (t.kumpul) capId = id;
       }));
-      out.push(statusLencana(g, tr.nama, tr.lencana || "🏅 Lencana " + tr.nama, done, total, !!sel[capId || lastId], "Capstone"));
+      out.push(statusLencana(g, tr.nama, stripEmoji(tr.lencana) || ("Lencana " + tr.nama), done, total, !!sel[capId || lastId], "Capstone"));
     });
   });
   return out;
@@ -193,27 +208,29 @@ function lencanaList(jalur) {
 // ---------- tampilkan ----------
 function render() {
   const jalur = buildReport(), user = LP.user();
-  $("hello").textContent = "Halo, " + user + "! 👋"; $("pts").textContent = LP.saldo ? LP.saldo() : LP.points();   // saldo, sama dengan dashboard & halaman koin
+  $("hello").textContent = "Halo, " + user + "!"; if ($("pts")) $("pts").textContent = LP.saldo ? LP.saldo() : LP.points();
   const dn = jalur.reduce((s, j) => s + j.done, 0), daftarLencana = lencanaList(jalur), lenc = daftarLencana.filter((x) => x.ok);
-  $("sum").innerHTML = "<div>✅ " + dn + " langkah selesai</div><div>🏅 " + lenc.length + " lencana</div><div>🌿 " + jalur.filter((j) => j.done).length + " jalur dicoba</div>";
+  $("sum").innerHTML = '<div><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ' + dn + ' langkah selesai</div><div><i class="fa-solid fa-medal" aria-hidden="true"></i> ' + lenc.length + ' lencana</div><div><i class="fa-solid fa-route" aria-hidden="true"></i> ' + jalur.filter((j) => j.done).length + ' jalur dicoba</div>';
   renderMinat(jalur);
-  const rc = $("recs"); saran(jalur).forEach((s) => { const d = el("div", "rec", "<span>" + s.e + "</span><p>" + esc(s.t) + "</p>"); if (s.id) { const a = el("a", "", s.b); a.href = LP.href(s.id, ""); d.appendChild(a); } rc.appendChild(d); });
+  const rc = $("recs"); saran(jalur).forEach((s) => { const d = el("div", "rec", '<div class="rec-ico"><i class="fa-solid ' + s.ico + '" aria-hidden="true"></i></div><p>' + esc(s.t) + "</p>"); if (s.id) { const a = el("a", "", s.b); a.href = LP.href(s.id, ""); d.appendChild(a); } rc.appendChild(d); });
   const tb = $("tahap");
+  const pbIcons = { b1: "fa-shapes", g1: "fa-gamepad", g2: "fa-cube", g3: "fa-globe" };
   LP_DATA.tahap.forEach((th) => {
-    tb.appendChild(el("h4", "", esc(th.emoji) + " " + esc(th.nama))).style.margin = "14px 0 8px";
+    tb.appendChild(el("h4", "", esc(th.nama))).style.margin = "14px 0 8px";
     const g = el("div", "grid"); tb.appendChild(g);
     jalur.filter((j) => j.th === th).forEach((j) => {
-      const c = el("div", "j" + (j.mine ? " mine" : ""), '<div class="top"><div class="em">' + esc(j.pb.emoji) + '</div><div><h4>' + esc(j.pb.judul) + (j.mine ? '<span class="tag">⭐ pilihanmu</span>' : "") + "</h4><small>" + j.done + " dari " + j.total + ' langkah</small></div></div><div class="track"><i style="width:' + (j.total ? Math.round(j.done / j.total * 100) : 0) + '%"></i></div><div class="stage">' + stage(j.done, j.total) + "</div>");
+      const ico = pbIcons[j.pb.id] || "fa-laptop-code";
+      const c = el("div", "j" + (j.mine ? " mine" : ""), '<div class="top"><div class="em"><i class="fa-solid ' + ico + '" aria-hidden="true"></i></div><div><h4>' + esc(j.pb.judul) + (j.mine ? '<span class="tag"><i class="fa-solid fa-star" aria-hidden="true"></i> pilihanmu</span>' : "") + "</h4><small>" + j.done + " dari " + j.total + ' langkah</small></div></div><div class="track"><i style="width:' + (j.total ? Math.round(j.done / j.total * 100) : 0) + '%"></i></div><div class="stage">' + stage(j.done, j.total) + "</div>");
       c.style.setProperty("--c", j.pb.warna); g.appendChild(c);
     });
   });
   ["sd", "smp", "smak"].forEach((g) => {
     const items = daftarLencana.filter((x) => x.grade === g); if (!items.length) return;
-    const h = el("div", "bg-h", "<b>" + GRADE_NAMA[g] + "</b> · " + items.filter((x) => x.ok).length + " dari " + items.length + " lencana"), wrap = el("div", "badges");
-    items.forEach((x) => wrap.appendChild(el("div", "b" + (x.ok ? "" : " lock"), x.ok ? esc(x.nama) : "🔒 " + esc(x.judul) + "<small>" + esc(x.hint) + "</small>")));
+    const h = el("div", "bg-h", GRADE_NAMA[g] + " · " + items.filter((x) => x.ok).length + " dari " + items.length + " lencana"), wrap = el("div", "badges");
+    items.forEach((x) => wrap.appendChild(el("div", "b" + (x.ok ? "" : " lock"), x.ok ? '<span><i class="fa-solid fa-medal" aria-hidden="true"></i> ' + esc(x.nama) + '</span>' : '<span><i class="fa-solid fa-lock" aria-hidden="true"></i> ' + esc(x.judul) + '</span><small>' + esc(x.hint) + "</small>")));
     $("badges").appendChild(h); $("badges").appendChild(wrap);
   });
-  const k = "mentorNote_" + user, show = () => { $("note").textContent = localStorage.getItem(k) || "Belum ada pesan. Kak Mentor akan menulis pesan semangat di sini 💌"; };
+  const k = "mentorNote_" + user, show = () => { $("note").textContent = localStorage.getItem(k) || "Belum ada pesan. Kak Mentor akan menulis pesan semangat di sini."; };
   show();
   $("noteBtn").onclick = () => { $("noteEdit").hidden = !$("noteEdit").hidden; $("noteTa").value = localStorage.getItem(k) || ""; };
   $("noteSave").onclick = () => { localStorage.setItem(k, $("noteTa").value.trim()); $("noteEdit").hidden = true; show(); };
@@ -223,8 +240,7 @@ Promise.all([
   LP.loadFromServer ? LP.loadFromServer().catch(() => false) : false,
   LP.loadAllowedGrades ? LP.loadAllowedGrades() : null
 ]).then(() => { GRADE_BOLEH = LP.allowedGrades(); render(); });
-window.addEventListener("pageshow", (e) => { if (e.persisted) $("pts").textContent = LP.saldo ? LP.saldo() : LP.points(); });
+window.addEventListener("pageshow", (e) => { if (e.persisted && $("pts")) $("pts").textContent = LP.saldo ? LP.saldo() : LP.points(); });
 </script>
-  <script src="/shared/js/icons.js?v=202612051235"></script>
 </body>
 </html>

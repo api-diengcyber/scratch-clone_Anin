@@ -730,7 +730,7 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
    ============================================================ */
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 24px;
 }
 
@@ -738,7 +738,7 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
   background: var(--bg-surface);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-lg);
-  padding: 24px;
+  overflow: hidden;
   transition: all 0.25s ease;
   display: flex;
   flex-direction: column;
@@ -752,7 +752,23 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 
 .team-avatar-wrap {
   position: relative;
-  margin-bottom: 16px;
+  width: 100%;
+  margin-bottom: 0;
+  background: var(--bg-subtle);
+}
+
+.team-avatar-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
+}
+
+.team-info {
+  padding: 20px 22px 24px;
+  text-align: center;
 }
 
 .team-avatar-placeholder {
@@ -772,12 +788,11 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 10px;
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--primary);
   background: var(--primary-subtle);
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: var(--radius-pill);
 }
 

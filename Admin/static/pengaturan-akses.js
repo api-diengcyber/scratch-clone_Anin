@@ -297,7 +297,7 @@
     { id: 5, name: 'Siti Aminah', email: 'siti@ruangkka.local', role: 'ortu', grades: ['SD'], active: true }
   ]);
   U.instructors = instr;   // dipakai halaman Instruktur (instruktur-admin.js): satu store agar cache tidak bentrok
-  let people = [], rolesSaved = null, rolesNow = null;
+  let people = [], rolesSaved = null, rolesNow = null, akPage = 1, AK_SIZE = 10;
   const isSelf = (p) => !!(p.email && p.email.toLowerCase() === meInfo().email.toLowerCase());
   const initials = (n) => { const w = String(n || '?').trim().split(/\s+/); return ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -313,7 +313,10 @@
   }
   function drawPeople() {
     $('#akCount').textContent = people.length + ' Akun';
-    $('#akBody').innerHTML = people.length ? people.map((p) => {
+    const pages = Math.max(1, Math.ceil(people.length / AK_SIZE));
+    akPage = Math.min(Math.max(1, akPage), pages);
+    const slice = people.slice((akPage - 1) * AK_SIZE, akPage * AK_SIZE);
+    $('#akBody').innerHTML = slice.length ? slice.map((p) => {
       const self = isSelf(p), role = ROLES[p.role] || [String(p.role || '-'), 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'];
       return `<tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 ${p.active ? '' : 'opacity-60'}">
         <td class="py-3.5 px-6"><div class="flex items-center gap-3"><div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white text-xs font-bold flex items-center justify-center">${esc(initials(p.name))}</div>
@@ -328,6 +331,11 @@
           <button type="button" data-a="toggle" data-id="${p.id}" ${self ? 'disabled' : ''} class="dc-ib dc-ib-warn" title="${self ? 'Akun Anda sendiri tidak bisa dinonaktifkan' : p.active ? 'Nonaktifkan' : 'Aktifkan'}"><i class="fa-solid ${p.active ? 'fa-user-slash' : 'fa-user-check'}"></i></button>
           <button type="button" data-a="del" data-id="${p.id}" ${self ? 'disabled' : ''} class="dc-ib dc-ib-danger" title="${self ? 'Akun Anda sendiri tidak bisa dihapus' : 'Hapus'}"><i class="fa-regular fa-trash-can text-sm"></i></button></div></td></tr>`;
     }).join('') : '<tr><td colspan="5" class="py-10 px-6 text-center text-sm text-slate-500 dark:text-slate-400">Belum ada pengguna. Klik Tambah Pengguna.</td></tr>';
+    const akp = $('#akPager');
+    if (akp) {
+      akp.innerHTML = `${window.dcPagerInfoHtml ? window.dcPagerInfoHtml(people.length, akPage, AK_SIZE, 'akun') : ''}${window.dcPagerHtml ? window.dcPagerHtml(akPage, pages) : ''}`;
+      if (window.dcBindPager) window.dcBindPager(akp, (p) => { if (p !== akPage) { akPage = p; drawPeople(); } }, (sz) => { AK_SIZE = sz; akPage = 1; drawPeople(); });
+    }
   }
   async function renderAkses() {
     try { [people, rolesSaved] = await Promise.all([instr.list(), roleStore.get()]); } catch (e) { return toast(e.message || 'Gagal memuat data akses.', 'error'); }
@@ -352,7 +360,8 @@
       ${demoNote(instr, '/api/admin/instructors')}
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left border-collapse">
         <thead><tr class="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800"><th class="${th} px-6 min-w-[260px]">Pengguna</th><th class="${th} min-w-[130px]">Peran</th><th class="${th} min-w-[150px]">Jenjang</th><th class="${th} min-w-[110px]">Status</th><th class="${th} px-6 text-right min-w-[130px]">Aksi</th></tr></thead>
-        <tbody id="akBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody></table></div></div>
+        <tbody id="akBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody></table></div>
+        <div id="akPager" class="flex flex-wrap items-center justify-between gap-2 px-6 py-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"></div></div>
 
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 border-b border-slate-100 dark:border-slate-800">

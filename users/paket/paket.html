@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="id" data-dark="manual">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="/shared/js/theme.js?v=20261208"></script>
+  <title>Paket Saya • Ruang KKA</title>
+  <meta name="description" content="Kelola paket belajar aktif, sisa masa aktif, perpanjang paket, upgrade, dan riwayat transaksi di Ruang KKA.">
+  <link rel="icon" type="image/webp" href="/Assets/logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="/shared/css/dark.css?v=20261208">
+  <style>
+    :root {
+      --primary: #5a6bd8;
+      --primary-dark: #4a5bc7;
+      --primary-soft: #eef1ff;
+      --bg-page: #f5f8ff;
+      --bg-card: #ffffff;
+      --border: #e3e8f3;
+      --text-main: #25324a;
+      --text-muted: #68758c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg-card); border-bottom: 1px solid var(--border);
+      padding: 12px 5%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      text-decoration: none; font-weight: 700; font-size: 0.9rem;
+      color: #5a6bd8; background: #eef1ff; padding: 8px 14px; border-radius: 12px;
+      transition: background 0.15s;
+    }
+    .back-btn:hover { background: #e2e7ff; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1rem; }
+    .brand img { width: 28px; height: 28px; object-fit: contain; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 26px 18px 64px; }
+    .page-head { margin-bottom: 20px; }
+    .page-head h1 { margin: 0 0 6px; font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; }
+    .page-head p { margin: 0; color: var(--text-muted); font-size: 0.94rem; }
+
+    /* Auto-reminder banner H-7, H-3, H-1, Expired */
+    .reminder {
+      display: none; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 14px 18px; border-radius: 16px; margin-bottom: 20px; border: 1.5px solid;
+    }
+    .reminder.warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .reminder.danger { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .reminder-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .reminder-ico {
+      width: 40px; height: 40px; border-radius: 12px; color: #fff;
+      display: grid; place-items: center; flex-shrink: 0; font-size: 1.05rem;
+    }
+    .reminder.warn .reminder-ico { background: #ea580c; }
+    .reminder.danger .reminder-ico { background: #dc2626; }
+    .reminder.warn .btn-reminder { background: #ea580c; color: #fff; }
+    .reminder.warn .btn-reminder:hover { background: #c2410c; }
+    .reminder.danger .btn-reminder { background: #dc2626; color: #fff; }
+    .reminder.danger .btn-reminder:hover { background: #b91c1c; }
+    .reminder-title { font-weight: 800; font-size: 0.95rem; }
+    .reminder-desc { font-size: 0.83rem; opacity: 0.92; margin-top: 2px; line-height: 1.45; }
+
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted);
+      padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 22px 24px; margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .pkg-title { margin: 0; font-size: 1.3rem; font-weight: 800; }
+    .pkg-sub { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px;
+      border-radius: 9999px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    }
+    .status-pill.active { background: #dcfce7; color: #166534; }
+    .status-pill.expiring { background: #ffedd5; color: #c2410c; }
+    .status-pill.expired { background: #fee2e2; color: #991b1b; }
+    .status-pill.trial { background: #dbeafe; color: #1e40af; }
+    .status-pill.pending { background: #fef3c7; color: #92400e; }
+    .status-pill.none { background: #f1f5f9; color: #475569; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px; margin-top: 18px;
+    }
+    .stat-box {
+      background: var(--bg-page); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 15px;
+    }
+    .stat-box small { display: block; font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+    .stat-box b { display: block; font-size: 1.05rem; margin-top: 4px; }
+
+    .bar-wrap { margin-top: 18px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 7px; }
+    .bar-track { height: 10px; background: #e5e8f0; border-radius: 9999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #5a6bd8, #7181ec); border-radius: 9999px; transition: width 0.35s; }
+    .bar-fill.expiring { background: linear-gradient(90deg, #ea580c, #f97316); }
+    .bar-fill.expired { background: #dc2626; }
+
+    .actions-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 9999px; font-weight: 700; font-size: 0.88rem;
+      text-decoration: none; border: none; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
+    .btn-outline:hover { background: var(--primary-soft); }
+    .btn-ghost { background: #f1f5f9; color: #334155; }
+    .btn-ghost:hover { background: #e2e8f0; }
+
+    /* Renewal vs Upgrade cards */
+    .split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+    .plan-card {
+      border: 1.5px solid var(--border); border-radius: 16px; padding: 16px;
+      background: var(--bg-page); display: flex; flex-direction: column; gap: 8px;
+    }
+    .plan-card.current { border-color: var(--primary); background: var(--primary-soft); }
+    .plan-tag { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary); }
+    .plan-name { font-size: 1rem; font-weight: 800; margin: 0; }
+    .plan-price { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+    .plan-meta { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* Transaction table/list */
+    .tx-list { display: flex; flex-direction: column; gap: 10px; }
+    .tx-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-page);
+    }
+    .tx-left { min-width: 200px; flex: 1; }
+    .tx-code { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); }
+    .tx-name { font-size: 0.96rem; font-weight: 800; margin: 2px 0; }
+    .tx-date { font-size: 0.8rem; color: var(--text-muted); }
+    .tx-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .tx-amount { font-weight: 800; font-size: 0.98rem; text-align: right; }
+
+    /* Dark mode support */
+    html[data-theme="dark"] {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary-soft: rgba(113, 129, 236, 0.18);
+    }
+    html[data-theme="dark"] .back-btn,
+    html[data-theme="dark"] .btn-ghost { background: #334155; color: #f1f5f9; }
+    html[data-theme="dark"] .bar-track { background: #334155; }
+    html[data-theme="dark"] .reminder.warn { background: rgba(234, 88, 12, 0.14); border-color: rgba(251, 146, 60, 0.45); color: #fed7aa; }
+    html[data-theme="dark"] .reminder.danger { background: rgba(220, 38, 38, 0.14); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+    html[data-theme="dark"] .status-pill.active { background: rgba(22, 163, 74, 0.22); color: #86efac; }
+    html[data-theme="dark"] .status-pill.expiring { background: rgba(234, 88, 12, 0.22); color: #fdba74; }
+    html[data-theme="dark"] .status-pill.expired { background: rgba(220, 38, 38, 0.22); color: #fca5a5; }
+    @media (max-width: 600px) {
+      .topbar { padding: 10px 14px; }
+      .back-btn { padding: 7px 10px; font-size: 0.82rem; }
+      .brand span { display: none; }
+      .card { padding: 18px 16px; }
+      .reminder .btn-reminder,
+      .actions-row .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-btn" href="/dashboard.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Dashboard</a>
+    <div class="brand">
+      <img src="/Assets/logo.webp" alt="Logo Ruang KKA" width="28" height="28">
+      <span>Ruang KKA</span>
+    </div>
+    <a class="back-btn" href="/paket/katalog.html"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Katalog Paket</a>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1>Paket Belajar Saya</h1>
+      <p>Pantau status paket aktif, sisa masa aktif, perpanjangan paket, upgrade, dan seluruh riwayat transaksimu.</p>
+    </div>
+
+    <!-- Pengingat Otomatis (H-7, H-3, H-1, atau Expired) -->
+    <div id="reminderBox" class="reminder warn">
+      <div class="reminder-left">
+        <div class="reminder-ico"><i class="fa-solid fa-bell" aria-hidden="true"></i></div>
+        <div>
+          <div id="reminderTitle" class="reminder-title"></div>
+          <div id="reminderDesc" class="reminder-desc"></div>
+        </div>
+      </div>
+      <button type="button" id="reminderBtn" class="btn btn-reminder">Perpanjang Sekarang</button>
+    </div>
+
+    <!-- Navigasi 3 Menu -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" type="button" data-tab="paket-saya" role="tab" aria-selected="true">
+        <i class="fa-solid fa-box-open" aria-hidden="true"></i> Paket Saya
+      </button>
+      <button class="tab-btn" type="button" data-tab="perpanjang" role="tab" aria-selected="false">
+        <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Perpanjang &amp; Upgrade
+      </button>
+      <button class="tab-btn" type="button" data-tab="riwayat" role="tab" aria-selected="false">
+        <i class="fa-solid fa-receipt" aria-hidden="true"></i> Riwayat Transaksi
+      </button>
+    </div>
+
+    <!-- Panel 1: Paket Saya (Active Subscription & Remaining Days) -->
+    <section id="panel-paket-saya" class="panel active">
+      <div id="activeSubCard" class="card">
+        <div style="text-align:center; padding:24px 0; color:var(--text-muted);">
+          <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Memuat informasi paket...
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 2: Perpanjang Paket (Renewal) vs Upgrade / Buy Package -->
+    <section id="panel-perpanjang" class="panel">
+      <div class="split-grid">
+        <div id="renewSection" class="card">
+          <div class="plan-tag">Renewal · Mempertahankan Paket Sama</div>
+          <h2 style="margin:6px 0 6px; font-size:1.15rem;">Perpanjang Paket Saat Ini</h2>
+          <p style="margin:0; color:var(--text-muted); font-size:0.88rem;">
+            Lanjutkan masa aktif paket yang sedang kamu gunakan tanpa mengganti jenjang atau jalur belajar.
+          </p>
+          <div id="renewOptions" class="plan-grid"></div>
+        </div>
+
+        <div id="upgradeSection" class="card">
+          <div class="plan-tag">Upgrade / Buy Package · Paket Lebih Tinggi</div>
+          <h2 style="margin:6px 0 6px; font-size:1.15rem;">Upgrade atau Beli Paket Tambahan</h2>
+          <p style="margin:0; color:var(--text-muted); font-size:0.88rem;">
+            Buka akses ke semua jalur di jenjangmu atau tambah paket untuk jenjang lainnya.
+          </p>
+          <div id="upgradeOptions" class="plan-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 3: Riwayat Transaksi (Purchase & Payment History / Invoice) -->
+    <section id="panel-riwayat" class="panel">
+      <div class="card">
+        <div class="card-top" style="margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0; font-size:1.15rem;">Riwayat Pembelian &amp; Invoice</h2>
+            <p style="margin:4px 0 0; color:var(--text-muted); font-size:0.86rem;">Semua transaksi, status pembayaran, dan bukti invoice milikmu.</p>
+          </div>
+        </div>
+        <div id="txList" class="tx-list">
+          <div style="text-align:center; padding:20px 0; color:var(--text-muted);">Memuat riwayat transaksi...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/shared/js/utils.js?v=20261208"></script>
+  <script>
+    (async function () {
+      const token = localStorage.getItem('authToken');
+      if (!token) {
+        window.location.replace('/index.html');
+        return;
+      }
+
+      const esc = (window.DCUtils && window.DCUtils.esc) || ((s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+      const wibYmdFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' });
+      const toWibYmd = (input) => {
+        if (!input) return '';
+        const str = String(input).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+        const d = new Date(str);
+        if (isNaN(d.getTime())) return '';
+        return wibYmdFmt.format(d);
+      };
+      const ymdToUtcMs = (ymd) => {
+        const parts = String(ymd || '').split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return NaN;
+        return Date.UTC(parts[0], parts[1] - 1, parts[2]);
+      };
+      const addDaysYmd = (ymd, delta) => {
+        const ms = ymdToUtcMs(ymd);
+        if (isNaN(ms)) return '';
+        return new Date(ms + delta * 86400000).toISOString().slice(0, 10);
+      };
+      const diffDaysYmd = (fromYmd, toYmd) => {
+        const a = ymdToUtcMs(fromYmd);
+        const b = ymdToUtcMs(toYmd);
+        if (isNaN(a) || isNaN(b)) return 0;
+        return Math.round((b - a) / 86400000);
+      };
+      const fmtDate = (iso) => {
+        if (!iso) return '-';
+        const ymd = toWibYmd(iso);
+        if (ymd) {
+          const ms = ymdToUtcMs(ymd);
+          if (!isNaN(ms)) return new Date(ms).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+        }
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
+      };
+      const fmtRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+      // Tab switcher (supports #perpanjang and #riwayat hashes)
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.panel');
+      function switchTab(name) {
+        tabBtns.forEach((b) => {
+          const on = b.dataset.tab === name;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', String(on));
+        });
+        panels.forEach((p) => p.classList.toggle('active', p.id === 'panel-' + name));
+      }
+      tabBtns.forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      const initialHash = (location.hash || '').replace('#', '');
+      if (['paket-saya', 'perpanjang', 'riwayat'].includes(initialHash)) switchTab(initialHash);
+
+      let authUser = null;
+      let subData = null;
+      let packages = [];
+
+      try {
+        const [meRes, subRes, pkgRes] = await Promise.all([
+          fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + token } }),
+          fetch('/api/subscription', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' }),
+          fetch('/api/subscription/packages', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' })
+        ]);
+        if (!meRes.ok) {
+          window.location.replace('/index.html');
+          return;
+        }
+        authUser = await meRes.json();
+        if (subRes.ok) {
+          const sj = await subRes.json();
+          subData = sj.data || sj;
+        }
+        if (pkgRes.ok) {
+          const pj = await pkgRes.json();
+          packages = (pj.data && pj.data.items) || pj.items || [];
+        }
+      } catch (err) {
+        console.error('Gagal memuat data paket:', err);
+      }
+
+      // Mode preview khusus localhost (?demo=30 | ?demo=7 | ?demo=3 | ?demo=1 | ?demo=today | ?demo=expired | ?demo=pending)
+      const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      const demoMode = isLocal ? new URLSearchParams(location.search).get('demo') : null;
+      if (demoMode) {
+        const todayDemo = toWibYmd(new Date());
+        if (demoMode === 'active' || demoMode === '30') {
+          const start = addDaysYmd(todayDemo, -60);
+          const end = addDaysYmd(todayDemo, 29);
+          subData = {
+            subscription: { startedAt: start, months: 3, endsAt: end, active: true, daysLeft: 30 },
+            pendingPayment: null,
+            payments: [
+              { id: 101, code: 'INV-2026-001', packageName: 'Paket SMP All-in-One', grade: 'SMP', months: 3, amount: 299000, status: 'paid', method: 'QRIS', paidAt: start }
+            ]
+          };
+        } else if (demoMode === 'expiring' || demoMode === '7' || demoMode === '3' || demoMode === '1' || demoMode === 'today') {
+          const daysTarget = demoMode === '7' ? 7 : (demoMode === '1' || demoMode === 'today') ? 1 : 3;
+          const start = addDaysYmd(todayDemo, -(90 - daysTarget));
+          const end = addDaysYmd(todayDemo, daysTarget - 1);
+          subData = {
+            subscription: { startedAt: start, months: 3, endsAt: end, active: true, daysLeft: daysTarget },
+            pendingPayment: null,
+            payments: [
+              { id: 102, code: 'INV-2026-002', packageName: 'Paket SMP Python & AI', grade: 'SMP', months: 3, amount: 299000, status: 'paid', method: 'Transfer BCA', paidAt: start }
+            ]
+          };
+        } else if (demoMode === 'expired') {
+          const start = addDaysYmd(todayDemo, -95);
+          const end = addDaysYmd(todayDemo, -5);
+          subData = {
+            subscription: { startedAt: start, months: 3, endsAt: end, active: false, daysLeft: 0 },
+            pendingPayment: null,
+            payments: [
+              { id: 103, code: 'INV-2026-003', packageName: 'Paket SD Explore', grade: 'SD', months: 3, amount: 249000, status: 'paid', method: 'QRIS', paidAt: start }
+            ]
+          };
+        } else if (demoMode === 'pending') {
+          const endPending = addDaysYmd(todayDemo, 1);
+          subData = {
+            subscription: null,
+            pendingPayment: { id: 104, code: 'INV-2026-004', packageName: 'Paket SMA/K Web Dev', grade: 'SMK', months: 3, amount: 349000, status: 'pending', expiresOn: endPending },
+            payments: [
+              { id: 104, code: 'INV-2026-004', packageName: 'Paket SMA/K Web Dev', grade: 'SMK', months: 3, amount: 349000, status: 'pending', method: 'Virtual Account', createdAt: todayDemo }
+            ]
+          };
+        }
+      }
+
+      const sub = subData?.subscription || null;
+      const pending = subData?.pendingPayment || null;
+      const payments = Array.isArray(subData?.payments) ? subData.payments : [];
+      const latestPaid = payments.find((p) => String(p.status || '').toLowerCase() === 'paid');
+
+      const todayYmd = toWibYmd(new Date());
+      const startYmd = sub && sub.startedAt ? toWibYmd(sub.startedAt) : '';
+      const endYmd = sub && sub.endsAt ? toWibYmd(sub.endsAt) : '';
+      const hasSubPeriod = Boolean(endYmd);
+      const isSubActive = Boolean(hasSubPeriod && endYmd >= todayYmd);
+      const daysLeft = isSubActive ? (diffDaysYmd(todayYmd, endYmd) + 1) : 0;
+      const totalDays = (startYmd && endYmd)
+        ? Math.max(1, diffDaysYmd(startYmd, endYmd) + 1)
+        : Math.max(1, Number(sub?.months || 1) * 30);
+      const pct = isSubActive ? Math.min(100, Math.max(0, Math.round((daysLeft / totalDays) * 100))) : 0;
+
+      const subPhase = !hasSubPeriod
+        ? 'none'
+        : !isSubActive
+          ? 'expired'
+          : daysLeft <= 7
+            ? 'expiring'
+            : 'active';
+
+      const pkgName =
+        latestPaid?.packageName ||
+        latestPaid?.pathName ||
+        localStorage.getItem('purchased_package') ||
+        localStorage.getItem('purchased_track_name') ||
+        (authUser && (authUser.active_package || authUser.purchased_package)) ||
+        (isSubActive ? 'Paket Belajar Aktif' : null);
+
+      const pkgGrade =
+        latestPaid?.grade ||
+        localStorage.getItem('purchased_package_grade') ||
+        localStorage.getItem('trial_grade') ||
+        (authUser && authUser.selected_grade) ||
+        '';
+
+      const isExpired = subPhase === 'expired';
+      const isExpiring = subPhase === 'expiring';
+      const isTrial = !isSubActive && !isExpired && (localStorage.getItem('trial_active') === '1' || localStorage.getItem('account_type') === 'trial' || (authUser && authUser.trial_active));
+      const trialCourse = localStorage.getItem('trial_course') || (authUser && authUser.selected_path) || '';
+
+      function goToRenewal() {
+        switchTab('perpanjang');
+        document.getElementById('renewSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      function goToUpgrade() {
+        switchTab('perpanjang');
+        document.getElementById('upgradeSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      // 1. Auto-reminder H-7, H-3, H-1, or Expired (sinkron dengan status kartu)
+      const remBox = document.getElementById('reminderBox');
+      const remTitle = document.getElementById('reminderTitle');
+      const remDesc = document.getElementById('reminderDesc');
+      const remBtn = document.getElementById('reminderBtn');
+      if (subPhase === 'expired') {
+        remBox.className = 'reminder danger';
+        remTitle.textContent = 'Masa Aktif Paket Sudah Berakhir';
+        remDesc.textContent = 'Masa aktif paketmu telah berakhir pada ' + fmtDate(endYmd) + '. Aktifkan kembali paketmu untuk memperbarui masa langganan.';
+        remBtn.textContent = 'Aktifkan Kembali';
+        remBox.style.display = 'flex';
+        remBtn.addEventListener('click', goToRenewal);
+      } else if (subPhase === 'expiring') {
+        remBox.className = 'reminder warn';
+        const tag = daysLeft === 1 ? 'H-1 · Berakhir Hari Ini' : 'H-' + daysLeft;
+        remTitle.textContent = 'Pengingat Masa Aktif (' + tag + ')';
+        remDesc.textContent = daysLeft === 1
+          ? 'Paketmu masih aktif hingga hari ini (' + fmtDate(endYmd) + '). Perpanjang sekarang agar masa aktif terus berlanjut.'
+          : 'Paketmu masih aktif dan tersisa ' + daysLeft + ' hari lagi (berakhir ' + fmtDate(endYmd) + '). Perpanjang lebih awal agar belajar tidak terputus.';
+        remBtn.textContent = 'Perpanjang Sekarang';
+        remBox.style.display = 'flex';
+        remBtn.addEventListener('click', goToRenewal);
+      } else {
+        remBox.style.display = 'none';
+      }
+
+      // 2. Render Panel 1: Paket Saya
+      const activeCard = document.getElementById('activeSubCard');
+      let pillClass = 'none', pillLabel = 'Belum Berlangganan', pillIco = 'fa-circle-info';
+      let titleText = 'Belum Ada Paket Aktif';
+      let subText = 'Pilih paket belajar yang sesuai jenjangmu untuk membuka seluruh materi.';
+
+      if (subPhase === 'active') {
+        pillClass = 'active'; pillLabel = 'Active'; pillIco = 'fa-circle-check';
+        titleText = pkgName || 'Paket Langganan Aktif';
+        subText = [pkgGrade ? ('Jenjang ' + String(pkgGrade).toUpperCase()) : '', sub.months ? ('Durasi ' + sub.months + ' bulan') : ''].filter(Boolean).join(' · ') || 'Langganan aktif';
+      } else if (subPhase === 'expiring') {
+        pillClass = 'expiring'; pillLabel = 'Segera Berakhir'; pillIco = 'fa-clock';
+        titleText = pkgName || 'Paket Langganan Aktif';
+        subText = [
+          pkgGrade ? ('Jenjang ' + String(pkgGrade).toUpperCase()) : '',
+          sub.months ? ('Durasi ' + sub.months + ' bulan') : '',
+          'Aktif hingga ' + fmtDate(endYmd)
+        ].filter(Boolean).join(' · ');
+      } else if (subPhase === 'expired') {
+        pillClass = 'expired'; pillLabel = 'Kedaluwarsa'; pillIco = 'fa-triangle-exclamation';
+        titleText = pkgName || 'Paket Berakhir';
+        subText = 'Masa aktif paket sudah berakhir pada ' + fmtDate(endYmd) + '.';
+      } else if (pending) {
+        pillClass = 'pending'; pillLabel = 'Menunggu Pembayaran'; pillIco = 'fa-clock';
+        titleText = pending.packageName || pending.pathName || pkgName || 'Paket Menunggu Pembayaran';
+        subText = 'Selesaikan pembayaran invoice ' + (pending.code || '') + ' untuk mengaktifkan paket.';
+      } else if (isTrial) {
+        pillClass = 'trial'; pillLabel = 'Trial Gratis'; pillIco = 'fa-star';
+        titleText = trialCourse ? ('Trial: ' + trialCourse) : 'Akun Trial Gratis';
+        subText = pkgGrade ? ('Jenjang ' + String(pkgGrade).toUpperCase() + ' · Akses 1 jalur pilihan') : 'Akses terbatas 1 jalur belajar';
+      }
+
+      let statsHtml = '';
+      let barHtml = '';
+      if (hasSubPeriod) {
+        const remainingLabel = isSubActive
+          ? (daysLeft === 1 ? '1 hari lagi (Berakhir hari ini)' : daysLeft + ' hari lagi')
+          : '0 hari (Kedaluwarsa)';
+        const barFillClass = isExpiring ? 'expiring' : isExpired ? 'expired' : '';
+        statsHtml = `
+          <div class="stats-grid">
+            <div class="stat-box"><small>Sisa Masa Aktif</small><b>${esc(remainingLabel)}</b></div>
+            <div class="stat-box"><small>Berlaku Sampai</small><b>${esc(fmtDate(endYmd))}</b></div>
+            <div class="stat-box"><small>Mulai Aktif</small><b>${esc(fmtDate(startYmd || sub.startedAt))}</b></div>
+            <div class="stat-box"><small>Durasi Paket</small><b>${sub.months ? esc(sub.months + ' bulan') : '-'}</b></div>
+          </div>`;
+        barHtml = `
+          <div class="bar-wrap">
+            <div class="bar-label"><span>Sisa masa aktif paket</span><span>${pct}%</span></div>
+            <div class="bar-track"><div class="bar-fill ${barFillClass}" style="width:${pct}%"></div></div>
+          </div>`;
+      }
+
+      const renewCtaLabel = isExpired ? 'Aktifkan Kembali' : 'Perpanjang Paket';
+      const renewCtaIcon = isExpired ? 'fa-power-off' : 'fa-arrows-rotate';
+
+      activeCard.innerHTML = `
+        <div class="card-top">
+          <div>
+            <h2 class="pkg-title">${esc(titleText)}</h2>
+            <div class="pkg-sub">${esc(subText)}</div>
+          </div>
+          <span class="status-pill ${pillClass}"><i class="fa-solid ${pillIco}" aria-hidden="true"></i> ${esc(pillLabel)}</span>
+        </div>
+        ${statsHtml}
+        ${barHtml}
+        <div class="actions-row">
+          ${hasSubPeriod ? `<button type="button" class="btn btn-primary" id="goRenewBtn"><i class="fa-solid ${renewCtaIcon}" aria-hidden="true"></i> ${renewCtaLabel}</button>` : ''}
+          <button type="button" class="btn ${hasSubPeriod ? 'btn-outline' : 'btn-primary'}" id="goUpgradeBtn"><i class="fa-solid fa-arrow-up-right-dots" aria-hidden="true"></i> Upgrade / Beli Paket</button>
+          <button type="button" class="btn btn-ghost" id="goHistoryBtn"><i class="fa-solid fa-receipt" aria-hidden="true"></i> Lihat Riwayat Transaksi</button>
+        </div>`;
+
+      document.getElementById('goRenewBtn')?.addEventListener('click', goToRenewal);
+      document.getElementById('goUpgradeBtn')?.addEventListener('click', goToUpgrade);
+      document.getElementById('goHistoryBtn')?.addEventListener('click', () => switchTab('riwayat'));
+
+      // 3. Render Panel 2: Renewal (hanya paket saat ini + pilihan durasi) vs Upgrade
+      const renewBox = document.getElementById('renewOptions');
+      const upgradeBox = document.getElementById('upgradeOptions');
+      const CATALOG_PKGS = [
+        { id: 'sd_basic', name: 'SD Basic', grade: 'SD', monthlyPrice: 350000 },
+        { id: 'sd_explore', name: 'SD Explore', grade: 'SD', monthlyPrice: 450000 },
+        { id: 'sd_all', name: 'SD All-in-One', grade: 'SD', monthlyPrice: 600000 },
+        { id: 'smp_python', name: 'Python Start (SMP)', grade: 'SMP', monthlyPrice: 550000 },
+        { id: 'smp_ai', name: 'AI & Creative Tech (SMP)', grade: 'SMP', monthlyPrice: 650000 },
+        { id: 'smp_gamedev3d', name: 'Game Dev 3D Lanjutan (SMP)', grade: 'SMP', monthlyPrice: 700000 },
+        { id: 'smp_all', name: 'Semua Learning Path (SMP)', grade: 'SMP', monthlyPrice: 950000 },
+        { id: 'smk_algo', name: 'Python Lanjutan (SMA/K)', grade: 'SMK', monthlyPrice: 750000 },
+        { id: 'smk_webdev', name: 'Web Development (SMA/K)', grade: 'SMK', monthlyPrice: 800000 },
+        { id: 'smk_data_ai', name: 'Data & AI Terapan (SMA/K)', grade: 'SMK', monthlyPrice: 850000 },
+        { id: 'smk_all', name: 'Semua Learning Path (SMA/K)', grade: 'SMK', monthlyPrice: 1150000 }
+      ];
+      const storedPkgId = localStorage.getItem('purchased_package_id') || '';
+      const normName = String(pkgName || '').toLowerCase();
+      const normGrade = String(pkgGrade || '').toLowerCase();
+      const matchedCatalog =
+        CATALOG_PKGS.find((c) => c.id === storedPkgId) ||
+        CATALOG_PKGS.find((c) => normName && c.name.toLowerCase() === normName) ||
+        ((normName.includes('all-in-one') || normName.includes('semua'))
+          ? CATALOG_PKGS.find((c) => c.id.endsWith('_all') && (!normGrade || c.grade.toLowerCase() === normGrade))
+          : null) ||
+        CATALOG_PKGS.find((c) => normName && normName.includes(c.name.toLowerCase().split(' (')[0])) ||
+        (normGrade ? CATALOG_PKGS.find((c) => c.grade.toLowerCase() === normGrade) : null);
+
+      const currentKey = (latestPaid && (latestPaid.packageKey || latestPaid.key)) || '';
+      const renewItems = packages.filter((p) => (currentKey && p.key === currentKey) || (pkgName && p.pathName === pkgName));
+      const upgradeItems = packages.filter((p) => !renewItems.includes(p));
+
+      if (hasSubPeriod || latestPaid) {
+        const renewTarget = matchedCatalog || CATALOG_PKGS[1];
+        const renewMonthly = (renewItems[0] && renewItems[0].price && renewItems[0].months)
+          ? Math.round(Number(renewItems[0].price) / Number(renewItems[0].months))
+          : renewTarget.monthlyPrice;
+        const renewDisplayName = pkgName || renewTarget.name;
+        const renewActionText = isExpired ? 'Aktifkan Kembali' : 'Perpanjang Paket';
+
+        renewBox.innerHTML = `
+          <div class="plan-card current" style="grid-column: 1 / -1;">
+            <span class="plan-tag">Renewal · Paket Saat Ini</span>
+            <h3 class="plan-name">${esc(renewDisplayName)}</h3>
+            <div class="plan-meta">${pkgGrade ? ('Jenjang ' + esc(String(pkgGrade).toUpperCase()) + ' · ') : ''}Mulai ${esc(fmtRp(renewMonthly))}/bulan</div>
+            <p class="plan-meta" style="margin:2px 0 6px;">Paket akan langsung terkunci ke paket ini saat checkout. Kamu tinggal memilih durasi belajar (1, 3, 6, atau 12 bulan).</p>
+            <a class="btn btn-primary" style="margin-top:auto;" href="/checkout.html?package=${encodeURIComponent(renewTarget.id)}&mode=renew">
+              <i class="fa-solid ${isExpired ? 'fa-power-off' : 'fa-arrows-rotate'}" aria-hidden="true"></i> ${renewActionText}
+            </a>
+          </div>`;
+      } else {
+        renewBox.innerHTML = `
+          <div class="plan-card" style="grid-column: 1 / -1;">
+            <span class="plan-tag">Renewal</span>
+            <p class="plan-meta" style="margin:0;">Kamu belum memiliki paket aktif untuk diperpanjang. Silakan pilih paket di Katalog Paket terlebih dahulu.</p>
+            <a class="btn btn-primary" style="margin-top:8px;" href="/paket/katalog.html">Lihat Katalog Paket</a>
+          </div>`;
+      }
+
+      upgradeBox.innerHTML = upgradeItems.length
+        ? upgradeItems.slice(0, 6).map((p) => {
+            const catMatch = CATALOG_PKGS.find((c) => p.pathName && c.name.toLowerCase().includes(String(p.pathName).toLowerCase()));
+            const targetPkg = catMatch ? catMatch.id : p.id;
+            return `
+              <div class="plan-card">
+                <span class="plan-tag">Upgrade / Paket Lain</span>
+                <h3 class="plan-name">${esc(p.pathName)}</h3>
+                <div class="plan-meta">Jenjang ${esc(p.grade || '-')} · ${esc(p.months)} bulan</div>
+                <div class="plan-price">${esc(fmtRp(p.price))}</div>
+                <a class="btn btn-outline" style="margin-top:auto;" href="/checkout.html?package=${encodeURIComponent(targetPkg)}&duration=${encodeURIComponent(p.months || 3)}&mode=upgrade">Pilih Paket</a>
+              </div>`;
+          }).join('')
+        : `<div class="plan-card" style="grid-column: 1 / -1;">
+            <span class="plan-tag">Katalog</span>
+            <p class="plan-meta" style="margin:0;">Lihat seluruh pilihan paket belajar SD, SMP, dan SMA/SMK di Katalog Paket.</p>
+            <a class="btn btn-outline" style="margin-top:8px;" href="/paket/katalog.html">Buka Katalog Paket</a>
+          </div>`;
+
+      // 4. Render Panel 3: Riwayat Transaksi & Invoice
+      const txList = document.getElementById('txList');
+      if (!payments.length) {
+        txList.innerHTML = '<div style="text-align:center; padding:24px 0; color:var(--text-muted);">Belum ada riwayat pembelian atau invoice.</div>';
+      } else {
+        txList.innerHTML = payments.map((p) => {
+          const st = String(p.status || '').toLowerCase();
+          const pill = st === 'paid' ? '<span class="status-pill active">Lunas</span>'
+            : st === 'pending' ? '<span class="status-pill pending">Menunggu Pembayaran</span>'
+            : st === 'cancelled' ? '<span class="status-pill none">Dibatalkan</span>'
+            : '<span class="status-pill expired">' + esc(p.status || 'Gagal') + '</span>';
+          const actionLink = st === 'pending'
+            ? '<a class="btn btn-primary" style="padding:7px 14px; font-size:0.8rem;" href="/checkout.html">Bayar / Upload Bukti</a>'
+            : '';
+          return `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-code">Invoice: ${esc(p.code || ('#' + p.id))}</div>
+                <div class="tx-name">${esc(p.packageName || p.pathName || 'Paket Belajar Ruang KKA')}</div>
+                <div class="tx-date">${esc(fmtDate(p.paidAt || p.createdAt))}${p.months ? ' · ' + esc(p.months) + ' bulan' : ''}${p.method ? ' · ' + esc(p.method) : ''}</div>
+              </div>
+              <div class="tx-right">
+                <div class="tx-amount">${esc(fmtRp(p.amount || p.total))}</div>
+                ${pill}
+                ${actionLink}
+              </div>
+            </div>`;
+        }).join('');
+      }
+    })();
+  </script>
+</body>
+</html>

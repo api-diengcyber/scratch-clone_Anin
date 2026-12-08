@@ -39,7 +39,7 @@
     { jenjang: 'SMK', no: 1, nama: 'Python Lanjutan & Algoritma' }, { jenjang: 'SMK', no: 2, nama: 'Web Development Advanced' }, { jenjang: 'SMK', no: 3, nama: 'Data & AI Terapan' }
   ];
 
-  const S = { all: [], people: [], students: [], tahap: DEFAULT_TAHAP, q: '', g: '', detail: null, loading: false, loaded: false, error: '' };
+  const S = { all: [], people: [], students: [], tahap: DEFAULT_TAHAP, q: '', g: '', page: 1, size: 10, detail: null, loading: false, loaded: false, error: '' };
 
   // ---------- helper data ----------
   const normGrade = (v) => {
@@ -156,8 +156,11 @@
 
   function drawList() {
     const list = filtered();
+    const pages = Math.max(1, Math.ceil(list.length / S.size));
+    S.page = Math.min(Math.max(1, S.page), pages);
+    const slice = list.slice((S.page - 1) * S.size, S.page * S.size);
     const th = 'py-4 px-4 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400';
-    const rows = list.map((p) => `<tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 ${p.active === false ? 'opacity-60' : ''}">
+    const rows = slice.map((p) => `<tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 ${p.active === false ? 'opacity-60' : ''}">
         <td class="py-3.5 px-6"><button type="button" data-a="detail" data-id="${esc(p.id)}" class="flex items-center gap-3 text-left min-w-0">
           ${avatar(p.name)}<div class="min-w-0"><p class="font-semibold text-slate-900 dark:text-white truncate hover:text-sky-600 dark:hover:text-sky-400">${esc(p.name)}</p><p class="text-xs text-slate-500 dark:text-slate-400 truncate">${esc(p.email)}</p></div></button></td>
         <td class="py-3.5 px-4"><div class="flex flex-wrap gap-1">${assignmentChips(p)}</div></td>
@@ -182,7 +185,12 @@
         <select id="inG" aria-label="Filter jenjang" class="${INPUT} sm:w-48"><option value="">Semua jenjang</option>${ORDER.map((g) => `<option value="${g}" ${S.g === g ? 'selected' : ''}>${esc(GRADES[g])}</option>`).join('')}</select></div>
       <div class="${PANEL} overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left border-collapse">
         <thead><tr class="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800"><th class="${th} px-6 min-w-[260px]">Instruktur</th><th class="${th} min-w-[200px]">Jenjang &amp; Tahap</th><th class="${th} min-w-[100px]">Siswa</th><th class="${th} min-w-[110px]">Status</th><th class="${th} px-6 text-right min-w-[130px]">Aksi</th></tr></thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">${rows || `<tr><td colspan="5" class="py-10 px-6 text-center text-sm text-slate-500 dark:text-slate-400">${empty}</td></tr>`}</tbody></table></div></div>`;
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">${rows || `<tr><td colspan="5" class="py-10 px-6 text-center text-sm text-slate-500 dark:text-slate-400">${empty}</td></tr>`}</tbody></table></div>
+        <div id="inPager" class="flex flex-wrap items-center justify-between gap-2 px-6 py-3 border-t border-slate-100 dark:border-slate-800">
+          ${window.dcPagerInfoHtml ? window.dcPagerInfoHtml(list.length, S.page, S.size, 'instruktur') : ''}
+          ${window.dcPagerHtml ? window.dcPagerHtml(S.page, pages) : ''}
+        </div></div>`;
+    if (window.dcBindPager) window.dcBindPager($('#inPager'), (p) => { if (p !== S.page) { S.page = p; drawList(); } }, (sz) => { S.size = sz; S.page = 1; drawList(); });
   }
 
   // ---------- detail ----------

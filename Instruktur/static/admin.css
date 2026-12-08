@@ -838,3 +838,38 @@ html.dark #view-siswa .dc-grade-track { background: rgba(255, 255, 255, .06); }
 #view-siswa #swList thead th:last-child,
 #view-siswa #swList tbody td:last-child { width: 1%; white-space: nowrap; padding-left: 1.5rem; padding-right: 1.75rem; }
 #view-siswa #swList .dc-ib-group { justify-content: center; }
+
+/* ---------- Pagination ringkas: << < [angka]/[total] > >> ---------- */
+.dc-pager { display: inline-flex; align-items: center; gap: 4px; }
+.dc-pager-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid var(--dc-line); background: var(--dc-surface);
+  color: var(--dc-ink); font-size: 11px; cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.dc-pager-btn:hover:not(:disabled) { border-color: var(--j-400); color: var(--j-700); background: var(--j-50, #f0fdf4); }
+.dc-pager-btn:disabled { opacity: .38; cursor: not-allowed; }
+.dc-pager-jump {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin: 0 4px; font-size: 12px; color: var(--dc-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.dc-pager-input {
+  width: 42px; height: 30px; text-align: center;
+  border-radius: 8px; border: 1px solid var(--dc-line);
+  background: var(--dc-surface); color: var(--dc-ink);
+  font: inherit; font-size: 12px; font-weight: 700;
+  -moz-appearance: textfield;
+}
+.dc-pager-input::-webkit-outer-spin-button,
+.dc-pager-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.dc-pager-input:focus { outline: none; border-color: var(--j-500, #10b981); }
+html.dark .dc-pager-btn:hover:not(:disabled) { background: rgba(16, 185, 129, .14); color: #6ee7b7; }
+.dc-pager-left { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 12.5px; color: var(--dc-muted); }
+.dc-pager-size { display: inline-flex; align-items: center; gap: 6px; }
+.dc-pager-select {
+  height: 30px; padding: 0 24px 0 10px; border-radius: 9999px;
+  border: 1px solid var(--dc-line); background: var(--dc-surface);
+  color: var(--dc-ink); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.dc-pager-select:focus { outline: none; border-color: var(--j-500, #10b981); }

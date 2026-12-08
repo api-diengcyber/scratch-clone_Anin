@@ -9,43 +9,50 @@
 <link rel="icon" type="image/webp" href="/Assets/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="/shared/css/dark.css?v=20261208">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans","Trebuchet MS","Nunito",Arial,sans-serif;color:#182230;background:#faf8f3;min-height:100vh}
-h1,h2,h3{font-family:"Fredoka","Plus Jakarta Sans",sans-serif}
-.eh{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#ffffff;border-bottom:1.5px solid #e2e8f0}.eh img{width:34px;height:34px;object-fit:contain}.eh h1{flex:1;margin:0;font-size:20px;color:#0f172a}
-.eh a{text-decoration:none;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:10px 14px;min-height:42px;display:inline-flex;align-items:center;border-radius:12px;font-weight:bold;font-size:14px}
-.eh a:focus-visible{outline:3px solid #057a55;outline-offset:2px}
-main{max-width:920px;margin:0 auto;padding:18px 16px 32px;display:grid;gap:16px}
-.card{background:#ffffff;border:1.5px solid #e2e8f0;border-radius:18px;padding:18px 20px;box-shadow:0 2px 8px rgba(15,23,42,.04)}.card h3{margin:0 0 10px;font-size:18px;color:#0f172a}
-.btn{display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;text-decoration:none;font:inherit;font-weight:bold;font-size:14px;padding:10px 16px;min-height:44px;border-radius:12px;background:#057a55;color:#fff;white-space:nowrap}
-.btn.zoom{background:#0f766e}.btn.ghost{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+:root{--primary:#5a6bd8;--primary-dark:#4a5bc7;--primary-soft:#eef1ff;--bg-page:#f5f8ff;--bg-card:#ffffff;--border:#e3e8f3;--text-main:#25324a;--text-muted:#68758c}
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--text-main);background:var(--bg-page);min-height:100vh}
+h1,h2,h3,h4{font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-weight:700;letter-spacing:-0.01em}
+.eh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 5%;background:var(--bg-card);border-bottom:1px solid var(--border)}.eh-brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;color:var(--text-main)}.eh-brand img{width:30px;height:30px;object-fit:contain}.eh h1{margin:0;font-size:17px;color:var(--text-main);display:flex;align-items:center;gap:8px;text-align:right}
+.eh a{text-decoration:none;background:var(--primary-soft);color:var(--primary);border:1px solid #d5dcff;padding:9px 14px;min-height:40px;display:inline-flex;align-items:center;gap:6px;border-radius:12px;font-weight:600;font-size:14px}.eh a:hover{background:#e2e7ff}
+.eh a:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+main{max-width:960px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:16px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;box-shadow:0 4px 16px rgba(15,23,42,.04)}.card h3{margin:0 0 10px;font-size:17px;color:var(--text-main)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;cursor:pointer;text-decoration:none;font:inherit;font-weight:600;font-size:14px;padding:10px 16px;min-height:42px;border-radius:9999px;background:var(--primary);color:#fff;white-space:nowrap}.btn:hover{background:var(--primary-dark)}
+.btn.zoom{background:var(--primary)}.btn.ghost{background:var(--primary-soft);color:var(--primary);border:1px solid #d5dcff}
 .nav{display:flex;align-items:center;gap:8px;margin-bottom:12px}.nav h3{flex:1;margin:0;text-align:center;text-transform:capitalize}
-.nav button{border:1px solid #a7f3d0;cursor:pointer;background:#ecfdf5;color:#065f46;font:inherit;font-weight:bold;font-size:16px;border-radius:12px;padding:8px 14px;min-width:44px;min-height:44px}
+.nav button{border:1px solid #d5dcff;cursor:pointer;background:var(--primary-soft);color:var(--primary);font:inherit;font-weight:600;font-size:15px;border-radius:12px;padding:8px 14px;min-width:42px;min-height:42px}
 .dow,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.dow span{text-align:center;font-size:12px;font-weight:bold;color:#526074;padding:4px 0}
-.day{position:relative;min-width:0;overflow:hidden;height:64px;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff;font:inherit;font-weight:bold;font-size:15px;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px 3px}
-.day.out{opacity:.45}.day.today{border-color:#d97706;background:#fffbeb}.day.sel{border-color:#057a55;background:#ecfdf5}
-.lbl{max-width:100%;padding:1px 6px;border-radius:8px;background:#057a55;color:#fff;font-size:10px;font-weight:bold;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mk{position:absolute;top:3px;left:4px;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;line-height:1;color:#fff}
-.mk.ok{background:#057a55}.mk.miss{background:#cbd5e1;color:#334155}.mk.open{background:#f59e0b;color:#4a2c00}
+.dow span{text-align:center;font-size:12px;font-weight:600;color:var(--text-muted);padding:4px 0}
+.day{position:relative;min-width:0;overflow:hidden;height:64px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg-card);font:inherit;font-weight:600;font-size:15px;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px 3px}
+.day.out{opacity:.45}.day.today{border-color:#d97706;background:#fffbeb}.day.sel{border-color:var(--primary);background:var(--primary-soft)}
+.lbl{max-width:100%;padding:1px 6px;border-radius:8px;background:var(--primary);color:#fff;font-size:10px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk{position:absolute;top:3px;left:4px;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;line-height:1;color:#fff}
+.mk.ok{background:#059669}.mk.miss{background:#cbd5e1;color:#334155}.mk.open{background:#f59e0b;color:#4a2c00}
 #streakCard .dcs-card{margin:0}
 .legend .mk{position:static;display:inline-flex;width:15px;height:15px;margin-right:5px;vertical-align:middle;font-size:9px}
-.day:focus-visible,.nav button:focus-visible,.btn:focus-visible{outline:3px solid #057a55;outline-offset:2px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#526074}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#057a55;margin-right:5px}
-.ev{border:1.5px solid #e2e8f0;border-radius:16px;padding:12px 14px;margin-bottom:10px}.ev.live{border-color:#057a55;background:#ecfdf5}.ev.done{opacity:.72}
-.ev .top{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.ev .time{font-weight:bold;color:#057a55;font-size:14px;min-width:100px}
-.ev h4{margin:0 0 2px;font-size:16px}.ev p{margin:2px 0;color:#526074;font-size:14px;line-height:1.45}
-.badge{font-size:11px;border-radius:10px;padding:2px 8px;font-weight:bold;background:#ecfdf5;color:#065f46;margin-left:6px;vertical-align:middle}.badge.live{background:#057a55;color:#fff}.badge.soon{background:#fef3c7;color:#854d0e}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}.meta{font-size:13px;color:#525f75}.meta b{color:#2b3350}
-.empty{text-align:center;color:#525f75;padding:18px 8px;line-height:1.5}.empty span{display:block;font-size:34px;margin-bottom:4px}
-.warn{background:#fffbea;border-left:8px solid #ffc94d;border-radius:14px;padding:12px 14px;line-height:1.5;font-size:14px}
+.day:focus-visible,.nav button:focus-visible,.btn:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--text-muted);align-items:center}.legend i.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--primary);margin-right:5px}.legend .today-swatch{display:inline-block;width:12px;height:12px;border-radius:4px;background:#fffbeb;border:1.5px solid #d97706;margin-right:5px;vertical-align:middle}
+.ev{border:1.5px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:10px;background:var(--bg-card)}.ev.live{border-color:var(--primary);background:var(--primary-soft)}.ev.done{opacity:.72}
+.ev .top{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.ev .time{font-weight:600;color:var(--primary);font-size:14px;min-width:115px;display:inline-flex;align-items:center;gap:6px}
+.ev h4{margin:0 0 2px;font-size:16px;font-weight:600}.ev p{margin:3px 0;color:var(--text-muted);font-size:14px;line-height:1.45;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{font-size:11px;border-radius:10px;padding:2px 8px;font-weight:600;background:var(--primary-soft);color:var(--primary);margin-left:6px;vertical-align:middle}.badge.live{background:var(--primary);color:#fff}.badge.soon{background:#fef3c7;color:#854d0e}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}.meta{font-size:13px;color:var(--text-muted)}.meta .meta-val{color:var(--text-main);font-weight:600}
+.empty{text-align:center;color:var(--text-muted);padding:22px 8px;line-height:1.6}.empty .empty-ico{display:block;font-size:28px;margin-bottom:8px;color:var(--primary)}
+.warn{background:#fffbeb;border-left:5px solid #f59e0b;border-radius:14px;padding:12px 14px;line-height:1.5;font-size:14px;color:#92400e;display:flex;align-items:center;gap:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:480px){.mk{width:14px;height:14px;font-size:8px;top:2px;left:2px}main{padding:12px}.card{padding:14px}.eh{padding:10px 14px}.eh a{padding:8px 12px;font-size:13px}.day{font-size:13px;height:54px;border-radius:12px}.lbl{font-size:9px;padding:1px 3px}.dow,.days{gap:4px}.ev .time{min-width:0;width:100%}}
+html[data-theme="dark"]{--bg-page:#0f172a;--bg-card:#1e293b;--border:#334155;--text-main:#f8fafc;--text-muted:#94a3b8;--primary-soft:rgba(113,129,236,0.18)}
+html[data-theme="dark"] .eh a,html[data-theme="dark"] .nav button,html[data-theme="dark"] .btn.ghost{border-color:#475569;color:#c7d2fe}
+html[data-theme="dark"] .day.today{background:rgba(217,119,6,0.18)}
+html[data-theme="dark"] .warn{background:rgba(245,158,11,0.14);color:#fde68a}
+@media(max-width:480px){.mk{width:14px;height:14px;font-size:8px;top:2px;left:2px}main{padding:12px}.card{padding:14px}.eh{padding:10px 14px}.eh a{padding:8px 12px;font-size:13px}.eh-brand span{display:none}.day{font-size:13px;height:54px;border-radius:12px}.lbl{font-size:9px;padding:1px 3px}.dow,.days{gap:4px}.ev .time{min-width:0;width:100%}}
 </style>
 </head>
 <body>
-<header class="eh"><img src="/Assets/logo.webp" alt="Logo Ruang KKA" width="256" height="256"><h1>📅 Jadwal Saya</h1><a href="/dashboard/dashboard.html">← Dashboard</a></header>
+<header class="eh"><a href="/dashboard/dashboard.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Dashboard</a><div class="eh-brand"><img src="/Assets/logo.webp" alt="Logo Ruang KKA" width="256" height="256"><span>Ruang KKA</span></div><h1><i class="fa-solid fa-calendar-days" style="color:var(--primary)" aria-hidden="true"></i> Jadwal Saya</h1></header>
 <main>
 
   <div class="warn" id="warn" hidden></div>
@@ -61,7 +68,7 @@ main{max-width:920px;margin:0 auto;padding:18px 16px 32px;display:grid;gap:16px}
     </div>
     <div class="dow" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
     <div class="days" id="days" role="grid" aria-label="Kalender jadwal"></div>
-    <div class="legend"><span><i></i>Ada jadwal Zoom</span><span><b class="mk ok">✔</b>Hadir</span><span><b class="mk miss">✕</b>Tidak hadir</span><span><b class="mk open">!</b>Absen dibuka</span><span>🟨 Hari ini</span></div>
+    <div class="legend"><span><i class="dot"></i>Ada jadwal Zoom</span><span><span class="mk ok">✔</span>Hadir</span><span><span class="mk miss">✕</span>Tidak hadir</span><span><span class="mk open">!</span>Absen dibuka</span><span><span class="today-swatch"></span>Hari ini</span></div>
   </section>
 
   <section class="card">
@@ -97,7 +104,7 @@ window.DC_STREAK_DEMO = !/[?&]demo=0(&|$)/.test(location.search);
   var cache = {};             // { "2026-11": true } bulan yang sudah dimuat
   // Data contoh aktif selama window.DC_STREAK_DEMO = true (lihat di atas). Tambah ?demo=0 di URL untuk mematikan.
   var demo = !!window.DC_STREAK_DEMO;
-  if (demo) { var w = $("warn"); w.hidden = false; w.textContent = "🧪 Mode contoh: jadwal, streak, dan absen di bawah hanya data percobaan, belum terhubung ke server."; }
+  if (demo) { var w = $("warn"); w.hidden = false; w.innerHTML = '<i class="fa-solid fa-flask" aria-hidden="true"></i><span>Mode contoh: jadwal, streak, dan absen di bawah hanya data percobaan, belum terhubung ke server.</span>'; }
 
   // ---------- data ----------
   function startOf(ev) { var p = ev.tanggal.split("-"), t = (ev.mulai || "00:00").split(":"); return new Date(+p[0], +p[1] - 1, +p[2], +t[0] || 0, +t[1] || 0); }
@@ -198,17 +205,17 @@ window.DC_STREAK_DEMO = !/[?&]demo=0(&|$)/.test(location.search);
   function eventHtml(ev) {
     var st = statusOf(ev), url = safeUrl(ev.zoomUrl);
     var badge = st === "live" ? '<span class="badge live">Sedang berlangsung</span>' : st === "soon" ? '<span class="badge soon">Segera</span>' : st === "done" ? '<span class="badge">Selesai</span>' : "";
-    var h = '<article class="ev ' + (st === "live" ? "live" : st === "done" ? "done" : "") + '"><div class="top"><div class="time">🕒 ' + esc(ev.mulai || "") + (ev.selesai ? "–" + esc(ev.selesai) : "") + ' WIB</div><div style="flex:1;min-width:160px"><h4>' + esc(ev.judul || "Kelas Zoom") + badge + "</h4>";
+    var h = '<article class="ev ' + (st === "live" ? "live" : st === "done" ? "done" : "") + '"><div class="top"><div class="time"><i class="fa-regular fa-clock" aria-hidden="true"></i> ' + esc(ev.mulai || "") + (ev.selesai ? "–" + esc(ev.selesai) : "") + ' WIB</div><div style="flex:1;min-width:160px"><h4>' + esc(ev.judul || "Kelas Zoom") + badge + "</h4>";
     if (ev.jenis || ev.level) h += "<p>" + (ev.jenis ? esc(ev.jenis) : "") + (ev.level ? ' <span class="badge">' + esc(ev.level) + "</span>" : "") + "</p>";
-    if (ev.learningPathName || ev.taskName) h += "<p>🧩 " + esc(ev.learningPathName || "") + (ev.learningPathName && ev.taskName ? " · " : "") + esc(ev.taskName || "") + "</p>";
-    if (ev.mentor) h += "<p>👩‍🏫 " + esc(ev.mentor) + "</p>";
+    if (ev.learningPathName || ev.taskName) h += '<p><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i> ' + esc(ev.learningPathName || "") + (ev.learningPathName && ev.taskName ? " · " : "") + esc(ev.taskName || "") + "</p>";
+    if (ev.mentor) h += '<p><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i> ' + esc(ev.mentor) + "</p>";
     if (ev.keterangan) h += "<p>" + esc(ev.keterangan) + "</p>";
     h += "</div></div>";
     if (url || ev.meetingId || ev.passcode) {
       h += '<div class="acts">';
-      if (url && st !== "done") h += '<a class="btn zoom" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">🎥 Gabung Zoom</a>';
-      if (ev.meetingId) h += '<span class="meta">ID: <b>' + esc(ev.meetingId) + "</b></span>";
-      if (ev.passcode) h += '<span class="meta">Kode: <b>' + esc(ev.passcode) + "</b></span>";
+      if (url && st !== "done") h += '<a class="btn zoom" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-video" aria-hidden="true"></i> Gabung Zoom</a>';
+      if (ev.meetingId) h += '<span class="meta">ID: <span class="meta-val">' + esc(ev.meetingId) + "</span></span>";
+      if (ev.passcode) h += '<span class="meta">Kode: <span class="meta-val">' + esc(ev.passcode) + "</span></span>";
       h += "</div>";
     }
     return h + (window.DCAbsen ? window.DCAbsen.html(ev) : "") + "</article>";
@@ -216,7 +223,7 @@ window.DC_STREAK_DEMO = !/[?&]demo=0(&|$)/.test(location.search);
   function renderDay() {
     var p = selected.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]), list = events[selected] || [];
     $("dayTitle").textContent = HARI[d.getDay()] + ", " + d.getDate() + " " + BULAN[d.getMonth()] + " " + d.getFullYear();
-    $("dayList").innerHTML = list.length ? list.map(eventHtml).join("") : '<div class="empty"><span>🌤️</span>Tidak ada jadwal Zoom di hari ini.<br>Pilih tanggal bertitik biru untuk melihat jadwal.</div>';
+    $("dayList").innerHTML = list.length ? list.map(eventHtml).join("") : '<div class="empty"><span class="empty-ico"><i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i></span>Tidak ada jadwal Zoom di hari ini.<br>Pilih tanggal yang memiliki jadwal untuk melihat detailnya.</div>';
   }
   function renderAll() { renderCalendar(); renderDay(); }
   function go(date) {
@@ -260,6 +267,5 @@ window.DC_STREAK_DEMO = !/[?&]demo=0(&|$)/.test(location.search);
   go(today);
 })();
 </script>
-<script src="/shared/js/icons.js?v=202612051235"></script>
 </body>
 </html>

@@ -297,17 +297,26 @@ function updateStudentFooter(data) {
 
   const from = total ? (page - 1) * limit + 1 : 0;
   const to = Math.min(total, page * limit);
-  setText('studentTableInfo', total ? `Menampilkan ${fmtNum(from)}–${fmtNum(to)} dari ${fmtNum(total)} siswa` : 'Belum ada siswa');
-  const pageInp = document.getElementById('studentPageInput');
-  if (pageInp) {
-    pageInp.value = String(page);
-    pageInp.max = String(pages);
+  const infoEl = document.getElementById('studentTableInfo');
+  if (infoEl && typeof window.dcPagerInfoHtml === 'function') {
+    infoEl.innerHTML = window.dcPagerInfoHtml(total, page, limit, 'siswa');
+  } else {
+    setText('studentTableInfo', total ? `Menampilkan ${fmtNum(from)}–${fmtNum(to)} dari ${fmtNum(total)} siswa` : 'Belum ada siswa');
   }
-  setText('studentPagesTotal', `/ ${fmtNum(pages)}`);
-  const prev = document.getElementById('studentPrev');
-  const next = document.getElementById('studentNext');
-  if (prev) prev.disabled = page <= 1;
-  if (next) next.disabled = page >= pages;
+  const pagerEl = document.getElementById('studentPager');
+  if (pagerEl && typeof window.dcPagerHtml === 'function') {
+    pagerEl.innerHTML = window.dcPagerHtml(page, pages);
+    const footEl = pagerEl.closest('.dc-table-footer') || pagerEl;
+    window.dcBindPager(footEl, (target) => {
+      if (target === adminState.page) return;
+      adminState.page = target;
+      loadStudents().catch((error) => showToast(error.message || 'Gagal memuat siswa.'));
+    }, (newSize) => {
+      adminState.limit = newSize;
+      adminState.page = 1;
+      loadStudents().catch((error) => showToast(error.message || 'Gagal memuat siswa.'));
+    });
+  }
 }
 
 function renderStudents(data) {
@@ -509,28 +518,7 @@ function filterTable(level, buttonElement) {
   });
 }
 
-document.getElementById('studentPrev')?.addEventListener('click', () => {
-  if (adminState.page <= 1) return;
-  adminState.page -= 1;
-  loadStudents().catch((error) => showToast(error.message || 'Gagal memuat siswa.'));
-});
-document.getElementById('studentNext')?.addEventListener('click', () => {
-  if (adminState.page >= adminState.pages) return;
-  adminState.page += 1;
-  loadStudents().catch((error) => showToast(error.message || 'Gagal memuat siswa.'));
-});
-function jumpStudentPage(raw) {
-  const target = Math.min(Math.max(1, parseInt(raw, 10) || 1), adminState.pages || 1);
-  const inp = document.getElementById('studentPageInput');
-  if (inp) inp.value = String(target);
-  if (target === adminState.page) return;
-  adminState.page = target;
-  loadStudents().catch((error) => showToast(error.message || 'Gagal memuat siswa.'));
-}
-document.getElementById('studentPageInput')?.addEventListener('change', (e) => jumpStudentPage(e.target.value));
-document.getElementById('studentPageInput')?.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') { e.preventDefault(); jumpStudentPage(e.target.value); }
-});
+// Pagination dashboard siswa di-handle oleh dcBindPager di renderStudents.
 
 // Pencarian global: dashboard mencari siswa, halaman kurikulum mencari modul.
 let searchTimer = null;

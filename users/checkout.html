@@ -972,6 +972,17 @@
           <span>Ringkasan Belajar</span>
         </div>
 
+        <!-- Pilih Jenjang & Paket Belajar (SD / SMP / SMA-SMK) -->
+        <div id="catalogSelectorBox" style="background: #f8fafc; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 14px;">
+          <label class="form-label" style="margin-bottom: 8px; display: block;">Pilih Jenjang &amp; Paket:</label>
+          <div id="gradeSwitchGroup" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;">
+            <button type="button" class="grade-switch-btn" data-grade="SD" style="padding: 8px 6px; border-radius: 10px; border: 1.5px solid var(--border-color); background: #fff; font-weight: 700; font-size: 0.82rem; cursor: pointer; color: var(--text-main);">SD</button>
+            <button type="button" class="grade-switch-btn" data-grade="SMP" style="padding: 8px 6px; border-radius: 10px; border: 1.5px solid var(--border-color); background: #fff; font-weight: 700; font-size: 0.82rem; cursor: pointer; color: var(--text-main);">SMP</button>
+            <button type="button" class="grade-switch-btn" data-grade="SMK" style="padding: 8px 6px; border-radius: 10px; border: 1.5px solid var(--border-color); background: #fff; font-weight: 700; font-size: 0.82rem; cursor: pointer; color: var(--text-main);">SMA / SMK</button>
+          </div>
+          <select id="packageSelect" class="form-input" style="width: 100%; padding: 9px 12px; font-weight: 600; font-size: 0.88rem; cursor: pointer;"></select>
+        </div>
+
         <span class="plan-header-badge" id="summaryGradeBadge">JENJANG SD</span>
         <h3 class="plan-header-title" id="summaryPlanTitle">SD Explore (Game Dev)</h3>
         <p class="plan-header-desc" id="summaryPlanDesc">Bebas memilih fokus peminatan favorit: Game Dev, 3D Roblox, atau Web Dev.</p>
@@ -1336,10 +1347,14 @@
 
       // URL Query Params
       const params = new URLSearchParams(window.location.search);
-      const initialPkgId = params.get('package') || 'sd_explore';
+      const initialPkgParam = params.get('package') || params.get('packageId') || 'sd_explore';
+      const initialGradeParam = (params.get('grade') || '').toUpperCase();
       const initialTrackParam = params.get('track');
       let selectedDuration = parseInt(params.get('duration'), 10) || 3;
-      let selectedPackage = PACKAGES.find(p => p.id === initialPkgId) || PACKAGES[1];
+      let selectedPackage =
+        PACKAGES.find(p => p.id === initialPkgParam || p.key === initialPkgParam) ||
+        (initialGradeParam ? PACKAGES.find(p => p.grade.toUpperCase() === initialGradeParam) : null) ||
+        PACKAGES[1];
       let selectedTrack = null;
 
       if (selectedPackage.hasTrackChoice && selectedPackage.tracks) {
@@ -1734,6 +1749,63 @@
           });
         }
       }
+
+      // Selector Jenjang (SD / SMP / SMA-SMK) & Paket Belajar (disembunyikan saat mode=renew)
+      const isRenewMode = params.get('mode') === 'renew';
+      const catalogSelectorBox = document.getElementById('catalogSelectorBox');
+      if (isRenewMode && catalogSelectorBox) {
+        catalogSelectorBox.style.display = 'none';
+      }
+      const gradeSwitchBtns = document.querySelectorAll('.grade-switch-btn');
+      const packageSelectEl = document.getElementById('packageSelect');
+
+      function applySelectedPackage(pkg) {
+        if (!pkg) return;
+        selectedPackage = pkg;
+        if (pkg.hasTrackChoice && pkg.tracks && pkg.tracks.length) {
+          selectedTrack = pkg.tracks[0];
+        } else {
+          selectedTrack = { id: pkg.trackId, name: pkg.trackName || pkg.name };
+        }
+        syncCatalogSelectorUI();
+        updateCalculations();
+        if (typeof renderRecommendedPromos === 'function') renderRecommendedPromos();
+        const ageVal = (sessionChildAgeInput && sessionChildAgeInput.value) || (childAgeInput && childAgeInput.value) || '';
+        if (ageVal && typeof renderAgeFeedback === 'function') renderAgeFeedback(ageVal);
+      }
+
+      function syncCatalogSelectorUI() {
+        const curGrade = (selectedPackage?.grade || 'SD').toUpperCase();
+        gradeSwitchBtns.forEach(btn => {
+          const on = btn.dataset.grade === curGrade;
+          btn.style.background = on ? '#ecfdf5' : '#ffffff';
+          btn.style.borderColor = on ? '#059669' : 'var(--border-color)';
+          btn.style.color = on ? '#047857' : 'var(--text-main)';
+        });
+        if (packageSelectEl) {
+          const list = PACKAGES.filter(p => p.grade.toUpperCase() === curGrade);
+          packageSelectEl.innerHTML = list.map(p =>
+            `<option value="${p.id}" ${p.id === selectedPackage.id ? 'selected' : ''}>${p.name} — ${formatRupiah(p.monthlyPrice)}/bln</option>`
+          ).join('');
+        }
+      }
+
+      gradeSwitchBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const g = btn.dataset.grade;
+          const firstPkg = PACKAGES.find(p => p.grade.toUpperCase() === g);
+          if (firstPkg) applySelectedPackage(firstPkg);
+        });
+      });
+
+      if (packageSelectEl) {
+        packageSelectEl.addEventListener('change', () => {
+          const found = PACKAGES.find(p => p.id === packageSelectEl.value);
+          if (found) applySelectedPackage(found);
+        });
+      }
+
+      syncCatalogSelectorUI();
 
       // Check User Session
       syncSessionViewUI();

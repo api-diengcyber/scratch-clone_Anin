@@ -522,12 +522,15 @@
 
   // ---------- HALAMAN TUGAS ----------
   let taskList = [];
-  const filt = { q: '', grade: '', status: '', src: '' };
+  const filt = { q: '', grade: '', status: '', src: '', page: 1, size: 10 };
   function renderTugasRows() {
     const today = new Date().toISOString().slice(0, 10);
     const rows = taskList.filter((t) => (!filt.grade || t.grade === filt.grade) && (!filt.status || t.status === filt.status) && (!filt.src || (filt.src === 'kurikulum') === !!t.readOnly) &&
       (!filt.q || (t.title + ' ' + t.description).toLowerCase().includes(filt.q.toLowerCase())));
     $('#tgCount').textContent = (rows.length === taskList.length ? taskList.length : rows.length + ' dari ' + taskList.length) + ' Tugas';
+    const pages = Math.max(1, Math.ceil(rows.length / filt.size));
+    filt.page = Math.min(Math.max(1, filt.page), pages);
+    const slice = rows.slice((filt.page - 1) * filt.size, filt.page * filt.size);
     const GRADE_DOT = { SD: 'bg-emerald-500', SMP: 'bg-sky-500', SMK: 'bg-indigo-500' };
     const STATUS_UI = {
       terbit: ['Terbit', 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30', 'bg-emerald-500'],
@@ -536,7 +539,7 @@
     };
     const ACT = 'dc-ib dc-ib-edit';
     const longDate = (d) => { try { return new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return d || '-'; } };
-    $('#tgBody').innerHTML = rows.length ? rows.map((t) => {
+    $('#tgBody').innerHTML = slice.length ? slice.map((t) => {
       const bd = badgeList.find((x) => x.id === t.badgeId), st = STATUS_UI[t.status] || STATUS_UI.draft;
       const late = t.status === 'terbit' && t.due && t.due < today;
       return `<tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors group">
@@ -565,6 +568,11 @@
           </div>`}
         </td></tr>`;
     }).join('') : `<tr><td colspan="8" class="px-6 py-10 text-center text-sm text-slate-500 dark:text-slate-400">${taskList.length ? 'Tidak ada tugas yang cocok dengan filter.' : 'Belum ada tugas. Klik Tugas Baru untuk membuat.'}</td></tr>`;
+    const tgp = $('#tgPager');
+    if (tgp) {
+      tgp.innerHTML = `${window.dcPagerInfoHtml ? window.dcPagerInfoHtml(rows.length, filt.page, filt.size, 'tugas') : ''}${window.dcPagerHtml ? window.dcPagerHtml(filt.page, pages) : ''}`;
+      if (window.dcBindPager) window.dcBindPager(tgp, (p) => { if (p !== filt.page) { filt.page = p; renderTugasRows(); } }, (sz) => { filt.size = sz; filt.page = 1; renderTugasRows(); });
+    }
   }
   async function renderTugas() {
     let manual = [];
@@ -584,7 +592,8 @@
         <thead><tr class="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           <th class="py-4 px-6 min-w-[280px]">Tugas &amp; Deskripsi</th><th class="py-4 px-4 min-w-[140px]">Jenjang</th><th class="py-4 px-4 min-w-[130px]">Tenggat</th><th class="py-4 px-4 min-w-[90px]">Poin</th>
           <th class="py-4 px-4 min-w-[180px]">Pengumpulan</th><th class="py-4 px-4 min-w-[170px]">Badge</th><th class="py-4 px-4 min-w-[110px]">Status</th><th class="py-4 px-6 text-right min-w-[120px]">Aksi</th></tr></thead>
-        <tbody id="tgBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody></table></div></div>`;
+        <tbody id="tgBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody></table></div>
+        <div id="tgPager" class="flex flex-wrap items-center justify-between gap-2 px-6 py-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400"></div></div>`;
     renderTugasRows();
   }
   function taskForm(t) {

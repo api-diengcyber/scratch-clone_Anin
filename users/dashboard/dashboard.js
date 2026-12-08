@@ -2,6 +2,7 @@
 
   const authToken = localStorage.getItem('authToken');
   const esc = window.DCUtils.esc;
+  let authUser = null;
 
   if (!authToken) {
     window.location.replace('/index.html');
@@ -26,6 +27,7 @@
     }
 
     const user = await response.json();
+    authUser = user;
 
     // Sinkronkan username dari server
     localStorage.setItem('username', user.username);
@@ -385,6 +387,44 @@ if (tabsLeft.length) {
 
 // WAJIB: Selalu jalankan renderGrade agar halaman belajar siswa selalu tampil
 renderGrade(targetGrade);
+
+// ---------- Pengingat Masa Aktif Langganan (H-7, H-3, H-1, atau Berakhir) ----------
+(async function initSubReminderBanner() {
+  const banner = $('subReminderBanner');
+  if (!banner || !authToken) return;
+  try {
+    const res = await fetch('/api/subscription', {
+      headers: { Authorization: 'Bearer ' + authToken },
+      cache: 'no-store'
+    });
+    if (!res.ok) return;
+    const json = await res.json();
+    const sub = (json.data || json)?.subscription;
+    if (!sub || !sub.endsAt) return;
+
+    const daysLeft = Number(sub.daysLeft || 0);
+    const titleEl = $('subReminderTitle');
+    const descEl = $('subReminderDesc');
+    const ctaEl = $('subReminderCta');
+    const iconEl = $('subReminderIcon');
+
+    if (!sub.active) {
+      banner.style.background = 'linear-gradient(135deg,#fef2f2 0%,#fee2e2 100%)';
+      banner.style.borderColor = '#fca5a5';
+      if (iconEl) iconEl.style.background = '#dc2626';
+      if (titleEl) { titleEl.style.color = '#991b1b'; titleEl.textContent = 'Paket Belajarmu Sudah Berakhir'; }
+      if (descEl) { descEl.style.color = '#b91c1c'; descEl.textContent = 'Perpanjang paket sekarang agar semua materi dan progres belajarmu tetap bisa diakses.'; }
+      if (ctaEl) { ctaEl.style.background = '#dc2626'; ctaEl.href = '/paket/paket.html#perpanjang'; }
+      banner.style.display = 'flex';
+    } else if (daysLeft <= 7) {
+      const urg = daysLeft <= 1 ? 'Besok berakhir (H-1)' : daysLeft <= 3 ? 'Segera berakhir (H-' + daysLeft + ')' : 'Akan berakhir dalam ' + daysLeft + ' hari';
+      if (titleEl) titleEl.textContent = 'Pengingat Masa Aktif: ' + urg;
+      if (descEl) descEl.textContent = 'Perpanjang paketmu sebelum masa aktif habis supaya belajar tidak terputus.';
+      if (ctaEl) ctaEl.href = '/paket/paket.html#perpanjang';
+      banner.style.display = 'flex';
+    }
+  } catch (_) {}
+})();
 
 ['logoutBtn'].forEach(id => {
   $(id).addEventListener('click', async () => {

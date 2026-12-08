@@ -588,7 +588,6 @@
     if (!foot) return;
     const from = S.total ? (S.page - 1) * S.limit + 1 : 0;
     const to = Math.min(S.total, S.page * S.limit);
-    const btn = 'min-w-[2rem] h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 transition disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono';
     foot.innerHTML = `
       <div class="flex items-center gap-3">
         <span>${S.total ? `Menampilkan ${fmtNum(from)}–${fmtNum(to)} dari ${fmtNum(S.total)} siswa` : 'Belum ada data'}</span>
@@ -596,12 +595,8 @@
           <select id="swLimit" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-1.5 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-sky-500">${LIMITS.map((n) => `<option value="${n}" ${n === S.limit ? 'selected' : ''}>${n}</option>`).join('')}</select>
         </label>
       </div>
-      <div class="flex flex-wrap items-center gap-1">
-        <button type="button" data-sw-page="${S.page - 1}" class="${btn}" ${S.page <= 1 ? 'disabled' : ''} aria-label="Halaman sebelumnya"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
-        ${pageWindow(S.page, S.pages).map((p) => p === '…' ? '<span class="px-1 text-slate-400">…</span>' : `<button type="button" data-sw-page="${p}" class="${p === S.page ? 'min-w-[2rem] h-8 px-2 rounded-lg bg-sky-600 text-white font-bold text-xs font-mono' : btn}">${p}</button>`).join('')}
-        <button type="button" data-sw-page="${S.page + 1}" class="${btn}" ${S.page >= S.pages ? 'disabled' : ''} aria-label="Halaman berikutnya"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
-        <label class="inline-flex items-center gap-1.5 ml-1.5 pl-2 border-l border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">Ke hal <input id="swPageJump" type="number" min="1" max="${S.pages}" value="${S.page}" aria-label="Loncat ke halaman" class="w-12 h-8 text-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-1 focus:ring-sky-500"> <span class="font-mono">/ ${S.pages}</span></label>
-      </div>`;
+      ${window.dcPagerHtml ? window.dcPagerHtml(S.page, S.pages) : ''}`;
+    if (window.dcBindPager) window.dcBindPager(foot, (p) => { if (p !== S.page) goPage(p); });
     setText('swCount', fmtNum(S.stats && S.stats.students ? S.stats.students.total : S.total) + ' Siswa');
   }
 
