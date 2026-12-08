@@ -911,18 +911,18 @@
 
           <div class="form-group">
             <label class="form-label" for="userEmail">Email Siswa atau Wali *</label>
-            <input type="email" id="userEmail" class="form-input" placeholder="nama@email.com" required>
+            <input type="email" id="userEmail" class="form-input" placeholder="nama@email.com" required autocomplete="off" readonly onfocus="this.removeAttribute('readonly')">
             <small style="color: var(--text-muted); font-size: 0.75rem;">Email ini digunakan untuk login dan menerima laporan belajar berkala.</small>
           </div>
 
           <div class="form-group">
             <label class="form-label" for="userPhone">Nomor WhatsApp Wali / Siswa *</label>
-            <input type="tel" id="userPhone" class="form-input" placeholder="contoh: 08123456789" required>
+            <input type="tel" id="userPhone" class="form-input" placeholder="contoh: 08123456789" required autocomplete="off">
           </div>
 
           <div class="form-group">
             <label class="form-label" for="userPassword">Buat Password Akun Baru *</label>
-            <input type="password" id="userPassword" class="form-input" placeholder="Minimal 6 karakter" required>
+            <input type="password" id="userPassword" class="form-input" placeholder="Minimal 6 karakter" required autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')">
           </div>
         </div>
 
