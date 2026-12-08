@@ -940,59 +940,82 @@
       <div class="sprite-controls">
 
         <div class="control-row">
-          <label>
-            Sprite:
+          <label class="sc-field sc-field-name">
+            <span>Sprite</span>
             <input
               type="text"
+              id="sprite-name"
               value="Kucing"
-              readonly
+              placeholder="Nama"
+              aria-label="Nama sprite"
             >
           </label>
-        </div>
 
-        <div class="control-row">
-
-          <label>
-            X:
+          <label class="sc-field sc-field-num">
+            <svg class="sc-axis-icon" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <path d="M2 10h16M5 6l-4 4 4 4M15 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>x</span>
             <input
               type="number"
               id="sprite-x"
               value="0"
-              readonly
+              aria-label="Posisi X"
             >
           </label>
 
-          <label>
-            Y:
+          <label class="sc-field sc-field-num">
+            <svg class="sc-axis-icon" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <path d="M10 2v16M6 5l4-4 4 4M6 15l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>y</span>
             <input
               type="number"
               id="sprite-y"
               value="0"
-              readonly
+              aria-label="Posisi Y"
             >
           </label>
-
         </div>
 
         <div class="control-row">
 
-          <label>
-            Arah:
-            <input
-              type="number"
-              id="sprite-dir"
-              value="90"
-              readonly
-            >
-          </label>
+          <div class="sc-field sc-field-show">
+            <span>Show</span>
+            <div class="show-toggle" role="group" aria-label="Tampilkan sprite">
+              <button type="button" id="sprite-show-btn" class="show-btn active" title="Tampilkan Sprite" aria-label="Tampilkan">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                  <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                </svg>
+              </button>
+              <button type="button" id="sprite-hide-btn" class="show-btn" title="Sembunyikan Sprite" aria-label="Sembunyikan">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                  <path d="M3 3l18 18M10.6 5.2A10.6 10.6 0 0 1 12 5.5c6.2 0 10 6.5 10 6.5a18.2 18.2 0 0 1-4.1 4.8M6.5 6.8C3.8 8.7 2 12 2 12s3.8 6.5 10 6.5c1.6 0 3.1-.4 4.4-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
 
-          <label>
-            Ukuran:
+          <label class="sc-field sc-field-num">
+            <span>Size</span>
             <input
               type="number"
               id="sprite-size"
               value="100"
-              readonly
+              min="5"
+              max="500"
+              aria-label="Ukuran sprite"
+            >
+          </label>
+
+          <label class="sc-field sc-field-num">
+            <span>Direction</span>
+            <input
+              type="number"
+              id="sprite-dir"
+              value="90"
+              aria-label="Arah sprite"
             >
           </label>
 
@@ -1008,14 +1031,60 @@
         <div class="sprite-pane">
           <div class="pane-title">Sprite</div>
           <div id="sprite-list" class="sprite-list"></div>
-          <button id="add-sprite-btn" class="fab-btn" type="button" title="Pilih Sprite">🐱＋</button>
+          <div class="fab-menu-wrap" id="sprite-fab-wrap">
+            <div class="fab-menu" id="sprite-fab-menu" role="menu" aria-label="Tambah Sprite">
+              <button type="button" id="sprite-act-upload" class="fab-menu-item" title="Unggah Sprite">
+                <span class="fab-tooltip">Unggah Sprite</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d="M12 16V5M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button type="button" id="sprite-act-surprise" class="fab-menu-item" title="Kejutan (Sprite Acak)">
+                <span class="fab-tooltip">Kejutan</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d="M12 2l1.8 4.8L18.5 8.5l-4.7 1.7L12 15l-1.8-4.8L5.5 8.5l4.7-1.7L12 2ZM5 16l.9 2.3L8.2 19l-2.3.8L5 22l-.9-2.2L1.8 19l2.3-.7L5 16ZM18.5 14l1.1 2.7 2.7 1-2.7 1.1-1.1 2.7-1-2.7-2.7-1.1 2.7-1 1-2.7Z" fill="currentColor"/>
+                </svg>
+              </button>
+              <button type="button" id="sprite-act-paint" class="fab-menu-item" title="Lukis Sprite Baru">
+                <span class="fab-tooltip">Lukis</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d="M18.4 3.6a2.1 2.1 0 0 1 3 3L11 17l-4 1 1-4 10.4-10.4ZM6.5 17.5c-1.8 0-3 1.2-3 2.7 0 .8-.5 1.3-1.2 1.5 1.4.8 3.2.8 4.7-.1 1.2-.7 1.9-1.9 1.9-3.1 0-.6-.4-1-1-1h-1.4Z" fill="currentColor"/>
+                </svg>
+              </button>
+              <button type="button" id="sprite-act-choose" class="fab-menu-item" title="Pilih Sprite">
+                <span class="fab-tooltip">Pilih Sprite</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/>
+                  <path d="M15.2 15.2L20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <input type="file" id="sprite-upload-input" accept="image/*,.svg" style="display:none;">
+            </div>
+            <button id="add-sprite-btn" class="fab-btn" type="button" title="Pilih Sprite" aria-label="Tambah Sprite" aria-expanded="false">
+              <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+                <path d="M6.5 10.5L5.2 5.2c-.2-.7.5-1.2 1.1-.9l4 2.2c1.1-.3 2.3-.5 3.7-.5s2.6.2 3.7.5l4-2.2c.6-.3 1.3.2 1.1.9l-1.3 5.3c.7 1.1 1.1 2.4 1.1 3.8 0 4.5-3.9 7.8-8.6 7.8s-8.6-3.3-8.6-7.8c0-1.4.4-2.7 1.1-3.8Z" fill="currentColor"/>
+                <circle cx="10.8" cy="14" r="1.35" fill="#059669"/>
+                <circle cx="17.2" cy="14" r="1.35" fill="#059669"/>
+                <path d="M12.2 17.1c1.1.9 2.5.9 3.6 0" fill="none" stroke="#059669" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M22.5 3.5v5M20 6h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="backdrop-pane">
-          <div class="pane-title">Backdrop</div>
+          <div class="pane-title">Stage</div>
           <div id="backdrop-preview" class="backdrop-preview"></div>
+          <div class="backdrop-meta">Backdrops</div>
           <div id="backdrop-name" class="backdrop-name"></div>
-          <button id="add-backdrop-btn" class="fab-btn" type="button" title="Pilih Backdrop">🖼️＋</button>
+          <button id="add-backdrop-btn" class="fab-btn" type="button" title="Pilih Backdrop" aria-label="Tambah Backdrop">
+            <svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
+              <rect x="3.5" y="7" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.1"/>
+              <circle cx="8.5" cy="11.5" r="1.6" fill="currentColor"/>
+              <path d="M5 19l4.5-4.8 3.2 3.2 2.4-2.4L20 19Z" fill="currentColor"/>
+              <path d="M23.5 3.5v5M21 6h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </button>
         </div>
 
       </div>

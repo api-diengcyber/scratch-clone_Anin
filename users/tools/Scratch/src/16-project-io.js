@@ -5264,8 +5264,8 @@ function getCatCostumeObjects(costumeName = "costume1") {
     if (btnFromLib) {
       btnFromLib.addEventListener("click", () => {
         if (costumePopover) costumePopover.classList.remove("open");
-        const addSpriteBtn = document.getElementById("add-sprite-btn");
-        if (addSpriteBtn) addSpriteBtn.click();
+        if (typeof window.openSpritePicker === "function") window.openSpritePicker();
+        else { const addSpriteBtn = document.getElementById("add-sprite-btn"); if (addSpriteBtn) addSpriteBtn.click(); }
       });
     }
 

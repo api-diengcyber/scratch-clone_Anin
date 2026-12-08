@@ -12,27 +12,60 @@ function stagePointFromEvent(e) {
   const r = canvas.getBoundingClientRect();
   return { x: ((e.clientX-r.left)/r.width)*480-240, y: 180-((e.clientY-r.top)/r.height)*360 };
 }
-function spriteHitTest(pt) {
-  const half = Math.max(18, 42 * (state.sprite.size/100));
-  return Math.abs(pt.x-state.sprite.x) <= half && Math.abs(pt.y-state.sprite.y) <= half;
+function spriteHitTest(pt, sp) {
+  const target = sp || state.sprite;
+  if (!target || target.deleted || !target.visible) return false;
+  const half = Math.max(22, 44 * ((Number(target.size) || 100) / 100));
+  return Math.abs(pt.x - target.x) <= half && Math.abs(pt.y - target.y) <= half;
+}
+function findTopSpriteAt(pt) {
+  const list = Array.isArray(state.sprites) && state.sprites.length ? state.sprites : [state.sprite];
+  for (let i = list.length - 1; i >= 0; i--) {
+    if (spriteHitTest(pt, list[i])) return { sprite: list[i], index: i };
+  }
+  return null;
 }
 if (canvas) {
   canvas.addEventListener("pointerdown", e => {
-    if (state.dragMode !== "draggable" || e.button !== 0 || !state.sprite.visible) return;
+    const canDrag = !state.isRunning || state.dragMode === "draggable";
+    if (!canDrag || e.button !== 0) return;
     const pt = stagePointFromEvent(e);
-    if (!spriteHitTest(pt)) return;
-    stageSpriteDrag = {id:e.pointerId};
+    const hit = findTopSpriteAt(pt);
+    if (!hit) return;
+    if (hit.index !== state.activeSpriteIndex && typeof window.selectSpriteByIndex === "function") {
+      window.selectSpriteByIndex(hit.index);
+    }
+    stageSpriteDrag = {
+      id: e.pointerId,
+      sprite: hit.sprite,
+      dx: hit.sprite.x - pt.x,
+      dy: hit.sprite.y - pt.y
+    };
+    canvas.style.cursor = "grabbing";
     canvas.setPointerCapture?.(e.pointerId);
     e.preventDefault();
   });
   canvas.addEventListener("pointermove", e => {
-    if (!stageSpriteDrag || e.pointerId !== stageSpriteDrag.id) return;
     const pt = stagePointFromEvent(e);
-    state.sprite.x = Math.max(-240, Math.min(240, pt.x));
-    state.sprite.y = Math.max(-180, Math.min(180, pt.y));
-    renderStage();
+    if (stageSpriteDrag && stageSpriteDrag.id === e.pointerId) {
+      const sp = stageSpriteDrag.sprite || state.sprite;
+      sp.x = Math.round(Math.max(-240, Math.min(240, pt.x + stageSpriteDrag.dx)));
+      sp.y = Math.round(Math.max(-180, Math.min(180, pt.y + stageSpriteDrag.dy)));
+      renderStage();
+      return;
+    }
+    if (!state.isRunning || state.dragMode === "draggable") {
+      canvas.style.cursor = findTopSpriteAt(pt) ? "grab" : "";
+    } else {
+      canvas.style.cursor = "";
+    }
   });
-  const endStageDrag = e => { if (stageSpriteDrag && e.pointerId === stageSpriteDrag.id) stageSpriteDrag = null; };
+  const endStageDrag = e => {
+    if (stageSpriteDrag && stageSpriteDrag.id === e.pointerId) {
+      stageSpriteDrag = null;
+      canvas.style.cursor = "";
+    }
+  };
   canvas.addEventListener("pointerup", endStageDrag);
   canvas.addEventListener("pointercancel", endStageDrag);
 }
@@ -240,43 +273,120 @@ function getMousePosition() {
 // ============================================================
 
 function updateSpriteInfo() {
+  const sp = state.sprite || {};
+  const hasSprite = !sp.deleted;
+  const active = document.activeElement;
 
-  const spriteX =
-    document.getElementById("sprite-x");
+  const spriteName = document.getElementById("sprite-name");
+  const spriteX = document.getElementById("sprite-x");
+  const spriteY = document.getElementById("sprite-y");
+  const spriteDir = document.getElementById("sprite-dir");
+  const spriteSize = document.getElementById("sprite-size");
+  const showBtn = document.getElementById("sprite-show-btn");
+  const hideBtn = document.getElementById("sprite-hide-btn");
 
-  const spriteY =
-    document.getElementById("sprite-y");
-
-  const spriteDir =
-    document.getElementById("sprite-dir");
-
-  const spriteSize =
-    document.getElementById("sprite-size");
-
-  if (spriteX) {
-    spriteX.value =
-      Math.round(state.sprite.x);
+  if (spriteName && active !== spriteName) {
+    spriteName.value = hasSprite ? (sp.name || "Sprite") : "";
+    spriteName.disabled = !hasSprite;
   }
-
-  if (spriteY) {
-    spriteY.value =
-      Math.round(state.sprite.y);
+  if (spriteX && active !== spriteX) {
+    spriteX.value = hasSprite ? Math.round(sp.x || 0) : "";
+    spriteX.disabled = !hasSprite;
   }
-
-  if (spriteDir) {
-    spriteDir.value =
-      Math.round(
-        normalizeDirection(
-          state.sprite.direction
-        )
-      );
+  if (spriteY && active !== spriteY) {
+    spriteY.value = hasSprite ? Math.round(sp.y || 0) : "";
+    spriteY.disabled = !hasSprite;
   }
-
-  if (spriteSize) {
-    spriteSize.value =
-      Math.round(state.sprite.size);
+  if (spriteDir && active !== spriteDir) {
+    spriteDir.value = hasSprite ? Math.round(normalizeDirection(sp.direction ?? 90)) : "";
+    spriteDir.disabled = !hasSprite;
+  }
+  if (spriteSize && active !== spriteSize) {
+    spriteSize.value = hasSprite ? Math.round(sp.size ?? 100) : "";
+    spriteSize.disabled = !hasSprite;
+  }
+  if (showBtn && hideBtn) {
+    const vis = hasSprite && sp.visible !== false;
+    showBtn.classList.toggle("active", hasSprite && vis);
+    hideBtn.classList.toggle("active", hasSprite && !vis);
+    showBtn.disabled = !hasSprite;
+    hideBtn.disabled = !hasSprite;
   }
 }
+
+(function bindSpriteControlInputs() {
+  const spriteName = document.getElementById("sprite-name");
+  const spriteX = document.getElementById("sprite-x");
+  const spriteY = document.getElementById("sprite-y");
+  const spriteDir = document.getElementById("sprite-dir");
+  const spriteSize = document.getElementById("sprite-size");
+  const showBtn = document.getElementById("sprite-show-btn");
+  const hideBtn = document.getElementById("sprite-hide-btn");
+
+  if (spriteName) {
+    spriteName.addEventListener("input", () => {
+      if (!state.sprite || state.sprite.deleted) return;
+      state.sprite.name = spriteName.value || "Sprite";
+      if (typeof window.renderSpriteList === "function") window.renderSpriteList();
+    });
+  }
+  if (spriteX) {
+    spriteX.addEventListener("input", () => {
+      if (!state.sprite || state.sprite.deleted) return;
+      const v = Number(spriteX.value);
+      if (Number.isFinite(v)) {
+        state.sprite.x = Math.max(-240, Math.min(240, v));
+        renderStage();
+      }
+    });
+  }
+  if (spriteY) {
+    spriteY.addEventListener("input", () => {
+      if (!state.sprite || state.sprite.deleted) return;
+      const v = Number(spriteY.value);
+      if (Number.isFinite(v)) {
+        state.sprite.y = Math.max(-180, Math.min(180, v));
+        renderStage();
+      }
+    });
+  }
+  if (spriteDir) {
+    spriteDir.addEventListener("input", () => {
+      if (!state.sprite || state.sprite.deleted) return;
+      const v = Number(spriteDir.value);
+      if (Number.isFinite(v)) {
+        state.sprite.direction = v;
+        renderStage();
+      }
+    });
+  }
+  if (spriteSize) {
+    spriteSize.addEventListener("input", () => {
+      if (!state.sprite || state.sprite.deleted) return;
+      const v = Number(spriteSize.value);
+      if (Number.isFinite(v)) {
+        state.sprite.size = Math.max(5, Math.min(500, v));
+        renderStage();
+      }
+    });
+  }
+  if (showBtn) {
+    showBtn.addEventListener("click", () => {
+      if (!state.sprite || state.sprite.deleted) return;
+      state.sprite.visible = true;
+      renderStage();
+      if (typeof window.renderSpriteList === "function") window.renderSpriteList();
+    });
+  }
+  if (hideBtn) {
+    hideBtn.addEventListener("click", () => {
+      if (!state.sprite || state.sprite.deleted) return;
+      state.sprite.visible = false;
+      renderStage();
+      if (typeof window.renderSpriteList === "function") window.renderSpriteList();
+    });
+  }
+})();
 
 
 // ============================================================

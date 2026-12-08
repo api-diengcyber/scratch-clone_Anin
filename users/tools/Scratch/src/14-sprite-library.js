@@ -135,54 +135,102 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
 
   function redraw() { if (typeof renderStage === "function") renderStage(); }
 
+  const TRASH_SVG = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-2 6h10l-1 11a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2L7 9Z" fill="currentColor"/></svg>';
+
+  function syncActiveCostumesFromSprite(sp) {
+    if (!sp) return;
+    const defs = Array.isArray(sp.costumes) && sp.costumes.length ? sp.costumes : [];
+    COSTUME_DEFINITIONS.length = 0;
+    defs.forEach(c => COSTUME_DEFINITIONS.push(c));
+    sp.costumes = COSTUME_DEFINITIONS;
+    costumeList.length = 0;
+    COSTUME_DEFINITIONS.forEach(c => costumeList.push(c.name));
+    if (!costumeList.includes(sp.costume) && costumeList.length) {
+      sp.costume = costumeList[0];
+    }
+    refreshAssetBlockOptions();
+  }
+
+  function selectSprite(idx) {
+    if (!Array.isArray(state.sprites) || !state.sprites.length) return;
+    const safeIdx = Math.max(0, Math.min(idx, state.sprites.length - 1));
+    if (state.sprite && state.sprite !== state.sprites[safeIdx]) {
+      state.sprite.costumes = COSTUME_DEFINITIONS.map(c => ({ ...c }));
+    }
+    state.activeSpriteIndex = safeIdx;
+    state.sprite = state.sprites[safeIdx];
+    syncActiveCostumesFromSprite(state.sprite);
+    lastCostume = state.sprite.costume;
+
+    renderSpriteList();
+    redraw();
+    if (typeof window.renderCostumesList === "function") window.renderCostumesList();
+    if (typeof window.loadCostumeToEditor === "function") window.loadCostumeToEditor();
+  }
+  window.selectSpriteByIndex = selectSprite;
+
   // ---------- PANEL SPRITE ----------
-  function currentCostumeDef() {
-    return COSTUME_DEFINITIONS.find(c => c.name === state.sprite.costume) || COSTUME_DEFINITIONS[0];
+  function costumeDefForSprite(sp) {
+    const defs = (sp === state.sprite) ? COSTUME_DEFINITIONS : (sp.costumes || []);
+    return defs.find(c => c.name === sp.costume) || defs[0];
   }
 
   function renderSpriteList() {
     spriteListEl.innerHTML = "";
+    const activeList = (Array.isArray(state.sprites) ? state.sprites : []).filter(s => s && !s.deleted);
 
-    if (!state.sprite.deleted) {
-      const item = document.createElement("div");
-      item.className = "sprite-item selected";
+    if (activeList.length) {
+      state.sprites.forEach((sp, idx) => {
+        if (!sp || sp.deleted) return;
+        const isSel = idx === state.activeSpriteIndex;
+        const item = document.createElement("div");
+        item.className = "sprite-item" + (isSel ? " selected" : "");
+        item.title = sp.name || "Sprite";
+        item.addEventListener("click", () => selectSprite(idx));
 
-      const def = currentCostumeDef();
-      if (currentSprite.isCat || !def || !def.svg) {
-        const cv = document.createElement("canvas");
-        cv.width = 88; cv.height = 88;
-        item.appendChild(cv);
-        drawCatThumb(cv, state.sprite.costume);
-      } else {
-        const img = document.createElement("img");
-        img.src = svgDataUri(def.svg);
-        item.appendChild(img);
-      }
+        const def = costumeDefForSprite(sp);
+        if (def && def.canvas && (def.isEdited || !def.svg)) {
+          const img = document.createElement("img");
+          try { img.src = def.canvas.toDataURL(); } catch (e) {}
+          item.appendChild(img);
+        } else if (sp.isCat || !def || !def.svg) {
+          const cv = document.createElement("canvas");
+          cv.width = 88; cv.height = 88;
+          item.appendChild(cv);
+          drawCatThumb(cv, sp.costume);
+        } else {
+          const img = document.createElement("img");
+          img.src = svgDataUri(def.svg);
+          img.alt = sp.name || "Sprite";
+          item.appendChild(img);
+        }
 
-      const label = document.createElement("div");
-      label.className = "sprite-label";
-      label.textContent = state.sprite.name;
-      item.appendChild(label);
+        const label = document.createElement("div");
+        label.className = "sprite-label";
+        label.textContent = sp.name || "Sprite";
+        item.appendChild(label);
 
-      const del = document.createElement("button");
-      del.type = "button";
-      del.className = "sprite-del";
-      del.title = "Hapus sprite";
-      del.textContent = "🗑";
-      del.addEventListener("click", (e) => { e.stopPropagation(); deleteSprite(); });
-      item.appendChild(del);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "sprite-del";
+        del.title = "Hapus sprite";
+        del.setAttribute("aria-label", "Hapus " + (sp.name || "sprite"));
+        del.innerHTML = TRASH_SVG;
+        del.addEventListener("click", (e) => { e.stopPropagation(); deleteSprite(idx); });
+        item.appendChild(del);
 
-      spriteListEl.appendChild(item);
+        spriteListEl.appendChild(item);
+      });
     } else {
       const empty = document.createElement("div");
       empty.className = "sprite-empty";
-      empty.textContent = "Belum ada sprite. Klik tombol 🐱＋ untuk memilih.";
+      empty.textContent = "Belum ada sprite. Klik tombol + Sprite di kanan bawah untuk memilih.";
       spriteListEl.appendChild(empty);
     }
 
-    const input = document.querySelector(".sprite-controls input[type='text']");
-    if (input) input.value = state.sprite.deleted ? "" : state.sprite.name;
+    if (typeof updateSpriteInfo === "function") updateSpriteInfo();
   }
+  window.renderSpriteList = renderSpriteList;
 
   function renderBackdropPanel() {
     const cur = BACKDROPS.find(b => b.name === state.backdrop.current) || BACKDROPS[0];
@@ -197,40 +245,85 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
   }
 
   // ---------- AKSI ----------
-  function deleteSprite() {
-    state.sprite.deleted = true;
-    state.sprite.visible = false;
-    state.sprite.sayText = "";
+  function deleteSprite(idx) {
+    const targetIdx = typeof idx === "number" ? idx : state.activeSpriteIndex;
+    if (!Array.isArray(state.sprites) || state.sprites.length <= 1) {
+      state.sprites = [];
+      state.activeSpriteIndex = 0;
+      state.sprite.deleted = true;
+      state.sprite.visible = false;
+      state.sprite.sayText = "";
+      renderSpriteList();
+      redraw();
+      return;
+    }
+    state.sprites.splice(targetIdx, 1);
+    const nextIdx = Math.max(0, Math.min(targetIdx, state.sprites.length - 1));
+    state.activeSpriteIndex = nextIdx;
+    state.sprite = state.sprites[nextIdx];
+    syncActiveCostumesFromSprite(state.sprite);
+    lastCostume = state.sprite.costume;
     renderSpriteList();
     redraw();
+    if (typeof window.renderCostumesList === "function") window.renderCostumesList();
+    if (typeof window.loadCostumeToEditor === "function") window.loadCostumeToEditor();
+  }
+
+  function uniqueSpriteName(baseName) {
+    const existing = new Set((state.sprites || []).filter(s => s && !s.deleted).map(s => s.name));
+    if (!existing.has(baseName)) return baseName;
+    let n = 2;
+    while (existing.has(baseName + " " + n)) n++;
+    return baseName + " " + n;
   }
 
   function addSprite(entry) {
     currentSprite = entry;
 
-    COSTUME_DEFINITIONS.length = 0;
-    entry.costumes.forEach(c => COSTUME_DEFINITIONS.push({
+    // Simpan kostum sprite sebelumnya agar tidak tertimpa
+    if (state.sprite && !state.sprite.deleted && Array.isArray(state.sprites) && state.sprites.length) {
+      state.sprite.costumes = COSTUME_DEFINITIONS.map(c => ({ ...c }));
+    }
+
+    const activeCount = (state.sprites || []).filter(s => s && !s.deleted).length;
+    const newCostumes = entry.costumes.map(c => ({
       name: c.name, color: "#FFAB19", detail: "none", svg: c.svg
     }));
-    costumeList.length = 0;
-    COSTUME_DEFINITIONS.forEach(c => costumeList.push(c.name));
-    refreshAssetBlockOptions();
 
-    state.sprite.deleted = false;
-    state.sprite.visible = true;
-    state.sprite.costume = costumeList[0];
-    state.sprite.name = entry.name;
-    state.sprite.x = 0;
-    state.sprite.y = 0;
-    state.sprite.direction = 90;
-    state.sprite.size = 100;
-    state.sprite.sayText = "";
-    lastCostume = state.sprite.costume;
+    // Beri sedikit offset posisi jika sudah ada sprite di panggung agar tidak bertumpuk persis
+    const offsetStep = activeCount;
+    const startX = activeCount === 0 ? 0 : Math.max(-180, Math.min(180, ((offsetStep % 4) - 1) * 55 + 45));
+    const startY = activeCount === 0 ? 0 : Math.max(-130, Math.min(130, ((offsetStep % 3) - 1) * 30 + 15));
 
-    renderSpriteList();
-    redraw();
-    if (typeof window.renderCostumesList === "function") window.renderCostumesList();
-    if (typeof window.loadCostumeToEditor === "function") window.loadCostumeToEditor();
+    const newSprite = {
+      id: "sprite-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      x: startX,
+      y: startY,
+      direction: 90,
+      size: 100,
+      visible: true,
+      deleted: false,
+      sayText: "",
+      bubbleType: "say",
+      costume: newCostumes[0] ? newCostumes[0].name : "costume1",
+      costumes: newCostumes,
+      isCat: !!entry.isCat,
+      name: uniqueSpriteName(entry.name || "Sprite"),
+      rotationStyle: "all-around",
+      graphicEffects: {
+        color: 0, fisheye: 0, whirl: 0, pixelate: 0, mosaic: 0, brightness: 0, ghost: 0
+      },
+      layer: activeCount
+    };
+
+    if (!Array.isArray(state.sprites)) state.sprites = [];
+    if (state.sprites.length === 1 && state.sprites[0].deleted) {
+      state.sprites = [newSprite];
+    } else {
+      state.sprites.push(newSprite);
+    }
+
+    selectSprite(state.sprites.length - 1);
   }
 
   function chooseBackdrop(entry) {
@@ -254,7 +347,7 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
       '<div class="picker-title"></div><div class="picker-spacer"></div>' +
     '</div>' +
     '<div class="picker-filter">' +
-      '<div class="picker-search"><span>🔍</span><input type="text" placeholder="Cari"></div>' +
+      '<div class="picker-search"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="color:#64748b;flex-shrink:0"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.2 15.2L20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input type="text" placeholder="Cari"></div>' +
       '<div class="picker-cats"></div>' +
     '</div>' +
     '<div class="picker-grid"></div>';
@@ -349,8 +442,93 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
     if (e.key === "Escape" && !picker.classList.contains("picker-hidden")) closePicker();
   });
 
-  addSpriteBtn.addEventListener("click", () => openPicker("sprite"));
-  addBackdropBtn.addEventListener("click", () => openPicker("backdrop"));
+  window.openSpritePicker = () => openPicker("sprite");
+
+  const spriteFabWrap = document.getElementById("sprite-fab-wrap");
+  const actChoose = document.getElementById("sprite-act-choose");
+  const actSurprise = document.getElementById("sprite-act-surprise");
+  const actPaint = document.getElementById("sprite-act-paint");
+  const actUpload = document.getElementById("sprite-act-upload");
+  const uploadInput = document.getElementById("sprite-upload-input");
+
+  function closeFabMenu() {
+    if (spriteFabWrap) spriteFabWrap.classList.remove("open");
+    addSpriteBtn.setAttribute("aria-expanded", "false");
+  }
+
+  addSpriteBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!spriteFabWrap) { openPicker("sprite"); return; }
+    const isOpen = spriteFabWrap.classList.toggle("open");
+    addSpriteBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (spriteFabWrap && !spriteFabWrap.contains(e.target)) closeFabMenu();
+  });
+
+  if (actChoose) {
+    actChoose.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeFabMenu();
+      openPicker("sprite");
+    });
+  }
+
+  if (actSurprise) {
+    actSurprise.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeFabMenu();
+      const pool = SPRITES.filter(s => !String(s.id || "").startsWith("ch-"));
+      const pick = pool[Math.floor(Math.random() * pool.length)] || SPRITES[0];
+      if (pick) addSprite(pick);
+    });
+  }
+
+  if (actPaint) {
+    actPaint.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeFabMenu();
+      const blankSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#10b981" stroke="#047857" stroke-width="3"/></svg>';
+      addSprite({
+        id: "paint-" + Date.now(),
+        name: "Lukisan",
+        tags: ["Benda"],
+        costumes: [{ name: "kostum1", svg: blankSvg }]
+      });
+      const tabCostumes = document.querySelector('.editor-tab[data-tab="costumes"], [data-tab="costumes"]');
+      if (tabCostumes) tabCostumes.click();
+    });
+  }
+
+  if (actUpload && uploadInput) {
+    actUpload.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeFabMenu();
+      uploadInput.value = "";
+      uploadInput.click();
+    });
+    uploadInput.addEventListener("change", () => {
+      const file = uploadInput.files && uploadInput.files[0];
+      if (!file) return;
+      const baseName = file.name.replace(/\.[^.]+$/, "") || "Sprite Unggah";
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        if (!dataUrl) return;
+        const wrappedSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100"><image href="' + dataUrl.replace(/"/g, "&quot;") + '" x="5" y="5" width="90" height="90" preserveAspectRatio="xMidYMid meet"/></svg>';
+        addSprite({
+          id: "upload-" + Date.now(),
+          name: baseName,
+          tags: ["Benda"],
+          costumes: [{ name: "kostum1", svg: wrappedSvg }]
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (addBackdropBtn) addBackdropBtn.addEventListener("click", () => openPicker("backdrop"));
 
   // ---------- SINKRON (blok switch costume/backdrop) ----------
   var lastCostume = state.sprite.costume;

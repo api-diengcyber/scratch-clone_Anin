@@ -137,6 +137,7 @@ const state = {
   currentUser: null,
 
   sprite: {
+    id: "sprite-1",
     x: 0,
     y: 0,
 
@@ -149,9 +150,12 @@ const state = {
 
     size: 100,
     visible: true,
+    deleted: false,
     sayText: "",
     bubbleType: "say",
     costume: "costume1",
+    costumes: COSTUME_DEFINITIONS,
+    isCat: true,
     name: "Kucing",
     rotationStyle: "all-around",
 
@@ -167,6 +171,9 @@ const state = {
 
     layer: 0
   },
+
+  sprites: [],
+  activeSpriteIndex: 0,
 
   backdrop: {
     current: "backdrop1"
@@ -204,6 +211,8 @@ const state = {
 
   stacks: []
 };
+state.sprites = [state.sprite];
+state.activeSpriteIndex = 0;
 
 // ============================================================
 // DIALOG KUSTOM USER-FRIENDLY (PENGGANTI ALERT/CONFIRM/PROMPT)

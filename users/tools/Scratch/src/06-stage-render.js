@@ -211,9 +211,14 @@ function renderBackdrop() {
 
 function drawCat(
   targetCtx,
-  forceCat
+  forceCat,
+  spOverride
 ) {
-  const costume = (state.sprite && state.sprite.costume) || "costume1";
+  const sp = spOverride || state.sprite;
+  const costume = (sp && sp.costume) || "costume1";
+  const defs = (sp && Array.isArray(sp.costumes) && sp.costumes.length && sp !== state.sprite)
+    ? sp.costumes
+    : COSTUME_DEFINITIONS;
 
   // Jika forceCat = true (misal saat menggambar thumbnail Kucing di sprite library / panel),
   // selalu gambar Kucing Scratch asli tanpa dipengaruhi oleh COSTUME_DEFINITIONS sprite lain (seperti kelelawar, dll).
@@ -232,8 +237,8 @@ function drawCat(
     // Fallback: lanjutkan ke kanvas tubuh kucing bawaan di bawah (catColor = #FFAB19)
   } else {
     const artDef =
-      COSTUME_DEFINITIONS.find(c => c.name === costume) ||
-      COSTUME_DEFINITIONS[0];
+      defs.find(c => c.name === costume) ||
+      defs[0];
 
     if (artDef && artDef.canvas && (artDef.isEdited || !artDef.svg)) {
       try {
@@ -433,14 +438,15 @@ function drawCat(
 // RENDER SPRITE EFFECT APPROXIMATION
 // ============================================================
 
-function drawSpriteWithEffects() {
+function drawSpriteWithEffects(spOverride) {
 
   if (!ctx || !canvas) {
     return;
   }
 
+  const sp = spOverride || state.sprite;
   const effects =
-    state.sprite.graphicEffects;
+    (sp && sp.graphicEffects) || {};
 
   const colorEffect =
     Number(effects.color) || 0;
@@ -550,7 +556,7 @@ function drawSpriteWithEffects() {
     );
   }
 
-  drawCat(ctx);
+  drawCat(ctx, false, sp);
 
   if (mosaic > 0) {
 
@@ -587,7 +593,7 @@ function drawSpriteWithEffects() {
           0
         );
 
-        drawCat(ctx);
+        drawCat(ctx, false, sp);
 
         ctx.restore();
 
@@ -598,7 +604,7 @@ function drawSpriteWithEffects() {
           0
         );
 
-        drawCat(ctx);
+        drawCat(ctx, false, sp);
 
         ctx.restore();
       }
@@ -820,97 +826,43 @@ function renderStage() {
     window.renderPenCanvas(ctx);
   }
 
-  if (!state.sprite.visible) {
+  const spriteList = (Array.isArray(state.sprites) && state.sprites.length)
+    ? state.sprites
+    : [state.sprite];
 
-    if (sayBubble) {
+  spriteList.forEach((sp) => {
+    if (!sp || sp.deleted || !sp.visible) return;
 
-      sayBubble.style.display =
-        "none";
+    const sx = (sp.x || 0) + canvas.width / 2;
+    const sy = -(sp.y || 0) + canvas.height / 2;
 
-      sayBubble.innerText =
-        "";
+    ctx.save();
+    ctx.translate(sx, sy);
+
+    const direction = normalizeDirection(sp.direction ?? 90);
+    if (sp.rotationStyle === "all-around") {
+      ctx.rotate(((direction - 90) * Math.PI) / 180);
+    } else if (sp.rotationStyle === "left-right") {
+      if (direction > 180 && direction < 360) ctx.scale(-1, 1);
     }
 
-    updateSpriteInfo();
+    const scale = Math.max(0.01, (sp.size ?? 100) / 100);
+    ctx.scale(scale, scale);
 
-    return;
-  }
-
-  const canvasX =
-    state.sprite.x +
-    canvas.width / 2;
-
-  const canvasY =
-    -state.sprite.y +
-    canvas.height / 2;
-
-  ctx.save();
-
-  ctx.translate(
-    canvasX,
-    canvasY
-  );
-
-  const direction =
-    normalizeDirection(
-      state.sprite.direction
-    );
-
-  if (
-    state.sprite.rotationStyle ===
-    "all-around"
-  ) {
-
-    const rotation =
-      (
-        direction -
-        90
-      ) *
-      Math.PI /
-      180;
-
-    ctx.rotate(
-      rotation
-    );
-
-  } else if (
-    state.sprite.rotationStyle ===
-    "left-right"
-  ) {
-
-    if (
-      direction > 180 &&
-      direction < 360
-    ) {
-
-      ctx.scale(
-        -1,
-        1
-      );
-    }
-  }
-
-  const scale =
-    Math.max(
-      0.01,
-      state.sprite.size / 100
-    );
-
-  ctx.scale(
-    scale,
-    scale
-  );
-
-  drawSpriteWithEffects();
-
-  ctx.restore();
+    drawSpriteWithEffects(sp);
+    ctx.restore();
+  });
 
   updateSpriteInfo();
 
-  renderBubble(
-    canvasX,
-    canvasY
-  );
+  if (state.sprite && !state.sprite.deleted && state.sprite.visible && state.sprite.sayText) {
+    const activeX = (state.sprite.x || 0) + canvas.width / 2;
+    const activeY = -(state.sprite.y || 0) + canvas.height / 2;
+    renderBubble(activeX, activeY);
+  } else if (sayBubble) {
+    sayBubble.style.display = "none";
+    sayBubble.innerText = "";
+  }
 
   renderSensingMonitors();
   renderReporterMonitors();
