@@ -505,6 +505,32 @@
     { id: "stories", label: "Stories" }
   ];
 
+  const TUTORIAL_VIDEOS = {
+    "getting-started": "zpzl7nqcyf",
+    "add-a-sprite": "1ocp6a1ejn",
+    "add-a-backdrop": "nict6zdzlx",
+    "animate-a-sprite": "1ocp6a1ejn",
+    "use-arrow-keys": "yetrmk4iuu",
+    "change-size": "p8va85hh61",
+    "glide-around": "sh9j978rg8",
+    "make-it-spin": "07fed5hhpv",
+    "record-a-sound": "ulzl1fbzny",
+    "hide-and-show": "g479ahobo9",
+    "add-effects": "3jvl8zgjo2",
+    "make-it-fly": "zbtdx2dem9",
+    "make-music": "ir0j8ljsgm",
+    "video-sensing": "3pd1z110d6",
+    "face-sensing": "3pd1z110d6",
+    "talking-tales": "j0208mq4qi",
+    "animate-a-name": "pyur30ho05",
+    "animate-a-character": "s228u3g5u9",
+    "create-a-story": "stah7jjorp",
+    "animations-that-talk": "k54n8uwcty",
+    "pong-game": "8m48dv0ens",
+    "clicker-game": "5rp47ys13g",
+    "chase-game": "kusyx9thl5"
+  };
+
   let modalEl = null;
   let activeCat = "all";
   let searchQuery = "";
@@ -514,18 +540,40 @@
   function renderFloatingTutorial(tut) {
     const card = document.getElementById("scratch-tutorial-card");
     const titleEl = document.getElementById("tutorial-title-text");
+    const pickerBtn = document.getElementById("tutorial-head-picker-btn");
     const bodyEl = document.getElementById("tutorial-card-body");
     const dotsEl = document.getElementById("tutorial-dots");
     const prevBtn = document.getElementById("tutorial-prev-btn");
     const nextBtn = document.getElementById("tutorial-next-btn");
+    const edgePrev = document.getElementById("tutorial-edge-prev");
+    const edgeNext = document.getElementById("tutorial-edge-next");
+    const closeBtn = document.getElementById("tutorial-btn-close");
+    const minBtn = document.getElementById("tutorial-btn-minimize");
+    const captionEl = document.getElementById("tutorial-footer-caption");
     if (!card || !bodyEl || !dotsEl) return;
+
+    const videoId = TUTORIAL_VIDEOS[tut.id] || "zpzl7nqcyf";
+    const totalSlides = 1 + tut.steps.length;
 
     currentTutorial = tut;
     currentStepIdx = 1;
     if (titleEl) titleEl.textContent = tut.title;
 
-    bodyEl.innerHTML = tut.steps.map((st, idx) => `
-      <div class="tutorial-step-slide ${idx === 0 ? "active" : ""}" data-step="${idx + 1}">
+    const videoSlideHtml = `
+      <div class="tutorial-step-slide tutorial-video-slide active" data-step="1">
+        <iframe
+          class="tutorial-video-frame"
+          id="tutorial-wistia-iframe"
+          src="https://fast.wistia.net/embed/iframe/${videoId}?seo=false&videoFoam=true"
+          title="Video Tutorial ${tut.title}"
+          allow="autoplay; fullscreen"
+          allowfullscreen
+        ></iframe>
+      </div>
+    `;
+
+    const stepSlidesHtml = tut.steps.map((st, idx) => `
+      <div class="tutorial-step-slide" data-step="${idx + 2}">
         <div class="tutorial-step-badge">Langkah ${idx + 1} / ${tut.steps.length}</div>
         <div class="tutorial-step-title">${st.title}</div>
         <div class="tutorial-step-desc">${st.desc}</div>
@@ -535,13 +583,15 @@
       </div>
     `).join("");
 
-    dotsEl.innerHTML = tut.steps.map((_, idx) =>
+    bodyEl.innerHTML = videoSlideHtml + stepSlidesHtml;
+
+    dotsEl.innerHTML = Array.from({ length: totalSlides }, (_, idx) =>
       `<span class="t-dot ${idx === 0 ? "active" : ""}" data-dot="${idx + 1}"></span>`
     ).join("");
 
     const updateStep = (step) => {
-      const total = tut.steps.length;
-      currentStepIdx = Math.max(1, Math.min(total, step));
+      currentStepIdx = Math.max(1, Math.min(totalSlides, step));
+      bodyEl.classList.toggle("has-video-active", currentStepIdx === 1);
       bodyEl.querySelectorAll(".tutorial-step-slide").forEach(s => {
         s.classList.toggle("active", parseInt(s.dataset.step, 10) === currentStepIdx);
       });
@@ -549,31 +599,65 @@
         d.classList.toggle("active", i + 1 === currentStepIdx);
       });
       if (prevBtn) prevBtn.disabled = currentStepIdx === 1;
-      if (nextBtn) nextBtn.textContent = currentStepIdx === total ? "Selesai ✓" : "Lanjut ▶";
+      if (nextBtn) nextBtn.textContent = currentStepIdx === totalSlides ? "Selesai ✓" : "Lanjut ▶";
+      if (edgePrev) edgePrev.style.display = currentStepIdx > 1 ? "flex" : "none";
+      if (edgeNext) edgeNext.style.display = currentStepIdx < totalSlides ? "flex" : "none";
+      if (captionEl) {
+        captionEl.textContent = currentStepIdx === 1
+          ? `Video: ${tut.title}`
+          : `Langkah ${currentStepIdx - 1} dari ${tut.steps.length}`;
+      }
     };
 
     dotsEl.querySelectorAll(".t-dot").forEach(d => {
       d.addEventListener("click", () => updateStep(parseInt(d.dataset.dot, 10)));
     });
 
-    if (prevBtn) {
-      prevBtn.onclick = () => updateStep(currentStepIdx - 1);
-    }
-    if (nextBtn) {
-      nextBtn.onclick = () => {
-        if (currentStepIdx < tut.steps.length) {
-          updateStep(currentStepIdx + 1);
-        } else {
-          card.style.display = "none";
-          if (typeof showScratchToast === "function") {
-            showScratchToast(`Tutorial "${tut.title}" selesai! Selamat berkreasi 🎉`, "✨");
-          }
+    const goPrev = () => updateStep(currentStepIdx - 1);
+    const goNext = () => {
+      if (currentStepIdx < totalSlides) {
+        updateStep(currentStepIdx + 1);
+      } else {
+        const ifr = document.getElementById("tutorial-wistia-iframe");
+        if (ifr) ifr.src = "about:blank";
+        card.style.display = "none";
+        if (typeof showScratchToast === "function") {
+          showScratchToast(`Tutorial "${tut.title}" selesai! Selamat berkreasi 🎉`, "✨");
         }
+      }
+    };
+
+    if (prevBtn) prevBtn.onclick = goPrev;
+    if (nextBtn) nextBtn.onclick = goNext;
+    if (edgePrev) edgePrev.onclick = goPrev;
+    if (edgeNext) edgeNext.onclick = goNext;
+
+    if (pickerBtn) {
+      pickerBtn.onclick = () => {
+        if (typeof window.openTutorialLibrary === "function") window.openTutorialLibrary();
+      };
+    }
+    if (closeBtn) {
+      closeBtn.onclick = () => {
+        const ifr = document.getElementById("tutorial-wistia-iframe");
+        if (ifr) ifr.src = "about:blank";
+        card.style.display = "none";
+      };
+    }
+    if (minBtn) {
+      minBtn.onclick = () => {
+        card.classList.toggle("minimized");
+        const span = minBtn.querySelector("span");
+        if (span) span.textContent = card.classList.contains("minimized") ? "Expand" : "Shrink";
       };
     }
 
     card.style.display = "flex";
     card.classList.remove("minimized");
+    if (minBtn) {
+      const span = minBtn.querySelector("span");
+      if (span) span.textContent = "Shrink";
+    }
     updateStep(1);
   }
 

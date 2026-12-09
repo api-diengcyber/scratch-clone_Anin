@@ -4921,8 +4921,10 @@ const TUTORIAL_GROUPS = [
 
         grid.querySelectorAll('.ideas-tut-card').forEach((card) => {
           const open = () => {
-            const tut = ALL_TUTORIALS.find((x) => x.id === card.dataset.tutId);
-            if (tut) openTutModal(tut);
+            const tutId = card.dataset.tutId;
+            if (tutId) {
+              window.location.href = `/tools/Scratch/index.html?tutorial=${encodeURIComponent(tutId)}`;
+            }
           };
           card.addEventListener('click', open);
           card.addEventListener('keydown', (e) => {

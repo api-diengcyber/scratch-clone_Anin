@@ -5492,8 +5492,8 @@ svg.control-shape .control-shape-arrow {
 .scratch-tutorial-card {
   position: absolute;
   top: 14px;
-  right: 24px;
-  width: 440px;
+  right: 28px;
+  width: 460px;
   max-width: calc(100% - 48px);
   background: #ffffff;
   border: 1px solid #cbd5e1;
@@ -5502,7 +5502,7 @@ svg.control-shape .control-shape-arrow {
   z-index: 200;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
   user-select: none;
   animation: tutorialFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   transition: all 0.2s ease;
@@ -5513,18 +5513,22 @@ svg.control-shape .control-shape-arrow {
 }
 
 .scratch-tutorial-card.minimized {
-  width: 280px;
+  width: 300px;
 }
-.scratch-tutorial-card.minimized .tutorial-card-body,
+.scratch-tutorial-card.minimized .tutorial-card-stage,
 .scratch-tutorial-card.minimized .tutorial-card-footer {
   display: none !important;
+}
+.scratch-tutorial-card.minimized .tutorial-card-head {
+  border-radius: 12px;
 }
 
 .tutorial-card-head,
 [data-theme="purple"] .tutorial-card-head {
   background: #059669;
   color: #ffffff;
-  padding: 10px 14px;
+  padding: 9px 14px;
+  border-radius: 11px 11px 0 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -5536,15 +5540,25 @@ svg.control-shape .control-shape-arrow {
 }
 
 .tutorial-head-title {
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  padding: 2px 4px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  font-family: inherit;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: pointer;
+}
+.tutorial-head-title:hover {
+  background: rgba(255, 255, 255, 0.14);
 }
 .tutorial-bulb-badge {
   font-size: 15px;
@@ -5553,31 +5567,37 @@ svg.control-shape .control-shape-arrow {
 .tutorial-head-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   flex-shrink: 0;
 }
 .tutorial-action-btn {
-  background: rgba(0, 0, 0, 0.15);
+  background: rgba(255, 255, 255, 0.14);
   border: none;
   color: #ffffff;
-  width: 26px;
-  height: 26px;
+  height: 28px;
+  padding: 0 9px;
   border-radius: 6px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: 900;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, transform 0.1s;
 }
 .tutorial-action-btn:hover {
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(0, 0, 0, 0.22);
 }
 .tutorial-action-btn:active {
   transform: scale(0.92);
 }
 
+.tutorial-card-stage {
+  position: relative;
+  background: #ffffff;
+}
 .tutorial-card-body {
   padding: 16px 20px;
   min-height: 180px;
@@ -5585,6 +5605,65 @@ svg.control-shape .control-shape-arrow {
   flex-direction: column;
   justify-content: center;
   background: #ffffff;
+}
+.tutorial-card-body.has-video-active {
+  padding: 0;
+  min-height: 0;
+  background: #0f172a;
+}
+.tutorial-video-slide {
+  display: none;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0f172a;
+  position: relative;
+  overflow: hidden;
+}
+.tutorial-video-slide.active {
+  display: block;
+}
+.tutorial-video-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.tutorial-edge-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  background: #059669;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  z-index: 10;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.tutorial-edge-arrow:hover {
+  background: #047857;
+  transform: translateY(-50%) scale(1.06);
+}
+.tutorial-edge-prev {
+  left: -19px;
+}
+.tutorial-edge-next {
+  right: -19px;
+}
+.tutorial-footer-caption {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tutorial-step-slide {
@@ -5676,6 +5755,7 @@ svg.control-shape .control-shape-arrow {
   padding: 10px 16px;
   background: #f8fafc;
   border-top: 1px solid #e2e8f0;
+  border-radius: 0 0 11px 11px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -5721,19 +5801,20 @@ svg.control-shape .control-shape-arrow {
 .tutorial-dots {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 .t-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #cbd5e1;
+  background: rgba(255, 255, 255, 0.38);
+  cursor: pointer;
   transition: all 0.15s ease;
 }
 .t-dot.active,
 [data-theme="purple"] .t-dot.active {
-  background: #059669;
-  transform: scale(1.3);
+  background: #ffffff;
+  transform: scale(1.25);
 }
 
 /* =========================================================

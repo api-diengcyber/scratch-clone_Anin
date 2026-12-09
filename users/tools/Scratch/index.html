@@ -446,69 +446,54 @@
                 <button id="workspace-zoom-reset" class="workspace-zoom-btn" type="button" title="Reset Zoom" aria-label="Reset Zoom">=</button>
               </div>
 
-              <!-- TUTORIAL DOCK / CARD ALA SCRATCH 3.0 (GETTING STARTED) -->
+              <!-- TUTORIAL DOCK / CARD ALA SCRATCH 3.0 -->
               <div id="scratch-tutorial-card" class="scratch-tutorial-card" style="display: none;">
                 <div class="tutorial-card-head">
-                  <div class="tutorial-head-title">
-                    <span class="tutorial-bulb-badge">💡</span>
-                    <span id="tutorial-title-text" data-i18n="tutorial_getstarted_title">Memulai dengan Scratch (Getting Started)</span>
-                  </div>
-                  <div class="tutorial-head-actions">
-                    <button type="button" id="tutorial-btn-minimize" class="tutorial-action-btn" title="Kecilkan/Perbesar">−</button>
-                    <button type="button" id="tutorial-btn-close" class="tutorial-action-btn" title="Tutup Tutorial">✕</button>
-                  </div>
-                </div>
-                <div class="tutorial-card-body" id="tutorial-card-body">
-                  <div class="tutorial-step-slide active" data-step="1">
-                    <div class="tutorial-step-badge">Langkah 1 / 5</div>
-                    <div class="tutorial-step-title">1. Seret Blok Gerakan</div>
-                    <div class="tutorial-step-desc">Tarik blok biru <strong>"gerak 10 langkah"</strong> dari palet blok di sebelah kiri ke area kerja ini.</div>
-                    <div class="tutorial-preview-box">
-                      <div class="mock-scratch-block block-motion">gerak (10) langkah</div>
-                    </div>
-                  </div>
-                  <div class="tutorial-step-slide" data-step="2">
-                    <div class="tutorial-step-badge">Langkah 2 / 5</div>
-                    <div class="tutorial-step-title">2. Tambahkan Suara</div>
-                    <div class="tutorial-step-desc">Buka kategori <strong>Suara</strong>, lalu pasang blok <strong>"mainkan suara Meow"</strong> di bawah blok gerak.</div>
-                    <div class="tutorial-preview-box">
-                      <div class="mock-scratch-block block-sound">mainkan suara (Meow ▾) sampai selesai</div>
-                    </div>
-                  </div>
-                  <div class="tutorial-step-slide" data-step="3">
-                    <div class="tutorial-step-badge">Langkah 3 / 5</div>
-                    <div class="tutorial-step-title">3. Mulai dengan Bendera Hijau</div>
-                    <div class="tutorial-step-desc">Buka kategori <strong>Kejadian</strong>, lalu pasang blok <strong>"ketika 🟢 diklik"</strong> di paling atas!</div>
-                    <div class="tutorial-preview-box">
-                      <div class="mock-scratch-block block-events block-hat">ketika 🟢 diklik</div>
-                    </div>
-                  </div>
-                  <div class="tutorial-step-slide" data-step="4">
-                    <div class="tutorial-step-badge">Langkah 4 / 5</div>
-                    <div class="tutorial-step-title">4. Ubah Efek Tampilan</div>
-                    <div class="tutorial-step-desc">Buka kategori <strong>Tampilan</strong>, pasang blok <strong>"ubah efek warna sebesar 25"</strong> agar kucing berubah warna!</div>
-                    <div class="tutorial-preview-box">
-                      <div class="mock-scratch-block block-looks">ubah efek (warna ▾) sebesar (25)</div>
-                    </div>
-                  </div>
-                  <div class="tutorial-step-slide" data-step="5">
-                    <div class="tutorial-step-badge">Langkah 5 / 5</div>
-                    <div class="tutorial-step-title">5. Klik Bendera Hijau!</div>
-                    <div class="tutorial-step-desc">Klik tombol <strong>Bendera Hijau 🟢</strong> di atas panggung untuk melihat aksinya! Kamu juga bisa mencoba blok seru lainnya.</div>
-                    <div class="tutorial-preview-box celebration">
-                      🎉 🐱 🚀
-                    </div>
-                  </div>
-                </div>
-                <div class="tutorial-card-footer">
-                  <button type="button" id="tutorial-prev-btn" class="tutorial-nav-btn" disabled>◀ Sebelumnya</button>
+                  <button type="button" id="tutorial-head-picker-btn" class="tutorial-head-title" title="Pilih Tutorial Lain">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9 18h6"></path>
+                      <path d="M10 22h4"></path>
+                      <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path>
+                    </svg>
+                    <span id="tutorial-title-text" data-i18n="tutorial_getstarted_title">Tutorials</span>
+                  </button>
                   <div class="tutorial-dots" id="tutorial-dots">
                     <span class="t-dot active"></span>
                     <span class="t-dot"></span>
                     <span class="t-dot"></span>
                     <span class="t-dot"></span>
-                    <span class="t-dot"></span>
                   </div>
+                  <div class="tutorial-head-actions">
+                    <button type="button" id="tutorial-btn-minimize" class="tutorial-action-btn" title="Shrink / Expand">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                        <path d="M3 10h18"></path>
+                        <path d="M12 17v-4"></path>
+                        <path d="M9.5 15.5 12 13l2.5 2.5"></path>
+                      </svg>
+                      <span>Shrink</span>
+                    </button>
+                    <button type="button" id="tutorial-btn-close" class="tutorial-action-btn" title="Close">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                      </svg>
+                      <span>Close</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="tutorial-card-stage">
+                  <div class="tutorial-card-body" id="tutorial-card-body"></div>
+                  <button type="button" id="tutorial-edge-prev" class="tutorial-edge-arrow tutorial-edge-prev" title="Sebelumnya" aria-label="Sebelumnya" style="display:none;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                  </button>
+                  <button type="button" id="tutorial-edge-next" class="tutorial-edge-arrow tutorial-edge-next" title="Lanjut" aria-label="Lanjut">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </button>
+                </div>
+                <div class="tutorial-card-footer" id="tutorial-card-footer">
+                  <button type="button" id="tutorial-prev-btn" class="tutorial-nav-btn" disabled>◀ Sebelumnya</button>
+                  <span class="tutorial-footer-caption" id="tutorial-footer-caption">Video Tutorial</span>
                   <button type="button" id="tutorial-next-btn" class="tutorial-nav-btn">Lanjut ▶</button>
                 </div>
               </div>
