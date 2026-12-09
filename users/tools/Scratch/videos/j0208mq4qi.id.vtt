@@ -1,0 +1,94 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.540
+Ajak karakter dalam sebuah perjalanan dan minta mereka berbicara dengan lantang.
+
+00:00:04.700 --> 00:00:07.560
+Anda dapat membuat karakter mengatakan apa saja,
+
+00:00:07.740 --> 00:00:11.260
+bepergian ke pemandangan yang berbeda,
+
+00:00:11.400 --> 00:00:13.720
+dan bahkan menjawab pertanyaan!
+
+00:00:16.060 --> 00:00:20.120
+Untuk memulai, mari tambahkan ekstensi Text-to-Speech.
+
+00:00:20.120 --> 00:00:23.480
+Ini akan menambahkan blok yang dapat Anda gunakan untuk membuat proyek Anda terdengar jelas.
+
+00:00:23.480 --> 00:00:26.440
+Anda dapat menyimpan Scratch Cat atau mengeluarkannya.
+
+00:00:26.440 --> 00:00:30.820
+Saya akan menambahkan karakter lain, yang disebut “Sprite.”
+
+00:00:31.620 --> 00:00:35.020
+Saya akan memilih Dani.
+
+00:00:35.020 --> 00:00:39.820
+Dengan blok Text-to-Speech, Anda dapat membuat karakter berbicara.
+
+00:00:39.820 --> 00:00:46.040
+Anda juga dapat mengatur suara karakter.
+
+00:00:47.340 --> 00:00:50.060
+Saya akan menggunakan “alto”
+
+00:00:50.200 --> 00:00:54.560
+Mari kita mulai skrip ini dengan mengklik bendera hijau
+
+00:00:55.180 --> 00:00:57.980
+Mari kita buat karakter kita melakukan perjalanan ke lokasi berbeda.
+
+00:00:58.220 --> 00:01:00.720
+Saya akan menambahkan beberapa latar belakang.
+
+00:01:01.460 --> 00:01:08.160
+Saya akan memilih "Bawah Air" dan "Jurassic".
+
+00:01:08.160 --> 00:01:15.860
+Anda dapat menggunakan blok “latar belakang berikutnya” untuk memilih di antara keduanya.
+
+00:01:15.860 --> 00:01:18.359
+Sekarang mari kita wujudkan ketika kita mengklik sprite tersebut.
+
+00:01:18.360 --> 00:01:23.200
+Aku akan menggunakan blok “saat sprite ini diklik’.
+
+00:01:23.200 --> 00:01:30.160
+Kalau kamu ingin menghapus latar belakang, klik pada panggung, dan klik tab "Latar Belakang",
+
+00:01:30.300 --> 00:01:32.500
+dan sekarang klik ikon tempat sampah.
+
+00:01:32.560 --> 00:01:35.580
+Aku akan memilih spriteku dan kembali ke tab "Kode".
+
+00:01:35.580 --> 00:01:41.240
+Ayo tambahkan karakter lain ke dalam adegan, aku pilih Dino.
+
+00:01:44.740 --> 00:01:48.700
+Ayo kita buat dia mengatakan sesuatu.
+
+00:01:51.580 --> 00:01:55.499
+Bagaimana dengan suara yang berbeda?
+
+00:01:57.500 --> 00:02:10.540
+Mari kita meluncur ke posisi acak, dan meluncur kembali ke posisi saat ini
+
+00:02:10.540 --> 00:02:13.700
+. Akan menyenangkan jika itu terjadi ketika kita beralih ke latar belakang Air.
+
+00:02:13.700 --> 00:02:16.520
+. Klik panah hijau untuk ide lainnya!
+
+00:02:16.520 --> 00:02:24.780
+This will run the code when the backdrop is switched to Underwater.
+
+00:02:24.780 --> 00:02:26.520
+Click the green arrow for more ideas!
+
+00:02:26.520 --> 00:02:28.140
+What will you create?

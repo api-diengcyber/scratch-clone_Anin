@@ -4788,6 +4788,43 @@ const TUTORIAL_GROUPS = [
                 { title: "2. Buat Target Menghindar", desc: 'Gunakan blok <strong>"glide 1 secs to random position"</strong> di dalam forever.', block: "glide 1 secs to random position", cat: "motion" },
                 { title: "3. Deteksi Tangkap", desc: 'Gunakan blok <strong>"if touching Bintang then"</strong> untuk menambah poin!', block: "if <touching Bintang?> then", cat: "control" }
               ]
+            },
+            {
+              id: "code-cartoon",
+              title: "Buat Kartun dengan Kode",
+              cats: ["animation", "stories"],
+              bg: "#22c55e",
+              img: "https://cdn.jsdelivr.net/gh/scratchfoundation/scratch-gui@develop/src/lib/libraries/decks/thumbnails/code-a-cartoon.jpg",
+              steps: [
+                { title: "1. Ucapkan Sesuatu Saat Bendera Diklik", desc: 'Tambahkan blok <strong>"when green flag clicked"</strong> dan <strong>"say Hello! for 2 seconds"</strong>.', block: "say [Hello friends!] for (2) secs", cat: "looks" },
+                { title: "2. Animasikan Karakter Saat Diklik", desc: 'Gunakan blok <strong>"when this sprite clicked"</strong> agar karakter bereaksi saat diklik.', block: "when this sprite clicked", cat: "events", hat: true },
+                { title: "3. Pilih Karakter Lain", desc: "Klik ikon karakter lain di daftar Sprite (misal JP, Kelsey, atau Kit).", block: "switch costume to [costume2]", cat: "looks" },
+                { title: "4. Gunakan Tanda Minus untuk Mengecil", desc: 'Masukkan angka negatif pada <strong>"change size by -10"</strong> agar karakter mengecil.', block: "change size by (-10)", cat: "looks" },
+                { title: "5. Membesar dan Mengecil", desc: "Gabungkan blok ubah ukuran positif dan negatif untuk efek memantul.", block: "change size by (10)", cat: "looks" },
+                { title: "6. Pilih Karakter Lainnya", desc: "Pilih karakter lain di panggung untuk diberi gerakan berbeda.", block: "when [space] key pressed", cat: "events", hat: true },
+                { title: "7. Buat Karakter Melompat", desc: 'Ubah posisi Y ke atas lalu kembali turun untuk membuat animasi lompat.', block: "change y by (50)", cat: "motion" },
+                { title: "8. Ganti Latar Panggung", desc: 'Gunakan blok <strong>"switch backdrop to"</strong> untuk berpindah adegan cerita.', block: "switch backdrop to [next backdrop]", cat: "looks" },
+                { title: "9. Meluncur Keliling", desc: 'Gunakan <strong>"glide 1 secs to x: y:"</strong> agar burung Mortimer terbang di udara.', block: "glide (1) secs to x: (0) y: (100)", cat: "motion" },
+                { title: "10. Ganti Kostum", desc: 'Tambahkan <strong>"next costume"</strong> di dalam loop agar sayap burung mengepak.', block: "next costume", cat: "looks" },
+                { title: "11. Tambah Lebih Banyak Karakter", desc: "Tambahkan interaksi antar karakter agar kartunmu makin seru!", block: "broadcast [pesan1]", cat: "events" }
+              ]
+            },
+            {
+              id: "animate-an-adventure-game",
+              title: "Animasikan Sebuah Permainan Petualangan",
+              cats: ["games", "animation"],
+              bg: "#f59e0b",
+              img: "https://cdn.jsdelivr.net/gh/scratchfoundation/scratch-gui@develop/src/lib/libraries/decks/thumbnails/cartoon-network.jpg",
+              steps: [
+                { title: "1. Pilih Karakter untuk Ditampilkan", desc: "Pilih karakter Cartoon Network di panel Sprite dan tampilkan di panggung.", block: "show", cat: "looks" },
+                { title: "2. Ucapkan Sesuatu", desc: 'Tambahkan blok <strong>"say Hello! for 2 seconds"</strong> saat bendera hijau diklik.', block: "say [Ayo berpetualang!] for (2) secs", cat: "looks" },
+                { title: "3. Meluncur ke Posisi", desc: 'Gunakan <strong>"glide 1 secs to x: y:"</strong> untuk menggerakkan karaktermu.', block: "glide (1) secs to x: (100) y: (0)", cat: "motion" },
+                { title: "4. Pilih Benda untuk Dikumpulkan", desc: "Tampilkan sprite Permata (Gems) atau Pizza sebagai target petualangan.", block: "go to [random position]", cat: "motion" },
+                { title: "5. Kumpulkan Benda", desc: 'Deteksi sentuhan dengan <strong>"if touching Garnet then"</strong>.', block: "if <touching [Garnet]?> then", cat: "control" },
+                { title: "6. Buat Variabel Skor", desc: "Buat variabel <strong>Skor</strong> di kategori Variabel untuk menghitung poin.", block: "set [Skor] to (0)", cat: "variables" },
+                { title: "7. Tambah Skor Saat Tertangkap", desc: 'Tambahkan <strong>"change Skor by 1"</strong> setiap kali benda berhasil dikumpulkan.', block: "change [Skor] by (1)", cat: "variables" },
+                { title: "8. Naik Level: Ganti Latar", desc: 'Gunakan <strong>"switch backdrop to"</strong> saat skor mencapai target!', block: "switch backdrop to [next backdrop]", cat: "looks" }
+              ]
             }
           ]
         }
@@ -4876,11 +4913,41 @@ const TUTORIAL_GROUPS = [
         else closeTutModal();
       });
 
+      const TUTORIAL_THUMBS = {
+        "getting-started": "/tools/Scratch/thumbnails/getting-started.jpg",
+        "add-a-sprite": "/tools/Scratch/thumbnails/add-sprite.jpg",
+        "add-a-backdrop": "/tools/Scratch/thumbnails/add-backdrop.jpg",
+        "animate-a-sprite": "/tools/Scratch/thumbnails/animate-sprite.jpg",
+        "use-arrow-keys": "/tools/Scratch/thumbnails/move-arrow-keys.jpg",
+        "change-size": "/tools/Scratch/thumbnails/change-size.jpg",
+        "glide-around": "/tools/Scratch/thumbnails/glide-around.jpg",
+        "make-it-spin": "/tools/Scratch/thumbnails/spin.jpg",
+        "record-a-sound": "/tools/Scratch/thumbnails/record-a-sound.jpg",
+        "hide-and-show": "/tools/Scratch/thumbnails/hide-and-show.jpg",
+        "add-effects": "/tools/Scratch/thumbnails/add-effects.jpg",
+        "make-it-fly": "/tools/Scratch/thumbnails/make-it-fly.jpg",
+        "make-music": "/tools/Scratch/thumbnails/make-music.jpg",
+        "video-sensing": "/tools/Scratch/thumbnails/video-sensing.jpg",
+        "face-sensing": "/tools/Scratch/thumbnails/video-sensing.jpg",
+        "talking-tales": "/tools/Scratch/thumbnails/talking.png",
+        "animate-a-name": "/tools/Scratch/thumbnails/animate-a-name.jpg",
+        "animate-a-character": "/tools/Scratch/thumbnails/animate-a-character.jpg",
+        "create-a-story": "/tools/Scratch/thumbnails/tell-a-story.jpg",
+        "animations-that-talk": "/tools/Scratch/thumbnails/text-to-speech.jpg",
+        "imagine-a-world": "/tools/Scratch/thumbnails/imagine.jpg",
+        "pong-game": "/tools/Scratch/thumbnails/pong.jpg",
+        "clicker-game": "/tools/Scratch/thumbnails/pop-game.jpg",
+        "chase-game": "/tools/Scratch/thumbnails/chase-game.jpg",
+        "code-cartoon": "/tools/Scratch/thumbnails/code-a-cartoon.jpg",
+        "animate-an-adventure-game": "/tools/Scratch/thumbnails/cartoon-network.jpg"
+      };
+
       function renderCard(t) {
+        const thumbUrl = TUTORIAL_THUMBS[t.id] || t.img;
         return `
           <div class="ideas-tut-card" data-tut-id="${t.id}" tabindex="0" role="button">
             <div class="ideas-tut-banner" style="background:${t.bg || '#057a55'};">
-              ${t.svg}
+              ${thumbUrl ? `<img src="${thumbUrl}" alt="${t.title}" style="width:100%;height:100%;object-fit:cover;display:block;">` : t.svg}
               <span class="ideas-tut-cat-tag">${CAT_LABEL[t.cats[0]] || 'Tutorial'}</span>
             </div>
             <div class="ideas-tut-body">

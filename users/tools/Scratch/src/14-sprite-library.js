@@ -189,9 +189,14 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
         item.addEventListener("click", () => selectSprite(idx));
 
         const def = costumeDefForSprite(sp);
-        if (def && def.canvas && (def.isEdited || !def.svg)) {
+        if (def && def.canvas && (def.isEdited || (!def.svg && !def.url && !def.dataUrl))) {
           const img = document.createElement("img");
           try { img.src = def.canvas.toDataURL(); } catch (e) {}
+          item.appendChild(img);
+        } else if (def && (def.dataUrl || def.url)) {
+          const img = document.createElement("img");
+          img.src = def.dataUrl || def.url;
+          img.alt = sp.name || "Sprite";
           item.appendChild(img);
         } else if (sp.isCat || !def || !def.svg) {
           const cv = document.createElement("canvas");
@@ -234,14 +239,15 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
 
   function renderBackdropPanel() {
     const cur = BACKDROPS.find(b => b.name === state.backdrop.current) || BACKDROPS[0];
-    backdropPrev.style.background = cur.svg ? "" : cur.css;
+    const hasImg = !!(cur.dataUrl || cur.url || cur.svg);
+    backdropPrev.style.background = hasImg ? "" : (cur.css || "#ffffff");
     backdropPrev.innerHTML = "";
-    if (cur.svg) {
+    if (cur.dataUrl || cur.url || cur.svg) {
       const img = document.createElement("img");
-      img.src = svgDataUri(cur.svg);
+      img.src = cur.dataUrl || cur.url || svgDataUri(cur.svg);
       backdropPrev.appendChild(img);
     }
-    backdropNameEl.textContent = cur.label;
+    backdropNameEl.textContent = cur.label || cur.name;
   }
 
   // ---------- AKSI ----------
@@ -327,8 +333,17 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
   }
 
   function chooseBackdrop(entry) {
+    if (!BACKDROPS.some(b => b.name === entry.name)) {
+      BACKDROPS.push(entry);
+    }
     if (!BACKDROP_DEFINITIONS.some(b => b.name === entry.name)) {
-      BACKDROP_DEFINITIONS.push({ name: entry.name, type: entry.svg ? "custom" : "plain", svg: entry.svg });
+      BACKDROP_DEFINITIONS.push({
+        name: entry.name,
+        type: (entry.svg || entry.dataUrl || entry.url) ? "custom" : "plain",
+        svg: entry.svg,
+        dataUrl: entry.dataUrl,
+        url: entry.url
+      });
       backdropList.push(entry.name);
       refreshAssetBlockOptions();
     }
@@ -361,7 +376,7 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
 
   function renderPicker() {
     const q = pickSearch.value.trim().toLowerCase();
-    const items = pickKind === "sprite" ? SPRITES : BACKDROPS;
+    const items = (pickKind === "sprite" || pickKind === "costume") ? SPRITES : BACKDROPS;
     pickGrid.innerHTML = "";
 
     const shown = items.filter(it => {
@@ -381,7 +396,7 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
 
       const box = document.createElement("div");
       box.className = "picker-thumb";
-      if (pickKind === "sprite") {
+      if (pickKind === "sprite" || pickKind === "costume") {
         box.appendChild(thumbFor(it, 100));
       } else if (it.svg) {
         const img = document.createElement("img");
@@ -402,7 +417,9 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
       card.appendChild(name);
 
       card.addEventListener("click", () => {
-        if (pickKind === "sprite") addSprite(it); else chooseBackdrop(it);
+        if (pickKind === "sprite") addSprite(it);
+        else if (pickKind === "costume") addCostumeToActiveSprite(it);
+        else chooseBackdrop(it);
         closePicker();
       });
       pickGrid.appendChild(card);
@@ -410,7 +427,7 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
   }
 
   function renderCats() {
-    const cats = pickKind === "sprite" ? SPRITE_CATS : BACKDROP_CATS;
+    const cats = (pickKind === "sprite" || pickKind === "costume") ? SPRITE_CATS : BACKDROP_CATS;
     pickCats.innerHTML = "";
     cats.forEach(c => {
       const b = document.createElement("button");
@@ -426,7 +443,7 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
     pickKind = kind;
     pickCat = "Semua";
     pickSearch.value = "";
-    pickTitle.textContent = kind === "sprite" ? "Pilih Sprite" : "Pilih Backdrop";
+    pickTitle.textContent = kind === "sprite" ? "Pilih Sprite" : (kind === "costume" ? "Pilih Kostum" : "Pilih Backdrop");
     renderCats();
     renderPicker();
     picker.classList.remove("picker-hidden");
@@ -436,6 +453,32 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
 
   function closePicker() { picker.classList.add("picker-hidden"); }
 
+  function addCostumeToActiveSprite(entry) {
+    if (!entry || !Array.isArray(entry.costumes) || !entry.costumes.length) return;
+    const pick = entry.costumes[0];
+    let uniqueName = pick.name || entry.name || "kostum";
+    let suffix = 2;
+    while (COSTUME_DEFINITIONS.some(c => c.name === uniqueName)) {
+      uniqueName = (pick.name || entry.name || "kostum") + suffix++;
+    }
+    const newCostume = {
+      name: uniqueName,
+      color: "#FFAB19",
+      width: 95,
+      height: 101,
+      svg: pick.svg
+    };
+    COSTUME_DEFINITIONS.push(newCostume);
+    if (typeof costumeList !== "undefined" && !costumeList.includes(uniqueName)) {
+      costumeList.push(uniqueName);
+    }
+    state.sprite.costume = uniqueName;
+    if (typeof refreshAssetBlockOptions === "function") refreshAssetBlockOptions();
+    if (typeof renderStage === "function") renderStage();
+    renderSpriteList();
+    if (typeof window.onCostumeAddedFromPicker === "function") window.onCostumeAddedFromPicker();
+  }
+
   picker.querySelector(".picker-back").addEventListener("click", closePicker);
   pickSearch.addEventListener("input", renderPicker);
   document.addEventListener("keydown", (e) => {
@@ -443,6 +486,66 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
   });
 
   window.openSpritePicker = () => openPicker("sprite");
+  window.openCostumePicker = () => openPicker("costume");
+
+  window.loadScratchStarter = async function (slug) {
+    try {
+      const res = await fetch("/tools/Scratch/starters/" + slug + "/starter.json");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.backdrops) && data.backdrops.length) {
+        data.backdrops.forEach((bd) => {
+          if (!BACKDROPS.some(b => b.name === bd.name)) {
+            BACKDROPS.push({ name: bd.name, label: bd.name, tags: ["Pola"], url: bd.url });
+          }
+          if (!BACKDROP_DEFINITIONS.some(b => b.name === bd.name)) {
+            BACKDROP_DEFINITIONS.push({ name: bd.name, type: "custom", url: bd.url });
+            if (typeof backdropList !== "undefined" && !backdropList.includes(bd.name)) {
+              backdropList.push(bd.name);
+            }
+          }
+        });
+        state.backdrop.current = data.backdrops[0].name;
+        lastBackdrop = data.backdrops[0].name;
+      }
+      if (Array.isArray(data.sprites) && data.sprites.length) {
+        state.sprites = data.sprites.map((sp) => {
+          const cIdx = Math.max(0, Math.min((sp.costumes || []).length - 1, sp.currentCostume || 0));
+          const activeCostume = (sp.costumes && sp.costumes[cIdx]) ? sp.costumes[cIdx].name : "costume1";
+          return {
+            name: sp.name,
+            isCat: false,
+            deleted: false,
+            x: sp.x || 0,
+            y: sp.y || 0,
+            size: sp.size || 100,
+            direction: sp.direction || 90,
+            visible: sp.visible !== false,
+            costume: activeCostume,
+            costumes: (sp.costumes || []).map(c => ({
+              name: c.name,
+              url: c.url,
+              color: "#FFAB19",
+              width: 95,
+              height: 101
+            })),
+            blocks: [],
+            scripts: [],
+            rotationStyle: "all around",
+            effects: { color: 0, fisheye: 0, whirl: 0, pixelate: 0, mosaic: 0, brightness: 0, ghost: 0 },
+            layer: 1
+          };
+        });
+        selectSprite(0);
+      }
+      refreshAssetBlockOptions();
+      renderBackdropPanel();
+      renderSpriteList();
+      redraw();
+    } catch (e) {
+      console.warn("Gagal memuat starter project:", slug, e);
+    }
+  };
 
   const spriteFabWrap = document.getElementById("sprite-fab-wrap");
   const actChoose = document.getElementById("sprite-act-choose");
@@ -528,7 +631,90 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
     });
   }
 
-  if (addBackdropBtn) addBackdropBtn.addEventListener("click", () => openPicker("backdrop"));
+  const backdropFabWrap = document.getElementById("backdrop-fab-wrap");
+  const bdActChoose = document.getElementById("backdrop-act-choose");
+  const bdActSurprise = document.getElementById("backdrop-act-surprise");
+  const bdActPaint = document.getElementById("backdrop-act-paint");
+  const bdActUpload = document.getElementById("backdrop-act-upload");
+  const bdUploadInput = document.getElementById("backdrop-upload-input");
+
+  function closeBackdropFabMenu() {
+    if (backdropFabWrap) backdropFabWrap.classList.remove("open");
+    if (addBackdropBtn) addBackdropBtn.setAttribute("aria-expanded", "false");
+  }
+
+  if (addBackdropBtn) {
+    addBackdropBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!backdropFabWrap) { openPicker("backdrop"); return; }
+      const isOpen = backdropFabWrap.classList.toggle("open");
+      addBackdropBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    if (backdropFabWrap && !backdropFabWrap.contains(e.target)) closeBackdropFabMenu();
+  });
+
+  if (bdActChoose) {
+    bdActChoose.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeBackdropFabMenu();
+      openPicker("backdrop");
+    });
+  }
+
+  if (bdActSurprise) {
+    bdActSurprise.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeBackdropFabMenu();
+      const pool = BACKDROPS.filter(b => b.name !== state.backdrop.current);
+      const pick = pool[Math.floor(Math.random() * pool.length)] || BACKDROPS[0];
+      if (pick) chooseBackdrop(pick);
+    });
+  }
+
+  if (bdActPaint) {
+    bdActPaint.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeBackdropFabMenu();
+      const bdNum = BACKDROPS.length + 1;
+      const blankBdSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360"><rect width="480" height="360" fill="#ffffff"/></svg>';
+      chooseBackdrop({
+        name: "backdrop-" + Date.now(),
+        label: "Lukisan " + bdNum,
+        tags: ["Pola"],
+        svg: blankBdSvg
+      });
+    });
+  }
+
+  if (bdActUpload && bdUploadInput) {
+    bdActUpload.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeBackdropFabMenu();
+      bdUploadInput.value = "";
+      bdUploadInput.click();
+    });
+    bdUploadInput.addEventListener("change", () => {
+      const file = bdUploadInput.files && bdUploadInput.files[0];
+      if (!file) return;
+      const baseName = file.name.replace(/\.[^.]+$/, "") || "Backdrop Unggah";
+      const uniqueName = baseName + "-" + Date.now();
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        if (!dataUrl) return;
+        chooseBackdrop({
+          name: uniqueName,
+          label: baseName,
+          tags: ["Pola"],
+          dataUrl
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
   // ---------- SINKRON (blok switch costume/backdrop) ----------
   var lastCostume = state.sprite.costume;

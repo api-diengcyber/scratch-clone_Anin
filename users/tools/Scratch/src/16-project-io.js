@@ -139,7 +139,7 @@
     const customCostumes = (typeof COSTUME_DEFINITIONS !== "undefined" && Array.isArray(COSTUME_DEFINITIONS))
       ? COSTUME_DEFINITIONS.map(c => {
           const item = { name: c.name, color: c.color || "#FFAB19", detail: c.detail || "none" };
-          if (c.canvas && (c.isEdited || !c.svg)) {
+          if (c.canvas && (c.isEdited || (!c.svg && !c.url && !c.dataUrl))) {
             try { item.dataUrl = c.canvas.toDataURL("image/png"); item.isEdited = true; } catch (e) {}
           }
           if (c.svg) item.svg = c.svg;
@@ -527,7 +527,7 @@
       if (!Object.keys(costumes).length && typeof COSTUME_DEFINITIONS !== "undefined" && Array.isArray(COSTUME_DEFINITIONS)) {
         COSTUME_DEFINITIONS.forEach(c => {
           if (!c || !c.name) return;
-          if (c.canvas && (c.isEdited || !c.svg)) {
+          if (c.canvas && (c.isEdited || (!c.svg && !c.url && !c.dataUrl))) {
             try {
               costumes[c.name] = c.canvas.toDataURL("image/png");
               canvasFlags[c.name] = true;
@@ -3261,7 +3261,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
         if (cv) {
           const ctx = cv.getContext("2d");
           ctx.clearRect(0, 0, cv.width, cv.height);
-          if (c.canvas && (c.isEdited || !c.svg)) {
+          if (c.canvas && (c.isEdited || (!c.svg && !c.url && !c.dataUrl))) {
             const cw = c.canvas.width || 480;
             const ch = c.canvas.height || 360;
             const scale = Math.min(cv.width / cw, cv.height / ch) * 1.15;
@@ -3842,8 +3842,39 @@ function getCatCostumeObjects(costumeName = "costume1") {
         def.baseCanvas.width = mainCanvas.width;
         def.baseCanvas.height = mainCanvas.height;
 
-        // Fallback raster hanya jika SVG tidak menghasilkan objek vektor
-        if ((!def.objects || def.objects.length === 0) && def.svg && def.name !== "costume1" && def.name !== "costume2" && typeof getArtImage === "function") {
+        // Fallback raster hanya jika SVG tidak menghasilkan objek vektor atau kostum berupa URL/DataURL
+        const rasterSrc = def.url || def.dataUrl;
+        if ((!def.objects || def.objects.length === 0) && rasterSrc) {
+          window.__artCache = window.__artCache || new Map();
+          let img = window.__artCache.get(rasterSrc);
+          if (!img) {
+            img = new Image();
+            img.src = rasterSrc;
+            window.__artCache.set(rasterSrc, img);
+          }
+          const drawRasterToBase = () => {
+            const bctx = def.baseCanvas.getContext("2d");
+            bctx.clearRect(0, 0, def.baseCanvas.width, def.baseCanvas.height);
+            const maxDim = Math.min(def.baseCanvas.width, def.baseCanvas.height) - 80;
+            const aspect = (img.naturalWidth || 1) / (img.naturalHeight || 1);
+            const dw = aspect >= 1 ? maxDim : maxDim * aspect;
+            const dh = aspect >= 1 ? maxDim / aspect : maxDim;
+            bctx.drawImage(img, (def.baseCanvas.width - dw) / 2, (def.baseCanvas.height - dh) / 2, dw, dh);
+            if (getActiveCostumeDef() === def) {
+              renderAll();
+              saveCurrentCanvasToCostume(false);
+              historyStack = [getHistorySnapshot()];
+              redoStack = [];
+              updateHistoryButtons();
+            }
+          };
+          if (img.complete && img.naturalWidth) {
+            drawRasterToBase();
+          } else {
+            waitingSvgLoad = true;
+            img.addEventListener("load", drawRasterToBase, { once: true });
+          }
+        } else if ((!def.objects || def.objects.length === 0) && def.svg && def.name !== "costume1" && def.name !== "costume2" && typeof getArtImage === "function") {
           const img = getArtImage(def.svg);
           const drawSvgToBase = () => {
             const bctx = def.baseCanvas.getContext("2d");
@@ -5260,11 +5291,17 @@ function getCatCostumeObjects(costumeName = "costume1") {
       });
     }
 
+    window.onCostumeAddedFromPicker = () => {
+      renderCostumesList();
+      loadCostumeToEditor();
+    };
+
     // Popover: Pilih Kostum dari Pustaka
     if (btnFromLib) {
       btnFromLib.addEventListener("click", () => {
         if (costumePopover) costumePopover.classList.remove("open");
-        if (typeof window.openSpritePicker === "function") window.openSpritePicker();
+        if (typeof window.openCostumePicker === "function") window.openCostumePicker();
+        else if (typeof window.openSpritePicker === "function") window.openSpritePicker();
         else { const addSpriteBtn = document.getElementById("add-sprite-btn"); if (addSpriteBtn) addSpriteBtn.click(); }
       });
     }
@@ -6634,48 +6671,24 @@ function getCatCostumeObjects(costumeName = "costume1") {
       });
     }
 
-    if (btnCloseTutorial && tutorialCard) {
-      btnCloseTutorial.addEventListener("click", () => {
-        tutorialCard.style.display = "none";
-      });
-    }
-
-    if (btnMinTutorial && tutorialCard) {
-      btnMinTutorial.addEventListener("click", () => {
-        tutorialCard.classList.toggle("minimized");
-        btnMinTutorial.textContent = tutorialCard.classList.contains("minimized") ? "+" : "−";
-      });
-    }
-
-    if (btnPrevStep) {
-      btnPrevStep.addEventListener("click", () => {
-        showTutorialStep(currentStep - 1);
-      });
-    }
-    if (btnNextStep) {
-      btnNextStep.addEventListener("click", () => {
-        if (currentStep < totalSteps) {
-          showTutorialStep(currentStep + 1);
-        } else {
-          tutorialCard.style.display = "none";
-          showScratchToast("Tutorial selesai! Selamat berkreasi 🎉", "🐱");
-        }
-      });
-    }
+    // Handler tombol close/minimize/prev/next pada #scratch-tutorial-card dikelola oleh 18-tutorials.js
+    // agar tidak terjadi double-toggle atau menimpa ikon SVG Shrink/Expand.
 
     // Auto-open tutorial jika URL mengandung '?tutorial=all' atau '?tutorial=<id>'
     const urlParams = new URLSearchParams(window.location.search);
     const tutParam = urlParams.get("tutorial");
     if (tutParam === "all") {
-      if (typeof window.openTutorialLibrary === "function") {
-        setTimeout(window.openTutorialLibrary, 250);
-      }
-    } else if (tutParam && tutParam !== "getStarted" && typeof window.openTutorialById === "function") {
       setTimeout(() => {
-        if (!window.openTutorialById(tutParam)) openTutorialCard();
+        if (typeof window.openTutorialLibrary === "function") window.openTutorialLibrary();
+      }, 250);
+    } else if (urlParams.has("tutorial")) {
+      setTimeout(() => {
+        const targetId = (!tutParam || tutParam === "getStarted") ? "getting-started" : tutParam;
+        if (typeof window.openTutorialById === "function" && window.openTutorialById(targetId)) {
+          return;
+        }
+        openTutorialCard();
       }, 300);
-    } else if (tutParam === "getStarted" || urlParams.has("tutorial")) {
-      setTimeout(openTutorialCard, 450);
     }
 
     const addExtBtn = document.getElementById("add-extension-btn");
@@ -6786,13 +6799,13 @@ function getCatCostumeObjects(costumeName = "costume1") {
     }
 
     if (btnArcade && stagePanel) {
-      const setArcadeMode = (on) => {
+      const syncArcadeUI = (on) => {
         stagePanel.classList.toggle("arcade-mode", on);
         btnArcade.classList.toggle("active", on);
         btnArcade.innerHTML = on
           ? `<i class="fa-solid fa-compress"></i>`
           : `<i class="fa-solid fa-expand"></i>`;
-        btnArcade.title = on ? "Keluar Mode Arcade (Esc)" : "Mode Arcade (Main Layar Penuh)";
+        btnArcade.title = on ? "Keluar Layar Penuh (Esc)" : "Layar Penuh Monitor";
         if (on && window.matchMedia && window.matchMedia("(pointer: coarse)").matches && stageWrapperEl) {
           stageWrapperEl.classList.add("show-gamepad");
           if (btnGamepad) btnGamepad.classList.add("active");
@@ -6800,9 +6813,33 @@ function getCatCostumeObjects(costumeName = "costume1") {
         if (typeof renderStage === "function") renderStage();
       };
 
+      const setArcadeMode = async (on) => {
+        syncArcadeUI(on);
+        try {
+          if (on) {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+              if (stagePanel.requestFullscreen) await stagePanel.requestFullscreen();
+              else if (stagePanel.webkitRequestFullscreen) await stagePanel.webkitRequestFullscreen();
+            }
+          } else {
+            if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitFullscreenElement && document.webkitExitFullscreen) await document.webkitExitFullscreen();
+          }
+        } catch (err) {}
+      };
+
       btnArcade.addEventListener("click", () => {
         setArcadeMode(!stagePanel.classList.contains("arcade-mode"));
       });
+
+      const onFsChange = () => {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!fsEl && stagePanel.classList.contains("arcade-mode")) {
+          syncArcadeUI(false);
+        }
+      };
+      document.addEventListener("fullscreenchange", onFsChange);
+      document.addEventListener("webkitfullscreenchange", onFsChange);
 
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && stagePanel.classList.contains("arcade-mode")) {

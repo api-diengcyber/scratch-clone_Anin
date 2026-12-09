@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:02.980 --> 00:00:05.500
+Untuk memutar sprite Anda, gunakan "turn block"
+
+00:00:05.960 --> 00:00:08.480
+Untuk melanjutkan, gunakan "forever loop"
+
+00:00:09.000 --> 00:00:11.660
+Untuk memperlambat, coba angka yang lebih kecil
+
+00:00:12.280 --> 00:00:14.720
+atau angka yang lebih besar untuk berputar lebih cepat.
+
+00:00:15.640 --> 00:00:20.480
+Untuk mengatur ulang ke arah sprite, gunakan blok "titik arah".
+
+00:00:20.960 --> 00:00:23.220
+Pilih sprite dan mulailah berputar!

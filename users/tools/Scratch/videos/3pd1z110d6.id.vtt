@@ -1,0 +1,58 @@
+WEBVTT
+
+00:00:01.589 --> 00:00:05.060
+Anda dapat menggunakan webcam Anda untuk berinteraksi dengan proyek Scratch Anda
+
+00:00:05.060 --> 00:00:07.840
+Peliharalah binatang virtual, letuskan balon
+
+00:00:07.900 --> 00:00:10.240
+atau apa pun yang dapat Anda bayangkan!
+
+00:00:10.800 --> 00:00:14.000
+Untuk memulai, mari tambahkan ekstensi "Video Sensing".
+
+00:00:15.240 --> 00:00:16.710
+Seperti yang Anda lihat,
+
+00:00:16.710 --> 00:00:20.749
+Ini menyalakan webcam kita dan memberi kita serangkaian blok baru untuk dimainkan
+
+00:00:21.180 --> 00:00:24.110
+Mari kita mulai dengan membuat proyek sederhana dimana kita memelihara kucing
+
+00:00:24.660 --> 00:00:27.559
+Saya akan mengambil blok "Ketika gerakan video lebih besar dari 10"
+
+00:00:28.260 --> 00:00:30.889
+Jadi, cara kerja blok ini adalah
+
+00:00:31.020 --> 00:00:34.880
+Mengukur jumlah gerak yang terjadi di bawah sprite
+
+00:00:34.880 --> 00:00:37.240
+dan diukur pada skala 0 hingga 100
+
+00:00:37.440 --> 00:00:41.420
+0 berarti tidak ada gerakan dan 100 adalah gerakan sebanyak yang bisa kita lakukan
+
+00:00:42.140 --> 00:00:44.740
+Mari lanjutkan dan tetap menggunakan nilai default 10
+
+00:00:45.000 --> 00:00:48.780
+Selanjutnya, saya akan mengambil blok "Putar suara sampai selesai" dan lampirkan.
+
+00:00:49.000 --> 00:00:50.280
+Mari kita mencobanya.
+
+00:00:52.340 --> 00:00:56.500
+Mungkin kita akan mencoba nilai yang lebih tinggi seperti 95 hanya untuk melihat apa yang terjadi?
+
+00:00:56.500 --> 00:00:58.600
+Oke, jadi tidak terjadi apa-apa
+
+00:00:58.940 --> 00:01:03.040
+Anda benar-benar harus melakukan banyak gerakan. Jadi mungkin kita kembali ke 10
+
+00:01:04.979 --> 00:01:07.939
+Dingin! Saya tidak sabar untuk melihat apa yang Anda lakukan dengan penginderaan video.

@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.020 --> 00:00:04.040
+Dengan mengubah ukuran blok, Anda dapat membuat sprite Anda menjadi lebih besar atau lebih kecil
+
+00:00:05.700 --> 00:00:08.380
+Untuk melanjutkan, Anda dapat menggunakan loop berulang.
+
+00:00:11.220 --> 00:00:14.900
+Atau, ketikkan tanda minus untuk memperkecil
+
+00:00:15.960 --> 00:00:19.260
+Untuk mengatur ulang ukuran, Anda dapat menggunakan blok "set size".
+
+00:00:20.320 --> 00:00:22.920
+100 akan mengembalikannya ke ukuran semula
+
+00:00:22.920 --> 00:00:26.560
+Atau, coba angka yang lebih besar atau lebih kecil tergantung keinginan Anda
+
+00:00:29.360 --> 00:00:31.800
+Pilih sprite Anda sendiri dan cobalah!

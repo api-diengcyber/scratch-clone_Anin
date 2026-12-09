@@ -1,0 +1,392 @@
+{
+  "backdrops": [
+    {
+      "name": "Candy Kingdom",
+      "url": "/tools/Scratch/starters/animate-an-adventure-game/aee17bb6a373aaceed01a48b205e1e30.png"
+    },
+    {
+      "name": "Gar's Bodega",
+      "url": "/tools/Scratch/starters/animate-an-adventure-game/8b7669ee519d5709c0d0de726bd46566.png"
+    },
+    {
+      "name": "TreeHouse",
+      "url": "/tools/Scratch/starters/animate-an-adventure-game/77b2869e12212839f713522426190699.png"
+    },
+    {
+      "name": "Sewer",
+      "url": "/tools/Scratch/starters/animate-an-adventure-game/026240946202bcfb9434fd8b29a4d75d.png"
+    },
+    {
+      "name": "Ocean View",
+      "url": "/tools/Scratch/starters/animate-an-adventure-game/597aad2a3b7b0e8af4a2ac8756e49bb9.png"
+    },
+    {
+      "name": "Forest",
+      "url": "/tools/Scratch/starters/animate-an-adventure-game/05e80fadcf6ea409ea579cabc8140300.png"
+    }
+  ],
+  "sprites": [
+    {
+      "name": "Garnet",
+      "x": -46,
+      "y": -18,
+      "size": 80,
+      "direction": 88,
+      "visible": true,
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Garnet Run 1",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/bd3081bbccf06948815013915b3a3dbf.png"
+        },
+        {
+          "name": "Garnet Run 2",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/dd7748cfbc30d04f8583ff93dfabbfd5.png"
+        },
+        {
+          "name": "Garnet 3",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/c6bcd4f561e058e32607639f88476ac8.png"
+        },
+        {
+          "name": "Garnet 4",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/0b506fec99171fccf490f98850bd8940.png"
+        }
+      ]
+    },
+    {
+      "name": "K.O.",
+      "x": 15,
+      "y": -116,
+      "size": 60,
+      "direction": 90,
+      "visible": false,
+      "currentCostume": 4,
+      "costumes": [
+        {
+          "name": "K.O. Run 1",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/8355d1b28d8cc5c23616a88b582ff5fe.svg"
+        },
+        {
+          "name": "K.O. Run 2",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/a407b382126f343fce2dd0cefdac6daf.svg"
+        },
+        {
+          "name": "K.O. Jump 1",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/5cd6f0b1c225c93bdbccb2764e0fbdfa.png"
+        },
+        {
+          "name": "K.O. Jump 2",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/928c6c8e7de6a5e8373412aac89f6bb2.svg"
+        },
+        {
+          "name": "K.O. Jump 3",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/81295ddcb6e71a38ca317f92da6dec7a.svg"
+        }
+      ]
+    },
+    {
+      "name": "Rad",
+      "x": 171,
+      "y": -10,
+      "size": 60,
+      "direction": 90,
+      "visible": false,
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Rad Run 1",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/0a88b0f9ad21d26879832d2319576544.png"
+        },
+        {
+          "name": "Rad Run 2",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/66a728e83719bd8678a3e39a920a0ab2.png"
+        },
+        {
+          "name": "Rad pose 1 ",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/bc83c85ee8970d4f0bda8e6b6a703eb2.png"
+        },
+        {
+          "name": "Rad pose 2 ",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/8615d0fe44b4ef43ef81dc4733ed818a.png"
+        }
+      ]
+    },
+    {
+      "name": "Steven",
+      "x": 169,
+      "y": -91,
+      "size": 40,
+      "direction": 90,
+      "visible": false,
+      "currentCostume": 3,
+      "costumes": [
+        {
+          "name": "Steven Run 1",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/6df20c82ae4d769a97401dbac07c65e5.png"
+        },
+        {
+          "name": "Steven Run 2",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/f00063ba5d5a211b2fe6bd3c82d9d826.png"
+        },
+        {
+          "name": "Steven Fly",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/51844fbdcca98a66607b2d78ce048b94.png"
+        },
+        {
+          "name": "Steven Pose",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/22e8979097b0e24bfb895bb32cddfd4c.png"
+        }
+      ]
+    },
+    {
+      "name": "We Bears",
+      "x": -50,
+      "y": -59,
+      "size": 70,
+      "direction": 90,
+      "visible": false,
+      "currentCostume": 1,
+      "costumes": [
+        {
+          "name": "walk1",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/6583b83fc8a866770c0d0ed8e30e573a.png"
+        },
+        {
+          "name": "walk2",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/ee19379f202eae4c7e4840b23cbaad40.svg"
+        },
+        {
+          "name": "surprised",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/446f9a675b29c24896a9de1d96b6890f.png"
+        },
+        {
+          "name": "standing",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/1a20a82c1bf8dec93de1707c7a935a67.png"
+        }
+      ]
+    },
+    {
+      "name": "Chloe",
+      "x": -54,
+      "y": 24,
+      "size": 50,
+      "direction": 90,
+      "visible": false,
+      "currentCostume": 2,
+      "costumes": [
+        {
+          "name": "Chloe",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/c09503691685c56bdb005691d4f782f3.png"
+        },
+        {
+          "name": "Chloe Jump 1",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/af945b4ea78f89e1b9340f8a96861f77.png"
+        },
+        {
+          "name": "Chloe Jump 2@2x",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/5188dddf8f5944e78d857c7f2d19a8f8.png"
+        }
+      ]
+    },
+    {
+      "name": "Jake",
+      "x": -124,
+      "y": 12,
+      "size": 50,
+      "direction": 90,
+      "visible": false,
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Jake Run 1",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/1716d31f050a57077023a29f4a7be9ec.png"
+        },
+        {
+          "name": "Jake Run 2",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/0d00588e4adbd45e80ed3fba199e38a1.png"
+        },
+        {
+          "name": "Jake Pose 1",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/1dde28c82c4c4e0a43ad463e58cbcfe3.png"
+        },
+        {
+          "name": "Jake Pose 2",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/4022b7aed05e4d8052bb9ca8f25aa9ff.png"
+        }
+      ]
+    },
+    {
+      "name": "Finn",
+      "x": 108,
+      "y": 25,
+      "size": 50,
+      "direction": 90,
+      "visible": false,
+      "currentCostume": 1,
+      "costumes": [
+        {
+          "name": "Finn 1",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/71576c48fb06a4f62fa12484a666616c.png"
+        },
+        {
+          "name": "Finn 2",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/9db98366634bf6873f09a9daffa57385.png"
+        }
+      ]
+    },
+    {
+      "name": "Pearl",
+      "x": -110,
+      "y": 37,
+      "size": 70,
+      "direction": 90,
+      "visible": false,
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Pearl 1",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/7d4dab810d6db2e9820e15da20a32486.png"
+        },
+        {
+          "name": "Pearl 2",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/6fad26fda7b70c4204112d109dd93789.png"
+        },
+        {
+          "name": "Pearl 3",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/10483dd133d8a4bc81d1793753f624dd.png"
+        },
+        {
+          "name": "Pearl 4",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/f591cce5191234474b3a1f52dc08f2e0.png"
+        },
+        {
+          "name": "Pearl 5",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/abd2f88a3d95531bd2f0134acbc7443b.png"
+        },
+        {
+          "name": "Pearl 6",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/6651402838f29ee3f5da1848587a60fb.png"
+        }
+      ]
+    },
+    {
+      "name": "Craig",
+      "x": -73,
+      "y": -100,
+      "size": 60,
+      "direction": 90,
+      "visible": false,
+      "currentCostume": 5,
+      "costumes": [
+        {
+          "name": "craig_walk_1",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/e172b89a2ef73b827439cb33b905203a.png"
+        },
+        {
+          "name": "craig_walk_2",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/8761b65ec2778ec845dee6efc589d9c2.png"
+        },
+        {
+          "name": "craig_walk_3",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/0554997a0beec3506218a14b68066dac.png"
+        },
+        {
+          "name": "Craig",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/b02f06586d7d9ac69327c273f8eb155b.png"
+        },
+        {
+          "name": "craig_stand",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/26caaa848e2fc2d9a7f8410694a82661.png"
+        },
+        {
+          "name": "craig_victory",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/c7fa35492f6cc96e8daba845c9970103.png"
+        }
+      ]
+    },
+    {
+      "name": "Gems",
+      "x": 25,
+      "y": 124,
+      "size": 30,
+      "direction": 75,
+      "visible": true,
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Ruby",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/40ce5c4a3b99bd84ea05fe97c7146640.png"
+        },
+        {
+          "name": "Amethyst",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/f63b230bfb823ee3915dc30a27b34170.png"
+        },
+        {
+          "name": "Rose Quartz",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/f6ae448e43d313fd324045e55c25fad1.png"
+        },
+        {
+          "name": "Sapphire",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/99cc0ba17badb5c4f0a4393a3eac90a9.png"
+        },
+        {
+          "name": "Pearl",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/81d8b74d7bd5e658d219ec87f724352a.png"
+        }
+      ]
+    },
+    {
+      "name": "Spicy Beefers",
+      "x": -115,
+      "y": 118,
+      "size": 30,
+      "direction": 90,
+      "visible": false,
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Spicy Beefer Snacks",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/658eb4915f482014b073f08b59b18cbd.png"
+        },
+        {
+          "name": "Dip a Moos",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/c4771ca49d2a6e71edbb90936225d990.svg"
+        }
+      ]
+    },
+    {
+      "name": "Pizza",
+      "x": -137,
+      "y": 116,
+      "size": 30,
+      "direction": 90,
+      "visible": false,
+      "currentCostume": 1,
+      "costumes": [
+        {
+          "name": "Pizza",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/29e75866437b3a838dcfed0c13825abc.png"
+        },
+        {
+          "name": "Honey Wasabi Gummies",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/555ee0adc83ae1ba0a8bde64fbd7f3e3.png"
+        }
+      ]
+    },
+    {
+      "name": "Book",
+      "x": -79,
+      "y": 98,
+      "size": 50,
+      "direction": 90,
+      "visible": false,
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Book",
+          "url": "/tools/Scratch/starters/animate-an-adventure-game/db2b01255368ab4ebcff470ce438e606.png"
+        }
+      ]
+    }
+  ]
+}

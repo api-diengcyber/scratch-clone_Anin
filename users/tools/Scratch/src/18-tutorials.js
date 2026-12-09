@@ -491,6 +491,45 @@
             { title: "2. Buat Target Menghindar", desc: 'Gunakan blok <strong>"glide 1 secs to random position"</strong> di dalam forever.', block: "glide 1 secs to random position", cat: "motion" },
             { title: "3. Deteksi Tangkap", desc: 'Gunakan blok <strong>"if touching Bintang then"</strong> untuk menambah poin!', block: "if <touching Bintang?> then", cat: "control" }
           ]
+        },
+        {
+          id: "code-cartoon",
+          title: "Buat Kartun dengan Kode",
+          cats: ["animation", "stories"],
+          bg: "#22c55e",
+          starter: true,
+          img: "https://cdn.jsdelivr.net/gh/scratchfoundation/scratch-gui@develop/src/lib/libraries/decks/thumbnails/code-a-cartoon.jpg",
+          steps: [
+            { title: "1. Ucapkan Sesuatu Saat Bendera Diklik", desc: 'Tambahkan blok <strong>"when green flag clicked"</strong> dan <strong>"say Hello! for 2 seconds"</strong>.', block: "say [Hello friends!] for (2) secs", cat: "looks" },
+            { title: "2. Animasikan Karakter Saat Diklik", desc: 'Gunakan blok <strong>"when this sprite clicked"</strong> agar karakter bereaksi saat diklik.', block: "when this sprite clicked", cat: "events", hat: true },
+            { title: "3. Pilih Karakter Lain", desc: "Klik ikon karakter lain di daftar Sprite (misal JP, Kelsey, atau Kit).", block: "switch costume to [costume2]", cat: "looks" },
+            { title: "4. Gunakan Tanda Minus untuk Mengecil", desc: 'Masukkan angka negatif pada <strong>"change size by -10"</strong> agar karakter mengecil.', block: "change size by (-10)", cat: "looks" },
+            { title: "5. Membesar dan Mengecil", desc: "Gabungkan blok ubah ukuran positif dan negatif untuk efek memantul.", block: "change size by (10)", cat: "looks" },
+            { title: "6. Pilih Karakter Lainnya", desc: "Pilih karakter lain di panggung untuk diberi gerakan berbeda.", block: "when [space] key pressed", cat: "events", hat: true },
+            { title: "7. Buat Karakter Melompat", desc: 'Ubah posisi Y ke atas lalu kembali turun untuk membuat animasi lompat.', block: "change y by (50)", cat: "motion" },
+            { title: "8. Ganti Latar Panggung", desc: 'Gunakan blok <strong>"switch backdrop to"</strong> untuk berpindah adegan cerita.', block: "switch backdrop to [next backdrop]", cat: "looks" },
+            { title: "9. Meluncur Keliling", desc: 'Gunakan <strong>"glide 1 secs to x: y:"</strong> agar burung Mortimer terbang di udara.', block: "glide (1) secs to x: (0) y: (100)", cat: "motion" },
+            { title: "10. Ganti Kostum", desc: 'Tambahkan <strong>"next costume"</strong> di dalam loop agar sayap burung mengepak.', block: "next costume", cat: "looks" },
+            { title: "11. Tambah Lebih Banyak Karakter", desc: "Tambahkan interaksi antar karakter agar kartunmu makin seru!", block: "broadcast [pesan1]", cat: "events" }
+          ]
+        },
+        {
+          id: "animate-an-adventure-game",
+          title: "Animasikan Sebuah Permainan Petualangan",
+          cats: ["games", "animation"],
+          bg: "#f59e0b",
+          starter: true,
+          img: "https://cdn.jsdelivr.net/gh/scratchfoundation/scratch-gui@develop/src/lib/libraries/decks/thumbnails/cartoon-network.jpg",
+          steps: [
+            { title: "1. Pilih Karakter untuk Ditampilkan", desc: "Pilih karakter Cartoon Network di panel Sprite dan tampilkan di panggung.", block: "show", cat: "looks" },
+            { title: "2. Ucapkan Sesuatu", desc: 'Tambahkan blok <strong>"say Hello! for 2 seconds"</strong> saat bendera hijau diklik.', block: "say [Ayo berpetualang!] for (2) secs", cat: "looks" },
+            { title: "3. Meluncur ke Posisi", desc: 'Gunakan <strong>"glide 1 secs to x: y:"</strong> untuk menggerakkan karaktermu.', block: "glide (1) secs to x: (100) y: (0)", cat: "motion" },
+            { title: "4. Pilih Benda untuk Dikumpulkan", desc: "Tampilkan sprite Permata (Gems) atau Pizza sebagai target petualangan.", block: "go to [random position]", cat: "motion" },
+            { title: "5. Kumpulkan Benda", desc: 'Deteksi sentuhan dengan <strong>"if touching Garnet then"</strong>.', block: "if <touching [Garnet]?> then", cat: "control" },
+            { title: "6. Buat Variabel Skor", desc: "Buat variabel <strong>Skor</strong> di kategori Variabel untuk menghitung poin.", block: "set [Skor] to (0)", cat: "variables" },
+            { title: "7. Tambah Skor Saat Tertangkap", desc: 'Tambahkan <strong>"change Skor by 1"</strong> setiap kali benda berhasil dikumpulkan.', block: "change [Skor] by (1)", cat: "variables" },
+            { title: "8. Naik Level: Ganti Latar", desc: 'Gunakan <strong>"switch backdrop to"</strong> saat skor mencapai target!', block: "switch backdrop to [next backdrop]", cat: "looks" }
+          ]
         }
       ]
     }
@@ -504,6 +543,35 @@
     { id: "games", label: "Games" },
     { id: "stories", label: "Stories" }
   ];
+
+  const TUTORIAL_THUMBS = {
+    "getting-started": "/tools/Scratch/thumbnails/getting-started.jpg",
+    "add-a-sprite": "/tools/Scratch/thumbnails/add-sprite.jpg",
+    "add-a-backdrop": "/tools/Scratch/thumbnails/add-backdrop.jpg",
+    "animate-a-sprite": "/tools/Scratch/thumbnails/animate-sprite.jpg",
+    "use-arrow-keys": "/tools/Scratch/thumbnails/move-arrow-keys.jpg",
+    "change-size": "/tools/Scratch/thumbnails/change-size.jpg",
+    "glide-around": "/tools/Scratch/thumbnails/glide-around.jpg",
+    "make-it-spin": "/tools/Scratch/thumbnails/spin.jpg",
+    "record-a-sound": "/tools/Scratch/thumbnails/record-a-sound.jpg",
+    "hide-and-show": "/tools/Scratch/thumbnails/hide-and-show.jpg",
+    "add-effects": "/tools/Scratch/thumbnails/add-effects.jpg",
+    "make-it-fly": "/tools/Scratch/thumbnails/make-it-fly.jpg",
+    "make-music": "/tools/Scratch/thumbnails/make-music.jpg",
+    "video-sensing": "/tools/Scratch/thumbnails/video-sensing.jpg",
+    "face-sensing": "/tools/Scratch/thumbnails/video-sensing.jpg",
+    "talking-tales": "/tools/Scratch/thumbnails/talking.png",
+    "animate-a-name": "/tools/Scratch/thumbnails/animate-a-name.jpg",
+    "animate-a-character": "/tools/Scratch/thumbnails/animate-a-character.jpg",
+    "create-a-story": "/tools/Scratch/thumbnails/tell-a-story.jpg",
+    "animations-that-talk": "/tools/Scratch/thumbnails/text-to-speech.jpg",
+    "imagine-a-world": "/tools/Scratch/thumbnails/imagine.jpg",
+    "pong-game": "/tools/Scratch/thumbnails/pong.jpg",
+    "clicker-game": "/tools/Scratch/thumbnails/pop-game.jpg",
+    "chase-game": "/tools/Scratch/thumbnails/chase-game.jpg",
+    "code-cartoon": "/tools/Scratch/thumbnails/code-a-cartoon.jpg",
+    "animate-an-adventure-game": "/tools/Scratch/thumbnails/cartoon-network.jpg"
+  };
 
   const TUTORIAL_VIDEOS = {
     "getting-started": "zpzl7nqcyf",
@@ -528,8 +596,122 @@
     "animations-that-talk": "k54n8uwcty",
     "pong-game": "8m48dv0ens",
     "clicker-game": "5rp47ys13g",
-    "chase-game": "kusyx9thl5"
+    "chase-game": "kusyx9thl5",
+    "code-cartoon": "fpfuky3x6g",
+    "animate-an-adventure-game": "uz5oz5h9yg"
   };
+
+  const STEPS_CDN = "https://cdn.jsdelivr.net/gh/scratchfoundation/scratch-gui@develop/src/lib/libraries/decks/steps/";
+  const STEP_IMAGES = {
+    "getting-started": [
+      "intro-1-move.en.gif",
+      "intro-2-say.en.gif",
+      "intro-3-green-flag.en.gif"
+    ],
+    "add-a-sprite": ["add-sprite.LTR.gif"],
+    "add-a-backdrop": ["add-backdrop.LTR.png"],
+    "animate-a-sprite": ["switch-costumes.en.png"],
+    "use-arrow-keys": [
+      "move-arrow-keys-left-right.en.png",
+      "move-arrow-keys-left-right.en.png",
+      "move-arrow-keys-up-down.en.png"
+    ],
+    "change-size": ["change-size.en.png"],
+    "glide-around": ["glide-around-back-and-forth.en.png", "glide-around-point.en.png"],
+    "make-it-spin": ["spin-turn.en.png", "spin-point-in-direction.en.png"],
+    "record-a-sound": [
+      "record-a-sound-sounds-tab.en.png",
+      "record-a-sound-click-record.en.png",
+      "record-a-sound-play-your-sound.en.png"
+    ],
+    "hide-and-show": ["hide-show.en.png"],
+    "add-effects": ["add-effects.en.png"],
+    "make-it-fly": ["fly-make-interactive.en.png", "fly-move-scenery.en.png"],
+    "make-music": ["music-pick-instrument.LTR.gif", "music-play-sound.en.png"],
+    "video-sensing": ["video-add-extension.en.gif", "video-pet.en.png"],
+    "face-sensing": ["video-add-extension.en.gif", "video-animate.en.png"],
+    "talking-tales": ["speech-add-extension.en.gif", "talking-3-say-something.en.png"],
+    "animate-a-name": ["name-pick-letter.LTR.gif", "name-change-color.en.png"],
+    "animate-a-character": ["animate-char-move.en.png", "animate-char-say-something.en.png"],
+    "create-a-story": ["story-say-something.en.png", "story-switch-backdrop.en.png"],
+    "animations-that-talk": ["speech-add-extension.en.gif", "speech-say-something.en.png"],
+    "pong-game": ["pong-bounce-around.en.png", "pong-move-the-paddle.en.png", "pong-insert-change-score.en.png"],
+    "clicker-game": ["add-variable.en.gif", "pop-game-change-score.en.png", "pop-game-random-position.en.png"],
+    "chase-game": ["chase-game-right-left.en.png", "chase-game-move-randomly.en.png", "chase-game-change-score.en.png"],
+    "code-cartoon": [
+      "code-cartoon-01-say-something.en.png",
+      "code-cartoon-02-animate.en.png",
+      "code-cartoon-03-select-different-character.LTR.png",
+      "code-cartoon-04-use-minus-sign.en.png",
+      "code-cartoon-05-grow-shrink.en.png",
+      "code-cartoon-06-select-another-different-character.LTR.png",
+      "code-cartoon-07-jump.en.png",
+      "code-cartoon-08-change-scenes.en.png",
+      "code-cartoon-09-glide-around.en.png",
+      "code-cartoon-10-change-costumes.en.png",
+      "code-cartoon-11-choose-more-characters.LTR.png"
+    ],
+    "animate-an-adventure-game": [
+      "cn-show-character.LTR.gif",
+      "cn-say.en.png",
+      "cn-glide.en.png",
+      "cn-pick-sprite.LTR.gif",
+      "cn-collect.en.png",
+      "add-variable.en.gif",
+      "cn-score.en.png",
+      "cn-backdrop.en.png"
+    ]
+  };
+
+  function initTutorialDrag(card) {
+    if (!card || card.dataset.dragInit) return;
+    const head = card.querySelector(".tutorial-card-head");
+    if (!head) return;
+    card.dataset.dragInit = "1";
+
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 0;
+    let origTop = 0;
+
+    const onDown = (e) => {
+      if (e.target.closest("button, .t-dot, a, input")) return;
+      const pt = e.touches ? e.touches[0] : e;
+      const rect = card.getBoundingClientRect();
+      const parentRect = (card.offsetParent || document.body).getBoundingClientRect();
+      origLeft = rect.left - parentRect.left;
+      origTop = rect.top - parentRect.top;
+      card.style.right = "auto";
+      card.style.left = origLeft + "px";
+      card.style.top = origTop + "px";
+      startX = pt.clientX;
+      startY = pt.clientY;
+      dragging = true;
+      e.preventDefault();
+    };
+
+    const onMove = (e) => {
+      if (!dragging) return;
+      const pt = e.touches ? e.touches[0] : e;
+      const parent = card.offsetParent || document.body;
+      const maxX = Math.max(0, parent.clientWidth - card.offsetWidth);
+      const maxY = Math.max(0, parent.clientHeight - 50);
+      const nx = Math.max(0, Math.min(maxX, origLeft + (pt.clientX - startX)));
+      const ny = Math.max(0, Math.min(maxY, origTop + (pt.clientY - startY)));
+      card.style.left = nx + "px";
+      card.style.top = ny + "px";
+    };
+
+    const onUp = () => { dragging = false; };
+
+    head.addEventListener("mousedown", onDown);
+    document.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseup", onUp);
+    head.addEventListener("touchstart", onDown, { passive: false });
+    document.addEventListener("touchmove", onMove, { passive: false });
+    document.addEventListener("touchend", onUp);
+  }
 
   let modalEl = null;
   let activeCat = "all";
@@ -568,7 +750,9 @@
           controls
           playsinline
           preload="metadata"
-        ></video>
+        >
+          <track kind="subtitles" srclang="id" label="Bahasa Indonesia" src="/tools/Scratch/videos/${videoId}.id.vtt" default>
+        </video>
         <button type="button" class="tutorial-video-play-overlay" id="tutorial-video-play-overlay" aria-label="Putar Video">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <polygon points="6 4 20 12 6 20 6 4"></polygon>
@@ -577,16 +761,23 @@
       </div>
     `;
 
-    const stepSlidesHtml = tut.steps.map((st, idx) => `
+    const stepImgs = STEP_IMAGES[tut.id] || [];
+    const stepSlidesHtml = tut.steps.map((st, idx) => {
+      const imgFile = st.img || stepImgs[idx] || stepImgs[stepImgs.length - 1];
+      const visualHtml = imgFile
+        ? `<div class="tutorial-step-visual">
+             <img src="${STEPS_CDN}${imgFile}" alt="${st.title}" loading="lazy" onerror="this.parentElement.style.display='none'">
+           </div>`
+        : `<div class="tutorial-preview-box ${idx === tut.steps.length - 1 ? "celebration" : ""}">
+             <div class="mock-scratch-block block-${st.cat || "motion"} ${st.hat ? "block-hat" : ""}">${st.block}</div>
+           </div>`;
+      return `
       <div class="tutorial-step-slide" data-step="${idx + 2}">
-        <div class="tutorial-step-badge">Langkah ${idx + 1} / ${tut.steps.length}</div>
         <div class="tutorial-step-title">${st.title}</div>
         <div class="tutorial-step-desc">${st.desc}</div>
-        <div class="tutorial-preview-box ${idx === tut.steps.length - 1 ? "celebration" : ""}">
-          <div class="mock-scratch-block block-${st.cat || "motion"} ${st.hat ? "block-hat" : ""}">${st.block}</div>
-        </div>
-      </div>
-    `).join("");
+        ${visualHtml}
+      </div>`;
+    }).join("");
 
     bodyEl.innerHTML = videoSlideHtml + stepSlidesHtml;
 
@@ -596,6 +787,17 @@
 
     const videoEl = document.getElementById("tutorial-video-player");
     const playOverlay = document.getElementById("tutorial-video-play-overlay");
+    if (videoEl) {
+      const enableSub = () => {
+        try {
+          if (videoEl.textTracks && videoEl.textTracks.length > 0) {
+            videoEl.textTracks[0].mode = "showing";
+          }
+        } catch (_) {}
+      };
+      videoEl.addEventListener("loadedmetadata", enableSub);
+      enableSub();
+    }
     if (videoEl && playOverlay) {
       playOverlay.addEventListener("click", () => {
         videoEl.play().catch(() => {});
@@ -684,6 +886,10 @@
 
     card.style.display = "flex";
     card.classList.remove("minimized");
+    initTutorialDrag(card);
+    if (tut.starter && typeof window.loadScratchStarter === "function") {
+      window.loadScratchStarter(tut.id);
+    }
     if (minBtn) {
       const span = minBtn.querySelector("span");
       if (span) span.textContent = "Shrink";
@@ -711,12 +917,15 @@
         <div class="tut-group">
           <h3 class="tut-group-heading">${group.label}</h3>
           <div class="tut-grid">
-            ${filtered.map(item => `
+            ${filtered.map(item => {
+              const thumbUrl = TUTORIAL_THUMBS[item.id] || item.img;
+              return `
               <div class="tut-card" data-tut-id="${item.id}" role="button" tabindex="0">
-                <div class="tut-card-banner" style="background:${item.bg}">${item.svg}</div>
+                <div class="tut-card-banner" style="background:${item.bg}">${thumbUrl ? `<img src="${thumbUrl}" alt="${item.title}" style="width:100%;height:100%;object-fit:cover;display:block;">` : item.svg}</div>
                 <div class="tut-card-title">${item.title}</div>
               </div>
-            `).join("")}
+            `;
+            }).join("")}
           </div>
         </div>
       `;

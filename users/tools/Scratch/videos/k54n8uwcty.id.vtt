@@ -1,0 +1,91 @@
+WEBVTT
+
+00:00:00.020 --> 00:00:03.120
+Dengan Scratch, Anda dapat membuat karakter berbicara lantang!
+
+00:00:03.360 --> 00:00:05.680
+Bawakan lagu - "Akulah rapper hantu!"
+
+00:00:05.840 --> 00:00:07.500
+Ceritakan sebuah kisah - "Ayo kita cari!"
+
+00:00:07.500 --> 00:00:11.860
+atau apa pun yang dapat Anda bayangkan - "Berikan bolanya padaku!" "Ini dia"
+
+00:00:12.700 --> 00:00:17.880
+Untuk memulai, klik tombol ini dan tambahkan blok "Text to Speech"
+
+00:00:19.180 --> 00:00:22.780
+Sekarang kita dapat menggunakan blok baru ini untuk membuat karakter kita berbicara.
+
+00:00:22.780 --> 00:00:25.020
+"Halo"
+
+00:00:25.340 --> 00:00:27.820
+"Ayo pergi!"
+
+00:00:27.820 --> 00:00:32.440
+Kita dapat mengubah suara dan memasukkan blok ini ke blok "bicara"
+
+00:00:32.440 --> 00:00:33.880
+"Ayo pergi!"
+
+00:00:34.040 --> 00:00:36.460
+Mari kita buat karakternya berbicara ketika kita mengkliknya
+
+00:00:36.460 --> 00:00:42.020
+Kita bisa masuk ke kategori Event dan menambahkan blok "saat sprite ini diklik" di atas
+
+00:00:42.260 --> 00:00:45.380
+"Ayo pergi!"
+
+00:00:45.460 --> 00:00:49.960
+Mari kita buat karakter kita bergerak. Kita bisa masuk ke kategori Gerak
+
+00:00:49.960 --> 00:00:54.620
+dan tambahkan blok "meluncur 1 detik ke posisi acak".
+
+00:00:54.620 --> 00:00:59.780
+"Ayo pergi!"
+
+00:00:59.780 --> 00:01:04.500
+Kita dapat menambahkan latar belakang dengan mengklik tombol ini.
+
+00:01:04.600 --> 00:01:07.880
+Anda dapat memilih apa pun yang Anda inginkan. Saya akan memilih "Nebula."
+
+00:01:08.080 --> 00:01:12.060
+Mari tambahkan sprite lainnya. Sprite bisa berupa karakter atau objek.
+
+00:01:12.060 --> 00:01:18.140
+Ada banyak sprite untuk dipilih. Saya akan memilih Robot.
+
+00:01:18.140 --> 00:01:20.820
+Bagaimana kalau kita membuat karakter ini membawakan sebuah lagu?
+
+00:01:21.020 --> 00:01:26.160
+Saya akan membuka tab Suara dan memilih suara dari perpustakaan suara.
+
+00:01:26.560 --> 00:01:32.840
+Kategori Loops memiliki musik. Saya akan memilih "Hip Hop"
+
+00:01:33.020 --> 00:01:36.380
+Saya akan kembali ke tab Kode
+
+00:01:36.440 --> 00:01:40.420
+Saya akan menambahkan blok "ketika sprite ini diklik"
+
+00:01:40.680 --> 00:01:47.100
+dan membuat Robot mulai memainkan suara Hip Hop
+
+00:01:47.420 --> 00:01:54.860
+dan aku akan membuatnya bernyanyi
+
+00:01:57.120 --> 00:02:02.400
+"Aku robot, aku sangat suka menari" "Bip boop bop"
+
+00:02:02.400 --> 00:02:04.180
+Klik panah hijau untuk melihat kode ini lagi,
+
+00:02:04.180 --> 00:02:06.180
+dan jelajahi apa lagi yang mungkin Anda tambahkan ke proyek Anda!

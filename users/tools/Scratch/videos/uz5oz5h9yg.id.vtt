@@ -1,0 +1,148 @@
+WEBVTT
+
+00:00:04.480 --> 00:00:07.620
+Dengan Scratch, Anda dapat menganimasikan game petualangan!
+
+00:00:08.260 --> 00:00:12.140
+Saya ingin Garnet menjadi karakter utama saya. Kamu bisa memilih siapa pun yang kamu mau
+
+00:00:12.280 --> 00:00:15.780
+dan jika Anda tidak dapat melihat karakter Anda, klik ikonnya
+
+00:00:15.920 --> 00:00:20.220
+dan Anda dapat menampilkan atau menyembunyikannya dengan mengeklik tombol ini dan mematikannya.
+
+00:00:20.380 --> 00:00:21.640
+Klik pada ikon karakter Anda,
+
+00:00:21.640 --> 00:00:24.880
+dan sekarang, Anda dapat memprogramnya untuk melakukan berbagai hal.
+
+00:00:24.900 --> 00:00:27.860
+Di Scratch, Anda menarik blok kode dari sini,
+
+00:00:28.240 --> 00:00:30.460
+untuk membuat program disini,
+
+00:00:30.500 --> 00:00:33.080
+yang akan membuat segalanya terjadi di sini, di atas panggung.
+
+00:00:33.120 --> 00:00:38.480
+Sekarang, ayo buat game kita! Saat menonton, Anda dapat menjeda video dan mencoba setiap langkahnya.
+
+00:00:38.480 --> 00:00:43.900
+Pertama, masuk ke kategori Tampilan dan seret blok ucapan untuk membuat karakter Anda mengatakan sesuatu.
+
+00:00:45.320 --> 00:00:49.860
+Sekarang, saya ingin membuat karakter saya mengikuti mouse
+
+00:00:50.080 --> 00:00:56.040
+Untuk melakukan ini, masuk ke kategori Gerakan, tarik keluar blok yang bertuliskan "meluncur 1 detik ke posisi acak"
+
+00:00:56.040 --> 00:00:58.560
+dan pilih "penunjuk mouse" dari menu
+
+00:00:58.680 --> 00:01:02.840
+Lampirkan blok ini di bawah blok "say"
+
+00:01:03.000 --> 00:01:06.260
+Keren, dia berbicara lalu mengarahkan penunjuk tetikusku sekali
+
+00:01:06.260 --> 00:01:09.640
+Tapi kita ingin karakter utama kita selalu mengikuti penunjuk tetikus kita
+
+00:01:09.640 --> 00:01:14.120
+Untuk melakukan ini, tarik keluar satu lingkaran dari kategori Kontrol
+
+00:01:14.130 --> 00:01:19.430
+Saat Anda memasukkan kode ke dalam satu lingkaran, kode itu akan terjadi berulang kali
+
+00:01:19.680 --> 00:01:22.960
+Luar biasa, kita bisa menggerakkan karakter kita dengan mouse!
+
+00:01:22.960 --> 00:01:27.300
+Kamu bisa memasukkan angka yang lebih kecil seperti 0,3 jika ingin karaktermu bergerak lebih cepat
+
+00:01:27.520 --> 00:01:30.280
+Mari kita pasang kembali loop ini di bawah blok "say"
+
+00:01:30.280 --> 00:01:33.500
+dan letakkan blok "ketika bendera hijau diklik" di atas
+
+00:01:33.660 --> 00:01:37.460
+Sekarang kita bisa memulai permainan dengan mengklik bendera hijau
+
+00:01:37.460 --> 00:01:40.980
+Ayo buat karakter kita mengumpulkan item.
+
+00:01:41.120 --> 00:01:46.360
+Klik ikon item yang Anda inginkan, dan sekarang Anda dapat memprogram item tersebut
+
+00:01:46.620 --> 00:01:49.400
+Pastikan Anda mengklik "tunjukkan" agar item Anda muncul
+
+00:01:49.540 --> 00:01:53.040
+Apa yang harus kita lakukan untuk membuat item tersebut?
+
+00:01:53.040 --> 00:01:57.120
+Saat Garnet menangkap permata itu, saya ingin permata itu mengeluarkan suara dan pergi ke tempat baru secara acak.
+
+00:01:57.260 --> 00:02:02.580
+Untuk melakukan ini, buka kategori Kontrol dan tarik keluar blok "tunggu sampai"
+
+00:02:02.720 --> 00:02:07.420
+Buka kategori Sensing dan ambil blok yang bertuliskan "menyentuh penunjuk tetikus"
+
+00:02:07.420 --> 00:02:08.820
+dan pilih karakter utamamu dari menu
+
+00:02:08.940 --> 00:02:13.980
+(karakter utamaku adalah Garnet, jadi aku akan memilih Garnet, tetapi jika Finn adalah karakter utamamu, kamu akan memilih Finn)
+
+00:02:15.220 --> 00:02:18.680
+Dan letakkan blok itu di dalam blok "tunggu sampai"
+
+00:02:19.120 --> 00:02:21.000
+Tambahkan blok "mulai suara" untuk membuatnya memutar suara
+
+00:02:21.000 --> 00:02:26.540
+Dan kemudian tambahkan blok "pergi ke posisi acak" untuk membuatnya pergi ke tempat acak
+
+00:02:26.760 --> 00:02:30.460
+Dan mari tambahkan bendera hijau di atas
+
+00:02:33.280 --> 00:02:38.540
+Permata tersebut menunggu hingga Garnet menyentuhnya, lalu mengeluarkan suara dan pergi ke tempat baru
+
+00:02:38.700 --> 00:02:41.720
+Tapi saya ingin hal ini terjadi berulang kali.
+
+00:02:41.900 --> 00:02:47.320
+Jadi tarik keluar loop "selamanya" lainnya dan masukkan kode ke dalam
+
+00:02:53.000 --> 00:02:55.460
+Kami punya permainan!
+
+00:02:55.580 --> 00:02:57.680
+Terakhir, mari tambahkan skor.
+
+00:02:57.680 --> 00:03:04.400
+Untuk melakukannya, buka kategori Variabel dan buat variabel bernama "skor"
+
+00:03:04.960 --> 00:03:07.800
+Tarik keluar blok "ubah variabel"
+
+00:03:07.800 --> 00:03:09.600
+dan pilih "skor"
+
+00:03:09.600 --> 00:03:14.620
+Jika Anda memasukkan kode ini ke dalam loop, skor akan meningkat setiap kali karakter Anda menangkap item
+
+00:03:14.840 --> 00:03:18.560
+Dan mari kita reset skor menjadi nol saat permainan dimulai
+
+00:03:23.020 --> 00:03:27.160
+Klik panah hijau untuk melihat setiap langkah,
+
+00:03:27.160 --> 00:03:29.860
+dan untuk mengetahui cara menambahkan lebih banyak level!

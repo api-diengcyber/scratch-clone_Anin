@@ -188,10 +188,10 @@ function getRandomPosition() {
   }
 
   const maxX =
-    canvas.width / 2 - 25;
+    480 / 2 - 25;
 
   const maxY =
-    canvas.height / 2 - 25;
+    360 / 2 - 25;
 
   return {
 
@@ -226,11 +226,11 @@ function getMousePosition() {
     canvas.getBoundingClientRect();
 
   const scaleX =
-    canvas.width /
+    480 /
     rect.width;
 
   const scaleY =
-    canvas.height /
+    360 /
     rect.height;
 
   const mouseScreenX =
@@ -253,7 +253,7 @@ function getMousePosition() {
         rect.left
       ) *
         scaleX -
-      canvas.width / 2,
+      480 / 2,
 
     y:
       -(
@@ -262,7 +262,7 @@ function getMousePosition() {
           rect.top
         ) *
           scaleY -
-        canvas.height / 2
+        360 / 2
       )
   };
 }

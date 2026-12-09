@@ -705,10 +705,10 @@ switch (
     }
 
     const maxX =
-      canvas.width / 2 - 25;
+      480 / 2 - 25;
 
     const maxY =
-      canvas.height / 2 - 25;
+      360 / 2 - 25;
 
     if (
       state.sprite.x >
@@ -1691,11 +1691,11 @@ if (canvas) {
         canvas.getBoundingClientRect();
 
       const scaleX =
-        canvas.width /
+        480 /
         rect.width;
 
       const scaleY =
-        canvas.height /
+        360 /
         rect.height;
 
       const clickX =
@@ -1714,11 +1714,11 @@ if (canvas) {
 
       const spriteX =
         state.sprite.x +
-        canvas.width / 2;
+        480 / 2;
 
       const spriteY =
         -state.sprite.y +
-        canvas.height / 2;
+        360 / 2;
 
       const radius =
         Math.max(

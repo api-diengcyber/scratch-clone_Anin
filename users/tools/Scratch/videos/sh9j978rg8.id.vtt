@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.020 --> 00:00:03.600
+Dengan balok luncur, Anda dapat memindahkan karakter Anda dari satu tempat ke tempat lain.
+
+00:00:03.940 --> 00:00:08.040
+Tempatkan sprite Anda di suatu lokasi lalu tarik keluar blok luncur.
+
+00:00:08.720 --> 00:00:11.660
+Saat Anda mengklik blok tersebut, sprite akan meluncur ke titik tersebut.
+
+00:00:13.840 --> 00:00:16.420
+Untuk meluncur ke lokasi kedua,
+
+00:00:16.440 --> 00:00:20.440
+letakkan sprite di titik baru dan tarik keluar blok luncur lainnya.
+
+00:00:23.780 --> 00:00:25.960
+Untuk menetapkan titik awal,
+
+00:00:25.960 --> 00:00:30.820
+tempatkan karakter di mana Anda ingin memulai dan tarik keluar blok pergi ke dan letakkan di atas
+
+00:00:31.940 --> 00:00:35.480
+Terakhir, saya akan menambahkan bendera hijau di atas untuk memulai skrip
+
+00:00:38.940 --> 00:00:42.040
+Pilih karakter dan mulailah meluncur!

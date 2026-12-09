@@ -1,0 +1,133 @@
+{
+  "backdrops": [
+    {
+      "name": "Trading Tree",
+      "url": "/tools/Scratch/starters/code-cartoon/3382dcd662a476e8969a6b98620ec00b.jpg"
+    },
+    {
+      "name": "The Log",
+      "url": "/tools/Scratch/starters/code-cartoon/cd6cc50100055c5ca735c70174caa43b.jpg"
+    },
+    {
+      "name": "Forest",
+      "url": "/tools/Scratch/starters/code-cartoon/da5dbffb5e51683d5c59008e61287f7d.jpg"
+    }
+  ],
+  "sprites": [
+    {
+      "name": "Jessica",
+      "x": -173,
+      "y": -102,
+      "size": 55,
+      "direction": 90,
+      "visible": true,
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Jessica-a",
+          "url": "/tools/Scratch/starters/code-cartoon/327fe0b1a58b728d65cd1e1dda101e21.svg"
+        },
+        {
+          "name": "Jessica-b",
+          "url": "/tools/Scratch/starters/code-cartoon/b16fb2319a26866fb0dba6f24b5b1176.svg"
+        },
+        {
+          "name": "Jessica-c",
+          "url": "/tools/Scratch/starters/code-cartoon/5e84f3d004866d6cce3a03f98b4fb447.svg"
+        }
+      ]
+    },
+    {
+      "name": "JP",
+      "x": -58,
+      "y": -85,
+      "size": 75,
+      "direction": 90,
+      "visible": true,
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "JP-a",
+          "url": "/tools/Scratch/starters/code-cartoon/544e88d2180252786e8d5eb301527880.svg"
+        },
+        {
+          "name": "JP-b",
+          "url": "/tools/Scratch/starters/code-cartoon/324cbe50fbc84a7ff29279a94c8aeb19.svg"
+        },
+        {
+          "name": "JP-c",
+          "url": "/tools/Scratch/starters/code-cartoon/1ef6a3fcc34b40519faeae45b183812c.svg"
+        }
+      ]
+    },
+    {
+      "name": "Kelsey",
+      "x": 64,
+      "y": -110,
+      "size": 50,
+      "direction": 90,
+      "visible": true,
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Kelsey-a",
+          "url": "/tools/Scratch/starters/code-cartoon/056b3b3cadff0c44d08ae106c661ed35.svg"
+        },
+        {
+          "name": "Kelsey-b",
+          "url": "/tools/Scratch/starters/code-cartoon/d95d9c8150e78afcd897a078937b2132.svg"
+        },
+        {
+          "name": "Kelsey-c",
+          "url": "/tools/Scratch/starters/code-cartoon/2b4e00fc9a8f26557f741df28024d1e0.svg"
+        }
+      ]
+    },
+    {
+      "name": "Kit",
+      "x": 189,
+      "y": -77,
+      "size": 80,
+      "direction": -90,
+      "visible": true,
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Kit-a",
+          "url": "/tools/Scratch/starters/code-cartoon/06055a321cf4a907c39c4bffcf1ebce1.svg"
+        },
+        {
+          "name": "Kit-c",
+          "url": "/tools/Scratch/starters/code-cartoon/c09ff227490ec9e3882af27d43db924f.svg"
+        },
+        {
+          "name": "Kit-b",
+          "url": "/tools/Scratch/starters/code-cartoon/57947c67a0c838a60d13e7e62d66b2dd.svg"
+        }
+      ]
+    },
+    {
+      "name": "Mortimer",
+      "x": -141,
+      "y": 108,
+      "size": 30,
+      "direction": 90,
+      "visible": true,
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Mortimer-a",
+          "url": "/tools/Scratch/starters/code-cartoon/7041e6a07ce997ec2fb45e54c73aaf83.svg"
+        },
+        {
+          "name": "Mortimer-b",
+          "url": "/tools/Scratch/starters/code-cartoon/ead08426d02f7f5abe758ac03c277800.svg"
+        },
+        {
+          "name": "Mortimer-c",
+          "url": "/tools/Scratch/starters/code-cartoon/47caca863f42da6fa7c08541349a323c.svg"
+        }
+      ]
+    }
+  ]
+}

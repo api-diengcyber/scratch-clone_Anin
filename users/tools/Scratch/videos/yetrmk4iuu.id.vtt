@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.560
+Ingin memindahkan karakter Anda menggunakan tombol panah?
+
+00:00:02.880 --> 00:00:05.580
+Untuk memindahkan karakter ke atas gunakan "ubah Y"
+
+00:00:06.720 --> 00:00:09.900
+Untuk membuatnya bergerak ke bawah gunakan bilangan negatif.
+
+00:00:12.120 --> 00:00:16.040
+Untuk mengontrol dengan tombol panah, tambahkan blok "Saat tombol ditekan".
+
+00:00:16.420 --> 00:00:19.100
+Saya akan mengambil panah atas untuk bergerak ke atas
+
+00:00:19.680 --> 00:00:22.440
+dan panah bawah untuk bergerak ke bawah.
+
+00:00:24.780 --> 00:00:27.580
+Untuk ke kanan, saya akan menggunakan "ubah X"
+
+00:00:28.100 --> 00:00:30.920
+Untuk memindahkannya ke kiri, saya akan menggunakan minus sepuluh.
+
+00:00:31.040 --> 00:00:33.100
+Pilih karakter Anda sendiri dan mulailah bergerak!

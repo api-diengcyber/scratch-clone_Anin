@@ -1,0 +1,70 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+Anda dapat menggunakan Scratch untuk membuat permainan pong!
+
+00:00:03.000 --> 00:00:07.040
+Pantulkan bola, atau yang lainnya,
+
+00:00:07.040 --> 00:00:10.400
+dan cetak poin untuk menang!
+
+00:00:10.400 --> 00:00:12.680
+Pertama, mari kita pilih latar belakang.
+
+00:00:12.680 --> 00:00:14.740
+Aku pilih yang ini
+
+00:00:14.740 --> 00:00:17.300
+Mari kita pilih objek untuk dipantulkan.
+
+00:00:17.300 --> 00:00:19.360
+Aku akan mengambil bola ini
+
+00:00:19.360 --> 00:00:24.920
+Kita bisa membuat bola bergerak dengan blok ini.
+
+00:00:25.080 --> 00:00:29.980
+Mari kita lihat apa yang terjadi jika kita memasukkannya ke dalam satu lingkaran.
+
+00:00:29.980 --> 00:00:32.340
+Tampaknya terjebak di tepian.
+
+00:00:32.340 --> 00:00:36.500
+Mari kita coba menambahkan blok ini, "jika di tepi memantul," di dalam loop
+
+00:00:36.500 --> 00:00:38.380
+Hebat, itu bergerak maju mundur.
+
+00:00:38.380 --> 00:00:41.000
+Mari kita lihat apakah kita bisa memantulkannya pada suatu sudut.
+
+00:00:41.000 --> 00:00:43.600
+Saya akan membuatnya menunjuk pada suatu sudut,
+
+00:00:43.600 --> 00:00:49.640
+dan mulai kode dengan mengklik bendera hijau.
+
+00:00:49.640 --> 00:00:54.140
+Sekarang, mari tambahkan sprite lain yang bisa digunakan pemain untuk memukul bola.
+
+00:00:54.140 --> 00:00:57.040
+Aku akan memilih dayung.
+
+00:00:57.040 --> 00:00:59.060
+Saya akan menyeret dayung ke bawah.
+
+00:00:59.160 --> 00:01:03.580
+Saya ingin pemain menggerakkan dayung dari sisi ke sisi dengan mouse
+
+00:01:03.580 --> 00:01:12.080
+Jadi saya akan membuat dayung melintasi panggung saat mouse bergerak
+
+00:01:12.080 --> 00:01:16.520
+dan saya akan menambahkan bendera hijau di atas
+
+00:01:16.520 --> 00:01:19.520
+Klik panah hijau untuk mengetahui cara memukul bola dengan dayung,
+
+00:01:19.520 --> 00:01:21.100
+tambahkan skor, dan banyak lagi!

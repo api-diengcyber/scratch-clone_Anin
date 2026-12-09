@@ -1,0 +1,85 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.040
+Anda dapat menggunakan Scratch untuk menceritakan sebuah kisah!
+
+00:00:02.040 --> 00:00:03.500
+Buat percakapan
+
+00:00:03.840 --> 00:00:06.420
+Ganti adegan, atau lakukan apa pun yang dapat Anda bayangkan
+
+00:00:07.630 --> 00:00:09.630
+Untuk memulai, mari pilih latar belakang
+
+00:00:10.599 --> 00:00:12.599
+Aku akan pergi dengan "Rumah Penyihir"
+
+00:00:13.330 --> 00:00:15.330
+Sekarang, mari kita pilih sprite
+
+00:00:15.520 --> 00:00:17.520
+Saya akan memilih "Penyihir"
+
+00:00:19.150 --> 00:00:23.969
+Biarkan karakter kita mengatakan sesuatu. Aku akan membuat karakterku berkata "Selamat datang di sekolah sihir"
+
+00:00:29.750 --> 00:00:34.689
+Saya ingin menambahkan karakter lain. Jadi saya akan memilih sprite lain. Kali ini, saya akan memilih "Elf"
+
+00:00:36.380 --> 00:00:39.920
+Sepertinya elf itu tidak menghadap penyihir, jadi aku akan mengubah tampilannya
+
+00:00:40.290 --> 00:00:45.499
+Mari buka tab "Kostum" dan pilih "Balik Horizontal". Jadi kostumnya sekarang dibalik menghadap penyihir
+
+00:00:46.320 --> 00:00:52.700
+Mari kita berbincang. Saya akan menambahkan blok "katakan" ke sprite elf. Saya akan membuat karakter ini berkata, "Saya akan melakukan misi!"
+
+00:00:54.510 --> 00:00:56.510
+Mari klik bendera hijau untuk melihat apa yang terjadi
+
+00:00:57.570 --> 00:01:02.120
+Mereka berdua berbicara pada saat yang bersamaan. Jadi mari kita tambahkan blok "tunggu" sebelum peri itu berbicara
+
+00:01:03.780 --> 00:01:06.080
+Aku akan membuat ini dua detik
+
+00:01:10.320 --> 00:01:15.829
+Mari kita ubah adegannya, kali ini saya akan menambahkan latar belakang lain. Saya akan memilih "Gunung"
+
+00:01:17.189 --> 00:01:20.839
+Saya akan memilih ulang sprite elf dan kembali ke area pengkodean
+
+00:01:22.409 --> 00:01:24.529
+Mari kita mulai karakternya di rumah penyihir
+
+00:01:28.289 --> 00:01:35.429
+Tunggu empat detik, yang merupakan durasi percakapan, lalu beralih ke latar pegunungan
+
+00:01:43.000 --> 00:01:45.990
+Terakhir, bagaimana jika kita tidak ingin sang penyihir berada di pemandangan pegunungan?
+
+00:01:46.570 --> 00:01:51.060
+Mari kita kembali ke sprite wizard dan menambahkan blok "Saat latar belakang beralih ke"
+
+00:01:52.390 --> 00:01:54.720
+Saya akan menyetelnya ke "Gunung" dan membuat penyihirnya bersembunyi
+
+00:01:58.400 --> 00:02:00.400
+Ayo kita coba
+
+00:02:05.079 --> 00:02:07.479
+Kelihatannya bagus! Sekarang, mari kita putar ulang proyeknya
+
+00:02:08.360 --> 00:02:11.410
+Penyihir itu tidak muncul sama sekali. Itu karena kami menyembunyikannya
+
+00:02:11.480 --> 00:02:16.209
+jadi kita perlu menambahkan blok "show" di bagian atas skrip sehingga setiap kali seseorang
+
+00:02:16.310 --> 00:02:18.819
+memutar ulang proyek yang akan ditampilkan wizard terlebih dahulu
+
+00:02:26.170 --> 00:02:30.029
+Klik panah hijau untuk melihat kode ini lagi, dan jelajahi apa lagi yang dapat Anda tambahkan ke cerita Anda!

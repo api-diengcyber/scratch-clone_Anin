@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.920
+Anda dapat mengubah kostum untuk menganimasikan karakter Anda!
+
+00:00:02.940 --> 00:00:05.060
+Setiap sprite memiliki banyak kostum.
+
+00:00:05.060 --> 00:00:08.280
+Burung ini mempunyai dua: "sayap ke atas" dan "sayap ke bawah"
+
+00:00:08.620 --> 00:00:12.420
+Gunakan blok "kostum berikutnya" untuk mengganti kostum.
+
+00:00:12.420 --> 00:00:15.420
+Untuk melanjutkan, Anda dapat menggunakan loop berulang.
+
+00:00:15.420 --> 00:00:18.160
+Tambahkan blok tunggu untuk memperlambatnya.
+
+00:00:21.900 --> 00:00:26.800
+Jika Anda ingin menampilkan kostum tertentu, gunakan blok "ganti kostum".
+
+00:00:29.720 --> 00:00:31.720
+Apa yang akan kamu buat?

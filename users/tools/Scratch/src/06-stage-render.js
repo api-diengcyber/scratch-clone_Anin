@@ -8,16 +8,29 @@ function renderBackdrop() {
     return;
   }
 
-  // Backdrop dari pustaka (gambar SVG)
+  // Backdrop dari pustaka (gambar SVG atau upload dari device)
   const artBackdrop =
     BACKDROP_DEFINITIONS.find(b => b.name === state.backdrop.current);
 
-  if (artBackdrop && artBackdrop.svg) {
+  if (artBackdrop && (artBackdrop.dataUrl || artBackdrop.url || artBackdrop.svg)) {
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    const bdImg = getArtImage(artBackdrop.svg);
-    if (bdImg.complete && bdImg.naturalWidth) {
-      ctx.drawImage(bdImg, 0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, 480, 360);
+    let bdImg = null;
+    const directSrc = artBackdrop.dataUrl || artBackdrop.url;
+    if (directSrc) {
+      window.__artCache = window.__artCache || new Map();
+      bdImg = window.__artCache.get(directSrc);
+      if (!bdImg) {
+        bdImg = new Image();
+        bdImg.onload = () => { try { renderStage(); } catch (e) {} };
+        bdImg.src = directSrc;
+        window.__artCache.set(directSrc, bdImg);
+      }
+    } else {
+      bdImg = getArtImage(artBackdrop.svg);
+    }
+    if (bdImg && bdImg.complete && bdImg.naturalWidth) {
+      ctx.drawImage(bdImg, 0, 0, 480, 360);
     }
     return;
   }
@@ -33,8 +46,8 @@ function renderBackdrop() {
     ctx.fillRect(
       0,
       0,
-      canvas.width,
-      canvas.height
+      480,
+      360
     );
 
     return;
@@ -52,8 +65,8 @@ function renderBackdrop() {
     ctx.fillRect(
       0,
       0,
-      canvas.width,
-      canvas.height
+      480,
+      360
     );
 
     ctx.fillStyle =
@@ -61,9 +74,9 @@ function renderBackdrop() {
 
     ctx.fillRect(
       0,
-      canvas.height * 0.72,
-      canvas.width,
-      canvas.height * 0.28
+      360 * 0.72,
+      480,
+      360 * 0.28
     );
 
     ctx.fillStyle =
@@ -72,7 +85,7 @@ function renderBackdrop() {
     ctx.beginPath();
 
     ctx.arc(
-      canvas.width - 60,
+      480 - 60,
       60,
       28,
       0,
@@ -127,8 +140,8 @@ function renderBackdrop() {
     ctx.fillRect(
       0,
       0,
-      canvas.width,
-      canvas.height
+      480,
+      360
     );
 
     ctx.fillStyle =
@@ -137,7 +150,7 @@ function renderBackdrop() {
     ctx.beginPath();
 
     ctx.arc(
-      canvas.width - 70,
+      480 - 70,
       65,
       30,
       0,
@@ -152,7 +165,7 @@ function renderBackdrop() {
     ctx.beginPath();
 
     ctx.arc(
-      canvas.width - 58,
+      480 - 58,
       55,
       28,
       0,
@@ -171,8 +184,8 @@ function renderBackdrop() {
       [240, 100],
       [320, 45],
       [390, 130],
-      [canvas.width - 120, 150],
-      [canvas.width - 40, 115]
+      [480 - 120, 150],
+      [480 - 40, 115]
     ];
 
     stars.forEach(
@@ -197,9 +210,9 @@ function renderBackdrop() {
 
     ctx.fillRect(
       0,
-      canvas.height * 0.78,
-      canvas.width,
-      canvas.height * 0.22
+      360 * 0.78,
+      480,
+      360 * 0.22
     );
   }
 }
@@ -240,7 +253,7 @@ function drawCat(
       defs.find(c => c.name === costume) ||
       defs[0];
 
-    if (artDef && artDef.canvas && (artDef.isEdited || !artDef.svg)) {
+    if (artDef && artDef.canvas && (artDef.isEdited || (!artDef.svg && !artDef.url && !artDef.dataUrl))) {
       try {
         const w = artDef.canvas.width || 480;
         const h = artDef.canvas.height || 360;
@@ -251,6 +264,26 @@ function drawCat(
         targetCtx.drawImage(artDef.canvas, -dw / 2, -dh / 2, dw, dh);
         return;
       } catch (e) {}
+    }
+
+    if (artDef && (artDef.dataUrl || artDef.url)) {
+      const imgSrc = artDef.dataUrl || artDef.url;
+      window.__artCache = window.__artCache || new Map();
+      let img = window.__artCache.get(imgSrc);
+      if (!img) {
+        img = new Image();
+        img.onload = () => { try { renderStage(); } catch (e) {} };
+        img.src = imgSrc;
+        window.__artCache.set(imgSrc, img);
+      }
+      if (img && img.complete && img.naturalWidth) {
+        const aspect = img.naturalWidth / (img.naturalHeight || 1);
+        const maxDim = 96;
+        const dw = aspect >= 1 ? maxDim : maxDim * aspect;
+        const dh = aspect >= 1 ? maxDim / aspect : maxDim;
+        targetCtx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+        return;
+      }
     }
 
     if (artDef && artDef.svg) {
@@ -669,11 +702,11 @@ function renderBubble(
 
   const scaleX =
     canvasRect.width /
-    canvas.width;
+    480;
 
   const scaleY =
     canvasRect.height /
-    canvas.height;
+    360;
 
   const bubbleX =
     (
@@ -800,20 +833,23 @@ function renderStage() {
     return;
   }
 
+  const hdScale = (canvas.width || 480) / 480;
   ctx.setTransform(
-    1,
+    hdScale,
     0,
     0,
-    1,
+    hdScale,
     0,
     0
   );
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
 
   ctx.clearRect(
     0,
     0,
-    canvas.width,
-    canvas.height
+    480,
+    360
   );
 
   renderBackdrop();
@@ -833,8 +869,8 @@ function renderStage() {
   spriteList.forEach((sp) => {
     if (!sp || sp.deleted || !sp.visible) return;
 
-    const sx = (sp.x || 0) + canvas.width / 2;
-    const sy = -(sp.y || 0) + canvas.height / 2;
+    const sx = (sp.x || 0) + 480 / 2;
+    const sy = -(sp.y || 0) + 360 / 2;
 
     ctx.save();
     ctx.translate(sx, sy);
@@ -856,8 +892,8 @@ function renderStage() {
   updateSpriteInfo();
 
   if (state.sprite && !state.sprite.deleted && state.sprite.visible && state.sprite.sayText) {
-    const activeX = (state.sprite.x || 0) + canvas.width / 2;
-    const activeY = -(state.sprite.y || 0) + canvas.height / 2;
+    const activeX = (state.sprite.x || 0) + 480 / 2;
+    const activeY = -(state.sprite.y || 0) + 360 / 2;
     renderBubble(activeX, activeY);
   } else if (sayBubble) {
     sayBubble.style.display = "none";

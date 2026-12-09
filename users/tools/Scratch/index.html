@@ -9,7 +9,7 @@
   <title>Scratch Studio • Ruang KKA</title>
   <meta name="description" content="Editor blok ala Scratch di Ruang KKA: susun blok, jalankan skrip, dan buat animasi atau game sederhana langsung di browser.">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=202612090835">
+  <link rel="stylesheet" href="style.css?v=202612091125">
 </head>
 
 <body>
@@ -468,8 +468,10 @@
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="3" y="3" width="18" height="18" rx="3"></rect>
                         <path d="M3 10h18"></path>
-                        <path d="M12 17v-4"></path>
-                        <path d="M9.5 15.5 12 13l2.5 2.5"></path>
+                        <g class="tutorial-shrink-arrow">
+                          <path d="M12 18v-5"></path>
+                          <path d="M9.5 15.5 12 13l2.5 2.5"></path>
+                        </g>
                       </svg>
                       <span>Shrink</span>
                     </button>
@@ -881,8 +883,8 @@
 
         <canvas
           id="stage"
-          width="480"
-          height="360"
+          width="1440"
+          height="1080"
         ></canvas>
 
         <div
@@ -1062,14 +1064,44 @@
           <div id="backdrop-preview" class="backdrop-preview"></div>
           <div class="backdrop-meta">Backdrops</div>
           <div id="backdrop-name" class="backdrop-name"></div>
-          <button id="add-backdrop-btn" class="fab-btn" type="button" title="Pilih Backdrop" aria-label="Tambah Backdrop">
-            <svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
-              <rect x="3.5" y="7" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.1"/>
-              <circle cx="8.5" cy="11.5" r="1.6" fill="currentColor"/>
-              <path d="M5 19l4.5-4.8 3.2 3.2 2.4-2.4L20 19Z" fill="currentColor"/>
-              <path d="M23.5 3.5v5M21 6h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-          </button>
+          <div class="fab-menu-wrap backdrop-fab-wrap" id="backdrop-fab-wrap">
+            <div class="fab-menu" id="backdrop-fab-menu" role="menu" aria-label="Tambah Backdrop">
+              <button type="button" id="backdrop-act-upload" class="fab-menu-item" title="Unggah Backdrop">
+                <span class="fab-tooltip">Unggah Backdrop</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d="M12 16V5M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button type="button" id="backdrop-act-surprise" class="fab-menu-item" title="Kejutan (Backdrop Acak)">
+                <span class="fab-tooltip">Kejutan</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d="M12 2l1.8 4.8L18.5 8.5l-4.7 1.7L12 15l-1.8-4.8L5.5 8.5l4.7-1.7L12 2ZM5 16l.9 2.3L8.2 19l-2.3.8L5 22l-.9-2.2L1.8 19l2.3-.7L5 16ZM18.5 14l1.1 2.7 2.7 1-2.7 1.1-1.1 2.7-1-2.7-2.7-1.1 2.7-1 1-2.7Z" fill="currentColor"/>
+                </svg>
+              </button>
+              <button type="button" id="backdrop-act-paint" class="fab-menu-item" title="Lukis Backdrop Baru">
+                <span class="fab-tooltip">Lukis</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d="M18.4 3.6a2.1 2.1 0 0 1 3 3L11 17l-4 1 1-4 10.4-10.4ZM6.5 17.5c-1.8 0-3 1.2-3 2.7 0 .8-.5 1.3-1.2 1.5 1.4.8 3.2.8 4.7-.1 1.2-.7 1.9-1.9 1.9-3.1 0-.6-.4-1-1-1h-1.4Z" fill="currentColor"/>
+                </svg>
+              </button>
+              <button type="button" id="backdrop-act-choose" class="fab-menu-item" title="Pilih Backdrop">
+                <span class="fab-tooltip">Pilih Backdrop</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/>
+                  <path d="M15.2 15.2L20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <input type="file" id="backdrop-upload-input" accept="image/*,.svg" style="display:none;">
+            </div>
+            <button id="add-backdrop-btn" class="fab-btn" type="button" title="Pilih Backdrop" aria-label="Tambah Backdrop" aria-expanded="false">
+              <svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
+                <rect x="3.5" y="7" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.1"/>
+                <circle cx="8.5" cy="11.5" r="1.6" fill="currentColor"/>
+                <path d="M5 19l4.5-4.8 3.2 3.2 2.4-2.4L20 19Z" fill="currentColor"/>
+                <path d="M23.5 3.5v5M21 6h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
         </div>
 
       </div>
@@ -1085,7 +1117,7 @@
   <script src="/kurikulum/core/jalur-belajar.js?v=202612051235"></script>
   <script src="/shared/js/profil-gate.js?v=202612051235"></script>
   <script src="/shared/js/task-celebration.js?v=202612051235"></script>
-  <script src="script.bundle.js?v=202612090835"></script>
+  <script src="script.bundle.js?v=202612091140"></script>
   <script src="/shared/js/utils.js?v=202612051235"></script>
   <script src="/shared/js/materi-guard.js?v=202612051235"></script>
 
