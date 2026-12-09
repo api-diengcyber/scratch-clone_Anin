@@ -5615,12 +5615,13 @@ svg.control-shape .control-shape-arrow {
   display: none;
   width: 100%;
   aspect-ratio: 16 / 9;
+  min-height: 240px;
   background: #0f172a;
   position: relative;
   overflow: hidden;
 }
 .tutorial-video-slide.active {
-  display: block;
+  display: block !important;
 }
 .tutorial-video-frame {
   width: 100%;
