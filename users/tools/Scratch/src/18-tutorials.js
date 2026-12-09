@@ -933,6 +933,12 @@
 
     if (!html) {
       html = `<div class="tut-empty">Tidak ada tutorial yang cocok dengan pencarian "${searchQuery}".</div>`;
+    } else {
+      html += `
+        <div class="tut-scratch-credit" style="margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; color: #475569; font-size: 12.5px; line-height: 1.55;">
+          <strong>Atribusi &amp; Hak Cipta:</strong> Materi tutorial, video panduan, dan aset pustaka diadaptasi dari <a href="https://scratch.mit.edu" target="_blank" rel="noopener noreferrer" style="color: #057a55; font-weight: 600; text-decoration: underline;">Scratch</a> (dikembangkan oleh <em>Scratch Foundation</em> bersama <em>Lifelong Kindergarten Group</em>, MIT Media Lab) di bawah lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" style="color: #057a55; font-weight: 600; text-decoration: underline;">CC BY-SA 4.0</a>. Karakter Cartoon Network pada tutorial <em>Prompts</em> merupakan hak cipta Cartoon Network.
+        </div>
+      `;
     }
 
     container.innerHTML = html;

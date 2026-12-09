@@ -2779,7 +2779,11 @@ Semua blok yang belum disimpan ke komputer akan dibersihkan.`,"Buat Proyek Baru?
             `}).join("")}
           </div>
         </div>
-      `)}),k||(k=`<div class="tut-empty">Tidak ada tutorial yang cocok dengan pencarian "${p}".</div>`),D.innerHTML=k,D.querySelectorAll(".tut-card").forEach(A=>{const j=()=>{const g=A.dataset.tutId;let T=null;for(const v of t)if(T=v.items.find(m=>m.id===g),T)break;T&&(C(),w(T))};A.addEventListener("click",j),A.addEventListener("keydown",g=>{(g.key==="Enter"||g.key===" ")&&(g.preventDefault(),j())})})}function V(){return i||(i=document.createElement("div"),i.id="tutorial-picker-modal",i.className="tut-picker-modal tut-hidden",i.innerHTML=`
+      `)}),k?k+=`
+        <div class="tut-scratch-credit" style="margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; color: #475569; font-size: 12.5px; line-height: 1.55;">
+          <strong>Atribusi &amp; Hak Cipta:</strong> Materi tutorial, video panduan, dan aset pustaka diadaptasi dari <a href="https://scratch.mit.edu" target="_blank" rel="noopener noreferrer" style="color: #057a55; font-weight: 600; text-decoration: underline;">Scratch</a> (dikembangkan oleh <em>Scratch Foundation</em> bersama <em>Lifelong Kindergarten Group</em>, MIT Media Lab) di bawah lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" style="color: #057a55; font-weight: 600; text-decoration: underline;">CC BY-SA 4.0</a>. Karakter Cartoon Network pada tutorial <em>Prompts</em> merupakan hak cipta Cartoon Network.
+        </div>
+      `:k=`<div class="tut-empty">Tidak ada tutorial yang cocok dengan pencarian "${p}".</div>`,D.innerHTML=k,D.querySelectorAll(".tut-card").forEach(A=>{const j=()=>{const g=A.dataset.tutId;let T=null;for(const v of t)if(T=v.items.find(m=>m.id===g),T)break;T&&(C(),w(T))};A.addEventListener("click",j),A.addEventListener("keydown",g=>{(g.key==="Enter"||g.key===" ")&&(g.preventDefault(),j())})})}function V(){return i||(i=document.createElement("div"),i.id="tutorial-picker-modal",i.className="tut-picker-modal tut-hidden",i.innerHTML=`
       <div class="tut-picker-header">
         <button type="button" class="tut-picker-back" id="tut-picker-back-btn">
           <i class="fa-solid fa-arrow-left"></i>

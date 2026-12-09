@@ -5518,7 +5518,8 @@ svg.control-shape .control-shape-arrow {
   width: 460px;
 }
 .scratch-tutorial-card.minimized .tutorial-card-stage,
-.scratch-tutorial-card.minimized .tutorial-card-footer {
+.scratch-tutorial-card.minimized .tutorial-card-footer,
+.scratch-tutorial-card.minimized .tutorial-card-credit {
   display: none !important;
 }
 .scratch-tutorial-card.minimized .tutorial-card-head {
@@ -5807,11 +5808,27 @@ svg.control-shape .control-shape-arrow {
   padding: 10px 16px;
   background: #f8fafc;
   border-top: 1px solid #e2e8f0;
-  border-radius: 0 0 11px 11px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+.tutorial-card-credit {
+  padding: 6px 14px 8px;
+  background: #f1f5f9;
+  border-top: 1px solid #e2e8f0;
+  border-radius: 0 0 11px 11px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #64748b;
+  text-align: center;
+}
+
+.tutorial-card-credit a {
+  color: #057a55;
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .tutorial-nav-btn,
