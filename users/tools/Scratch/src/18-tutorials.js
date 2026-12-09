@@ -561,14 +561,19 @@
 
     const videoSlideHtml = `
       <div class="tutorial-step-slide tutorial-video-slide active" data-step="1">
-        <iframe
+        <video
           class="tutorial-video-frame"
-          id="tutorial-wistia-iframe"
-          src="https://fast.wistia.net/embed/iframe/${videoId}?seo=false&videoFoam=true"
-          title="Video Tutorial ${tut.title}"
-          allow="autoplay; fullscreen"
-          allowfullscreen
-        ></iframe>
+          id="tutorial-video-player"
+          src="/tools/Scratch/videos/${videoId}.mp4"
+          controls
+          playsinline
+          preload="metadata"
+        ></video>
+        <button type="button" class="tutorial-video-play-overlay" id="tutorial-video-play-overlay" aria-label="Putar Video">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </button>
       </div>
     `;
 
@@ -589,8 +594,34 @@
       `<span class="t-dot ${idx === 0 ? "active" : ""}" data-dot="${idx + 1}"></span>`
     ).join("");
 
+    const videoEl = document.getElementById("tutorial-video-player");
+    const playOverlay = document.getElementById("tutorial-video-play-overlay");
+    if (videoEl && playOverlay) {
+      playOverlay.addEventListener("click", () => {
+        videoEl.play().catch(() => {});
+      });
+      videoEl.addEventListener("play", () => {
+        playOverlay.style.display = "none";
+      });
+      videoEl.addEventListener("pause", () => {
+        if (videoEl.currentTime === 0 || videoEl.ended) {
+          playOverlay.style.display = "flex";
+        }
+      });
+      videoEl.addEventListener("ended", () => {
+        playOverlay.style.display = "flex";
+      });
+    }
+
+    const stopVideo = () => {
+      if (videoEl) {
+        try { videoEl.pause(); } catch (_) {}
+      }
+    };
+
     const updateStep = (step) => {
       currentStepIdx = Math.max(1, Math.min(totalSlides, step));
+      if (currentStepIdx !== 1) stopVideo();
       bodyEl.classList.toggle("has-video-active", currentStepIdx === 1);
       bodyEl.querySelectorAll(".tutorial-step-slide").forEach(s => {
         s.classList.toggle("active", parseInt(s.dataset.step, 10) === currentStepIdx);
@@ -618,8 +649,7 @@
       if (currentStepIdx < totalSlides) {
         updateStep(currentStepIdx + 1);
       } else {
-        const ifr = document.getElementById("tutorial-wistia-iframe");
-        if (ifr) ifr.src = "about:blank";
+        stopVideo();
         card.style.display = "none";
         if (typeof showScratchToast === "function") {
           showScratchToast(`Tutorial "${tut.title}" selesai! Selamat berkreasi 🎉`, "✨");
@@ -634,13 +664,13 @@
 
     if (pickerBtn) {
       pickerBtn.onclick = () => {
+        stopVideo();
         if (typeof window.openTutorialLibrary === "function") window.openTutorialLibrary();
       };
     }
     if (closeBtn) {
       closeBtn.onclick = () => {
-        const ifr = document.getElementById("tutorial-wistia-iframe");
-        if (ifr) ifr.src = "about:blank";
+        stopVideo();
         card.style.display = "none";
       };
     }

@@ -5627,6 +5627,30 @@ svg.control-shape .control-shape-arrow {
   height: 100%;
   border: 0;
   display: block;
+  object-fit: cover;
+  background: #0f172a;
+}
+.tutorial-video-play-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 72px;
+  height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.16s ease;
+  z-index: 3;
+}
+.tutorial-video-play-overlay:hover {
+  background: rgba(5, 150, 105, 0.92);
+  transform: translate(-50%, -50%) scale(1.06);
 }
 .tutorial-edge-arrow {
   position: absolute;
