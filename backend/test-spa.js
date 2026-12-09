@@ -192,6 +192,12 @@ async function main() {
     ok(!(await r.text()).includes("ADMIN_VIEWS"), "isi server.js terbaca");
   });
 
+  await t("spa: path traversal /galeri-scratch.html tidak membocorkan berkas backend", async () => {
+    const r = await fetch(`${B}/galeri-scratch.html/%2e%2e/backend/server.js`);
+    ok(r.status !== 200, `status ${r.status}`);
+    ok(!(await r.text()).includes("ADMIN_VIEWS"), "isi server.js terbaca");
+  });
+
   await t("spa: path traversal tidak membocorkan berkas backend", async () => {
     const r = await fetch(`${B}/admin/%2e%2e/backend/server.js`);
     ok(r.status !== 200, `status ${r.status}`);
