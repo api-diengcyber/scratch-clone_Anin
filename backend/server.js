@@ -341,15 +341,19 @@ app.use((req, res, next) => {
     next();
 });
 
-// Gambar/font tidak berubah tiap request: cache 1 jam, tapi HTML/CSS/JS tetap
-// revalidasi supaya perubahan tampilan langsung terlihat.
+// Gambar/font tidak berubah tiap request: cache 1 jam. CSS/JS dibolehkan cache
+// singkat (5 menit) dengan must-revalidate supaya perubahan tampilan cepat terlihat.
 const STATIC_CACHE_EXT = /\.(?:png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf)$/i;
+// CSS & JS dibolehkan cache singkat (300 detik) dengan must-revalidate.
+const SCRIPT_CACHE_EXT = /\.(?:js|css)$/i;
 app.use(
     express.static(PROJECT_ROOT, {
         index: false,
         setHeaders(res, filePath) {
             if (STATIC_CACHE_EXT.test(filePath)) {
                 res.setHeader("Cache-Control", "public, max-age=3600");
+            } else if (SCRIPT_CACHE_EXT.test(filePath)) {
+                res.setHeader("Cache-Control", "public, max-age=300, must-revalidate");
             }
         }
     })
@@ -363,6 +367,8 @@ app.use(
         setHeaders(res, filePath) {
             if (STATIC_CACHE_EXT.test(filePath)) {
                 res.setHeader("Cache-Control", "public, max-age=3600");
+            } else if (SCRIPT_CACHE_EXT.test(filePath)) {
+                res.setHeader("Cache-Control", "public, max-age=300, must-revalidate");
             }
         }
     })
@@ -376,6 +382,8 @@ app.use(
         setHeaders(res, filePath) {
             if (STATIC_CACHE_EXT.test(filePath)) {
                 res.setHeader("Cache-Control", "public, max-age=3600");
+            } else if (SCRIPT_CACHE_EXT.test(filePath)) {
+                res.setHeader("Cache-Control", "public, max-age=300, must-revalidate");
             }
         }
     })

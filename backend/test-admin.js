@@ -902,6 +902,11 @@ async function cleanup() {
     eq(row.scanReport.outcome, "needs_review", "outcome");
     uploadedVersionId = row.id;
     uploadedVersionNumber = row.version;
+
+  await t("admin plugins tanpa token -> 401", async () => {
+    const { r } = await api("GET", "/api/admin/plugins");
+    eq(r.status, 401, "status");
+  });
   });
 
   await t("preview ticket dibuat tanpa token sesi", async () => {
