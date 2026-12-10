@@ -194,12 +194,13 @@
       <form id="askForm">
         <div class="row2">
           <div class="fg">
-            <label for="fGrade">Jenjang</label>
+            <label for="fGrade">Jenjang <span id="gradeLockBadge" style="font-size:11px;font-weight:600;color:#059669;background:#ecfdf5;border:1px solid #a7f3d0;padding:1px 7px;border-radius:999px;margin-left:6px;display:none;">Sesuai Akun</span></label>
             <select id="fGrade" required>
               <option value="SD">SD</option>
               <option value="SMP">SMP</option>
               <option value="SMK">SMA/SMK</option>
             </select>
+            <div id="gradeHint" style="font-size:12px;color:#64748b;margin-top:4px;display:none;">Jenjang otomatis mengikuti akun belajar kamu dan tidak dapat diubah.</div>
           </div>
           <div class="fg">
             <label for="fTahap">Tahap Belajar</label>
@@ -275,6 +276,68 @@
       let useLocal = false;
       let items = [];
       let selectedId = null;
+
+      // Normalisasi kode jenjang akun (sd/smp/smk/smak/sma -> SD/SMP/SMK)
+      function normGradeCode(g) {
+        const s = String(g || '').trim().toUpperCase();
+        if (s === 'SMAK' || s === 'SMA' || s === 'SMA/SMK' || s === 'SMA/K') return 'SMK';
+        if (s === 'SD' || s === 'SMP' || s === 'SMK') return s;
+        return '';
+      }
+
+      const GRADE_LABELS = { SD: 'SD', SMP: 'SMP', SMK: 'SMA/SMK' };
+
+      // Sambungkan & kunci jenjang ke akun user
+      async function syncAndLockUserGrade() {
+        let allowed = [];
+        try {
+          const r = await fetch('/api/user/allowed-grades', {
+            headers: { 'Authorization': 'Bearer ' + token },
+            cache: 'no-store'
+          });
+          if (r.ok) {
+            const d = await r.json().catch(() => null);
+            const list = Array.isArray(d && d.grades) ? d.grades : (d && d.data && d.data.grades);
+            if (Array.isArray(list)) {
+              allowed = list.map(normGradeCode).filter(Boolean);
+            }
+          }
+        } catch (_) {}
+
+        if (!allowed.length) {
+          try {
+            const localGrade = normGradeCode(
+              localStorage.getItem('purchased_package_grade') ||
+              localStorage.getItem('trial_grade') ||
+              localStorage.getItem('lastGrade')
+            );
+            if (localGrade) allowed = [localGrade];
+          } catch (_) {}
+        }
+
+        allowed = Array.from(new Set(allowed));
+        if (!allowed.length) return;
+
+        fGrade.innerHTML = allowed.map((g) => `<option value="${esc(g)}">${esc(GRADE_LABELS[g] || g)}</option>`).join('');
+        fGrade.value = allowed[0];
+
+        const lockBadge = $('gradeLockBadge');
+        const gradeHint = $('gradeHint');
+        if (allowed.length === 1) {
+          fGrade.disabled = true;
+          fGrade.style.background = '#f1f5f9';
+          fGrade.style.color = '#334155';
+          fGrade.style.fontWeight = '600';
+          fGrade.style.cursor = 'not-allowed';
+          if (lockBadge) lockBadge.style.display = 'inline-block';
+          if (gradeHint) gradeHint.style.display = 'block';
+        } else {
+          fGrade.disabled = false;
+          if (lockBadge) lockBadge.style.display = 'none';
+          if (gradeHint) gradeHint.style.display = 'none';
+        }
+        hydrateTahapOptions();
+      }
 
       // Isi jenjang dinamis dari Kurikulum Admin jika ada
       function hydrateGradeOptions() {
@@ -535,6 +598,7 @@
       fGrade.addEventListener('change', hydrateTahapOptions);
       hydrateGradeOptions();
       hydrateTahapOptions();
+      syncAndLockUserGrade();
       loadQuestions();
     })();
   </script>

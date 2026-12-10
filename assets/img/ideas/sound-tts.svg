@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225" width="400" height="225">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="225" fill="url(#bg)"/>
+  <circle cx="120" cy="112" r="74" fill="rgba(255,255,255,0.12)"/>
+  <!-- Microphone -->
+  <rect x="92" y="48" width="44" height="72" rx="22" fill="#ffffff" stroke="#7c2d12" stroke-width="3"/>
+  <line x1="98" y1="74" x2="130" y2="74" stroke="#f59e0b" stroke-width="3"/>
+  <line x1="98" y1="90" x2="130" y2="90" stroke="#f59e0b" stroke-width="3"/>
+  <path d="M78 106 A36 36 0 0 0 150 106 M114 142 V166 M94 166 H134" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <!-- Soundwave bars -->
+  <rect x="190" y="92" width="14" height="44" rx="7" fill="#fde047"/>
+  <rect x="214" y="64" width="14" height="100" rx="7" fill="#ffffff"/>
+  <rect x="238" y="48" width="14" height="132" rx="7" fill="#fde047"/>
+  <rect x="262" y="76" width="14" height="76" rx="7" fill="#ffffff"/>
+  <rect x="286" y="56" width="14" height="116" rx="7" fill="#fde047"/>
+  <rect x="310" y="88" width="14" height="52" rx="7" fill="#ffffff"/>
+  <!-- Musical note -->
+  <path d="M342 46 V82 M342 46 L364 40 V76" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="336" cy="84" r="7" fill="#fff"/>
+  <circle cx="358" cy="78" r="7" fill="#fff"/>
+</svg>
