@@ -2458,13 +2458,15 @@
     <main class="explore-container">
       <!-- 1. Explore Projects Panel (Gambar 3) -->
       <div id="exploreProjectsPanel">
-        <!-- Category Pills (Persis Gambar 3: All, Animations, Art, Games, Music) -->
+        <!-- Category Pills (Scratch Explore: All, Animations, Art, Games, Music, Stories, Tutorials) -->
         <div class="category-pills">
           <button type="button" class="cat-pill active" data-category="All">All</button>
           <button type="button" class="cat-pill" data-category="Animations">Animations</button>
           <button type="button" class="cat-pill" data-category="Art">Art</button>
           <button type="button" class="cat-pill" data-category="Games">Games</button>
           <button type="button" class="cat-pill" data-category="Music">Music</button>
+          <button type="button" class="cat-pill" data-category="Stories">Stories</button>
+          <button type="button" class="cat-pill" data-category="Tutorials">Tutorials</button>
         </div>
 
         <!-- Projects Grid (4 Kolom Card Persis Gambar 3) -->
@@ -2714,52 +2716,48 @@
       <h3 class="ideas-section-title">Karakter & Menggambar Vektor (Sprites & Art)</h3>
       <p class="ideas-section-sub">Panduan mendesain kostum, mewarnai sprite, dan menambahkan animasi visual yang memukau.</p>
 
-      <div class="tutorial-cards-grid">
-        <div class="tutorial-card" onclick="openIdeaModal('Menggambar Karakter Sendiri')">
-          <div class="tutorial-thumb" style="background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);">
-            <span class="tutorial-badge">Menggambar</span>
-            <div style="font-size: 1.1rem; line-height: 1.25;">Buat Sprite Karakter dengan Paint Editor</div>
-            <span class="tutorial-time">2:16</span>
+      <div class="ideas-tut-grid" style="margin-bottom: 36px;">
+        <div class="ideas-tut-card" onclick="openIdeaModal('Menggambar Karakter Sendiri')" tabindex="0" role="button">
+          <div class="ideas-tut-banner" style="background:#ec4899;">
+            <img src="/assets/img/ideas/paint-editor.svg" alt="Buat Sprite Karakter dengan Paint Editor" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <span class="ideas-tut-cat-tag">MENGGAMBAR</span>
           </div>
-          <div class="tutorial-info">
-            <div class="tutorial-title">Desain Karakter Custom dengan Editor Vektor</div>
-            <div class="tutorial-meta">Mentor Ruang KKA • <span>CC</span></div>
-          </div>
-        </div>
-
-        <div class="tutorial-card" onclick="openIdeaModal('Remix & Modifikasi Sprite')">
-          <div class="tutorial-thumb" style="background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%);">
-            <span class="tutorial-badge">Remix</span>
-            <div style="font-size: 1.1rem; line-height: 1.25;">Remix & Kembangkan Ulang Karakter Sprite</div>
-            <span class="tutorial-time">2:16</span>
-          </div>
-          <div class="tutorial-info">
-            <div class="tutorial-title">Eksplorasi Variasi Kostum & Gerakan Sprite</div>
-            <div class="tutorial-meta">Tim Pengajar • <span>CC</span></div>
+          <div class="ideas-tut-body">
+            <div class="ideas-tut-title">Buat Sprite Karakter dengan Paint Editor</div>
+            <span class="ideas-tut-steps-pill">4 langkah</span>
           </div>
         </div>
 
-        <div class="tutorial-card" onclick="openIdeaModal('Upload Gambar dari Komputer')">
-          <div class="tutorial-thumb" style="background: linear-gradient(135deg, #0d9488 0%, #10b981 100%);">
-            <span class="tutorial-badge">Impor Aset</span>
-            <div style="font-size: 1.1rem; line-height: 1.25;">Masukkan Sketsa Kertas ke Koding</div>
-            <span class="tutorial-time">2:18</span>
+        <div class="ideas-tut-card" onclick="openIdeaModal('Remix & Modifikasi Sprite')" tabindex="0" role="button">
+          <div class="ideas-tut-banner" style="background:#6366f1;">
+            <img src="/assets/img/ideas/remix-sprite.svg" alt="Remix & Kembangkan Ulang Karakter Sprite" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <span class="ideas-tut-cat-tag">REMIX</span>
           </div>
-          <div class="tutorial-info">
-            <div class="tutorial-title">Ubah Gambar Manual Jadi Objek Game Nyata</div>
-            <div class="tutorial-meta">Tim Kurikulum • <span>CC</span></div>
+          <div class="ideas-tut-body">
+            <div class="ideas-tut-title">Remix & Kembangkan Ulang Karakter Sprite</div>
+            <span class="ideas-tut-steps-pill">4 langkah</span>
           </div>
         </div>
 
-        <div class="tutorial-card" onclick="openIdeaModal('Menambahkan Efek Suara')">
-          <div class="tutorial-thumb" style="background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);">
-            <span class="tutorial-badge">Audio & SFX</span>
-            <div style="font-size: 1.1rem; line-height: 1.25;">Rekam Suara & Efek Text to Speech</div>
-            <span class="tutorial-time">4:18</span>
+        <div class="ideas-tut-card" onclick="openIdeaModal('Upload Gambar dari Komputer')" tabindex="0" role="button">
+          <div class="ideas-tut-banner" style="background:#0d9488;">
+            <img src="/assets/img/ideas/upload-sketch.svg" alt="Masukkan Sketsa Kertas ke Koding" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <span class="ideas-tut-cat-tag">IMPOR ASET</span>
           </div>
-          <div class="tutorial-info">
-            <div class="tutorial-title">Eksplorasi Perpustakaan Suara & Audio Musik</div>
-            <div class="tutorial-meta">Mentor Musik • <span>CC</span></div>
+          <div class="ideas-tut-body">
+            <div class="ideas-tut-title">Masukkan Sketsa Kertas ke Koding</div>
+            <span class="ideas-tut-steps-pill">4 langkah</span>
+          </div>
+        </div>
+
+        <div class="ideas-tut-card" onclick="openIdeaModal('Menambahkan Efek Suara')" tabindex="0" role="button">
+          <div class="ideas-tut-banner" style="background:#f59e0b;">
+            <img src="/assets/img/ideas/sound-tts.svg" alt="Rekam Suara & Efek Text to Speech" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <span class="ideas-tut-cat-tag">AUDIO & SFX</span>
+          </div>
+          <div class="ideas-tut-body">
+            <div class="ideas-tut-title">Rekam Suara & Efek Text to Speech</div>
+            <span class="ideas-tut-steps-pill">4 langkah</span>
           </div>
         </div>
       </div>
@@ -2768,52 +2766,48 @@
       <h3 class="ideas-section-title">Tips & Trik Logika Koding</h3>
       <p class="ideas-section-sub">Trik praktis mempermudah penyusunan logika matematika, koordinat X-Y, dan kecepatan game.</p>
 
-      <div class="tutorial-cards-grid">
-        <div class="tutorial-card" onclick="openIdeaModal('Bahasa & Kontras Blok')">
-          <div class="tutorial-thumb" style="background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);">
-            <span class="tutorial-badge">Tips #01</span>
-            <div style="font-size: 1.1rem; line-height: 1.25;">Memahami Bahasa Blok & Pengaturan Kontras</div>
-            <span class="tutorial-time">1:00</span>
+      <div class="ideas-tut-grid" style="margin-bottom: 24px;">
+        <div class="ideas-tut-card" onclick="openIdeaModal('Bahasa & Kontras Blok')" tabindex="0" role="button">
+          <div class="ideas-tut-banner" style="background:#0284c7;">
+            <img src="/assets/img/ideas/blocks-contrast.svg" alt="Memahami Bahasa Blok & Pengaturan Kontras" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <span class="ideas-tut-cat-tag">TIPS #01</span>
           </div>
-          <div class="tutorial-info">
-            <div class="tutorial-title">Navigasi Blok Cepat & Tampilan Ramah Anak</div>
-            <div class="tutorial-meta">Tips Belajar • <span>CC</span></div>
-          </div>
-        </div>
-
-        <div class="tutorial-card" onclick="openIdeaModal('Arah & Rotasi Kostum')">
-          <div class="tutorial-thumb" style="background: linear-gradient(135deg, #0d9488 0%, #059669 100%);">
-            <span class="tutorial-badge">Tips #02</span>
-            <div style="font-size: 1.1rem; line-height: 1.25;">Arah Hadap Sprite & Rotasi Objek</div>
-            <span class="tutorial-time">1:00</span>
-          </div>
-          <div class="tutorial-info">
-            <div class="tutorial-title">Mengatur Derajat Sudut Gerak Kiri & Kanan</div>
-            <div class="tutorial-meta">Tips Belajar • <span>CC</span></div>
+          <div class="ideas-tut-body">
+            <div class="ideas-tut-title">Memahami Bahasa Blok & Pengaturan Kontras</div>
+            <span class="ideas-tut-steps-pill">4 langkah</span>
           </div>
         </div>
 
-        <div class="tutorial-card" onclick="openIdeaModal('Titik Pusat Karakter')">
-          <div class="tutorial-thumb" style="background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);">
-            <span class="tutorial-badge">Tips #03</span>
-            <div style="font-size: 1.1rem; line-height: 1.25;">Menentukan Titik Tengah (Costume Center)</div>
-            <span class="tutorial-time">1:00</span>
+        <div class="ideas-tut-card" onclick="openIdeaModal('Arah & Rotasi Kostum')" tabindex="0" role="button">
+          <div class="ideas-tut-banner" style="background:#0d9488;">
+            <img src="/assets/img/ideas/rotation-dir.svg" alt="Arah Hadap Sprite & Rotasi Objek" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <span class="ideas-tut-cat-tag">TIPS #02</span>
           </div>
-          <div class="tutorial-info">
-            <div class="tutorial-title">Agar Gerakan Karakter Tidak Oleng Saat Putar</div>
-            <div class="tutorial-meta">Tips Belajar • <span>CC</span></div>
+          <div class="ideas-tut-body">
+            <div class="ideas-tut-title">Arah Hadap Sprite & Rotasi Objek</div>
+            <span class="ideas-tut-steps-pill">4 langkah</span>
           </div>
         </div>
 
-        <div class="tutorial-card" onclick="openIdeaModal('Koordinat Sumbu X dan Y')">
-          <div class="tutorial-thumb" style="background: linear-gradient(135deg, #065f46 0%, #047857 100%);">
-            <span class="tutorial-badge">Tips #04</span>
-            <div style="font-size: 1.1rem; line-height: 1.25;">Memahami Koordinat Layar X & Y</div>
-            <span class="tutorial-time">1:01</span>
+        <div class="ideas-tut-card" onclick="openIdeaModal('Titik Pusat Karakter')" tabindex="0" role="button">
+          <div class="ideas-tut-banner" style="background:#0ea5e9;">
+            <img src="/assets/img/ideas/costume-center.svg" alt="Menentukan Titik Tengah (Costume Center)" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <span class="ideas-tut-cat-tag">TIPS #03</span>
           </div>
-          <div class="tutorial-info">
-            <div class="tutorial-title">Kunci Penempatan Objek Presisi di Layar</div>
-            <div class="tutorial-meta">Tips Belajar • <span>CC</span></div>
+          <div class="ideas-tut-body">
+            <div class="ideas-tut-title">Menentukan Titik Tengah (Costume Center)</div>
+            <span class="ideas-tut-steps-pill">4 langkah</span>
+          </div>
+        </div>
+
+        <div class="ideas-tut-card" onclick="openIdeaModal('Koordinat Sumbu X dan Y')" tabindex="0" role="button">
+          <div class="ideas-tut-banner" style="background:#065f46;">
+            <img src="/assets/img/ideas/xy-coords.svg" alt="Memahami Koordinat Layar X & Y" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <span class="ideas-tut-cat-tag">TIPS #04</span>
+          </div>
+          <div class="ideas-tut-body">
+            <div class="ideas-tut-title">Memahami Koordinat Layar X & Y</div>
+            <span class="ideas-tut-steps-pill">4 langkah</span>
           </div>
         </div>
       </div>
@@ -2981,7 +2975,7 @@
     // ============================================================
     // DATA DUMP PROJECT KARYA SISWA RUANG KKA
     // ============================================================
-    const SCRATCH_PROJECTS = [
+    var SCRATCH_PROJECTS = window.SCRATCH_PROJECTS = [
       {
         id: '132142374',
         title: 'Speed Art ~ Bread and Cheese',
@@ -3097,7 +3091,7 @@
     ];
 
     // DATA DUMP STUDIOS (PERSIS GAMBAR 4 & GAMBAR 2)
-    const SCRATCH_STUDIOS = [
+    var SCRATCH_STUDIOS = window.SCRATCH_STUDIOS = [
       {
         id: 'st1',
         title: 'Thanksgiving Studio',
@@ -5023,5 +5017,8 @@ const TUTORIAL_GROUPS = [
       renderGrid();
     })();
   </script>
+  <script src="/assets/js/idea-video-player.js?v=202612091300"></script>
+  <script src="/assets/js/explore-scratch-projects.js?v=202612091800"></script>
+  <script src="/assets/js/studio-video-player.js?v=202612091820"></script>
 </body>
 </html>
