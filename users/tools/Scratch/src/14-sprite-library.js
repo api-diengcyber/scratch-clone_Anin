@@ -292,9 +292,14 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
     }
 
     const activeCount = (state.sprites || []).filter(s => s && !s.deleted).length;
-    const newCostumes = entry.costumes.map(c => ({
-      name: c.name, color: "#FFAB19", detail: "none", svg: c.svg
-    }));
+    const newCostumes = entry.costumes.map(c => {
+      const item = { name: c.name, color: "#FFAB19", detail: "none" };
+      if (c.svg) item.svg = c.svg;
+      if (c.isBlank) item.isBlank = true;
+      if (c.canvas) item.canvas = c.canvas;
+      if (c.isEdited) item.isEdited = true;
+      return item;
+    });
 
     // Beri sedikit offset posisi jika sudah ada sprite di panggung agar tidak bertumpuk persis
     const offsetStep = activeCount;
@@ -592,14 +597,16 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
     actPaint.addEventListener("click", (e) => {
       e.stopPropagation();
       closeFabMenu();
-      const blankSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#10b981" stroke="#047857" stroke-width="3"/></svg>';
+      const blankCanvas = document.createElement("canvas");
+      blankCanvas.width = 480;
+      blankCanvas.height = 360;
       addSprite({
         id: "paint-" + Date.now(),
-        name: "Lukisan",
+        name: "Sprite",
         tags: ["Benda"],
-        costumes: [{ name: "kostum1", svg: blankSvg }]
+        costumes: [{ name: "costume1", isBlank: true, canvas: blankCanvas }]
       });
-      const tabCostumes = document.querySelector('.editor-tab[data-tab="costumes"], [data-tab="costumes"]');
+      const tabCostumes = document.getElementById("tab-costumes") || document.querySelector('.editor-tab[data-tab="costumes"], [data-tab="costumes"]');
       if (tabCostumes) tabCostumes.click();
     });
   }

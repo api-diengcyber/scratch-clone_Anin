@@ -2857,8 +2857,12 @@
 
     // Vector Objects & Selection / Reshape State
     let selectedObj = null;
+    let selectedObjs = [];
     let selectedNodeIdx = -1;
     let isDraggingSelected = false;
+    let pendingSingleSelectHit = null;
+    let isMarqueeSelecting = false;
+    let marqueeStart = null;
     let isResizing = false;
     let isRotating = false;
     let isDraggingNode = false;
@@ -3152,6 +3156,43 @@ function getCatCostumeObjects(costumeName = "costume1") {
     const btnDelete = document.getElementById("paint-btn-delete");
     const btnFlipH = document.getElementById("paint-btn-fliph");
     const btnFlipV = document.getElementById("paint-btn-flipv");
+    const btnGroup = document.getElementById("paint-btn-group");
+    const btnUngroup = document.getElementById("paint-btn-ungroup");
+    const btnForward = document.getElementById("paint-btn-forward");
+    const btnBackward = document.getElementById("paint-btn-backward");
+    const btnFront = document.getElementById("paint-btn-front");
+    const btnBack = document.getElementById("paint-btn-back");
+
+    function updateGroupButtons() {
+      if (btnGroup) btnGroup.disabled = selectedObjs.length < 2;
+      if (btnUngroup) btnUngroup.disabled = !selectedObjs.some(o => o && o.type === "group");
+      const hasSel = selectedObjs.length > 0;
+      if (btnForward) btnForward.disabled = !hasSel;
+      if (btnBackward) btnBackward.disabled = !hasSel;
+      if (btnFront) btnFront.disabled = !hasSel;
+      if (btnBack) btnBack.disabled = !hasSel;
+    }
+
+    function syncSelectedGroup() {
+      selectedObjs = selectedObjs.filter(Boolean);
+      if (selectedObjs.length === 0) {
+        selectedObj = null;
+      } else if (selectedObjs.length === 1) {
+        selectedObj = selectedObjs[0];
+      } else {
+        selectedObj = { type: "group", items: selectedObjs, _isTempMulti: true };
+      }
+      updateGroupButtons();
+    }
+
+    function clearSelectionState() {
+      selectedObjs = [];
+      selectedObj = null;
+      selectedNodeIdx = -1;
+      updateGroupButtons();
+    }
+
+    updateGroupButtons();
     const fillBox = document.getElementById("paint-fill-box");
     const fillSwatch = document.getElementById("paint-fill-swatch");
     const fillColorInput = document.getElementById("paint-fill-color-input");
@@ -3227,6 +3268,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
       // Sinkronisasi ke Stage & Thumbnail
       if (typeof renderStage === "function") renderStage();
       renderCostumesList();
+      if (typeof window.renderSpriteList === "function") window.renderSpriteList();
     }
 
     function renderCostumesList() {
@@ -3320,6 +3362,26 @@ function getCatCostumeObjects(costumeName = "costume1") {
 
     function getBox(obj) {
       if (!obj) return null;
+      if (obj.type === "group") {
+        if (!Array.isArray(obj.items) || !obj.items.length) return null;
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        obj.items.forEach(child => {
+          const cb = getBox(child);
+          if (!cb) return;
+          if (cb.x < minX) minX = cb.x;
+          if (cb.y < minY) minY = cb.y;
+          if (cb.x + cb.w > maxX) maxX = cb.x + cb.w;
+          if (cb.y + cb.h > maxY) maxY = cb.y + cb.h;
+        });
+        if (!Number.isFinite(minX)) return null;
+        return {
+          x: Math.round(minX),
+          y: Math.round(minY),
+          w: Math.max(Math.round(maxX - minX), 12),
+          h: Math.max(Math.round(maxY - minY), 12),
+          minX, minY, maxX, maxY
+        };
+      }
       if (obj.type === "text") {
         return {
           x: obj.x,
@@ -3366,33 +3428,135 @@ function getCatCostumeObjects(costumeName = "costume1") {
       return inside;
     }
 
+    function hitTestSingleObject(obj, pos) {
+      if (!obj) return false;
+      if (obj.type === "group") {
+        return Array.isArray(obj.items) && obj.items.some(child => hitTestSingleObject(child, pos));
+      }
+      const box = getBox(obj);
+      if (!box) return false;
+      if (pos.x >= box.x && pos.x <= box.x + box.w && pos.y >= box.y && pos.y <= box.y + box.h) {
+        if (obj.type === "text") return true;
+        if (obj.type === "line" || obj.isClosed === false) {
+          for (let j = 0; j < obj.points.length - 1; j++) {
+            if (distToSegment(pos, obj.points[j], obj.points[j + 1]) <= Math.max(obj.strokeWidth || 4, 10)) {
+              return true;
+            }
+          }
+        } else if (obj.points && obj.points.length >= 3) {
+          if (pointInPoly(pos, obj.points)) return true;
+          for (let j = 0; j < obj.points.length; j++) {
+            const next = obj.points[(j + 1) % obj.points.length];
+            if (distToSegment(pos, obj.points[j], next) <= Math.max(obj.strokeWidth || 4, 10)) {
+              return true;
+            }
+          }
+        }
+      }
+      return false;
+    }
+
     function hitTestObject(pos) {
       const def = getActiveCostumeDef();
       if (!def || !def.objects || !def.objects.length) return null;
       for (let i = def.objects.length - 1; i >= 0; i--) {
         const obj = def.objects[i];
-        const box = getBox(obj);
-        if (!box) continue;
-        if (pos.x >= box.x && pos.x <= box.x + box.w && pos.y >= box.y && pos.y <= box.y + box.h) {
-          if (obj.type === "text") return obj;
-          if (obj.type === "line" || obj.isClosed === false) {
-            for (let j = 0; j < obj.points.length - 1; j++) {
-              if (distToSegment(pos, obj.points[j], obj.points[j + 1]) <= Math.max(obj.strokeWidth || 4, 10)) {
-                return obj;
-              }
-            }
-          } else if (obj.points && obj.points.length >= 3) {
-            if (pointInPoly(pos, obj.points)) return obj;
-            for (let j = 0; j < obj.points.length; j++) {
-              const next = obj.points[(j + 1) % obj.points.length];
-              if (distToSegment(pos, obj.points[j], next) <= Math.max(obj.strokeWidth || 4, 10)) {
-                return obj;
-              }
-            }
-          }
-        }
+        if (hitTestSingleObject(obj, pos)) return obj;
       }
       return null;
+    }
+
+    function moveVectorObject(obj, initObj, dx, dy) {
+      if (!obj || !initObj) return;
+      if (obj.type === "group") {
+        (obj.items || []).forEach((child, idx) => {
+          if (initObj.items && initObj.items[idx]) moveVectorObject(child, initObj.items[idx], dx, dy);
+        });
+      } else if (obj.type === "text") {
+        obj.x = Math.round(initObj.x + dx);
+        obj.y = Math.round(initObj.y + dy);
+      } else if (obj.points && initObj.points) {
+        obj.points.forEach((p, i) => {
+          p.x = Math.round(initObj.points[i].x + dx);
+          p.y = Math.round(initObj.points[i].y + dy);
+        });
+      }
+    }
+
+    function resizeVectorObject(obj, initObj, initialBox, newX, newY, newW, newH) {
+      if (!obj || !initObj) return;
+      if (obj.type === "group") {
+        (obj.items || []).forEach((child, idx) => {
+          if (initObj.items && initObj.items[idx]) resizeVectorObject(child, initObj.items[idx], initialBox, newX, newY, newW, newH);
+        });
+      } else if (obj.type === "text") {
+        const relX = (initObj.x - initialBox.x) / initialBox.w;
+        const relY = (initObj.y - initialBox.y) / initialBox.h;
+        obj.x = Math.round(newX + relX * newW);
+        obj.y = Math.round(newY + relY * newH);
+        obj.fontSize = Math.max(10, Math.round(initObj.fontSize * (newH / initialBox.h)));
+        obj.w = Math.max(12, Math.round((initObj.w || 30) * (newW / initialBox.w)));
+        obj.h = Math.max(12, Math.round((initObj.h || 24) * (newH / initialBox.h)));
+      } else if (obj.points && initObj.points) {
+        obj.points.forEach((p, i) => {
+          const relX = (initObj.points[i].x - initialBox.x) / initialBox.w;
+          const relY = (initObj.points[i].y - initialBox.y) / initialBox.h;
+          p.x = Math.round(newX + relX * newW);
+          p.y = Math.round(newY + relY * newH);
+        });
+      }
+    }
+
+    function rotateVectorObject(obj, initObj, cx, cy, diff) {
+      if (!obj || !initObj) return;
+      if (obj.type === "group") {
+        (obj.items || []).forEach((child, idx) => {
+          if (initObj.items && initObj.items[idx]) rotateVectorObject(child, initObj.items[idx], cx, cy, diff);
+        });
+      } else if (obj.points && initObj.points) {
+        obj.points.forEach((p, i) => {
+          const ox = initObj.points[i].x - cx;
+          const oy = initObj.points[i].y - cy;
+          p.x = Math.round(cx + ox * Math.cos(diff) - oy * Math.sin(diff));
+          p.y = Math.round(cy + ox * Math.sin(diff) + oy * Math.cos(diff));
+        });
+      }
+    }
+
+    function flipVectorObject(obj, cx, cy, axis) {
+      if (!obj) return;
+      if (obj.type === "group") {
+        (obj.items || []).forEach(child => flipVectorObject(child, cx, cy, axis));
+      } else if (obj.type === "text") {
+        if (axis === "h") obj.x = Math.round(cx - (obj.x + (obj.w || 30) - cx));
+        else obj.y = Math.round(cy - (obj.y + (obj.h || 24) - cy));
+      } else if (obj.points) {
+        obj.points.forEach(p => {
+          if (axis === "h") p.x = Math.round(cx - (p.x - cx));
+          else p.y = Math.round(cy - (p.y - cy));
+        });
+      }
+    }
+
+    function nudgeVectorObject(obj, dx, dy) {
+      if (!obj) return;
+      if (obj.type === "group") {
+        (obj.items || []).forEach(child => nudgeVectorObject(child, dx, dy));
+      } else if (obj.type === "text") {
+        obj.x += dx;
+        obj.y += dy;
+      } else if (obj.points) {
+        obj.points.forEach(p => { p.x += dx; p.y += dy; });
+      }
+    }
+
+    function applyStyleToVectorObject(obj, prop, val) {
+      if (!obj) return;
+      if (obj.type === "group") {
+        (obj.items || []).forEach(child => applyStyleToVectorObject(child, prop, val));
+      } else {
+        obj[prop] = val;
+      }
     }
 
     // Render Kurva Halus (Catmull-Rom Spline Interpolation) untuk Reshape
@@ -3483,34 +3647,40 @@ function getCatCostumeObjects(costumeName = "costume1") {
       }
 
       // 2. Gambar Seluruh Objek Vektor (Kucing Scratch / Bentuk yang digambar)
-      if (def.objects && def.objects.length) {
-        def.objects.forEach(obj => {
-          mainCtx.save();
-          if (obj.type === "text") {
-            mainCtx.font = `bold ${obj.fontSize || 28}px 'Plus Jakarta Sans', Arial, sans-serif`;
-            mainCtx.fillStyle = resolveCanvasFillStyle(mainCtx, obj.fill || fillColor, obj);
-            mainCtx.textBaseline = "top";
-            mainCtx.fillText(obj.text, obj.x, obj.y);
-          } else if (obj.points && obj.points.length >= 2) {
-            mainCtx.beginPath();
-            const isClosed = (obj.isClosed !== false && obj.type !== "line");
-            const isRect = (obj.type === "rectangle");
-            drawSmoothPath(mainCtx, obj.points, isClosed, isRect);
+      function drawVectorObject(targetCtx, obj) {
+        if (!obj) return;
+        if (obj.type === "group") {
+          (obj.items || []).forEach(child => drawVectorObject(targetCtx, child));
+          return;
+        }
+        targetCtx.save();
+        if (obj.type === "text") {
+          targetCtx.font = `bold ${obj.fontSize || 28}px 'Plus Jakarta Sans', Arial, sans-serif`;
+          targetCtx.fillStyle = resolveCanvasFillStyle(targetCtx, obj.fill || fillColor, obj);
+          targetCtx.textBaseline = "top";
+          targetCtx.fillText(obj.text, obj.x, obj.y);
+        } else if (obj.points && obj.points.length >= 2) {
+          targetCtx.beginPath();
+          const isClosed = (obj.isClosed !== false && obj.type !== "line");
+          const isRect = (obj.type === "rectangle");
+          drawSmoothPath(targetCtx, obj.points, isClosed, isRect);
 
-            if (isClosed && obj.fill && obj.fill !== "none") {
-              mainCtx.fillStyle = resolveCanvasFillStyle(mainCtx, obj.fill, obj);
-              mainCtx.fill();
-            }
-            if (obj.strokeWidth > 0 && obj.stroke && obj.stroke !== "none") {
-              mainCtx.strokeStyle = obj.stroke;
-              mainCtx.lineWidth = obj.strokeWidth;
-              mainCtx.lineCap = "round";
-              mainCtx.lineJoin = "round";
-              mainCtx.stroke();
-            }
+          if (isClosed && obj.fill && obj.fill !== "none") {
+            targetCtx.fillStyle = resolveCanvasFillStyle(targetCtx, obj.fill, obj);
+            targetCtx.fill();
           }
-          mainCtx.restore();
-        });
+          if (obj.strokeWidth > 0 && obj.stroke && obj.stroke !== "none") {
+            targetCtx.strokeStyle = obj.stroke;
+            targetCtx.lineWidth = obj.strokeWidth;
+            targetCtx.lineCap = "round";
+            targetCtx.lineJoin = "round";
+            targetCtx.stroke();
+          }
+        }
+        targetCtx.restore();
+      }
+      if (def.objects && def.objects.length) {
+        def.objects.forEach(obj => drawVectorObject(mainCtx, obj));
       }
 
       if (clearOverlay && overlayCtx) {
@@ -3900,8 +4070,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
         }
       }
 
-      selectedObj = null;
-      selectedNodeIdx = -1;
+      clearSelectionState();
       renderAll();
       if (!waitingSvgLoad) {
         saveCurrentCanvasToCostume(false);
@@ -4122,18 +4291,36 @@ function getCatCostumeObjects(costumeName = "costume1") {
           return;
         }
 
-        // Mode SELECT: klik pada kanvas untuk memilih objek
+        // Mode SELECT: klik pada kanvas untuk memilih objek (mendukung Shift+Klik & Marquee multi-select)
         if (currentTool === "select") {
           const hit = hitTestObject(pos);
           if (hit) {
-            selectedObj = hit;
-            isDraggingSelected = true;
-            dragStartPos = pos;
-            initialObjState = JSON.parse(JSON.stringify(selectedObj));
+            pendingSingleSelectHit = null;
+            if (e.shiftKey) {
+              const idx = selectedObjs.indexOf(hit);
+              if (idx >= 0) selectedObjs.splice(idx, 1);
+              else selectedObjs.push(hit);
+              syncSelectedGroup();
+            } else if (!selectedObjs.includes(hit)) {
+              selectedObjs = [hit];
+              syncSelectedGroup();
+            } else if (selectedObjs.length > 1) {
+              pendingSingleSelectHit = hit;
+            }
+            if (selectedObj) {
+              isDraggingSelected = true;
+              dragStartPos = pos;
+              initialObjState = JSON.parse(JSON.stringify(selectedObj));
+            }
             updateSelectionBox();
             renderAll();
           } else {
-            selectedObj = null;
+            pendingSingleSelectHit = null;
+            if (!e.shiftKey) {
+              clearSelectionState();
+            }
+            isMarqueeSelecting = true;
+            marqueeStart = pos;
             updateSelectionBox();
             renderAll();
           }
@@ -4143,8 +4330,9 @@ function getCatCostumeObjects(costumeName = "costume1") {
         // Mode RESHAPE: klik untuk pilih objek, tambah titik sudut, atau geser bentuk
         if (currentTool === "reshape") {
           const hit = hitTestObject(pos);
-          if (hit) {
-            selectedObj = hit;
+          if (hit && hit.type !== "group") {
+            selectedObjs = [hit];
+            syncSelectedGroup();
             // Jika klik pada sisi kurva yang dipilih, sisipkan titik baru
             if (tryInsertReshapePoint(pos)) {
               return;
@@ -4155,8 +4343,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
             renderReshapeNodes();
             renderAll();
           } else {
-            selectedObj = null;
-            selectedNodeIdx = -1;
+            clearSelectionState();
             renderReshapeNodes();
             renderAll();
           }
@@ -4235,7 +4422,8 @@ function getCatCostumeObjects(costumeName = "costume1") {
               };
               if (!def.objects) def.objects = [];
               def.objects.push(newObj);
-              selectedObj = newObj;
+              selectedObjs = [newObj];
+              syncSelectedGroup();
               setActiveToolButton("select");
               renderAll();
               pushHistory();
@@ -4253,19 +4441,29 @@ function getCatCostumeObjects(costumeName = "costume1") {
         lastX = curX;
         lastY = curY;
 
+        // Marquee multi-select di mode SELECT
+        if (isMarqueeSelecting && marqueeStart && overlayCtx) {
+          overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+          const rx = Math.min(marqueeStart.x, curX);
+          const ry = Math.min(marqueeStart.y, curY);
+          const rw = Math.abs(curX - marqueeStart.x);
+          const rh = Math.abs(curY - marqueeStart.y);
+          overlayCtx.save();
+          overlayCtx.fillStyle = "rgba(59, 130, 246, 0.12)";
+          overlayCtx.strokeStyle = "#3b82f6";
+          overlayCtx.lineWidth = 1.5;
+          overlayCtx.setLineDash([4, 3]);
+          overlayCtx.fillRect(rx, ry, rw, rh);
+          overlayCtx.strokeRect(rx, ry, rw, rh);
+          overlayCtx.restore();
+          return;
+        }
+
         // Geser seluruh objek yang dipilih (Select atau Reshape drag)
         if (isDraggingSelected && selectedObj && initialObjState) {
           const dx = curX - dragStartPos.x;
           const dy = curY - dragStartPos.y;
-          if (selectedObj.type === "text") {
-            selectedObj.x = Math.round(initialObjState.x + dx);
-            selectedObj.y = Math.round(initialObjState.y + dy);
-          } else if (selectedObj.points) {
-            selectedObj.points.forEach((p, i) => {
-              p.x = Math.round(initialObjState.points[i].x + dx);
-              p.y = Math.round(initialObjState.points[i].y + dy);
-            });
-          }
+          moveVectorObject(selectedObj, initialObjState, dx, dy);
           if (currentTool === "select") updateSelectionBox();
           else if (currentTool === "reshape") renderReshapeNodes();
           renderAll(false);
@@ -4302,39 +4500,21 @@ function getCatCostumeObjects(costumeName = "costume1") {
           newW = Math.max(newW, 10);
           newH = Math.max(newH, 10);
 
-          if (selectedObj.type === "text") {
-            selectedObj.x = Math.round(newX);
-            selectedObj.y = Math.round(newY);
-            selectedObj.fontSize = Math.max(10, Math.round(initialObjState.fontSize * (newH / initialBox.h)));
-            selectedObj.w = Math.round(newW);
-            selectedObj.h = Math.round(newH);
-          } else if (selectedObj.points) {
-            selectedObj.points.forEach((p, i) => {
-              const relX = (initialObjState.points[i].x - initialBox.x) / initialBox.w;
-              const relY = (initialObjState.points[i].y - initialBox.y) / initialBox.h;
-              p.x = Math.round(newX + relX * newW);
-              p.y = Math.round(newY + relY * newH);
-            });
-          }
+          resizeVectorObject(selectedObj, initialObjState, initialBox, newX, newY, newW, newH);
           updateSelectionBox();
           renderAll(false);
           return;
         }
 
         // Rotasi objek
-        if (isRotating && selectedObj && initialBox && initialObjState && initialObjState.points) {
+        if (isRotating && selectedObj && initialBox && initialObjState) {
           const cx = initialBox.x + initialBox.w / 2;
           const cy = initialBox.y + initialBox.h / 2;
           const currentAngle = Math.atan2(curY - cy, curX - cx);
           const startAngle = Math.atan2(dragStartPos.y - cy, dragStartPos.x - cx);
           const diff = currentAngle - startAngle;
 
-          selectedObj.points.forEach((p, i) => {
-            const ox = initialObjState.points[i].x - cx;
-            const oy = initialObjState.points[i].y - cy;
-            p.x = Math.round(cx + ox * Math.cos(diff) - oy * Math.sin(diff));
-            p.y = Math.round(cy + ox * Math.sin(diff) + oy * Math.cos(diff));
-          });
+          rotateVectorObject(selectedObj, initialObjState, cx, cy, diff);
           updateSelectionBox();
           renderAll(false);
           return;
@@ -4410,8 +4590,46 @@ function getCatCostumeObjects(costumeName = "costume1") {
       };
 
       const handlePointerUp = () => {
+        if (isMarqueeSelecting) {
+          isMarqueeSelecting = false;
+          if (marqueeStart && overlayCtx) {
+            overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+            const rx = Math.min(marqueeStart.x, lastX);
+            const ry = Math.min(marqueeStart.y, lastY);
+            const rw = Math.abs(lastX - marqueeStart.x);
+            const rh = Math.abs(lastY - marqueeStart.y);
+            if (rw > 4 || rh > 4) {
+              const def = getActiveCostumeDef();
+              if (def && def.objects) {
+                def.objects.forEach(o => {
+                  const b = getBox(o);
+                  if (!b) return;
+                  const overlaps = !(b.x + b.w < rx || b.x > rx + rw || b.y + b.h < ry || b.y > ry + rh);
+                  if (overlaps && !selectedObjs.includes(o)) {
+                    selectedObjs.push(o);
+                  }
+                });
+                syncSelectedGroup();
+                updateSelectionBox();
+                renderAll();
+              }
+            }
+          }
+          marqueeStart = null;
+          return;
+        }
         if (isDraggingSelected) {
           isDraggingSelected = false;
+          const movedDist = Math.hypot(lastX - dragStartPos.x, lastY - dragStartPos.y);
+          if (pendingSingleSelectHit && movedDist < 3) {
+            selectedObjs = [pendingSingleSelectHit];
+            syncSelectedGroup();
+            pendingSingleSelectHit = null;
+            updateSelectionBox();
+            renderAll();
+            return;
+          }
+          pendingSingleSelectHit = null;
           pushHistory();
           saveCurrentCanvasToCostume();
           return;
@@ -4454,7 +4672,8 @@ function getCatCostumeObjects(costumeName = "costume1") {
             ]
           };
           def.objects.push(newObj);
-          selectedObj = newObj;
+          selectedObjs = [newObj];
+          syncSelectedGroup();
           setActiveToolButton("select");
           renderAll();
           pushHistory();
@@ -4479,7 +4698,8 @@ function getCatCostumeObjects(costumeName = "costume1") {
             ]
           };
           def.objects.push(newObj);
-          selectedObj = newObj;
+          selectedObjs = [newObj];
+          syncSelectedGroup();
           setActiveToolButton("select");
           renderAll();
           pushHistory();
@@ -4504,7 +4724,8 @@ function getCatCostumeObjects(costumeName = "costume1") {
             }))
           };
           def.objects.push(newObj);
-          selectedObj = newObj;
+          selectedObjs = [newObj];
+          syncSelectedGroup();
           setActiveToolButton("select");
           renderAll();
           pushHistory();
@@ -4602,7 +4823,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
           def.baseCanvas.getContext("2d").clearRect(0, 0, 480, 360);
           def.baseCanvas.getContext("2d").drawImage(img, 0, 0);
           def.objects = [];
-          selectedObj = null;
+          clearSelectionState();
           renderAll();
           saveCurrentCanvasToCostume();
           updateHistoryButtons();
@@ -4610,8 +4831,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
         img.src = snap;
       } else {
         def.objects = JSON.parse(JSON.stringify(snap.objects || []));
-        selectedObj = null;
-        selectedNodeIdx = -1;
+        clearSelectionState();
         if (snap.baseData) {
           const img = new Image();
           img.onload = () => {
@@ -4654,17 +4874,103 @@ function getCatCostumeObjects(costumeName = "costume1") {
       });
     }
 
+    // Group & Ungroup Objek Vektor
+    if (btnGroup) {
+      btnGroup.addEventListener("click", () => {
+        const def = getActiveCostumeDef();
+        if (!def || !Array.isArray(def.objects) || selectedObjs.length < 2) return;
+        const orderedItems = [];
+        let insertIdx = -1;
+        for (let i = def.objects.length - 1; i >= 0; i--) {
+          if (selectedObjs.includes(def.objects[i])) {
+            if (insertIdx === -1) insertIdx = i;
+            orderedItems.unshift(def.objects[i]);
+            def.objects.splice(i, 1);
+          }
+        }
+        if (orderedItems.length < 2) return;
+        const groupObj = { type: "group", items: orderedItems };
+        const targetIdx = Math.max(0, Math.min(def.objects.length, insertIdx - (orderedItems.length - 1)));
+        def.objects.splice(targetIdx, 0, groupObj);
+        selectedObjs = [groupObj];
+        syncSelectedGroup();
+        renderAll();
+        pushHistory();
+        saveCurrentCanvasToCostume();
+        showScratchToast("Objek digabungkan menjadi Grup (Group)!", "🧩");
+      });
+    }
+
+    if (btnUngroup) {
+      btnUngroup.addEventListener("click", () => {
+        const def = getActiveCostumeDef();
+        if (!def || !Array.isArray(def.objects)) return;
+        const hasGroup = selectedObjs.some(o => o && o.type === "group");
+        if (!hasGroup) return;
+        for (let i = 0; i < def.objects.length; i++) {
+          const obj = def.objects[i];
+          if (selectedObjs.includes(obj) && obj.type === "group") {
+            const children = Array.isArray(obj.items) ? obj.items : [];
+            def.objects.splice(i, 1, ...children);
+            i += Math.max(0, children.length - 1);
+          }
+        }
+        clearSelectionState();
+        renderAll();
+        pushHistory();
+        saveCurrentCanvasToCostume();
+        showScratchToast("Grup dipisahkan kembali (Ungroup)!", "✂️");
+      });
+    }
+
+    function moveSelectedLayer(mode) {
+      const def = getActiveCostumeDef();
+      if (!def || !Array.isArray(def.objects) || !selectedObjs.length) return;
+      const objs = def.objects;
+      if (mode === "forward") {
+        for (let i = objs.length - 2; i >= 0; i--) {
+          if (selectedObjs.includes(objs[i]) && !selectedObjs.includes(objs[i + 1])) {
+            const tmp = objs[i];
+            objs[i] = objs[i + 1];
+            objs[i + 1] = tmp;
+          }
+        }
+      } else if (mode === "backward") {
+        for (let i = 1; i < objs.length; i++) {
+          if (selectedObjs.includes(objs[i]) && !selectedObjs.includes(objs[i - 1])) {
+            const tmp = objs[i];
+            objs[i] = objs[i - 1];
+            objs[i - 1] = tmp;
+          }
+        }
+      } else if (mode === "front") {
+        const rest = objs.filter(o => !selectedObjs.includes(o));
+        const sel = objs.filter(o => selectedObjs.includes(o));
+        def.objects = rest.concat(sel);
+      } else if (mode === "back") {
+        const sel = objs.filter(o => selectedObjs.includes(o));
+        const rest = objs.filter(o => !selectedObjs.includes(o));
+        def.objects = sel.concat(rest);
+      }
+      renderAll();
+      pushHistory();
+      saveCurrentCanvasToCostume();
+    }
+
+    if (btnForward) btnForward.addEventListener("click", () => moveSelectedLayer("forward"));
+    if (btnBackward) btnBackward.addEventListener("click", () => moveSelectedLayer("backward"));
+    if (btnFront) btnFront.addEventListener("click", () => moveSelectedLayer("front"));
+    if (btnBack) btnBack.addEventListener("click", () => moveSelectedLayer("back"));
+
     // Flip Horizontal & Flip Vertical
     if (btnFlipH) {
       btnFlipH.addEventListener("click", () => {
         const def = getActiveCostumeDef();
         if (selectedObj) {
           const box = getBox(selectedObj);
-          if (box && selectedObj.points) {
+          if (box) {
             const cx = box.x + box.w / 2;
-            selectedObj.points.forEach(p => {
-              p.x = Math.round(cx - (p.x - cx));
-            });
+            flipVectorObject(selectedObj, cx, 0, "h");
             renderAll();
             pushHistory();
             saveCurrentCanvasToCostume();
@@ -4707,11 +5013,9 @@ function getCatCostumeObjects(costumeName = "costume1") {
         const def = getActiveCostumeDef();
         if (selectedObj) {
           const box = getBox(selectedObj);
-          if (box && selectedObj.points) {
+          if (box) {
             const cy = box.y + box.h / 2;
-            selectedObj.points.forEach(p => {
-              p.y = Math.round(cy - (p.y - cy));
-            });
+            flipVectorObject(selectedObj, 0, cy, "v");
             renderAll();
             pushHistory();
             saveCurrentCanvasToCostume();
@@ -4752,12 +5056,16 @@ function getCatCostumeObjects(costumeName = "costume1") {
     // Delete (Hapus Objek Terpilih atau Bersihkan Kanvas)
     function deleteSelectedOrClear() {
       const def = getActiveCostumeDef();
-      if (selectedObj && def && def.objects) {
-        const idx = def.objects.indexOf(selectedObj);
-        if (idx !== -1) {
-          def.objects.splice(idx, 1);
-          selectedObj = null;
-          selectedNodeIdx = -1;
+      if (selectedObjs.length > 0 && def && def.objects) {
+        let removed = 0;
+        for (let i = def.objects.length - 1; i >= 0; i--) {
+          if (selectedObjs.includes(def.objects[i])) {
+            def.objects.splice(i, 1);
+            removed++;
+          }
+        }
+        if (removed > 0) {
+          clearSelectionState();
           renderAll();
           pushHistory();
           saveCurrentCanvasToCostume();
@@ -4804,12 +5112,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
         const step = e.shiftKey ? 10 : 2;
         const dx = (e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0);
         const dy = (e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0);
-        if (selectedObj.type === "text") {
-          selectedObj.x += dx;
-          selectedObj.y += dy;
-        } else if (selectedObj.points) {
-          selectedObj.points.forEach(p => { p.x += dx; p.y += dy; });
-        }
+        nudgeVectorObject(selectedObj, dx, dy);
         updateSelectionBox();
         if (currentTool === "reshape") renderReshapeNodes();
         renderAll(false);
@@ -4821,7 +5124,9 @@ function getCatCostumeObjects(costumeName = "costume1") {
     if (btnCopy) {
       btnCopy.addEventListener("click", () => {
         if (selectedObj) {
-          clipboardData = { isObject: true, data: JSON.parse(JSON.stringify(selectedObj)) };
+          const copyData = JSON.parse(JSON.stringify(selectedObj));
+          if (copyData._isTempMulti) delete copyData._isTempMulti;
+          clipboardData = { isObject: true, data: copyData };
           showScratchToast("Objek terpilih disalin ke clipboard.", "📋");
         } else if (mainCanvas) {
           clipboardData = { isObject: false, data: mainCanvas.toDataURL() };
@@ -4836,15 +5141,11 @@ function getCatCostumeObjects(costumeName = "costume1") {
         const def = getActiveCostumeDef();
         if (clipboardData.isObject && clipboardData.data) {
           const clone = JSON.parse(JSON.stringify(clipboardData.data));
-          if (clone.type === "text") {
-            clone.x += 16;
-            clone.y += 16;
-          } else if (clone.points) {
-            clone.points.forEach(p => { p.x += 16; p.y += 16; });
-          }
+          nudgeVectorObject(clone, 16, 16);
           if (!def.objects) def.objects = [];
           def.objects.push(clone);
-          selectedObj = clone;
+          selectedObjs = [clone];
+          syncSelectedGroup();
           setActiveToolButton("select");
           renderAll();
           pushHistory();
@@ -5053,7 +5354,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
       const commitFillToSelected = () => {
         applyVisualPreviews();
         if (selectedObj) {
-          selectedObj.fill = getActiveFillValue();
+          applyStyleToVectorObject(selectedObj, "fill", getActiveFillValue());
           renderAll();
           saveCurrentCanvasToCostume();
         }
@@ -5166,7 +5467,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
         outlineColor = e.target.value;
         if (outlineSwatch) outlineSwatch.style.backgroundColor = outlineColor;
         if (selectedObj) {
-          selectedObj.stroke = outlineColor;
+          applyStyleToVectorObject(selectedObj, "stroke", outlineColor);
           renderAll();
           saveCurrentCanvasToCostume();
         }
@@ -5177,7 +5478,7 @@ function getCatCostumeObjects(costumeName = "costume1") {
       strokeWidthInput.addEventListener("input", (e) => {
         strokeWidth = Math.max(1, parseInt(e.target.value, 10) || 4);
         if (selectedObj) {
-          selectedObj.strokeWidth = strokeWidth;
+          applyStyleToVectorObject(selectedObj, "strokeWidth", strokeWidth);
           renderAll();
           saveCurrentCanvasToCostume();
         }

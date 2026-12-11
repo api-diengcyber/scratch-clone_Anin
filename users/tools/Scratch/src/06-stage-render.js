@@ -295,6 +295,18 @@ function drawCat(
     }
   }
 
+  if (sp && (sp.isCat || sp.name === "Kucing") && !forceCat) {
+    const activeDef = defs.find(c => c.name === costume) || defs[0];
+    if ((!activeDef || !activeDef.isEdited) && typeof getScratchCatSvg === "function") {
+      const catSvg = getScratchCatSvg(costume === "costume2" ? "costume2" : "costume1");
+      const img = catSvg && typeof getArtImage === "function" ? getArtImage(catSvg) : null;
+      if (img && img.complete && img.naturalWidth) {
+        targetCtx.drawImage(img, -42, -42, 84, 84);
+        return;
+      }
+    }
+  }
+
   let catColor = "#FFAB19";
 
   if (costume === "costume2") {
