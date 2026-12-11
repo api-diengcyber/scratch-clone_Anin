@@ -104,6 +104,11 @@ function writeMigration(name, body) {
       ok(indexes.includes("idx_subscription_payments_expires"), "index invoice kedaluwarsa");
       ok(indexes.includes("idx_users_subscription_active"), "index pengingat langganan");
       ok(indexes.includes("idx_sessions_last_seen"), "index sesi idle");
+      // Migrasi 0009: index absen mentoring (student, jadwal).
+      ok(indexes.includes("idx_mentoring_attendance_student_jadwal"), "index absen mentoring");
+      // Migrasi 0010: index binaan instruktur dan progress per murid.
+      ok(indexes.includes("idx_instructor_students_instructor_student"), "index binaan instruktur");
+      ok(indexes.includes("idx_progress_user_completed"), "index progress per murid");
     } finally {
       if (db) db.close();
       process.env.DB_PATH = previous;
