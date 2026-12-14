@@ -388,6 +388,14 @@ if (tabsLeft.length) {
 // WAJIB: Selalu jalankan renderGrade agar halaman belajar siswa selalu tampil
 renderGrade(targetGrade);
 
+if (window.DCCurriculumSync && typeof window.DCCurriculumSync.syncAll === 'function') {
+  window.DCCurriculumSync.syncAll().then(() => {
+    const activeTab = document.querySelector('.grade-tab.active');
+    const currentG = activeTab ? normalizeGrade(activeTab.dataset.grade) : targetGrade;
+    renderGrade(currentG);
+  }).catch(() => {});
+}
+
 // ---------- Pengingat Masa Aktif Langganan (H-7, H-3, H-1, atau Berakhir) ----------
 (async function initSubReminderBanner() {
   const banner = $('subReminderBanner');

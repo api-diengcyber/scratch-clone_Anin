@@ -25,18 +25,20 @@ h2{margin:0;font-size:clamp(22px,4vw,34px);color:#5a6bd8}
 <div class="top"><img src="/Assets/logo.webp" alt="Logo" width="256" height="256"><h1 id="ttl">Materi</h1><a id="back" href="/dashboard.html">← Kembali</a></div>
 <div class="player" id="pl"><div class="bar"><i id="fill"></i></div><div id="scenes" style="flex:1;display:flex;flex-direction:column"></div><div class="cap" id="cap">Memuat…</div>
 <div class="ctl"><button type="button" id="prev">◀</button><button type="button" id="play" class="on">⏸ Jeda</button><button type="button" id="next">▶</button><span class="dots" id="dots"></span><button type="button" id="voice">🔇 Suara</button></div></div>
-<script src="/kurikulum/data/jalur-data.js?v=202612051235"></script><script src="/kurikulum/core/jalur-belajar.js?v=202612051235"></script>
+<script src="/kurikulum/data/jalur-data.js?v=202612051235"></script><script src="/kurikulum/core/jalur-belajar.js?v=202612051235"></script><script src="/kurikulum/core/curriculum-sync.js?v=202612111215"></script>
 <script>
-(function(){
+(async function(){
+  if(window.DCCurriculumSync){try{await window.DCCurriculumSync.syncAll()}catch(_){}}
   [].forEach.call(document.querySelectorAll(".top img"),function(im){var h=function(){im.hidden=true};im.addEventListener("error",h);if(im.complete&&!im.naturalWidth)h()});
   var id=new URLSearchParams(location.search).get("task"),t,jl,tahap;
   window.LP.tahap.forEach(function(th){th.pembelajaran.forEach(function(p){p.tasks.forEach(function(x){if(x.id===id){t=x;jl=p;tahap=th}})})});
   var cap=document.getElementById("cap");
   if(!t){cap.textContent="Materi tidak ditemukan.";return}
-  document.getElementById("back").href="/belajar.html?task="+id;document.getElementById("ttl").textContent=jl.emoji+" Materi • "+t.title;document.title="Materi: "+t.title;
+  var em=t._slideEmoji||jl.emoji;
+  document.getElementById("back").href="/belajar.html?task="+id;document.getElementById("ttl").textContent=em+" Materi • "+t.title;document.title="Materi: "+t.title;
   var arr=function(x){return x?[].concat(x).filter(Boolean):[]};
-  var learn=arr(t.materi),steps=arr(t.hint).length?arr(t.hint):arr(t.steps),ok=arr(t.sukses);
-  var sc=[{h:t.title,e:jl.emoji,say:"Halo! Hari ini kita belajar "+t.title+". "+(t.desc||"")},
+  var learn=arr(t.materi),steps=arr(t._slideHint).length?arr(t._slideHint):arr(t.steps),ok=arr(t.sukses);
+  var sc=[{h:t.title,e:em,say:"Halo! Hari ini kita belajar "+t.title+". "+(t.desc||"")},
     {h:"Yang Akan Kamu Pelajari",l:learn,say:"Ini yang akan kamu pelajari: "+learn.join(". ")+"."}];
   if(steps.length)sc.push({h:"Cara Mengerjakan",l:steps,say:"Ikuti langkah ini ya. "+steps.join(". ")});
   if(ok.length)sc.push({h:"Tandanya Berhasil",l:ok,g:1,say:"Kamu berhasil kalau: "+ok.join(". ")});

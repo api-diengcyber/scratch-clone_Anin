@@ -34,11 +34,12 @@
     const btn = tp.done === 0 ? "Mulai Petualangan →" : tp.done === tp.total ? "Lihat Lagi →" : "Lanjutkan Belajar →";
     const cols = t.nodes.length <= 4 ? t.nodes.length : t.nodes.length % 3 === 0 ? 3 : 4;
     const cards = t.nodes.map((n, i) => {
-      const p = progNode(n), complete = p.done === p.total;
+      const p = progNode(n), complete = p.total > 0 && p.done === p.total;
+      const iconHtml = n.ikon ? '<i class="' + esc(n.ikon) + '" aria-hidden="true"></i>' : (m.em[i] || m.em[i % m.em.length] || '<i class="fa-solid fa-book" aria-hidden="true"></i>');
       const dots = n.tasks.map((_, k) => '<i class="' + (isDone(n.id, k) ? "on" : "") + '"></i>').join("") + '<i class="trophy ' + (complete ? "on" : "") + '"><i class="fa-solid fa-trophy" aria-hidden="true"></i></i>';
       const status = p.done === 0 ? "Belum mulai" : complete ? "✓ Selesai!" : p.done + "/" + p.total + " selesai";
-      return '<a class="tg-card ' + (complete ? "complete" : "") + '" href="/belajar-smk.html?p=' + n.id + '" style="--c:' + t.c + "; --d:" + i * 0.07 + 's">' +
-        '<div class="tg-emoji">' + m.em[i] + "</div><h3>" + esc(n.title) + "</h3><p>" + esc(n.deskripsi) + "</p>" +
+      return '<a class="tg-card ' + (complete ? "complete" : "") + '" href="/belajar-smk.html?p=' + encodeURIComponent(n.id) + '" style="--c:' + t.c + "; --d:" + i * 0.07 + 's">' +
+        '<div class="tg-emoji">' + iconHtml + "</div><h3>" + esc(n.title) + "</h3><p>" + esc(n.deskripsi) + "</p>" +
         '<div class="tg-dots">' + dots + '</div><span class="tg-status">' + status + "</span></a>";
     }).join("");
     return '<section class="tahap-section"><div class="tahap-banner ' + m.cls + '"><div class="tb-bubbles"><i></i><i></i><i></i><i></i></div>' +

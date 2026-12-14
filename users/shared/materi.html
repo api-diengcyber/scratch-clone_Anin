@@ -19,6 +19,7 @@ body{font-family:"Plus Jakarta Sans",Arial,sans-serif;background:#f1f5f9;color:v
 .st.ok{border-color:#10b981;background:#ecfdf5}.st.ok .n{background:#10b981}
 .n{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
 .tip{background:#fff7ed;border-left:5px solid #f59e0b;border-radius:0 14px 14px 0;padding:12px 18px;margin:10px 0}
+.dc-tbl{width:100%;border-collapse:collapse;font-size:.92rem}.dc-tbl th,.dc-tbl td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left}.dc-tbl th{background:#eef2ff;color:#1e1b4b;font-weight:700}
 .prog{height:8px;background:#e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:12px}.prog i{display:block;height:100%;width:0;background:#10b981;transition:.3s}
 .nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:24px}
 .nav a{flex:1;min-width:150px;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;background:#eef2ff;color:var(--c)}.nav a.go{background:var(--c);color:#fff}
@@ -26,9 +27,33 @@ body{font-family:"Plus Jakarta Sans",Arial,sans-serif;background:#f1f5f9;color:v
 </head><body>
 <a class="back" id="back" href="/belajar-smp.html">← Kembali</a>
 <div class="box" id="app"><div class="ct">Memuat materi…</div></div>
+<script src="/kurikulum/core/smp-web-seed.js?v=202612111345"></script>
 <script>
 (function(){
-  var q=new URLSearchParams(location.search),g=q.get("g")==="smak"?"smak":"smp",pid=q.get("p"),ti=+q.get("t")||0;
+  var q=new URLSearchParams(location.search),cid=q.get("cid"),jid=q.get("jid");
+  if(cid){
+    var app=document.getElementById("app"),kb=q.get("kembali");
+    document.getElementById("back").href=(kb&&/^\/?[\w./-]+\.html(\?[\w=&.:%-]*)?$/.test(kb)?(kb[0]==="/"?kb:"/"+kb):"/belajar-smp.html");
+    var e=function(t){return String(t||"").replace(/[&<>"]/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]})};
+    fetch("/api/curriculum").then(function(r){return r.json()}).then(function(res){
+      var jList=(res&&res.curriculum&&res.curriculum.jalur)||[];
+      var jal=jList.find(function(x){return (!jid||x.id===jid)&&Array.isArray(x.materi)&&x.materi.some(function(m){return m.id===cid})})||jList.find(function(x){return Array.isArray(x.materi)&&x.materi.some(function(m){return m.id===cid})});
+      var mat=jal&&jal.materi&&jal.materi.find(function(m){return m.id===cid});
+      if(!mat){app.innerHTML='<div class="ct">Materi tidak ditemukan atau masih berstatus draft.</div>';return}
+      var seedMod=window.DCSmpWebSeed&&jal&&window.DCSmpWebSeed[jal.id];
+      if(seedMod&&Array.isArray(seedMod.materi)&&(!mat.html||mat.html.indexOf("Konsep Dasar")<0)){
+        var sm=seedMod.materi.find(function(x){return x.id===mat.id});
+        if(sm&&sm.html)mat=Object.assign({},mat,{html:sm.html,badge:mat.badge||sm.badge,subjudul:mat.subjudul||sm.subjudul});
+      }
+      if(jal.warna)document.documentElement.style.setProperty("--c",jal.warna);
+      document.title="Materi: "+(mat.judul||"Materi");
+      var hs=mat.headerStyle?' style="'+e(mat.headerStyle)+'"':"";
+      var bdg=mat.badge||(jal.nama+(mat.durasi?" • "+mat.durasi:""));
+      app.innerHTML='<div class="hd"'+hs+'><span class="bdg">'+e(bdg)+'</span><h1>'+e(mat.judul||"Materi")+'</h1>'+(mat.subjudul?'<p>'+e(mat.subjudul)+'</p>':"")+'</div><div class="ct">'+(mat.html||"<p>Belum ada isi materi.</p>")+'</div>';
+    }).catch(function(){app.innerHTML='<div class="ct">Gagal memuat materi dari server.</div>'});
+    return;
+  }
+  var g=q.get("g")==="smak"?"smak":"smp",pid=q.get("p"),ti=+q.get("t")||0;
   var s=document.createElement("script");s.src=g==="smak"?"/kurikulum/data/jalur-data-smak.js":"/kurikulum/data/jalur-data-smp.js";
   s.onload=function(){
     var D=g==="smak"?window.LP_SMAK:window.LP_SMP,tr,nd;

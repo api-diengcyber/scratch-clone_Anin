@@ -9,9 +9,20 @@
   const esc = window.DCUtils.esc;
   const paintPoints = () => { document.getElementById("pointsValue").textContent = LP.saldo(); };   // saldo = sama dengan dashboard & halaman Koin
   paintPoints();
-  const tr = T.find((t) => t.nodes.some((n) => n.id === q.get("p"))), node = tr && tr.nodes.find((n) => n.id === q.get("p"));
+  let tr = T.find((t) => t.nodes.some((n) => n.id === q.get("p"))), node = tr && tr.nodes.find((n) => n.id === q.get("p"));
+  function resolveNode() {
+    tr = T.find((t) => t.nodes.some((n) => n.id === q.get("p")));
+    node = tr && tr.nodes.find((n) => n.id === q.get("p"));
+  }
 
-    // ============================================================
+  async function loadCurriculumFromAPI() {
+    if (window.DCCurriculumSync) {
+      await window.DCCurriculumSync.syncAll();
+      resolveNode();
+    }
+  }
+
+  // ============================================================
   // LOAD MATERIAL DARI API
   // ============================================================
 
@@ -42,7 +53,9 @@
       // API adalah sumber utama. Baris yang dihapus / masih draft tidak
       // dikirim server, jadi tautan materi lama ikut disembunyikan.
       node.tasks.forEach((task, index) => {
-        task.halamanMateri = byIndex.get(index) || "";
+        if (task._materiDeleted) { task.halamanMateri = ""; return; }
+        if (task._materiEdited) return;
+        task.halamanMateri = byIndex.get(index) || (node._isDynamic ? (task.halamanMateri || "") : "");
       });
     } catch (error) {
       console.error(
@@ -122,9 +135,10 @@
     app.innerHTML = T.filter((t) => !only || t.id === only).map((t) => {
       const m = M[t.id], tp = S.track(t), pct = tp.total ? Math.round(tp.done / tp.total * 100) : 0;
       const cards = t.nodes.map((n, i) => { const p = S.prog(n), full = p.total > 0 && p.done === p.total;
+        const iconHtml = n.ikon ? '<i class="' + esc(n.ikon) + '" aria-hidden="true"></i>' : (m.em[i] || m.em[i % m.em.length] || '<i class="fa-solid fa-book" aria-hidden="true"></i>');
         const dots = n.tasks.map((k, j) => { const d = S.isDone(n.id, j); return k.project ? '<i class="trophy ' + (d ? "on" : "") + '">🏆</i>' : '<i class="' + (d ? "on" : "") + '">' + (d ? "✓" : "") + "</i>"; }).join("") + (n.tasks.some((k) => k.project) ? "" : '<i class="trophy ' + (full ? "on" : "") + '">🏆</i>');
         const label = p.done === 0 ? "Mulai belajar" : full ? "Lihat lagi" : "Lanjutkan";
-        return '<a class="pcard" href="/belajar-smp.html?p=' + n.id + '" style="--c:' + col(t, i) + '"><div class="pe">' + m.em[i] + "</div><h3>" + esc(n.title) + "</h3><p>" + esc(n.deskripsi) + '</p><div class="dots">' + dots + '</div><div class="pcount">' + p.done + " dari " + p.total + " task" + (full ? " • Selesai!" : "") + '</div><span class="go">' + label + " →</span></a>"; }).join("");
+        return '<a class="pcard" href="/belajar-smp.html?p=' + encodeURIComponent(n.id) + '" style="--c:' + col(t, i) + '"><div class="pe">' + iconHtml + "</div><h3>" + esc(n.title) + "</h3><p>" + esc(n.deskripsi) + '</p><div class="dots">' + dots + '</div><div class="pcount">' + p.done + " dari " + p.total + " task" + (full ? " • Selesai!" : "") + '</div><span class="go">' + label + " →</span></a>"; }).join("");
       return '<section class="smp-tahap"><div class="tahap-hero ' + m.cls + '"><h1>' + esc(m.n) + "</h1><p>Untuk siswa usia " + (m.usia || "12–15 tahun") + ". " + esc(m.slogan) + '</p><div class="bar"><i style="width:' + pct + '%"></i></div><div class="bar-text">' + tp.done + " dari " + tp.total + " langkah selesai</div></div>" +
         '<div class="flow"><b>' + esc(m.n.split(" — ")[0]) + "</b><span>→</span><b>📚 Pilih Pembelajaran</b><span>→</span><b>🧩 Task</b><span>→</span><b>✅ Tandai Selesai</b></div>" +
         '<h2 class="sec-title">📚 Pilih pembelajaran</h2><div class="pgrid">' + cards + "</div></section>"; }).join("");
@@ -148,13 +162,30 @@
 
   function render() {
     if (!node) return renderTahap();
-    const m = M[tr.id], idx = tr.nodes.indexOf(node), p = S.prog(node), pct = Math.round(p.done / p.total * 100), cur = node.tasks.findIndex((_, i) => !S.isDone(node.id, i)), mc = col(tr, idx);
-    app.innerHTML = crumbs([[esc(tr.nama), "/belajar-smp.html?t=" + tr.id], [m.em[idx] + " " + esc(node.title), "#"]]) +
-      '<div style="--c:' + mc + '"><div class="phead"><div class="pe">' + m.em[idx] + "</div><div><h1>" + esc(node.title) + "</h1><p>" + esc(node.deskripsi) + " Pertemuan " + node.pertemuan + " • " + esc(node.level) + '</p><div class="bar"><i style="width:' + pct + '%"></i></div><div class="bar-text">' + p.done + " dari " + p.total + " task selesai</div></div></div>" +
+    const m = M[tr.id], idx = tr.nodes.indexOf(node), p = S.prog(node), pct = p.total ? Math.round(p.done / p.total * 100) : 0, cur = node.tasks.findIndex((_, i) => !S.isDone(node.id, i)), mc = col(tr, idx);
+    const nodeIcon = node.ikon ? '<i class="' + esc(node.ikon) + '" aria-hidden="true"></i>' : (m.em[idx] || m.em[idx % m.em.length] || '<i class="fa-solid fa-book" aria-hidden="true"></i>');
+    const extraCurriculumMaterials = Array.isArray(node.extraMaterials) ? node.extraMaterials : [];
+    const matchedCurriculumJalurId = node._curriculumJalurId || "";
+    app.innerHTML = crumbs([[esc(tr.nama), "/belajar-smp.html?t=" + encodeURIComponent(tr.id)], [nodeIcon + " " + esc(node.title), "#"]]) +
+      '<div style="--c:' + mc + '"><div class="phead"><div class="pe">' + nodeIcon + "</div><div><h1>" + esc(node.title) + "</h1><p>" + esc(node.deskripsi) + " Pertemuan " + node.pertemuan + " • " + esc(node.level) + '</p><div class="bar"><i style="width:' + pct + '%"></i></div><div class="bar-text">' + p.done + " dari " + p.total + " task selesai</div></div></div>" +
       '<section class="tcard"><h3>📖 Ringkasan &amp; Teori Singkat</h3><p class="desc">' + esc(node.ringkasan) + "</p><ul>" + node.teori.map((s) => "<li>" + esc(s) + "</li>").join("") + '</ul><div class="chips">' + node.materi.map((s) => '<span class="chip">' + esc(s) + "</span>").join("") + "</div></section>" +
-      '<div class="path">' + node.tasks.map((k, i) => { const dn = S.isDone(node.id, i), op = i === 0 || S.isDone(node.id, i - 1), cu = i === cur;
-        return '<div class="node ' + (dn ? "done " : "") + (!op ? "locked " : "") + (cu ? "current" : "") + '"><div class="circle">' + (!op ? "🔒" : dn ? "✓" : i + 1) + '</div><div class="ncard"><div><div class="nlabel">' + (k.kumpul ? "🏆 KUMPULKAN FINAL PROJECT" : k.project ? "🏆 PROJECT AKHIR" : "TASK " + (i + 1)) + (cu ? " • 👉 AYO MULAI!" : "") + "</div><h3>" + esc(k.judul) + "</h3><p>" + k.langkah.length + " langkah praktik</p>" + LP.smpChips(node, k, i, op, dn) + "</div>" +
-          '<div class="nacts">' + matBtn(k, op) + startBtn(k, i, op, dn) + "</div></div></div>"; }).join("") + "</div></div>";
+      '<div class="path">' + (() => {
+        const renderExtraItem = (cm, op) => {
+          const href = "/shared/materi.html?cid=" + encodeURIComponent(cm.id) + "&jid=" + encodeURIComponent(matchedCurriculumJalurId) + "&kembali=" + encodeURIComponent("/belajar-smp.html?p=" + node.id);
+          return '<div class="node ' + (op ? 'current' : 'locked') + '"><div class="circle">' + (op ? '📚' : '🔒') + '</div><div class="ncard"><div><div class="nlabel">MATERI TAMBAHAN • KURIKULUM</div><h3>' + esc(cm.judul || "Materi") + '</h3><p>' + esc(cm.subjudul || "Materi tambahan dari kurikulum") + '</p></div><div class="nacts">' + (op ? '<a class="btn green" href="' + esc(href) + '">📖 Baca Materi →</a>' : '<button class="btn grey" type="button" disabled>🔒 Terkunci</button>') + '</div></div></div>';
+        };
+        const renderExtrasAfter = (idxPos, op) => extraCurriculumMaterials
+          .filter((cm) => (typeof cm._afterStaticIdx === "number" ? cm._afterStaticIdx : node.tasks.length - 1) === idxPos)
+          .map((cm) => renderExtraItem(cm, op))
+          .join("");
+        const taskNodes = node.tasks.map((k, i) => {
+          const dn = S.isDone(node.id, i), op = i === 0 || S.isDone(node.id, i - 1), cu = i === cur;
+          return '<div class="node ' + (dn ? "done " : "") + (!op ? "locked " : "") + (cu ? "current" : "") + '"><div class="circle">' + (!op ? "🔒" : dn ? "✓" : i + 1) + '</div><div class="ncard"><div><div class="nlabel">' + (k.kumpul ? "🏆 KUMPULKAN FINAL PROJECT" : k.project ? "🏆 PROJECT AKHIR" : "TASK " + (i + 1)) + (cu ? " • 👉 AYO MULAI!" : "") + "</div><h3>" + esc(k.judul) + "</h3><p>" + k.langkah.length + " langkah praktik</p>" + LP.smpChips(node, k, i, op, dn) + "</div>" +
+            '<div class="nacts">' + matBtn(k, op) + startBtn(k, i, op, dn) + "</div></div></div>" +
+            renderExtrasAfter(i, dn);
+        }).join("");
+        return renderExtrasAfter(-1, true) + taskNodes;
+      })() + "</div></div>";
   }
   function modal(i) {
     const k = node.tasks[i], ov = document.createElement("div"); ov.className = "smp-overlay";
@@ -173,6 +204,7 @@
   app.addEventListener("click", (e) => { const c = e.target.closest("[data-href]"), b = e.target.closest("[data-k]"); if (c && c.dataset.href !== "#") location.href = c.dataset.href; else if (b && !b.disabled) { lastBtn = b; modal(+b.dataset.k); } });
       async function init() {
     const sync = LP.loadFromServer().catch(() => false);   // ambil koin & progres terbaru dari server
+    await loadCurriculumFromAPI();
     await loadMaterialsFromAPI();
     await loadTasksFromAPI();
     await sync;

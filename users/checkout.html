@@ -1939,28 +1939,31 @@
       updateCalculations();
       validateAgeAndUI();
 
-      // Muat info promo aktif (dari server jika tersedia, atau cache Admin lokal)
+      let serverPublicPromos = [];
+
+      // Muat info promo aktif (endpoint publik, bisa diakses walau belum login)
       async function loadPromoHints() {
         const box = document.getElementById('promoHints');
-        if (!box) return;
         let list = [];
-        const token = localStorage.getItem('authToken') || localStorage.getItem('dc_token');
-        if (token) {
-          try {
-            const r = await fetch('/api/subscription/promos', { headers: { Authorization: 'Bearer ' + token } });
-            if (r.ok) {
-              const d = await r.json();
-              list = Array.isArray(d.items) ? d.items : (d.data?.items || []);
-            }
-          } catch (_) {}
-        }
+        try {
+          const token = localStorage.getItem('authToken') || localStorage.getItem('dc_token');
+          const opts = token ? { headers: { Authorization: 'Bearer ' + token } } : {};
+          const r = await fetch('/api/subscription/promos', opts);
+          if (r.ok) {
+            const d = await r.json();
+            list = Array.isArray(d.items) ? d.items : (d.data?.items || []);
+            serverPublicPromos = list;
+          }
+        } catch (_) {}
         if (!list.length) {
           try {
             const local = JSON.parse(localStorage.getItem('dc-finance-promo') || '[]');
             const todayIso = new Date().toISOString().slice(0, 10);
             list = local.filter((p) => p && p.aktif && (!p.mulai || p.mulai <= todayIso) && (!p.selesai || p.selesai >= todayIso));
+            serverPublicPromos = list;
           } catch (_) {}
         }
+        if (!box) return;
         const grade = selectedPackage?.grade || '';
         const matching = list.filter((p) => !p.jenjang || !grade || String(p.jenjang).toUpperCase() === grade.toUpperCase()).slice(0, 4);
         if (!matching.length) { box.style.display = 'none'; return; }
@@ -1983,7 +1986,7 @@
         setTimeout(() => btnApplyPromo.click(), 120);
       }
 
-      // Apply Promo (validasi realtime ke server, fallback ke PROMO_CODES lokal)
+      // Apply Promo (validasi realtime ke server, fallback ke daftar publik / PROMO_CODES lokal)
       btnApplyPromo.addEventListener('click', async () => {
         const code = promoCodeInput.value.trim().toUpperCase();
         if (!code) return;
@@ -2023,6 +2026,41 @@
               return;
             }
           } catch (_) {}
+        }
+
+        // Cek daftar promo publik dari server (untuk pendaftar baru / belum login)
+        if (!serverPublicPromos.length) {
+          try {
+            const r = await fetch('/api/subscription/promos');
+            if (r.ok) {
+              const d = await r.json();
+              serverPublicPromos = Array.isArray(d.items) ? d.items : (d.data?.items || []);
+            }
+          } catch (_) {}
+        }
+        const grade = (selectedPackage.grade || '').toUpperCase();
+        const srvPromo = serverPublicPromos.find((p) => String(p.kode || '').toUpperCase() === code);
+        if (srvPromo) {
+          if (srvPromo.jenjang && grade && String(srvPromo.jenjang).toUpperCase() !== grade) {
+            activePromo = null;
+            promoMessage.style.color = '#dc2626';
+            promoMessage.textContent = `✗ Kupon ${code} hanya berlaku untuk jenjang ${srvPromo.jenjang}.`;
+            promoMessage.style.display = 'block';
+            updateCalculations();
+            return;
+          }
+          const isPct = srvPromo.tipe === 'persen';
+          activePromo = {
+            code: srvPromo.kode,
+            type: isPct ? 'percent' : 'fixed',
+            val: isPct ? (Number(srvPromo.nilai) / 100) : Number(srvPromo.nilai),
+            label: srvPromo.nama || (isPct ? `Diskon ${srvPromo.nilai}%` : `Potongan ${formatRupiah(srvPromo.nilai)}`)
+          };
+          promoMessage.style.color = '#059669';
+          promoMessage.textContent = `✓ Kupon ${activePromo.code} berhasil dipasang: ${activePromo.label}`;
+          promoMessage.style.display = 'block';
+          updateCalculations();
+          return;
         }
 
         if (PROMO_CODES[code]) {

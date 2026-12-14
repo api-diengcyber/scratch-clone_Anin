@@ -300,7 +300,7 @@
         };
       }
       if (g && g.requireLoop) {
-        const insideList = Array.isArray(g.insideLoopBlocks) ? g.insideLoopBlocks : null;
+        const insideList = Array.isArray(g.insideLoopBlocks) && g.insideLoopBlocks.length ? g.insideLoopBlocks : null;
         return {
           text,
           test: () => pool(any).some(i => {
@@ -322,6 +322,10 @@
   const params = new URLSearchParams(window.location.search);
   const taskId = params.get("task");
   const hasLP = typeof LP !== "undefined";
+  (async function bootMission() {
+  if (taskId && hasLP && window.DCCurriculumSync) {
+    await window.DCCurriculumSync.syncAll();
+  }
   const grade = params.get("grade");
   const level = parseInt(params.get("level"), 10);
   let mission = MISSIONS[grade] && MISSIONS[grade][level];
@@ -335,7 +339,9 @@
       return;
     }
     const nxt = LP.next(taskId);
-    const resolvedGoals = compileDeclarativeGoals(info.task.goals) || EDITOR_GOALS[taskId] || null;
+    const rawG = Array.isArray(info.task.goals) ? info.task.goals : [];
+    const useCustom = rawG.length > 1 || (rawG.length === 1 && rawG[0] && rawG[0].rule !== "flag") || !EDITOR_GOALS[taskId];
+    const resolvedGoals = (useCustom ? compileDeclarativeGoals(rawG) : null) || EDITOR_GOALS[taskId] || compileDeclarativeGoals(rawG) || null;
     mission = { title: info.task.title, challenge: info.task.desc, hint: info.task.hint, goals: resolvedGoals };
     levelKey = taskId;
     if (LP.mulaiTask) LP.mulaiTask(taskId);   // mulai hitung waktu pengerjaan
@@ -582,4 +588,5 @@
       if (act === "stay") ov.remove();
     });
   }
+  })();
 })();

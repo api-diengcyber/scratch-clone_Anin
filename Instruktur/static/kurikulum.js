@@ -389,17 +389,32 @@
       (!onlyCapstone || j.capstone) &&
       (!q || [j.nama, j.ringkas, ...(j.tags || [])].join(' ').toLowerCase().includes(q)));
 
-    // kelompokkan per jenjang + tahap (urutan tetap, lalu urutkan di dalam grup)
+    // kelompokkan per jenjang + tahap (termasuk tahap kosong dari Admin)
     const groups = new Map();
     rows.slice().sort((x, y) => (JENJANG[x.jenjang]?.urut || 9) - (JENJANG[y.jenjang]?.urut || 9) || tahapOf(x) - tahapOf(y))
       .forEach((j) => { const g = j.jenjang + '|' + tahapOf(j); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(j); });
+    if (!q && !onlyCapstone) {
+      tahapList
+        .filter((t) => filter === 'all' || t.jenjang === filter)
+        .sort((a, b) => (JENJANG[a.jenjang]?.urut || 9) - (JENJANG[b.jenjang]?.urut || 9) || a.no - b.no)
+        .forEach((t) => { const g = t.jenjang + '|' + t.no; if (!groups.has(g)) groups.set(g, []); });
+    }
+    const orderedKeys = [...groups.keys()].sort((a, b) => {
+      const [ja, ta] = a.split('|');
+      const [jb, tb] = b.split('|');
+      return (JENJANG[ja]?.urut || 9) - (JENJANG[jb]?.urut || 9) || Number(ta) - Number(tb);
+    });
 
     let html = '';
-    groups.forEach((list, g) => {
+    orderedKeys.forEach((g) => {
+      const list = groups.get(g) || [];
       if (sortBy === 'lab') list.sort((a, b) => labCount(b) - labCount(a));
       if (sortBy === 'siswa') list.sort((a, b) => (b.siswa || 0) - (a.siswa || 0));
       const [jenjang, tahap] = g.split('|');
-      html += `<section class="space-y-4">${sectionHead(jenjang, Number(tahap), list)}<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">${list.map(card).join('')}</div></section>`;
+      const body = list.length
+        ? `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">${list.map(card).join('')}</div>`
+        : `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-sm text-slate-500 dark:text-slate-400">Belum ada jalur di tahap ini.</div>`;
+      html += `<section class="space-y-4">${sectionHead(jenjang, Number(tahap), list)}${body}</section>`;
     });
     $('#jalurGrid').innerHTML = html || `<div class="text-center text-sm text-slate-500 py-12">${jalur.length ? 'Tidak ada modul yang cocok.' : 'Belum ada jalur belajar. Klik "Tambah Jalur" untuk membuat.'}</div>`;
     if (previewId && !$('#modalPreview').classList.contains('hidden')) renderPreview();

@@ -28,7 +28,15 @@
   load(
     "/kurikulum/data/jalur-data-smp.js?v=202612051235",
     () => load("/kurikulum/data/jalur-data-smak.js?v=202612051235",
-      () => load("/shared/js/tugas-tambahan.js?v=202612051235", start))
+      () => load("/shared/js/tugas-tambahan.js?v=202612051235",
+        () => load("/kurikulum/core/smp-web-seed.js?v=202612111345",
+          () => load("/kurikulum/core/curriculum-sync.js?v=202612111230", () => {
+            if (window.DCCurriculumSync && typeof window.DCCurriculumSync.syncAll === "function") {
+              window.DCCurriculumSync.syncAll().then(start, start);
+            } else {
+              start();
+            }
+          }))))
   );
 
   function start() {

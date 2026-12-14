@@ -24,10 +24,11 @@
   function sec(t) {
     const m = META[t.id], tp = S.track(t), pct = tp.total ? Math.round(tp.done / tp.total * 100) : 0;
     const btn = tp.done === 0 ? "Mulai Petualangan →" : tp.done === tp.total ? "Lihat Lagi →" : "Lanjutkan Belajar →";
-    const cards = t.nodes.map((n, i) => { const p = S.prog(n);
-      const dots = n.tasks.map((_, k) => '<i class="' + (S.isDone(n.id, k) ? "on" : "") + '"></i>').join("") + '<i class="trophy ' + (p.done === p.total ? "on" : "") + '"><i class="fa-solid fa-trophy" aria-hidden="true"></i></i>';
-      return '<a class="tg-card ' + (p.done === p.total ? "complete" : "") + '" href="/belajar-smp.html?p=' + n.id + '" style="--c:' + t.c + "; --d:" + i * 0.07 + 's"><div class="tg-emoji">' + m.em[i] + "</div><h3>" + esc(n.title) + "</h3><p>" + esc(n.deskripsi) + "</p>" +
-        '<div class="tg-dots">' + dots + '</div><span class="tg-status">' + (p.done === 0 ? "Belum mulai" : p.done === p.total ? "✓ Selesai!" : p.done + "/" + p.total + " selesai") + "</span></a>"; }).join("");
+    const cards = t.nodes.map((n, i) => { const p = S.prog(n), complete = p.total > 0 && p.done === p.total;
+      const iconHtml = n.ikon ? '<i class="' + esc(n.ikon) + '" aria-hidden="true"></i>' : (m.em[i] || m.em[i % m.em.length] || '<i class="fa-solid fa-book" aria-hidden="true"></i>');
+      const dots = n.tasks.map((_, k) => '<i class="' + (S.isDone(n.id, k) ? "on" : "") + '"></i>').join("") + '<i class="trophy ' + (complete ? "on" : "") + '"><i class="fa-solid fa-trophy" aria-hidden="true"></i></i>';
+      return '<a class="tg-card ' + (complete ? "complete" : "") + '" href="/belajar-smp.html?p=' + encodeURIComponent(n.id) + '" style="--c:' + t.c + "; --d:" + i * 0.07 + 's"><div class="tg-emoji">' + iconHtml + "</div><h3>" + esc(n.title) + "</h3><p>" + esc(n.deskripsi) + "</p>" +
+        '<div class="tg-dots">' + dots + '</div><span class="tg-status">' + (p.done === 0 ? "Belum mulai" : complete ? "✓ Selesai!" : p.done + "/" + p.total + " selesai") + "</span></a>"; }).join("");
     return '<section class="tahap-section"><div class="tahap-banner ' + m.cls + '"><div class="tb-bubbles"><i></i><i></i><i></i><i></i></div><div class="tb-left"><span class="tb-age">Untuk usia <b>' + (m.usia || "12–15 tahun") + '</b></span>' +
       "<h2>" + m.n + "</h2><p>" + m.slogan + " " + esc(t.meta) + '.</p><div class="tb-track"><div class="tb-bar"><i style="width:' + pct + '%"></i></div><span class="tb-rocket" style="left:calc(' + pct + '% * 0.94)"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span></div>' +
       "<small>" + tp.done + " dari " + tp.total + ' langkah selesai</small></div><a class="tb-btn" href="/belajar-smp.html?t=' + t.id + '">' + btn + '</a></div><div class="tahap-grid smp-fit" style="--n:' + t.nodes.length + '; --cols:' + (t.nodes.length <= 4 ? t.nodes.length : t.nodes.length % 3 === 0 ? 3 : 4) + '">' + cards + "</div></section>";

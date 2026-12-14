@@ -320,7 +320,23 @@
     const pct = Math.round((p.done / p.total) * 100);
     const items = LP.items(pb);
 
-    const nodes = items.map((t) => {
+    const extraCurriculumMaterials = Array.isArray(pb.extraMaterials) ? pb.extraMaterials : [];
+    const matchedCurriculumJalurId = pb._curriculumJalurId || "";
+    const renderExtraItem = (cm, op) => {
+      const href = "/shared/materi.html?cid=" + encodeURIComponent(cm.id) + "&jid=" + encodeURIComponent(matchedCurriculumJalurId) + "&kembali=" + encodeURIComponent("/belajar.html?p=" + pb.id);
+      return '<div class="node ' + (op ? "current" : "locked") + '"><div class="circle">' + (op ? fa("fa-book-open") : fa("fa-lock")) + '</div>' +
+        '<div class="ncard"><div><div class="nlabel">MATERI TAMBAHAN • KURIKULUM</div>' +
+        "<h3>" + esc(cm.judul || "Materi") + "</h3><p>" + esc(cm.subjudul || "Materi tambahan dari kurikulum") + "</p>" +
+        '<span class="badge">' + fa("fa-book-open") + ' Materi Kurikulum</span></div><div class="nacts">' +
+        (op ? '<a class="btn green mlink" href="' + esc(href) + '">' + fa("fa-book-open") + ' Baca Materi →</a>' : '<button class="btn grey" type="button" disabled>' + fa("fa-lock") + ' Terkunci</button>') +
+        '</div></div></div>';
+    };
+    const renderExtrasAfter = (idx, op) => extraCurriculumMaterials
+      .filter((cm) => (typeof cm._afterStaticIdx === "number" ? cm._afterStaticIdx : items.length - 1) === idx)
+      .map((cm) => renderExtraItem(cm, op))
+      .join("");
+
+    const nodes = renderExtrasAfter(-1, true) + items.map((t, idx) => {
       const done = LP.isDone(t.id);
       const open = LP.isUnlocked(t.id);
       const current = !done && open;
@@ -329,8 +345,8 @@
       const cls = ["node", done ? "done" : "", !open ? "locked" : "", current ? "current" : "", isProject ? "trophy" : ""].join(" ");
       const circle = !open ? fa("fa-lock") : isProject ? (done ? "✓" : fa("fa-trophy")) : (done ? "✓" : t.no);
 
-      // Pastikan task non-project selalu memiliki halaman materi (fallback ke sd.html?task=...)
-      if (!t.halamanMateri && !isProject) {
+      // Pastikan task non-project selalu memiliki halaman materi (kecuali memang dihapus di Admin)
+      if (!t.halamanMateri && !isProject && !t._materiDeleted) {
         t.halamanMateri = "/SD/materi/sd.html?task=" + t.id;
       }
 
@@ -351,7 +367,8 @@
       return '<div class="' + cls + '"><div class="circle">' + circle + "</div>" +
         '<div class="ncard"><div><div class="nlabel">' + labelTag + "</div>" +
         "<h3>" + esc(t.title) + "</h3><p>" + esc(t.desc) + "</p>" +
-        '<span class="badge">' + mapIcon(tipe.icon) + " " + tipe.nama + "</span>" + toolChip(t) + statusChip(t) + pointChip(t) + "</div>" + '<div class="nacts">' + materiBtn + btn + "</div></div></div>";
+        '<span class="badge">' + mapIcon(tipe.icon) + " " + tipe.nama + "</span>" + toolChip(t) + statusChip(t) + pointChip(t) + "</div>" + '<div class="nacts">' + materiBtn + btn + "</div></div></div>" +
+        renderExtrasAfter(idx, done);
     }).join("");
 
     app.innerHTML =
@@ -704,6 +721,8 @@
       }
       LP.tahap.forEach((th) => (th.pembelajaran || []).forEach((pb) => {
         (pb.tasks || []).forEach((task, index) => {
+          if (task._materiDeleted) { task.halamanMateri = ""; return; }
+          if (task._materiEdited) return;
           task.halamanMateri = byKey.get(pb.id + "|" + index) || task.halamanMateri || ("/SD/materi/sd.html?task=" + task.id);
         });
       }));
@@ -765,6 +784,9 @@
   });
 
   applyDynamicCurriculum();
+  if (window.DCCurriculumSync) {
+    await window.DCCurriculumSync.syncAll();
+  }
   await loadMaterialsFromAPI();
   const params = new URLSearchParams(window.location.search);
   const startTask = params.get("task"), startP = params.get("p"), startT = params.get("t");
