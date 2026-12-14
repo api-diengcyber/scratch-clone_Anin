@@ -51,7 +51,8 @@
     "firebase-admin": "^14.5.0",
     "openai": "^7.28.0",
     "pino": "^10.4.0",
-    "pino-pretty": "^13.2.0"
+    "pino-pretty": "^13.2.0",
+    "websocket-driver": "^0.8.3"
   },
   "overrides": {
     "@google-cloud/firestore-api": "0.7.1",

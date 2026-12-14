@@ -491,6 +491,15 @@ async function main() {
     eq(progRes.d.earned.base, 25, "base points sesuai kurikulum dinamis");
   });
 
+  await t("curriculum: header Cache-Control & ETag", async () => {
+    // 1. GET awal tanpa token: verifikasi status, Cache-Control, dan ETag ada
+    const get1 = await fetch(`http://127.0.0.1:3199/api/curriculum`);
+    const headers1 = get1.headers;
+    eq(get1.status, 200, "status");
+    eq(headers1.get("Cache-Control"), "public, max-age=300, must-revalidate", "Cache-Control");
+    ok(headers1.get("ETag"), "ETag ada (Express otomatis)");
+  });
+
   await t("tanya-mentor: siswa kirim pertanyaan, mentor ter-scope jenjang-tahap membalas, siswa selesai", async () => {
     // Buat 2 siswa (SD tahap 1 & SMP tahap 2) dan 1 instruktur khusus SD tahap 1
     const pass = auth.hashPassword("MentorTest123!");

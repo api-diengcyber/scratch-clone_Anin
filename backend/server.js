@@ -488,12 +488,23 @@ app.get("/api/health", (req, res) => {
 // PUBLIC CURRICULUM API
 // ============================================================
 
+// Kurikulum publik sama untuk semua pengunjung, jadi boleh di-cache browser/CDN.
+// Request ber-token tidak di-cache (middleware /api sudah memasang no-store untuk
+// Authorization). Express otomatis memasang ETag dari body respons sehingga browser
+// bisa revalidasi (If-None-Match) dan menerima 304 Not Modified bila dokumen belum
+// berubah. Versi naik setiap admin mengupdate kurikulum via PUT /api/admin/curriculum.
+function setCurriculumCacheHeaders(req, res) {
+    if (req.headers.authorization) return;
+    res.setHeader("Cache-Control", "public, max-age=300, must-revalidate");
+}
+
 // Mengembalikan dokumen kurikulum terbaru ({ exists, version, curriculum: { tahap, jalur } })
 // untuk portal siswa dan Scratch Studio. Materi berstatus 'draft' disaring.
 app.get("/api/curriculum", (req, res) => {
     try {
         const row = db.prepare("SELECT version, payload_json, updated_at FROM curriculum_documents WHERE id = 'default'").get();
         if (!row) {
+            setCurriculumCacheHeaders(req, res, 'W/"curriculum-0"');
             return sendApiSuccess(res, {
                 exists: false,
                 version: 0,
@@ -510,6 +521,7 @@ app.get("/api/curriculum", (req, res) => {
             materi: Array.isArray(j.materi) ? j.materi.filter((m) => m && m.status !== "draft") : []
         }));
 
+        setCurriculumCacheHeaders(req, res, `W/"curriculum-${row.version}"`);
         return sendApiSuccess(res, {
             exists: true,
             version: row.version,
