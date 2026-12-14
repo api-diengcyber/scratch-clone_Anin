@@ -138,7 +138,15 @@
     return '<button type="button" class="' + esc(cls || "") + '" data-uj-act="' + esc(u.id) + '">' + label + "</button>";
   }
   function handle(ev, items, onChange) {
-    var t = ev && ev.target, b = t && t.closest ? t.closest("[data-uj-act]") : null;
+    var t = ev && ev.target;
+    var bTes = t && t.closest ? t.closest("[data-uj-tes-start]") : null;
+    if (bTes) {
+      var tid = bTes.getAttribute("data-uj-tes-start");
+      var tItem = (items || []).filter(function (x) { return String(x.id) === String(tid); })[0];
+      if (!tItem) return false;
+      openTesExam(tItem, onChange); return true;
+    }
+    var b = t && t.closest ? t.closest("[data-uj-act]") : null;
     if (!b) return false;
     var id = b.getAttribute("data-uj-act");
     var item = (items || []).filter(function (x) { return String(x.id) === String(id); })[0];
@@ -272,5 +280,271 @@
     var first = readOnly ? form.querySelector("[data-x]") : form.elements.text; if (first) first.focus();
   }
 
-  root.DCUjian = { RUBRIK: RUBRIK, prepare: prepare, state: state, statusHtml: statusHtml, actionHtml: actionHtml, extraHtml: extraHtml, handle: handle, openSubmit: openSubmit };
+  var pendingList = null;
+  function fetchAll() {
+    var token = ""; try { token = localStorage.getItem("authToken") || ""; } catch (e) {}
+    if (!token) return Promise.resolve([]);
+    return fetch("/api/ujian-kelulusan", { headers: { Authorization: "Bearer " + token }, cache: "no-store" }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (d) {
+        if (!res.ok || (d && d.ok === false)) return [];
+        var l = Array.isArray(d) ? d : (d && (d.items || (d.data && (d.data.items || d.data)))) || [];
+        return Array.isArray(l) ? l.filter(function (x) { return x && x.title && x.status !== "draft"; }) : [];
+      });
+    }, function () { return []; });
+  }
+  function all() {
+    if (!pendingList) {
+      pendingList = fetchAll();
+      pendingList.catch(function () { pendingList = null; });
+    }
+    return pendingList;
+  }
+  function sameId(a, b) { return String(a) === String(b); }
+  function matchPath(u, pid) {
+    if (!u || !u.learningPathId || !pid) return false;
+    return Array.isArray(pid) ? pid.some(function (v) { return v && sameId(u.learningPathId, v); }) : sameId(u.learningPathId, pid);
+  }
+  function forPath(opts) {
+    opts = opts || {};
+    return all().then(function (list) {
+      var raw = list.filter(function (u) {
+        if (opts.grade && u.grade && String(u.grade).toUpperCase() !== String(opts.grade).toUpperCase()) return false;
+        return matchPath(u, opts.pathId);
+      });
+      var seen = {};
+      var matched = [];
+      raw.forEach(function (u) {
+        var k = String(u.learningPathId || "") + "|" + String(u.title || "").trim().toLowerCase() + "|" + String(u.format || "");
+        if (!seen[k]) { seen[k] = true; matched.push(u); }
+      });
+      if (opts.total != null && opts.selesai != null) {
+        matched.forEach(function (u) {
+          u._syarat = { selesai: Number(opts.selesai) || 0, total: Number(opts.total) || 0, terpenuhi: Number(opts.selesai) >= Number(opts.total), nama: u.learningPathName || "" };
+        });
+      }
+      return matched;
+    });
+  }
+  function fmtShort(s) {
+    if (!valid(s)) return "";
+    var BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    var p = s.slice(0, 10).split("-");
+    return (+p[2]) + " " + BLN[+p[1] - 1] + " " + p[0];
+  }
+  function tesStatus(u) {
+    var sy = syaratOf(u), w = windowState(u);
+    if (u.nilai != null && u.nilai !== "") {
+      var ok = Number(u.nilai) >= Number(u.kkm);
+      return { key: ok ? "lulus" : "revisi", label: (ok ? "Lulus 🎉" : "Belum lulus") + " · nilai " + u.nilai + " (KKM " + u.kkm + ")", done: ok, locked: false };
+    }
+    if (sy && sy.terpenuhi === false) return { key: "locked", label: "Terkunci · selesaikan task " + sy.selesai + "/" + sy.total + " dulu", done: false, locked: true };
+    if (w === "soon") return { key: "soon", label: "Segera dibuka" + (valid(u.buka) ? " · " + fmtShort(u.buka) : ""), done: false, locked: true };
+    if (w === "closed") return { key: "closed", label: "Ditutup", done: false, locked: true };
+    return { key: "belum", label: "Terbuka · dinilai instruktur", done: false, locked: false };
+  }
+  function nodesHtml(items) {
+    ensureStyle();
+    return (items || []).map(function (u) {
+      var isTes = u.format === "tes";
+      var metaParts = ["KKM " + esc(u.kkm)];
+      if (u.durasi) metaParts.push(esc(u.durasi) + " menit");
+      if (valid(u.buka) || valid(u.tutup)) metaParts.push((valid(u.buka) ? fmtShort(u.buka) : "…") + " – " + (valid(u.tutup) ? fmtShort(u.tutup) : "…"));
+      if (isTes) {
+        var ts = tesStatus(u);
+        var cls = ["node", ts.done ? "done" : "", ts.locked ? "locked" : "", !ts.done && !ts.locked ? "current" : ""].join(" ");
+        var circle = ts.locked ? "🔒" : ts.done ? "✓" : "📝";
+        var tesCanStart = !ts.locked && (u.nilai == null || u.nilai === "");
+        var durLbl = Number(u.durasi) > 0 ? Number(u.durasi) : 60;
+        var tesBtn = tesCanStart
+          ? '<button class="btn green" type="button" data-uj-tes-start="' + esc(u.id) + '">📝 Mulai Ujian (' + durLbl + ' menit)</button>'
+          : (ts.locked ? '<button class="btn grey" type="button" disabled>🔒 Terkunci</button>' : '');
+        return '<div class="' + cls + '"><div class="circle">' + circle + '</div><div class="ncard"><div>' +
+          '<div class="nlabel">📝 UJIAN KELULUSAN • UJIAN TES' + (tesCanStart ? " • 👉 SIAP DIKERJAKAN" : "") + '</div>' +
+          '<h3>' + esc(u.title) + '</h3>' +
+          (u.description ? '<p>' + esc(u.description) + '</p>' : '') +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">' +
+            '<span class="dcuj-st dcuj-st-' + ts.key + '">' + esc(ts.label) + '</span>' +
+            '<span class="badge">' + metaParts.join(" · ") + '</span>' +
+          '</div></div><div class="nacts">' + tesBtn + '</div></div></div>';
+      }
+      var st = state(u), isDone = st === "lulus", isLocked = st === "locked" || st === "soon" || st === "closed", isCur = st === "belum" || st === "revisi";
+      var nCls = ["node", isDone ? "done" : "", isLocked ? "locked" : "", isCur ? "current" : "", "trophy"].join(" ");
+      var circ = isLocked ? "🔒" : isDone ? "✓" : "🏆";
+      var actBtn = actionHtml(u, "btn " + (isCur ? "green" : "ghost"));
+      var cdProyek = (!isDone && valid(u.tutup) && st !== "closed")
+        ? '<span class="badge" data-uj-cd-proyek="' + esc(u.id) + '" style="background:#fff4d6;color:#8a5a00">⏳ Menghitung sisa waktu…</span>'
+        : '';
+      return '<div class="' + nCls + '"><div class="circle">' + circ + '</div><div class="ncard"><div>' +
+        '<div class="nlabel">🏆 UJIAN KELULUSAN • PROJEK AKHIR' + (isCur ? " • 👉 AYO MULAI!" : "") + '</div>' +
+        '<h3>' + esc(u.title) + '</h3>' +
+        (u.description ? '<p>' + esc(u.description) + '</p>' : '') +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">' +
+          statusHtml(u) +
+          '<span class="badge">' + metaParts.join(" · ") + '</span>' +
+          cdProyek +
+        '</div>' +
+        extraHtml(u) +
+        '</div><div class="nacts">' + (actBtn || (isLocked ? '<button class="btn grey" type="button" disabled>🔒 Terkunci</button>' : '')) + '</div></div></div>';
+    }).join("");
+  }
+
+  function fmtDur(ms) {
+    if (ms <= 0) return "Waktu habis";
+    var sec = Math.floor(ms / 1000);
+    var d = Math.floor(sec / 86400);
+    var h = Math.floor((sec % 86400) / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    var pad = function (n) { return n < 10 ? "0" + n : String(n); };
+    if (d > 0) return d + " hari " + h + " jam " + m + " menit " + pad(s) + " dtk";
+    return pad(h) + ":" + pad(m) + ":" + pad(s);
+  }
+  function proyekDeadlineMs(u) {
+    if (!valid(u.tutup)) return 0;
+    return Date.parse(u.tutup.slice(0, 10) + "T23:59:59+07:00") || 0;
+  }
+  var cdTimer = null;
+  function startCountdowns(container, items) {
+    if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+    if (!container || !items || !items.length) return;
+    var tick = function () {
+      if (!container.isConnected) { clearInterval(cdTimer); cdTimer = null; return; }
+      var now = Date.now();
+      items.forEach(function (u) {
+        var el = container.querySelector('[data-uj-cd-proyek="' + u.id + '"]');
+        if (!el) return;
+        var end = proyekDeadlineMs(u);
+        if (!end) return;
+        var diff = end - now;
+        el.textContent = diff > 0 ? ("⏳ Sisa " + fmtDur(diff)) : "⏳ Batas waktu habis";
+      });
+    };
+    tick();
+    cdTimer = setInterval(tick, 1000);
+  }
+
+  function openTesExam(u, onChange) {
+    ensureStyle();
+    var durMin = Number(u.durasi) > 0 ? Number(u.durasi) : 60;
+    var uname = ""; try { uname = localStorage.getItem("username") || "siswa"; } catch (e) {}
+    var storeKey = "dc_tes_exam_" + uname + "_" + u.id;
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(storeKey) || "null"); } catch (e) {}
+    if (!saved || !saved.endAt) {
+      saved = { endAt: Date.now() + durMin * 60000, violations: 0, note: "", finished: false };
+      try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch (e) {}
+    }
+    var saveState = function () { try { localStorage.setItem(storeKey, JSON.stringify(saved)); } catch (e) {} };
+
+    try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {}
+
+    var ov = document.createElement("div");
+    ov.className = "dcuj-ov";
+    ov.style.cssText = "background:rgba(15,23,42,.96);padding:20px;";
+    ov.innerHTML =
+      '<div class="dcuj-box" role="dialog" aria-modal="true" style="max-width:720px;width:100%;max-height:94vh">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #e2e8f0">' +
+          '<div><span style="font-size:11px;font-weight:700;color:#dc2626;text-transform:uppercase;letter-spacing:.05em">🔒 Mode Ujian Fokus Aktif</span>' +
+          '<h3 style="margin:2px 0 0">' + esc(u.title) + '</h3></div>' +
+          '<div style="text-align:right"><div style="font-size:11px;color:#64748b">Sisa waktu</div>' +
+          '<b data-tes-cd style="font-size:20px;font-family:monospace;color:#0f172a">--:--:--</b></div>' +
+        '</div>' +
+        '<div data-tes-warn style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#ffe4e6;color:#9f1239;font-size:13px;font-weight:700"></div>' +
+        '<p class="dcuj-meta" style="margin-top:10px">KKM ' + esc(u.kkm) + ' · Durasi ' + esc(durMin) + ' menit · Jangan berpindah tab atau keluar layar penuh selama ujian berlangsung.</p>' +
+        (u.description ? '<div class="dcuj-desc" style="margin-top:8px">' + esc(u.description) + '</div>' : '') +
+        '<label for="dcTesAns" style="margin-top:12px">Catatan / Jawaban Ujian</label>' +
+        '<textarea id="dcTesAns" rows="6" placeholder="Tulis jawaban atau catatan ujianmu di sini…"' + (saved.finished ? ' readonly' : '') + '>' + esc(saved.note || '') + '</textarea>' +
+        '<div class="dcuj-foot" style="justify-content:space-between;align-items:center;margin-top:14px">' +
+          '<span data-tes-viol style="font-size:12px;color:#64748b">Pelanggaran pindah tab/layar: <b>' + esc(saved.violations || 0) + '</b> / 3</span>' +
+          '<div style="display:flex;gap:8px">' +
+            '<button type="button" data-tes-exit style="background:#f1f5f9;color:#334155">Keluar</button>' +
+            (saved.finished ? '' : '<button type="button" data-tes-done style="background:#059669;color:#fff">Selesai Ujian</button>') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    var cdEl = ov.querySelector("[data-tes-cd]");
+    var warnEl = ov.querySelector("[data-tes-warn]");
+    var violEl = ov.querySelector("[data-tes-viol]");
+    var ta = ov.querySelector("#dcTesAns");
+    var doneBtn = ov.querySelector("[data-tes-done]");
+    var timer = null;
+
+    var recordViolation = function (reason) {
+      if (saved.finished || !ov.isConnected) return;
+      saved.violations = (Number(saved.violations) || 0) + 1;
+      saveState();
+      if (violEl) violEl.innerHTML = 'Pelanggaran pindah tab/layar: <b>' + esc(saved.violations) + '</b> / 3';
+      if (warnEl) {
+        warnEl.style.display = "block";
+        warnEl.textContent = "⚠️ Peringatan (" + saved.violations + "/3): " + reason + " Tetap berada di halaman ujian!";
+      }
+      if (saved.violations >= 3) {
+        saved.finished = true; saveState();
+        if (ta) ta.readOnly = true;
+        if (doneBtn) doneBtn.remove();
+        if (warnEl) warnEl.textContent = "⛔ Batas pelanggaran (3/3) tercapai. Ujian dikunci otomatis.";
+      }
+    };
+
+    var onVis = function () { if (document.hidden) recordViolation("Kamu terdeteksi membuka tab/aplikasi lain."); };
+    var onBlur = function () { recordViolation("Fokus jendela ujian berpindah."); };
+    var onFs = function () { if (!document.fullscreenElement && !saved.finished) recordViolation("Kamu keluar dari mode layar penuh."); };
+    var blockEvent = function (e) { e.preventDefault(); };
+    var onKey = function (e) {
+      if (e.key === "F12" || ((e.ctrlKey || e.metaKey) && ["c", "v", "x", "t", "n", "w"].indexOf(String(e.key || "").toLowerCase()) >= 0)) {
+        e.preventDefault();
+      }
+    };
+
+    var cleanup = function () {
+      if (timer) clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("fullscreenchange", onFs);
+      ov.removeEventListener("contextmenu", blockEvent);
+      ov.removeEventListener("copy", blockEvent);
+      ov.removeEventListener("paste", blockEvent);
+      ov.removeEventListener("cut", blockEvent);
+      document.removeEventListener("keydown", onKey, true);
+      try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); } catch (e) {}
+      ov.remove();
+    };
+
+    var tick = function () {
+      var left = saved.endAt - Date.now();
+      if (cdEl) {
+        cdEl.textContent = left > 0 ? fmtDur(left) : "00:00:00";
+        if (left <= 300000) cdEl.style.color = "#dc2626";
+      }
+      if (left <= 0 && !saved.finished) {
+        saved.finished = true; saveState();
+        if (ta) ta.readOnly = true;
+        if (doneBtn) doneBtn.remove();
+        if (warnEl) { warnEl.style.display = "block"; warnEl.textContent = "⏰ Waktu ujian sudah habis."; }
+        clearInterval(timer);
+      }
+    };
+
+    if (ta) ta.addEventListener("input", function () { saved.note = ta.value; saveState(); });
+    if (doneBtn) doneBtn.addEventListener("click", function () {
+      saved.finished = true; saveState(); cleanup();
+      if (typeof onChange === "function") onChange(u);
+    });
+    ov.querySelector("[data-tes-exit]").addEventListener("click", function () { cleanup(); });
+
+    document.body.appendChild(ov);
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("fullscreenchange", onFs);
+    ov.addEventListener("contextmenu", blockEvent);
+    ov.addEventListener("copy", blockEvent);
+    ov.addEventListener("paste", blockEvent);
+    ov.addEventListener("cut", blockEvent);
+    document.addEventListener("keydown", onKey, true);
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+
+  root.DCUjian = { RUBRIK: RUBRIK, prepare: prepare, state: state, statusHtml: statusHtml, actionHtml: actionHtml, extraHtml: extraHtml, handle: handle, openSubmit: openSubmit, forPath: forPath, nodesHtml: nodesHtml, startCountdowns: startCountdowns, openTesExam: openTesExam, reload: function () { pendingList = null; } };
 })(window);

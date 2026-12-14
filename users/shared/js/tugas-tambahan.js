@@ -75,13 +75,27 @@
     });
   }
 
+  function dueTimeOf(x) {
+    return x && typeof x.dueTime === "string" && /^\d{2}:\d{2}/.test(x.dueTime) ? x.dueTime.slice(0, 5) : "23:59";
+  }
+  function wibNowKey() {
+    var d = new Date(Date.now() + 7 * 36e5);
+    return d.toISOString().slice(0, 10) + " " + d.toISOString().slice(11, 16);
+  }
+  function isOverdue(x) {
+    if (!x || !/^\d{4}-\d{2}-\d{2}/.test(x.due || "")) return false;
+    return wibNowKey() > (x.due.slice(0, 10) + " " + dueTimeOf(x));
+  }
+
   function meta(x) {
     var out = [];
     if (x.points != null && x.points !== "" && Number(x.points) > 0) out.push(esc(x.points) + " poin");
     if (x.status === "ditutup") out.push("Ditutup");
     else if (/^\d{4}-\d{2}-\d{2}/.test(x.due || "")) {
-      try { out.push("Tenggat " + esc(new Date(x.due.slice(0, 10) + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }))); }
-      catch (e) { out.push("Tenggat " + esc(x.due)); }
+      var tm = dueTimeOf(x);
+      try { out.push("Tenggat " + esc(new Date(x.due.slice(0, 10) + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })) + " · " + esc(tm) + " WIB"); }
+      catch (e) { out.push("Tenggat " + esc(x.due) + " · " + esc(tm) + " WIB"); }
+      if (isOverdue(x)) out.push("Lewat tenggat");
     } else out.push("Tanpa tenggat");
     return out.join(" · ");
   }
@@ -99,18 +113,20 @@
     var sub = subOf(x);
     if (scored(sub)) return "graded";
     if (sub) return "submitted";
-    return x && x.status === "ditutup" ? "closed" : "none";
+    return (x && x.status === "ditutup") || isOverdue(x) ? "closed" : "none";
   }
   function statusHtml(x) {
     var st = state(x), sub = subOf(x), label = STATE_LABEL[st];
     if (st === "graded") label = "Nilai " + sub.nilai + (maxOf(x) ? "/" + maxOf(x) : "");
+    else if (st === "closed" && isOverdue(x) && x.status !== "ditutup") label = "Lewat tenggat";
     ensureStyle();
     return '<span class="dctt-st dctt-st-' + st + '">' + esc(label) + "</span>";
   }
   function actionHtml(x, cls) {
     var st = state(x);
-    if (st === "closed") return "";                                   // ditutup & belum mengumpulkan: tidak ada yang bisa dilakukan
-    var label = st === "graded" ? "Lihat nilai" : st === "submitted" ? "Lihat / ubah jawaban" : "📤 Kumpulkan";
+    if (st === "closed") return "";                                   // ditutup / lewat tenggat & belum mengumpulkan
+    var locked = (x && x.status === "ditutup") || isOverdue(x);
+    var label = st === "graded" ? "Lihat nilai" : st === "submitted" ? (locked ? "Lihat jawaban" : "Lihat / ubah jawaban") : "📤 Kumpulkan";
     return '<button type="button" class="' + esc(cls || "") + '" data-tt-act="' + esc(x.id) + '">' + label + "</button>";
   }
   function handle(ev, items, onChange) {
@@ -179,7 +195,7 @@
   function openSubmit(item, onChange) {
     ensureStyle();
     var opener = document.activeElement;
-    var sub = subOf(item), st = state(item), locked = st === "graded" || st === "closed";
+    var sub = subOf(item), st = state(item), overdue = isOverdue(item), locked = st === "graded" || st === "closed" || (item && item.status === "ditutup") || overdue;
     var ov = document.createElement("div");
     ov.className = "dctt-ov";
     var res = "";
@@ -199,7 +215,7 @@
         '<label for="dcttLink">Link hasil kerja (boleh dikosongkan)</label>' +
         '<input id="dcttLink" name="link" type="url" maxlength="500" placeholder="https://…" value="' + esc(sub && sub.link || "") + '"' + (locked ? " readonly" : "") + ">" +
         '<p class="dctt-err" role="alert" hidden></p>' +
-        (st === "closed" ? '<p class="dctt-meta">Tugas ini sudah ditutup.</p>' : "") +
+        (st === "closed" || (locked && st !== "graded") ? '<p class="dctt-meta">' + (overdue ? "Tenggat waktu sudah lewat. Jawaban tidak bisa diubah lagi." : "Tugas ini sudah ditutup.") + "</p>" : "") +
         '<div class="dctt-foot"><button type="button" data-x>Tutup</button>' +
           (locked ? "" : '<button type="submit">' + (sub ? "Simpan perubahan" : "Kirim jawaban") + "</button>") + "</div>" +
       "</form>";

@@ -300,14 +300,93 @@
         </div>
         <button type="button" onclick="toggleModal('modalPreview')" class="dc-close" aria-label="Tutup"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
+      <div class="flex items-center gap-2 pt-3 border-b border-slate-200 dark:border-slate-800" id="prevTabs">
+        <button type="button" data-prevtab="materi" class="px-3 py-1.5 text-xs font-bold border-b-2 border-sky-600 text-sky-600 dark:text-sky-400">Materi</button>
+        <button type="button" data-prevtab="tasks" class="px-3 py-1.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400"><span id="prevTabTaskLabel">Task &amp; Tantangan</span> <span id="prevTaskCount" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-100 dark:bg-slate-800">0</span></button>
+      </div>
       <div id="prevList" class="py-4 space-y-2.5 max-h-72 overflow-y-auto text-xs"></div>
+      <div id="prevTaskList" class="py-4 space-y-2.5 max-h-72 overflow-y-auto text-xs hidden"></div>
       <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center gap-2">
         <span id="prevFoot" class="text-xs text-slate-400 font-mono"></span>
         <div class="flex items-center gap-2">
-          <button type="button" data-act="new-materi" class="dc-btn dc-btn-sec"><i class="fa-solid fa-plus mr-1"></i>Tambah Materi</button>
+          <button type="button" id="btnPrevNewMateri" data-act="new-materi" class="dc-btn dc-btn-sec"><i class="fa-solid fa-plus mr-1"></i>Tambah Materi</button>
+          <button type="button" id="btnPrevNewTask" data-act="new-task" class="dc-btn dc-btn-pri hidden"><i class="fa-solid fa-plus mr-1"></i>Tambah Task</button>
           <button type="button" onclick="toggleModal('modalPreview')" class="dc-btn dc-btn-sec">Tutup</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah / Edit Task -->
+  <div id="modalTask" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4 hidden">
+    <div style="max-width:36rem" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg rounded-2xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 id="modalTaskTitle" class="text-base font-bold text-slate-900 dark:text-white">Tambah Task Scratch</h3>
+          <p id="modalTaskSub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Atur tantangan & syarat cek otomatis di editor Scratch.</p>
+        </div>
+        <button type="button" onclick="toggleModal('modalTask')" class="dc-close"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="formTask" class="pt-4 space-y-3.5 text-xs">
+        <input type="hidden" name="id" />
+        <input type="hidden" name="jalurId" />
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Judul Task <span class="text-rose-500">*</span></label>
+            <input name="title" required placeholder="Contoh: Karakter Berbicara" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Tahap / Label</label>
+            <select name="label" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+              <option value="Kenalan">Kenalan</option>
+              <option value="Mencoba">Mencoba</option>
+              <option value="Berkreasi" selected>Berkreasi</option>
+              <option value="Mengembangkan">Mengembangkan</option>
+              <option value="Menggabungkan">Menggabungkan</option>
+              <option value="Memahami">Memahami</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Deskripsi Tantangan <span class="text-rose-500">*</span></label>
+            <input name="desc" required placeholder="Contoh: Buat karakter berbicara bergantian." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Hadiah Koin</label>
+            <input name="poin" type="number" min="0" max="500" value="15" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Untuk Materi (Opsional)</label>
+          <select name="materiId" id="taskMateriSelect" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+            <option value="">-- Otomatis / Urutan Akhir --</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Petunjuk (Hint)</label>
+          <input name="hint" placeholder="Contoh: Pakai &quot;say&quot; dan &quot;think&quot; dari Looks di bawah &quot;when 🚩 clicked&quot;." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500" />
+        </div>
+        <div id="taskScratchSection" class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-emerald-700 dark:text-emerald-300"><i class="fa-solid fa-list-check mr-1.5"></i>Syarat Cek Otomatis (Checklist Siswa)</span>
+            <button type="button" id="btnAddTaskGoal" class="dc-btn dc-btn-ok dc-btn-sm"><i class="fa-solid fa-plus mr-1"></i>Tambah Syarat</button>
+          </div>
+          <label class="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium cursor-pointer">
+            <input type="checkbox" id="taskGoalFlag" checked class="rounded border-slate-300 text-sky-600" />
+            <span>Wajib pakai blok <b>"when 🚩 clicked"</b></span>
+          </label>
+          <div id="taskGoalsBuilder" class="space-y-2"></div>
+        </div>
+        <div id="taskCodeSection" class="p-3.5 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 space-y-2 hidden">
+          <label class="block font-bold text-sky-700 dark:text-sky-300"><i class="fa-solid fa-code mr-1.5"></i>Langkah Praktik Editor (1 baris = 1 langkah)</label>
+          <textarea name="stepsLines" id="taskStepsLines" rows="4" placeholder="Contoh:&#10;Buat variabel nama dan umur&#10;Tampilkan dengan fungsi print()" class="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="toggleModal('modalTask')" class="dc-btn dc-btn-ghost">Batal</button>
+          <button type="submit" class="dc-btn dc-btn-pri">Simpan Task</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -347,9 +426,9 @@
         })(0);
       }
       loadFile(0, function () {
-        add('static/instruktur.js?v=15', function () {
+        add('static/instruktur.js?v=202612141445', function () {
           add('static/editor.js?v=1', function () {
-            add('static/kurikulum.js?v=1', function () {});
+            add('static/kurikulum.js?v=202612141555', function () {});
           });
         });
       });

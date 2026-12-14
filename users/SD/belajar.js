@@ -316,9 +316,9 @@
     curPemb = pbId;
     tahap = tahapOf(pb);
     if (tahap.mode === "pilih-jalur") LP.choose(tahap.id, pb.id);   // ingat jalur yang dipilih
-    const p = LP.progressOf(pb);
-    const pct = Math.round((p.done / p.total) * 100);
-    const items = LP.items(pb);
+    const items = (pb.tasks || []).filter((t) => t.type !== "project");
+    const p = { done: items.filter((t) => LP.isDone(t.id)).length, total: items.length };
+    const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
 
     const extraCurriculumMaterials = Array.isArray(pb.extraMaterials) ? pb.extraMaterials : [];
     const matchedCurriculumJalurId = pb._curriculumJalurId || "";
@@ -364,10 +364,12 @@
       const hasMateri = !!t.halamanMateri && !isProject;
       const materiBtn = (hasMateri && open) ? '<a class="btn ' + (mKunci ? "green" : "ghost") + ' mlink" href="' + esc(LP.materiHref(t, materiBack(t))) + '">' + fa("fa-book-open") + " " + (mKunci ? "Baca Materi" : "Materi") + '</a>' : "";
 
-      return '<div class="' + cls + '"><div class="circle">' + circle + "</div>" +
+      return '<div class="' + cls + '"' + (isProject ? ' data-legacy-project="1"' : '') + '><div class="circle">' + circle + "</div>" +
         '<div class="ncard"><div><div class="nlabel">' + labelTag + "</div>" +
         "<h3>" + esc(t.title) + "</h3><p>" + esc(t.desc) + "</p>" +
-        '<span class="badge">' + mapIcon(tipe.icon) + " " + tipe.nama + "</span>" + toolChip(t) + statusChip(t) + pointChip(t) + "</div>" + '<div class="nacts">' + materiBtn + btn + "</div></div></div>" +
+        '<span class="badge">' + mapIcon(tipe.icon) + " " + tipe.nama + "</span>" + toolChip(t) + statusChip(t) + pointChip(t) +
+        '<div data-extra-task="' + esc(t.id) + '"></div>' +
+        "</div>" + '<div class="nacts">' + materiBtn + btn + "</div></div></div>" +
         renderExtrasAfter(idx, done);
     }).join("");
 
@@ -378,11 +380,66 @@
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="bar-text">' + p.done + " dari " + p.total + " selesai</div></div>" +
         (tahap.mode === "pilih-jalur" ? '<button class="btn ghost swap" id="swapBtn" type="button">' + fa("fa-arrows-rotate") + ' Ganti jalur</button>' : "") + "</div>" +
-      '<div class="path">' + nodes + "</div></div>";
+      '<div id="pathExtraTasks"></div>' +
+      '<div class="path">' + nodes + '<div id="ujianPathNodes"></div></div></div>';
 
     bindCrumbs(pbId);
     const swap = document.getElementById("swapBtn");
     if (swap) swap.addEventListener("click", showTahap);
+    if (window.DCUjian && typeof window.DCUjian.forPath === "function") {
+      const regTasks = items.filter((t) => t.type !== "project");
+      const regDone = regTasks.filter((t) => LP.isDone(t.id)).length;
+      const ujianSlot = document.getElementById("ujianPathNodes");
+      if (ujianSlot) {
+        window.DCUjian.forPath({ grade: "SD", pathId: pb.id, selesai: regDone, total: regTasks.length }).then((uList) => {
+          if (!ujianSlot.isConnected || !uList.length) return;
+          const paintUjian = () => {
+            ujianSlot.innerHTML = window.DCUjian.nodesHtml(uList);
+            if (window.DCUjian.startCountdowns) window.DCUjian.startCountdowns(ujianSlot, uList);
+          };
+          paintUjian();
+          ujianSlot.onclick = (ev) => { window.DCUjian.handle(ev, uList, paintUjian); };
+        }).catch(() => {});
+      }
+    }
+    if (window.DCTugasTambahan) {
+      const H = window.DCTugasTambahan;
+      const pathSlot = document.getElementById("pathExtraTasks");
+      if (pathSlot) {
+        H.forTask({ grade: "SD", pathId: pb.id }).then((list) => {
+          const pathOnly = list.filter((x) => !x.taskId);
+          if (!pathSlot.isConnected || !pathOnly.length) return;
+          const paint = () => {
+            pathSlot.innerHTML = '<section class="box" style="border:2px solid #8bbcff;background:#f1f7ff;margin:14px 0"><h4 style="color:#245eaa">' + fa("fa-thumbtack") + ' Tugas Tambahan dari Instruktur</h4>' +
+              pathOnly.map((x) => '<article style="background:#fff;border:1px solid #d7e7ff;border-radius:12px;padding:12px;margin-top:9px"><b>' + esc(x.title) + '</b>' +
+                (x.description ? '<p style="margin:6px 0;white-space:pre-wrap">' + esc(x.description) + '</p>' : '') +
+                '<small style="color:#52719a">' + H.meta(x) + '</small>' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px">' + H.statusHtml(x) + H.actionHtml(x, "btn ghost") + '</div></article>').join('') + '</section>';
+          };
+          paint();
+          pathSlot.onclick = (ev) => { H.handle(ev, pathOnly, paint); };
+        }).catch(() => {});
+      }
+      LP.items(pb).forEach((t) => {
+        if (!LP.isUnlocked(t.id)) return;
+        const slot = app.querySelector('[data-extra-task="' + t.id + '"]');
+        if (!slot) return;
+        H.forTask({ grade: "SD", pathId: pb.id, taskId: t.id }).then((list) => {
+          const taskOnly = list.filter((x) => !!x.taskId);
+          if (!slot.isConnected || !taskOnly.length) return;
+          const paint = () => {
+            slot.innerHTML = '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;border:1.5px solid #8bbcff;background:#f1f7ff">' +
+              '<div style="font-size:12px;font-weight:800;color:#245eaa;margin-bottom:6px">' + fa("fa-thumbtack") + ' Tugas Tambahan dari Instruktur</div>' +
+              taskOnly.map((x) => '<div style="background:#fff;border:1px solid #d7e7ff;border-radius:10px;padding:9px 11px;margin-top:6px"><b style="font-size:13px">' + esc(x.title) + '</b>' +
+                (x.description ? '<p style="margin:4px 0;font-size:12.5px;white-space:pre-wrap">' + esc(x.description) + '</p>' : '') +
+                '<div style="font-size:11.5px;color:#52719a">' + H.meta(x) + '</div>' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px">' + H.statusHtml(x) + H.actionHtml(x, "btn ghost") + '</div></div>').join('') + '</div>';
+          };
+          paint();
+          slot.onclick = (ev) => { H.handle(ev, taskOnly, paint); };
+        }).catch(() => {});
+      });
+    }
     app.querySelectorAll(".node .btn[data-id]").forEach((b) => b.addEventListener("click", () => {
       const id = b.dataset.id;
       if (!LP.isUnlocked(id)) {

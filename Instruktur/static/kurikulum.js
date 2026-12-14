@@ -164,8 +164,13 @@
     const curriculum = data.curriculum || data;
     doc.exists = Boolean(data.exists);
     doc.version = Number(data.version) || 0;
+    const isProjItem = (x) => !!(x && (x.type === 'project' || x.project || x.kumpul || /-m?-?project$/i.test(String(x.id || '')) || /^project\s*akhir$/i.test(String(x.tipe || x.label || x.badge || '').trim())));
     doc.tahap = Array.isArray(curriculum.tahap) ? curriculum.tahap : [];
-    doc.jalur = Array.isArray(curriculum.jalur) ? curriculum.jalur : [];
+    doc.jalur = (Array.isArray(curriculum.jalur) ? curriculum.jalur : []).map((j) => ({
+      ...j,
+      materi: Array.isArray(j.materi) ? j.materi.filter((m) => !isProjItem(m)) : [],
+      tasks: Array.isArray(j.tasks) ? j.tasks.filter((t) => !isProjItem(t)) : j.tasks
+    }));
     fillLencana(doc);
     doc.loaded = true;
     if (doc.exists) {
@@ -304,8 +309,7 @@
     (document.getElementById('kurStats') || document.createElement('div')).innerHTML =
       box({ key: 'modul', label: 'Total Modul', icon: 'fa-solid fa-cube', tone: 'bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400', hover: 'hover:border-sky-300 dark:hover:border-sky-500/50', text: 'group-hover:text-sky-600 dark:group-hover:text-sky-400', value: jalur.length, unit: 'Modul', note: `${Object.keys(JENJANG).filter((k) => jalur.some((j) => j.jenjang === k)).length} jenjang`, hint: 'Reset filter', active: false }) +
       box({ key: 'lab', label: 'Total Materi', icon: 'fa-solid fa-code', tone: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400', hover: 'hover:border-indigo-300 dark:hover:border-indigo-500/50', text: 'group-hover:text-indigo-600 dark:group-hover:text-indigo-400', value: totalLab, unit: 'Materi', note: 'Materi & praktik', hint: 'Urutkan', active: sortBy === 'lab' }) +
-      box({ key: 'siswa', label: 'Siswa Aktif', icon: 'fa-solid fa-users', tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400', hover: 'hover:border-emerald-300 dark:hover:border-emerald-500/50', text: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400', value: totalSiswa, unit: 'Siswa', note: 'Jumlah per modul', hint: 'Urutkan', active: sortBy === 'siswa' }) +
-      box({ key: 'capstone', label: 'Proyek Akhir', icon: 'fa-solid fa-trophy', tone: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400', hover: 'hover:border-amber-300 dark:hover:border-amber-500/50', text: 'group-hover:text-amber-600 dark:group-hover:text-amber-400', value: capstone, unit: 'Capstone', note: 'Penutup tiap tahap', hint: 'Filter', active: onlyCapstone });
+      box({ key: 'siswa', label: 'Siswa Aktif', icon: 'fa-solid fa-users', tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400', hover: 'hover:border-emerald-300 dark:hover:border-emerald-500/50', text: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400', value: totalSiswa, unit: 'Siswa', note: 'Jumlah per modul', hint: 'Urutkan', active: sortBy === 'siswa' });
     $('#kurCount').textContent = `${jalur.length} Modul Aktif`;
     animateStats();
   }
@@ -421,6 +425,26 @@
   }
 
   // ---------- PRATINJAU SILABUS & LAB ----------
+  let prevTab = 'materi';
+  function switchPrevTab(tab) {
+    prevTab = tab === 'tasks' ? 'tasks' : 'materi';
+    const isTask = prevTab === 'tasks';
+    $('#prevList')?.classList.toggle('hidden', isTask);
+    $('#prevTaskList')?.classList.toggle('hidden', !isTask);
+    $('#btnPrevNewMateri')?.classList.toggle('hidden', isTask);
+    $('#btnPrevNewTask')?.classList.toggle('hidden', !isTask);
+    document.querySelectorAll('#prevTabs [data-prevtab]').forEach((b) => {
+      const on = b.dataset.prevtab === prevTab;
+      b.classList.toggle('border-sky-600', on);
+      b.classList.toggle('text-sky-600', on);
+      b.classList.toggle('dark:text-sky-400', on);
+      b.classList.toggle('font-bold', on);
+      b.classList.toggle('border-transparent', !on);
+      b.classList.toggle('text-slate-500', !on);
+    });
+    renderPreview();
+  }
+
   function renderPreview() {
     const j = jalur.find((x) => x.id === previewId);
     if (!j) return;
@@ -431,6 +455,8 @@
     $('#prevTitle').textContent = j.nama;
     $('#prevSub').textContent = [j.lencana, j.meta, j.proyek && 'Proyek: ' + j.proyek].filter(Boolean).join(' • ') || 'Ruang KKA Runner Test Aktif';
     const list = j.materi || [];
+    const tasks = j.tasks || [];
+    if ($('#prevTaskCount')) $('#prevTaskCount').textContent = tasks.length;
     $('#prevList').innerHTML = list.length ? list.map((m, i) => `
       <div class="group p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
@@ -450,13 +476,43 @@
         </div>
       </div>`).join('')
       : '<div class="text-center text-slate-400 py-8">Belum ada materi di modul ini.<br>Klik “Tambah Materi” untuk menambahkan.</div>';
+
+    const mode = detectModuleEditorMode(j);
+    const modeLabel = mode === 'python' ? 'Task Python' : mode === '3d' ? 'Task 3D' : mode === 'web' ? 'Task Web / Kode' : 'Task Scratch';
+    if ($('#prevTabTaskLabel')) $('#prevTabTaskLabel').textContent = modeLabel;
+    if ($('#prevTaskList')) {
+      $('#prevTaskList').innerHTML = tasks.length ? tasks.map((t, i) => {
+        const rawG = Array.isArray(t.goals) ? t.goals : [];
+        const effGoals = mode === 'scratch'
+          ? ((rawG.length <= 1 && rawG[0]?.rule === 'flag' && BUILTIN_TASK_GOALS[t.id]) ? BUILTIN_TASK_GOALS[t.id] : rawG)
+          : (rawG.length ? rawG : findBuiltinTaskSteps(j, t));
+        return `
+        <div class="group p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 shrink-0 rounded-lg font-mono font-bold text-xs flex items-center justify-center bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">T${i + 1}</span>
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900 dark:text-white truncate">${esc(t.title)}</p>
+              <span class="text-[11px] text-slate-400 font-mono">${esc(t.label || 'Berkreasi')} • ⭐ ${Number(t.poin) || 0} koin • ${effGoals.length} ${mode === 'scratch' ? 'syarat' : 'langkah'}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-etask="${esc(j.id)}|${esc(t.id)}" class="dc-ib dc-ib-edit" title="Edit ${modeLabel}"><i class="fa-solid fa-pen"></i></button>
+            <button data-deltask="${esc(j.id)}|${esc(t.id)}" class="dc-ib dc-ib-danger" title="Hapus ${modeLabel}"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        </div>`;
+      }).join('')
+        : `<div class="text-center text-slate-400 py-8">Belum ada ${modeLabel} di modul ini.<br>Klik <b>+ Tambah Task</b> untuk menambahkan.</div>`;
+    }
+
     const nTerbit = list.filter(isTerbit).length;
-    $('#prevFoot').textContent = `${list.length} materi · ${nTerbit} tersedia · ${list.length - nTerbit} draft${j.lab && j.lab > list.length ? ` (target ${j.lab} materi)` : ''}`;
+    $('#prevFoot').textContent = prevTab === 'tasks'
+      ? `${tasks.length} ${modeLabel.toLowerCase()}`
+      : `${list.length} materi · ${nTerbit} tersedia · ${list.length - nTerbit} draft${j.lab && j.lab > list.length ? ` (target ${j.lab} materi)` : ''}`;
   }
 
   function openPreview(id) {
     previewId = id;
-    renderPreview();
+    switchPrevTab('materi');
     $('#modalPreview').classList.remove('hidden');
   }
 
@@ -761,6 +817,229 @@
     showToast('Jalur belajar dihapus.');
   }
 
+  // ---------- TASK BUILDER (TAMBAH / EDIT TASK + GOALS JSON) ----------
+  const BLOCK_PRESETS = [
+    ['say,say_for_secs,think,think_for_secs', 'Blok Bicara / Berpikir (say / think)'],
+    ['say,say_for_secs', 'Blok Bicara (say)'],
+    ['think,think_for_secs', 'Blok Berpikir (think)'],
+    ['move_steps,turn_right,turn_left,goto_xy,glide_xy,change_x,change_y', 'Blok Gerak (Motion)'],
+    ['next_costume,switch_costume', 'Blok Kostum (next/switch costume)'],
+    ['start_sound,play_sound_until_done', 'Blok Suara (start/play sound)'],
+    ['wait_secs', 'Blok Tunggu (wait)'],
+    ['set_var,change_var,show_var', 'Blok Variabel (Skor/Waktu)'],
+    ['phys_enable,phys_jump', 'Blok Physics (Gravitasi/Lompat)'],
+    ['ai_start_camera,ai_when_gesture,ai_start_voice,ai_when_hear', 'Blok AI Vision & Voice']
+  ];
+
+  function addTaskGoalRow(g) {
+    const wrap = $('#taskGoalsBuilder');
+    if (!wrap) return;
+    const row = document.createElement('div');
+    row.className = 'task-goal-row p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-slate-700 space-y-2';
+    const rule = g?.requireLoop ? 'loop' : (typeof g?.minBlocks === 'number' ? 'min' : 'blocks');
+    const blocksVal = rule === 'loop'
+      ? (Array.isArray(g?.insideLoopBlocks) ? g.insideLoopBlocks.join(',') : '')
+      : (Array.isArray(g?.requireBlocks) ? g.requireBlocks.join(',') : BLOCK_PRESETS[0][0]);
+    const presetMatch = BLOCK_PRESETS.some(([v]) => v === blocksVal);
+    row.innerHTML = `
+      <div class="flex items-center gap-2">
+        <select class="tg-rule px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <option value="blocks" ${rule === 'blocks' ? 'selected' : ''}>Wajib pakai blok</option>
+          <option value="loop" ${rule === 'loop' ? 'selected' : ''}>Wajib pakai Loop (repeat/forever)</option>
+          <option value="min" ${rule === 'min' ? 'selected' : ''}>Minimal jumlah blok</option>
+        </select>
+        <select class="tg-preset flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 ${rule === 'min' ? 'hidden' : ''}">
+          <option value="" ${blocksVal === '' ? 'selected' : ''} class="${rule === 'loop' ? '' : 'hidden'}">Bebas (blok apa saja di dalam Loop)</option>
+          ${BLOCK_PRESETS.map(([v, l]) => `<option value="${esc(v)}" ${v === blocksVal ? 'selected' : ''}>${esc(l)}</option>`).join('')}
+          ${!presetMatch && blocksVal ? `<option value="${esc(blocksVal)}" selected>Custom (${esc(blocksVal)})</option>` : ''}
+        </select>
+        <input type="number" min="1" max="50" value="${Number(g?.minBlocks) || 3}" class="tg-min w-20 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 ${rule === 'min' ? '' : 'hidden'}" />
+        <button type="button" class="tg-del dc-ib dc-ib-danger" title="Hapus syarat"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="text" class="tg-text w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" placeholder="Teks checklist (contoh: Pakai 2 blok bicara atau lebih)" value="${esc(g?.text || '')}" />
+    `;
+    const ruleSel = row.querySelector('.tg-rule');
+    const presetSel = row.querySelector('.tg-preset');
+    const minInp = row.querySelector('.tg-min');
+    const txtInp = row.querySelector('.tg-text');
+    const syncTextPlaceholder = () => {
+      if (txtInp.value.trim()) return;
+      if (ruleSel.value === 'loop') txtInp.value = 'Gunakan blok perulangan (repeat / forever)';
+      else if (ruleSel.value === 'min') txtInp.value = `Susun minimal ${minInp.value || 3} blok`;
+      else txtInp.value = 'Pakai ' + (presetSel.options[presetSel.selectedIndex]?.text || 'blok yang diminta');
+    };
+    ruleSel.addEventListener('change', () => {
+      const isMin = ruleSel.value === 'min';
+      const isLoop = ruleSel.value === 'loop';
+      presetSel.classList.toggle('hidden', isMin);
+      minInp.classList.toggle('hidden', !isMin);
+      const anyOpt = presetSel.querySelector('option[value=""]');
+      if (anyOpt) anyOpt.classList.toggle('hidden', !isLoop);
+      if (isLoop) presetSel.value = '';
+      else if (presetSel.value === '') presetSel.value = BLOCK_PRESETS[0][0];
+      txtInp.value = '';
+      syncTextPlaceholder();
+    });
+    presetSel.addEventListener('change', () => { txtInp.value = ''; syncTextPlaceholder(); });
+    row.querySelector('.tg-del').addEventListener('click', () => row.remove());
+    if (!g?.text) syncTextPlaceholder();
+    wrap.appendChild(row);
+  }
+
+  function detectModuleEditorMode(j) {
+    if (!j) return 'scratch';
+    const ed = String(j.editorUrl || '').toLowerCase();
+    const id = String(j.id || '').toLowerCase();
+    const nm = String(j.nama || '').toLowerCase();
+    if (ed.includes('editor3d') || id.includes('3d') || id.includes('roblox')) return '3d';
+    if (id === 'sd-website-development' || ed.includes('texteditor')) return 'web';
+    if (j.jenjang === 'SD' || ed.includes('scratch')) return 'scratch';
+    if (/^(py|pl|da)\d/.test(id) || id.includes('python') || nm.includes('python')) return 'python';
+    return 'web';
+  }
+
+  function findBuiltinTaskSteps(j, t) {
+    if (!j || !t) return [];
+    const jName = String(j.nama || '').trim().toLowerCase();
+    const tTitle = String(t.title || '').trim().toLowerCase();
+    if (j.jenjang === 'SD' && window.LP_DATA && Array.isArray(window.LP_DATA.tahap)) {
+      for (const th of window.LP_DATA.tahap) {
+        for (const pb of th.pembelajaran || []) {
+          if (pb.id === j.id || String(pb.judul || '').trim().toLowerCase() === jName) {
+            const mt = (pb.tasks || []).find((x) => x.id === t.id || String(x.title || '').trim().toLowerCase() === tTitle);
+            if (mt && Array.isArray(mt.steps) && mt.steps.length) return mt.steps;
+          }
+        }
+      }
+    }
+    const tracks = (j.jenjang === 'SMK' ? window.LP_SMAK : window.LP_SMP) || [];
+    for (const tr of tracks) {
+      for (const nd of tr.nodes || []) {
+        if (nd.id === j.id || String(nd.title || '').trim().toLowerCase() === jName) {
+          const mt = (nd.tasks || []).find((x) => x.id === t.id || String(x.judul || '').trim().toLowerCase() === tTitle);
+          if (mt && Array.isArray(mt.langkah) && mt.langkah.length) return mt.langkah;
+        }
+      }
+    }
+    return [];
+  }
+
+  const BUILTIN_TASK_GOALS = {
+    'p1-t1': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Sambungkan blok "move 10 steps" di bawahnya', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }],
+    'p1-t2': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Pakai blok "switch backdrop" atau "next backdrop"', requireBlocks: ['switch_backdrop', 'next_backdrop'] }],
+    'p1-t3': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Pakai 2 blok bicara atau lebih (say / think)', requireBlocks: ['say', 'say_for_secs', 'think', 'think_for_secs'] }],
+    'p1-t4': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Ada blok aksi (Motion / Looks)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada blok Sound di rangkaian yang sama', requireBlocks: ['start_sound', 'play_sound_until_done'] }],
+    'p1-t5': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Ada blok gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada blok bicara (say / think)', requireBlocks: ['say', 'say_for_secs', 'think', 'think_for_secs'] }, { text: 'Ada blok suara (Sound)', requireBlocks: ['start_sound', 'play_sound_until_done'] }]
+  };
+
+  function openTaskModal(jalurId, taskId) {
+    const j = jalur.find((x) => x.id === (jalurId || previewId)) || jalur[0];
+    if (!j) return showToast('Buat atau pilih jalur belajar terlebih dahulu.');
+    const t = taskId ? (j.tasks || []).find((x) => x.id === taskId) : null;
+    const f = $('#formTask');
+    if (!f) return;
+    f.reset();
+    f.id.value = t ? t.id : '';
+    f.jalurId.value = j.id;
+    f.title.value = t ? t.title : '';
+    f.label.value = t ? (t.label || 'Berkreasi') : 'Berkreasi';
+    f.desc.value = t ? (t.desc || '') : '';
+    f.poin.value = t ? (Number(t.poin) || 15) : 15;
+    f.hint.value = t ? (t.hint || '') : '';
+    const mode = detectModuleEditorMode(j);
+    const modeName = mode === 'python' ? 'Task Python' : mode === '3d' ? 'Task 3D' : mode === 'web' ? 'Task Web / Kode' : 'Task Scratch';
+    $('#modalTaskTitle').textContent = (t ? 'Edit ' : 'Tambah ') + modeName;
+    $('#modalTaskSub').textContent = `Modul: ${j.nama}`;
+
+    const scratchSec = $('#taskScratchSection');
+    const codeSec = $('#taskCodeSection');
+    if (scratchSec) scratchSec.classList.toggle('hidden', mode !== 'scratch');
+    if (codeSec) codeSec.classList.toggle('hidden', mode === 'scratch');
+    if ($('#taskStepsLines')) {
+      let steps = Array.isArray(t?.goals) ? t.goals.map((g) => g?.text).filter(Boolean) : [];
+      if (!steps.length && t) steps = findBuiltinTaskSteps(j, t);
+      $('#taskStepsLines').value = steps.join('\n');
+    }
+
+    const matSel = $('#taskMateriSelect');
+    if (matSel) {
+      const mats = Array.isArray(j.materi) ? j.materi : [];
+      matSel.innerHTML = '<option value="">-- Otomatis / Urutan Akhir --</option>' +
+        mats.map((m, idx) => `<option value="${esc(m.id)}">${idx + 1}. ${esc(m.judul || 'Materi')}</option>`).join('');
+      if (t) {
+        const tIdx = (j.tasks || []).indexOf(t);
+        const byTitle = mats.find((m) => String(m.judul || '').trim().toLowerCase() === String(t.title || '').trim().toLowerCase());
+        const byIdx = tIdx >= 0 && mats[tIdx] ? mats[tIdx] : null;
+        const matched = byTitle || byIdx;
+        if (matched) matSel.value = matched.id;
+      }
+    }
+
+    const rawGoals = Array.isArray(t?.goals) ? t.goals : [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }];
+    const goals = (t && rawGoals.length <= 1 && rawGoals[0]?.rule === 'flag' && BUILTIN_TASK_GOALS[t.id])
+      ? BUILTIN_TASK_GOALS[t.id]
+      : rawGoals;
+    $('#taskGoalFlag').checked = goals.some((g) => g.rule === 'flag');
+    $('#taskGoalsBuilder').innerHTML = '';
+    goals.filter((g) => g.rule !== 'flag').forEach((g) => addTaskGoalRow(g));
+    toggleModal('modalTask');
+  }
+
+  $('#btnAddTaskGoal')?.addEventListener('click', () => addTaskGoalRow(null));
+  $('#formTask')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const j = jalur.find((x) => x.id === f.jalurId.value);
+    if (!j) return;
+    j.tasks = Array.isArray(j.tasks) ? j.tasks : [];
+
+    const mode = detectModuleEditorMode(j);
+    const goals = [];
+    if (mode === 'scratch') {
+      if ($('#taskGoalFlag')?.checked) goals.push({ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' });
+      document.querySelectorAll('#taskGoalsBuilder .task-goal-row').forEach((row) => {
+        const rule = row.querySelector('.tg-rule').value;
+        const text = row.querySelector('.tg-text').value.trim() || 'Syarat tugas';
+        if (rule === 'min') goals.push({ text, minBlocks: Math.max(1, parseInt(row.querySelector('.tg-min').value, 10) || 3) });
+        else if (rule === 'loop') {
+          const blks = row.querySelector('.tg-preset').value.split(',').filter(Boolean);
+          goals.push(blks.length ? { text, requireLoop: true, insideLoopBlocks: blks } : { text, requireLoop: true });
+        } else {
+          const blks = row.querySelector('.tg-preset').value.split(',').filter(Boolean);
+          if (blks.length) goals.push({ text, requireBlocks: blks });
+        }
+      });
+    } else {
+      String($('#taskStepsLines')?.value || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean).forEach((text) => goals.push({ text }));
+    }
+
+    const rec = {
+      id: f.id.value || (j.id + '-t' + (j.tasks.length + 1) + '-' + Date.now().toString(36).slice(-3)),
+      title: f.title.value.trim(),
+      label: f.label.value,
+      desc: f.desc.value.trim(),
+      poin: Math.max(0, parseInt(f.poin.value, 10) || 0),
+      hint: f.hint.value.trim(),
+      type: mode === 'scratch' ? 'interactive' : mode,
+      goals
+    };
+
+    const idx = f.id.value ? j.tasks.findIndex((x) => x.id === f.id.value) : -1;
+    if (idx >= 0) {
+      j.tasks[idx] = rec;
+    } else {
+      const selectedMatId = f.materiId ? f.materiId.value : '';
+      const matIdx = selectedMatId && Array.isArray(j.materi) ? j.materi.findIndex((m) => m.id === selectedMatId) : -1;
+      if (matIdx >= 0) j.tasks.splice(Math.min(matIdx, j.tasks.length), 0, rec);
+      else j.tasks.push(rec);
+    }
+
+    if (!(await api.saveAll(jalur))) return;
+    toggleModal('modalTask');
+    renderPreview();
+    showToast(idx >= 0 ? 'Task diperbarui.' : 'Task ditambahkan.');
+  });
+
   // ---------- MATERI (di dalam jalur) ----------
   const jenjangLabel = (j) => (j.jenjang === 'SMK' ? 'SMA/SMK' : j.jenjang);
 
@@ -848,15 +1127,16 @@
       a.classList.remove(...(active ? OFF : ON)); a.classList.add(...(active ? ON : OFF));
     });
     const target = BASE + name;
-    if (mode !== 'none' && (location.pathname !== target || location.hash)) history[mode === 'replace' ? 'replaceState' : 'pushState'](null, '', target);
+    if (mode !== 'none' && /^\/admin(\/|$)/.test(location.pathname) && (location.pathname !== target || location.hash)) history[mode === 'replace' ? 'replaceState' : 'pushState'](null, '', target);
     document.body.classList.remove('sb-open');
     window.dispatchEvent(new CustomEvent('dc:view', { detail: name }));
   }
 
   document.addEventListener('click', async (e) => {
-    const v = e.target.closest('[data-view]'); if (v) { e.preventDefault(); return showView(v.dataset.view); }
+    const v = e.target.closest('[data-view]'); if (v && /^\/admin(\/|$)/.test(location.pathname)) { e.preventDefault(); return showView(v.dataset.view); }
     const io = e.target.closest('[data-ikon-open]'); if (io) return openIkon(io.closest('form'));
     const ip = e.target.closest('[data-ikon-pick]'); if (ip) return pickIkon(ip.dataset.ikonPick);
+    const pt = e.target.closest('[data-prevtab]'); if (pt) return switchPrevTab(pt.dataset.prevtab);
     const a = e.target.closest('[data-act]');
     if (a) {
       const act = a.dataset.act;
@@ -868,7 +1148,20 @@
         if (inPreview) toggleModal('modalPreview');
         return openMateri(inPreview ? previewId : '');
       }
+      if (act === 'new-task') return openTaskModal(previewId, '');
     }
+    const et = e.target.closest('[data-etask]');
+    if (et) { const [jid, tid] = et.dataset.etask.split('|'); return openTaskModal(jid, tid); }
+    const dt = e.target.closest('[data-deltask]');
+    if (dt) {
+      const [jid, tid] = dt.dataset.deltask.split('|');
+      const j = jalur.find((x) => x.id === jid);
+      const t = j && (j.tasks || []).find((x) => x.id === tid);
+      if (t) dcConfirm({ title: 'Hapus Task?', message: 'Task ini akan dihapus dari modul.', detail: t.title, confirmText: 'Ya, hapus', tone: 'danger' })
+        .then(async (ok) => { if (!ok) return; j.tasks = j.tasks.filter((x) => x.id !== tid); if (!(await api.saveAll(jalur))) return; renderPreview(); showToast('Task dihapus.'); });
+      return;
+    }
+    if (!e.target.closest('#view-kurikulum, #modalPreview')) return;
     const pv = e.target.closest('[data-prev]'); if (pv) return openPreview(pv.dataset.prev);
     const te = e.target.closest('[data-tedit]'); if (te) return openTahap(te.dataset.tedit);
     const td = e.target.closest('[data-tdel]'); if (td) return removeTahap(td.dataset.tdel);
@@ -883,7 +1176,20 @@
       const [jid, mid] = dm.dataset.delmat.split('|');
       const j = jalur.find((x) => x.id === jid), m = j && j.materi.find((x) => x.id === mid);
       if (m) dcConfirm({ title: 'Hapus materi ini?', message: 'Materi akan dihapus permanen dan tidak bisa dikembalikan.', detail: m.judul, confirmText: 'Ya, hapus', tone: 'danger' })
-        .then(async (ok) => { if (!ok) return; j.materi = j.materi.filter((x) => x.id !== mid); if (!(await api.saveAll(jalur))) return; render(); showToast('Materi dihapus.'); });
+        .then(async (ok) => {
+          if (!ok) return;
+          j.materi = j.materi.filter((x) => x.id !== mid);
+          if (Array.isArray(j.tasks)) {
+            const mTitle = String(m.judul || '').trim().toLowerCase();
+            j.tasks = j.tasks.filter((t) => {
+              const tTitle = String(t.title || t.judul || '').trim().toLowerCase();
+              return String(t.id || '') !== String(mid) && (!mTitle || tTitle !== mTitle);
+            });
+          }
+          if (!(await api.saveAll(jalur))) return;
+          render();
+          showToast('Materi dihapus.');
+        });
       return;
     }
     const mt = e.target.closest('[data-metric]'); if (mt) return pickMetric(mt.dataset.metric);

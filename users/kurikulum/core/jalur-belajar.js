@@ -640,10 +640,16 @@ const LP = Object.assign({}, window.LP_DATA, {
   next(id) { const f = this.find(id); return f ? (this.items(f.pemb)[f.index + 1] || null) : null; },
 
   // Task 1 selalu terbuka; berikutnya terbuka jika yang sebelumnya selesai
+  // Khusus Project Akhir: seluruh task sebelumnya di jalur ini wajib selesai dulu
   isUnlocked(id) {
     const f = this.find(id);
     if (!f) return false;
-    return f.index === 0 || this.isDone(this.items(f.pemb)[f.index - 1].id);
+    if (f.index === 0) return true;
+    const list = this.items(f.pemb);
+    if (f.task && f.task.type === "project") {
+      return list.slice(0, f.index).every(t => this.isDone(t.id));
+    }
+    return this.isDone(list[f.index - 1].id);
   },
 
   // status satu task: "terkunci" | "tersedia" | "selesai"
