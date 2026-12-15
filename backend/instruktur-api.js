@@ -34,6 +34,7 @@ const { normalizeSchedule, scheduleDto, isMonth } = require("./jadwal-api");
 const attendanceService = require("./attendance-service");
 const graduationService = require("./graduation-service");
 const { notifyAdmins } = require("./notifications");
+const learningService = require("./learning-service");
 const crypto = require("crypto");
 
 const GRADES = ["SD", "SMP", "SMK"];
@@ -701,6 +702,35 @@ function registerInstrukturApi(app, deps) {
     const row = db.prepare(`SELECT * FROM instruktur_exam_submissions
       WHERE exam_id = ? AND student_user_id = ?`).get(examId, studentId);
     return row ? examSubmissionDto(row, false) : null;
+  }
+
+  // Efek kelulusan projek akhir: catat kelulusan resmi, tandai task projek
+  // pada Learning Path selesai, lalu beri koin (dihitung dari poin task).
+  // Dipakai bersama oleh PATCH penilaian rubrik dan PUT nilai numerik.
+  function applyExamPassReward(exam, submission, nilai) {
+    const pathKey = exam.learning_path_id || `${exam.grade}|${exam.title || exam.id}`;
+    const pathName = exam.learning_path_name || exam.title || "Ujian";
+    try {
+      graduationService.recordGraduation(db, {
+        studentUserId: submission.student_user_id,
+        grade: exam.grade,
+        learningPathKey: pathKey,
+        learningPathName: pathName,
+        examId: exam.id,
+        examSubmissionId: submission.id,
+        finalScore: nilai
+      });
+    } catch (_) {}
+    // Tandai task projek terkait Learning Path selesai → koin dihitung server
+    // dari poin task (lewat progress), sehingga tidak dobel saat dinilai ulang.
+    try {
+      const projectTask = db.prepare(`SELECT task_id FROM tasks
+        WHERE grade = ? AND module_id = ? AND is_project = 1
+        ORDER BY task_index ASC, id ASC LIMIT 1`).get(exam.grade, exam.learning_path_id || "");
+      if (projectTask && projectTask.task_id) {
+        learningService.applyProgress(db, submission.student_user_id, projectTask.task_id, true);
+      }
+    } catch (_) {}
   }
 
   // Syarat ujian: semua task non-projek di Learning Path harus selesai.
@@ -1554,20 +1584,10 @@ function registerInstrukturApi(app, deps) {
           graded_by = ?, updated_at = CURRENT_TIMESTAMP
       WHERE id = ?`).run(JSON.stringify(rubrik), nilai, status, feedback, req.userId, submission.id);
 
-    // Kunci kelulusan resmi & sertifikat bila status lulus
+    // Kunci kelulusan resmi & sertifikat & koin bila status lulus
     if (status === "lulus") {
       try {
-        const pathKey = exam.learning_path_id || `${exam.grade}|${exam.judul}`;
-        const pathName = exam.learning_path_name || exam.judul;
-        graduationService.recordGraduation(db, {
-          studentUserId: submission.student_user_id,
-          grade: exam.grade,
-          learningPathKey: pathKey,
-          learningPathName: pathName,
-          examId: exam.id,
-          examSubmissionId: submission.id,
-          finalScore: nilai
-        });
+        applyExamPassReward(exam, submission, nilai);
       } catch (_) {}
     }
 
@@ -1935,43 +1955,67 @@ function registerInstrukturApi(app, deps) {
   // Nilai projek akhir (instructor memberikan nilai numerik 0-100)
   // ----------------------------------------------------------
   app.put("/api/instruktur/ujian/:id/grade", auth.requireAuth, auth.requireStaff, (req, res) => guard(res, () => {
-    const examId = req.params.id;
-    // Cek ujian exists
-    const exam = db.prepare("SELECT * FROM instruktur_exams WHERE id = ?").get(examId);
+    const exam = findExam(req, req.params.id);
     if (!exam) return sendApiError(res, 404, "Ujian tidak ditemukan.", "NOT_FOUND");
-    // Dapatkan studentUserId dari body (instructor menentukan murid yang dinilai)
-    const { nilai, studentUserId } = req.body || {};
-    if (nilai === undefined || nilai === null) return sendApiError(res, 400, "Nilai wajib diisi.", "VALIDATION_ERROR", { field: "nilai" });
-    const grade = Number(nilai);
-    if (!Number.isFinite(grade) || grade < 0 || grade > 100) return sendApiError(res, 400, "Nilai harus antara 0-100.", "VALIDATION_ERROR", { field: "nilai" });
-    // Gunakan studentUserId dari body, atau fallback ke userId pemilik eksamen
-    const targetStudent = Number(studentUserId) || Number(req.userId);
-    // Cek submission untuk student ini
-    const submission = db.prepare(`SELECT * FROM instruktur_exam_submissions WHERE exam_id = ? AND student_user_id = ?`).get(examId, targetStudent);
-    if (!submission) return sendApiError(res, 404, "Submission not found for this exam and student.", "NOT_FOUND");
-    // KKM dari exam (default 75)
-    const kkm = exam.kkm !== undefined ? Number(exam.kkm) : 75;
-    // Tentukan status
-    const status = grade >= kkm ? "lulus" : "revisi";
-    // Update submission dengan nilai dan status
-    db.prepare(`UPDATE instruktur_exam_submissions SET nilai = ?, status = ?, graded_at = CURRENT_TIMESTAMP, graded_by = ? WHERE id = ?`).run(grade, status, req.userId, submission.id);
-    // Kalau lulus: catat kelulusan (graduation) dan sertifikat
+    if (exam.format !== "proyek") {
+      return sendApiError(res, 400, "Ujian tes tidak memakai penilaian projek.", "VALIDATION_ERROR", { field: "format" });
+    }
+    const body = req.body || {};
+    const studentUserId = parseRowId(body.studentUserId);
+    if (!studentUserId) {
+      return sendApiError(res, 400, "studentUserId wajib diisi.", "VALIDATION_ERROR", { field: "studentUserId" });
+    }
+    if (body.nilai === undefined || body.nilai === null || body.nilai === "") {
+      return sendApiError(res, 400, "Nilai wajib diisi.", "VALIDATION_ERROR", { field: "nilai" });
+    }
+    const nilai = integer(body.nilai, "nilai", 0, 100, null);
+    if (nilai === null) {
+      return sendApiError(res, 400, "Nilai harus antara 0-100.", "VALIDATION_ERROR", { field: "nilai" });
+    }
+    const submission = db.prepare(`SELECT * FROM instruktur_exam_submissions
+      WHERE exam_id = ? AND student_user_id = ?`).get(exam.id, studentUserId);
+    if (!submission) {
+      return sendApiError(res, 404, "Pengumpulan siswa tidak ditemukan.", "NOT_FOUND");
+    }
+    const kkm = exam.kkm !== undefined && exam.kkm !== null ? Number(exam.kkm) : 75;
+    const status = nilai >= kkm ? "lulus" : "revisi";
+    const feedback = text(body.feedback, "feedback", 500);
+
+    // Nilai numerik tidak menimpa rubrik lama bila rubrik tidak dikirim.
+    if (body.rubrik !== undefined && body.rubrik !== null) {
+      const rubrik = normalizeRubrik(body.rubrik, exam);
+      db.prepare(`UPDATE instruktur_exam_submissions
+        SET rubrik = ?, nilai = ?, status = ?, feedback = ?, graded_at = CURRENT_TIMESTAMP,
+            graded_by = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?`).run(JSON.stringify(rubrik), nilai, status, feedback, req.userId, submission.id);
+    } else {
+      db.prepare(`UPDATE instruktur_exam_submissions
+        SET nilai = ?, status = ?, feedback = ?, graded_at = CURRENT_TIMESTAMP,
+            graded_by = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?`).run(nilai, status, feedback, req.userId, submission.id);
+    }
+
     if (status === "lulus") {
       try {
-        const pathKey = exam.learning_path_id || `${exam.grade}|${exam.judul}`;
-        const pathName = exam.learning_path_name || exam.judul;
-        graduationService.recordGraduation(db, {
-          studentUserId: targetStudent,
-          grade: exam.grade,
-          learningPathKey: pathKey,
-          learningPathName: pathName,
-          examId: exam.id,
-          examSubmissionId: submission.id,
-          finalScore: grade
-        });
+        applyExamPassReward(exam, submission, nilai);
       } catch (_) {}
     }
-    return sendApiSuccess(res, { submission: { id: submission.id, student_id: targetStudent, nilai: grade, status }, kkm, passed: grade >= kkm });
+
+    audit(req, "instruktur_ujian.grade", "instruktur_exam_submission", submission.id, {
+      examId: exam.id, studentUserId, nilai, status
+    });
+    const row = db.prepare(`
+      SELECT s.*, u.username, u.full_name
+      FROM instruktur_exam_submissions s
+      LEFT JOIN users u ON u.id = s.student_user_id
+      WHERE s.id = ?
+    `).get(submission.id);
+    return sendApiSuccess(res, {
+      item: examSubmissionDto(row, true),
+      submission: { id: submission.id, studentId: studentUserId, nilai, status },
+      kkm,
+      passed: nilai >= kkm
+    }, "Penilaian projek disimpan.");
   }));
 }
 
