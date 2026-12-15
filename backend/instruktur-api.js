@@ -34,6 +34,7 @@ const { normalizeSchedule, scheduleDto, isMonth } = require("./jadwal-api");
 const attendanceService = require("./attendance-service");
 const graduationService = require("./graduation-service");
 const { notifyAdmins } = require("./notifications");
+const { notifyStudent } = require("./student-notifications");
 const learningService = require("./learning-service");
 const crypto = require("crypto");
 
@@ -1788,12 +1789,18 @@ function registerInstrukturApi(app, deps) {
       return sendApiError(res, 409, "Tugas ini sudah ditutup.", "TASK_CLOSED");
     }
 
-    // Deadline check: gabung due + due_time, bandingkan dengan WIB now
+    // Deadline check: gabung due + due_time, bandingkan per menit WIB.
+    // Dibandingkan per menit agar konsisten dengan tampilan frontend (HH:MM):
+    // siswa masih boleh mengumpulkan sampai detik terakhir menit tenggat.
     const dueTime = task.due_time || "23:59";
     if (task.due) {
       const dueDate = new Date(`${task.due}T${dueTime}:00+07:00`);
-      if (!Number.isNaN(dueDate.getTime()) && Date.now() > dueDate.getTime()) {
-        return sendApiError(res, 409, "Waktu pengumpulan telah berjalan.", "DEADLINE_PASSED");
+      if (!Number.isNaN(dueDate.getTime())) {
+        const nowMinute = Math.floor(Date.now() / 60000);
+        const dueMinute = Math.floor(dueDate.getTime() / 60000);
+        if (nowMinute > dueMinute) {
+          return sendApiError(res, 409, "Tenggat waktu sudah lewat.", "DEADLINE_PASSED");
+        }
       }
     }
 
@@ -1954,7 +1961,7 @@ function registerInstrukturApi(app, deps) {
   // ----------------------------------------------------------
   // Nilai projek akhir (instructor memberikan nilai numerik 0-100)
   // ----------------------------------------------------------
-  app.put("/api/instruktur/ujian/:id/grade", auth.requireAuth, auth.requireStaff, (req, res) => guard(res, () => {
+  app.put("/api/instruktur/ujian/:id/grade", auth.requireAuth, auth.requireStaff, writeLimit, (req, res) => guard(res, () => {
     const exam = findExam(req, req.params.id);
     if (!exam) return sendApiError(res, 404, "Ujian tidak ditemukan.", "NOT_FOUND");
     if (exam.format !== "proyek") {
@@ -1999,6 +2006,27 @@ function registerInstrukturApi(app, deps) {
       try {
         applyExamPassReward(exam, submission, nilai);
       } catch (_) {}
+      // Hadiah koin tambahan bila learning path tidak punya task projek.
+      // Gunakan tabel exam_coin_awards agar tidak menggandakan hadiah saat
+      // penilaian ulang.
+      const projectTask = db.prepare(`SELECT task_id FROM tasks
+        WHERE grade = ? AND module_id = ? AND is_project = 1
+        ORDER BY task_index ASC, id ASC LIMIT 1`).get(exam.grade, exam.learning_path_id || "");
+      if (!projectTask && exam.coin_reward && exam.coin_reward > 0) {
+        const coinAward = db.prepare(`INSERT OR IGNORE INTO exam_coin_awards (user_id, exam_id, amount) VALUES (?, ?, ?)`)
+          .run(studentUserId, exam.id, exam.coin_reward);
+        if (coinAward.changes > 0) {
+          db.prepare("UPDATE points SET coin_bonus = coin_bonus + ? WHERE user_id = ?").run(exam.coin_reward, studentUserId);
+          learningService.recalculatePoints(db, studentUserId);
+        }
+      }
+    } else if (status === "revisi") {
+      notifyStudent(db, studentUserId, {
+        kind: "revisi",
+        title: "Projek Dinilai",
+        body: `Nilai ${nilai} diberikan. Silakan perbaiki dan resubmit projek.`,
+        view: "tugas",
+      });
     }
 
     audit(req, "instruktur_ujian.grade", "instruktur_exam_submission", submission.id, {

@@ -1015,6 +1015,129 @@ async function main() {
     eq(del.r.status, 200, "status");
   });
 
+  // ---------------- ujian: grading endpoint ----------------
+  // Akun baru khusus bagian ini agar tidak terkena batas laju 60 tulisan/menit
+  // yang sudah dipakai tes-tes sebelumnya dalam proses yang sama.
+  const gradeGuru = addUser("inst-guru-grade", "instruktur", { fullName: "Kak Grade", grades: ["SMP"] });
+  const gradeSiswa = addUser("inst-siswa-grade", "student", { fullName: "Siswa Grade", grades: ["SMP"] });
+  const gradeGuruToken = auth.createSession(gradeGuru);
+  const gradeSiswaToken = auth.createSession(gradeSiswa);
+
+  await t("ujian: instruktur memberi nilai lulus", async () => {
+    const created = await api("POST", "/api/instruktur/ujian", {
+      token: gradeGuruToken,
+      body: {
+        title: "Projek Akhir",
+        description: "Proyek akhir semester",
+        grade: "SMP",
+        format: "proyek",
+        kkm: 75,
+        buka: "2026-01-01",
+        tutup: "2030-12-31",
+        status: "terbit"
+      }
+    });
+    eq(created.r.status, 201, "status buat ujian");
+    const exam = created.d.item;
+
+    const { r: subR, d: subD } = await api("PUT", `/api/ujian-kelulusan/${exam.id}/submission`, {
+      token: gradeSiswaToken,
+      body: { text: "Proyek pertama", link: "https://example.com/projek1" }
+    });
+    eq(subR.status, 201, "status kumpul");
+    eq(subD.submission.status, "menunggu", "status");
+
+    // Nilai lulus (>= KKM)
+    const { r, d } = await api("PUT", `/api/instruktur/ujian/${exam.id}/grade`, {
+      token: gradeGuruToken,
+      body: { nilai: 85, studentUserId: gradeSiswa }
+    });
+    eq(r.status, 200, "status grade");
+    eq(d.item.nilai, 85, "nilai tercatat");
+    eq(d.item.status, "lulus", "status lulus");
+    ok(d.item.gradedAt, "gradedAt terisi");
+  });
+
+  await t("ujian: instruktur memberi nilai revisi", async () => {
+    const created = await api("POST", "/api/instruktur/ujian", {
+      token: gradeGuruToken,
+      body: {
+        title: "Projek Akhir Revisi",
+        description: "Proyek akhir semester revisi",
+        grade: "SMP",
+        format: "proyek",
+        kkm: 75,
+        buka: "2026-01-01",
+        tutup: "2030-12-31",
+        status: "terbit"
+      }
+    });
+    eq(created.r.status, 201, "status buat ujian");
+    const exam = created.d.item;
+
+    const { r: subR, d: subD } = await api("PUT", `/api/ujian-kelulusan/${exam.id}/submission`, {
+      token: gradeSiswaToken,
+      body: { text: "Proyek revisi", link: "https://example.com/projek2" }
+    });
+    eq(subR.status, 201, "status kumpul");
+    eq(subD.submission.status, "menunggu", "status");
+
+    // Nilai revisi (< KKM)
+    const { r, d } = await api("PUT", `/api/instruktur/ujian/${exam.id}/grade`, {
+      token: gradeGuruToken,
+      body: { nilai: 60, studentUserId: gradeSiswa }
+    });
+    eq(r.status, 200, "status grade");
+    eq(d.item.nilai, 60, "nilai tercatat");
+    eq(d.item.status, "revisi", "status revisi");
+  });
+
+  await t("ujian: deadline check mengembalikan 409", async () => {
+    const { r: taskR, d: taskD } = await api("POST", "/api/instruktur/tugas", {
+      token: gradeGuruToken,
+      body: {
+        title: "Tenggat Sudah Lulus",
+        description: "Sudah lewat",
+        grade: "SMP",
+        status: "terbit",
+        due: "2020-01-01",  // sudah lewat
+        due_time: "00:00"
+      }
+    });
+    eq(taskR.status, 201, "status buat tugas");
+
+    const { r, d } = await api("PUT", `/api/tugas-tambahan/${taskD.item.id}/submission`, {
+      token: gradeSiswaToken,
+      body: { text: "Terlambat", link: "https://example.com/terlambat" }
+    });
+    eq(r.status, 409, "status deadline passed");
+    eq(d.code, "DEADLINE_PASSED", "kode error");
+  });
+
+  await t("ujian: deadline check mengembalikan 409", async () => {
+    // Buat tugas tambahan dengan tenggat sudah lewat
+    const { r: taskR, d: taskD } = await api("POST", "/api/instruktur/tugas", {
+      token: tokenA,
+      body: {
+        title: "Tenggat Sudah Lulus",
+        description: "Sudah lewat",
+        grade: "SMP",
+        status: "terbit",
+        due: "2020-01-01",  // sudah lewat
+        due_time: "00:00"
+      }
+    });
+    eq(taskR.status, 201, "status buat tugas");
+
+    // Coba submit setelah tenggat
+    const { r, d } = await api("PUT", `/api/tugas-tambahan/${taskD.item.id}/submission`, {
+      token: studentSmpToken,
+      body: { text: "Terlambat", link: "https://example.com/terlambat" }
+    });
+    eq(r.status, 409, "status deadline passed");
+    eq(d.code, "DEADLINE_PASSED", "kode error");
+  });
+
   const failed = results.filter(([status]) => status === "FAIL");
   for (const [status, name] of results) console.log(`${status}  ${name}`);
   console.log(`\n${results.length - failed.length}/${results.length} lolos`);

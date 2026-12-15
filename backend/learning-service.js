@@ -30,14 +30,19 @@ function recalculatePoints(db, userId, bonus = firstTryBonus()) {
     WHERE p.user_id = ?
   `).get(bonus, userId);
 
-  const total = Math.max(0, Number(totals.base_points || 0) + Number(totals.bonus_points || 0));
+  // Bonus koin manual (mis. hadiah lulus projek akhir) dibaca terpisah agar
+  // tidak hilang saat siswa belum punya baris progress sama sekali.
+  const coinRow = db.prepare("SELECT COALESCE(coin_bonus, 0) AS coin_bonus FROM points WHERE user_id = ?").get(userId);
+  const coinBonus = Number(coinRow && coinRow.coin_bonus) || 0;
+
+  const total = Math.max(0, Number(totals.base_points || 0) + Number(totals.bonus_points || 0) + coinBonus);
   db.prepare(`
-    INSERT INTO points (user_id, total, updated_at)
-    VALUES (?, ?, CURRENT_TIMESTAMP)
+    INSERT INTO points (user_id, total, updated_at, coin_bonus)
+    VALUES (?, ?, CURRENT_TIMESTAMP, ?)
     ON CONFLICT(user_id) DO UPDATE SET
       total = excluded.total,
       updated_at = CURRENT_TIMESTAMP
-  `).run(userId, total);
+  `).run(userId, total, coinBonus);
   return total;
 }
 

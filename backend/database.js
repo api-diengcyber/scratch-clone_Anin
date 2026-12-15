@@ -743,7 +743,8 @@ for (const [column, definition] of [
 for (const [column, definition] of [
     ["learning_path_id", "TEXT NOT NULL DEFAULT ''"],
     ["learning_path_name", "TEXT NOT NULL DEFAULT ''"],
-    ["kriteria", "TEXT NOT NULL DEFAULT '[]'"]
+    ["kriteria", "TEXT NOT NULL DEFAULT '[]'"],
+    ["coin_reward", "INTEGER NOT NULL DEFAULT 0"]
 ]) {
     if (!tableColumns("instruktur_exams").includes(column)) {
         db.exec(`ALTER TABLE instruktur_exams ADD COLUMN ${column} ${definition}`);
@@ -1817,6 +1818,28 @@ function migrateIdentityToUserId() {
 }
 
 migrateIdentityToUserId();
+
+// Bonus koin manual (mis. hadiah lulus projek akhir tanpa task projek di tabel
+// tasks). Nilai disimpan terpisah dan selalu ikut dijumlahkan oleh
+// recalculatePoints, sehingga tidak hilang saat progres siswa berubah.
+if (tableExists("points") && !tableColumns("points").includes("coin_bonus")) {
+    db.exec(`ALTER TABLE points ADD COLUMN coin_bonus INTEGER NOT NULL DEFAULT 0`);
+}
+
+// Catatan pemberian koin per ujian agar penilaian ulang tidak menggandakan hadiah.
+db.exec(`
+    CREATE TABLE IF NOT EXISTS exam_coin_awards (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        exam_id INTEGER NOT NULL,
+        amount INTEGER NOT NULL DEFAULT 0 CHECK (amount >= 0),
+        awarded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(user_id, exam_id),
+        FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY(exam_id) REFERENCES instruktur_exams(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_exam_coin_awards_user ON exam_coin_awards(user_id, exam_id);
+`);
 
 // Metadata sesi untuk halaman "Riwayat Sesi Login Aktif" di portal instruktur.
 // Ditempatkan setelah migrasi identitas supaya database lama yang tabel
