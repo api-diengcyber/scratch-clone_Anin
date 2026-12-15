@@ -380,6 +380,7 @@
             const isKode = templateTask.kind === "kode" || templateTask.praktik === "text";
             const built = {
               id: t.id || (matchedPb.id + "-t" + (idx + 1)),
+              _isDynamic: true,
               no: idx + 1,
               type: t.type || "interactive",
               kind: isScratch ? "editor" : isKode ? "kode" : "external",
@@ -416,7 +417,8 @@
         // Sinkronkan edit/hapus materi (sdSlide maupun WYSIWYG) dan ikuti urutan materi di Admin
         if (Array.isArray(jal.materi) && Array.isArray(matchedPb.tasks)) {
           const mats = jal.materi;
-          matchedPb.tasks = sortTasksByMateriOrder(matchedPb.id, matchedPb.tasks, mats);
+          matchedPb.tasks = sortTasksByMateriOrder(matchedPb.id, matchedPb.tasks, mats)
+            .filter((tk) => !(tk._isDynamic && mats.length > 0 && !findMateriForTask(matchedPb.id, tk, mats).m));
           matchedPb.tasks.forEach((tk, idx) => {
             tk.no = idx + 1;
             const { m } = findMateriForTask(matchedPb.id, tk, mats);

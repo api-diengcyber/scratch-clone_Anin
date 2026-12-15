@@ -83,7 +83,9 @@
 
   function render() {
     if (!node) return renderTahap();
-    const m = M[tr.id], idx = tr.nodes.indexOf(node), p = S.prog(node), pct = p.total ? Math.round(p.done / p.total * 100) : 0, cur = node.tasks.findIndex((_, i) => !S.isDone(node.id, i)), mc = col(tr, idx);
+    const regIdxList = node.tasks.map((k, i) => (!(k.kumpul || k.project) ? i : -1)).filter((i) => i >= 0);
+    const p = { done: regIdxList.filter((i) => S.isDone(node.id, i)).length, total: regIdxList.length };
+    const m = M[tr.id], idx = tr.nodes.indexOf(node), pct = p.total ? Math.round(p.done / p.total * 100) : 0, cur = node.tasks.findIndex((k, i) => !(k.kumpul || k.project) && !S.isDone(node.id, i)), mc = col(tr, idx);
     const nodeIcon = node.ikon ? '<i class="' + esc(node.ikon) + '" aria-hidden="true"></i>' : (m.em[idx] || m.em[idx % m.em.length] || '<i class="fa-solid fa-book" aria-hidden="true"></i>');
     const extraCurriculumMaterials = Array.isArray(node.extraMaterials) ? node.extraMaterials : [];
     const matchedCurriculumJalurId = node._curriculumJalurId || "";
@@ -100,13 +102,30 @@
           .map((cm) => renderExtraItem(cm, op))
           .join("");
         const taskNodes = node.tasks.map((k, i) => {
+          if (k.kumpul || k.project) return renderExtrasAfter(i, true);
           const dn = S.isDone(node.id, i), op = i === 0 || S.isDone(node.id, i - 1), cu = i === cur;
-          return '<div class="node ' + (dn ? "done " : "") + (!op ? "locked " : "") + (cu ? "current" : "") + '"><div class="circle">' + (!op ? "🔒" : dn ? "✓" : i + 1) + '</div><div class="ncard"><div><div class="nlabel">' + (k.kumpul ? "🏆 KUMPULKAN FINAL PROJECT" : k.project ? "🏆 PROJECT AKHIR" : "TASK " + (i + 1)) + (cu ? " • 👉 AYO MULAI!" : "") + "</div><h3>" + esc(k.judul) + "</h3><p>" + k.langkah.length + " langkah praktik</p>" + LP.smpChips(node, k, i, op, dn) + "</div>" +
+          return '<div class="node ' + (dn ? "done " : "") + (!op ? "locked " : "") + (cu ? "current" : "") + '"><div class="circle">' + (!op ? "🔒" : dn ? "✓" : i + 1) + '</div><div class="ncard"><div><div class="nlabel">' + ("TASK " + (i + 1)) + (cu ? " • 👉 AYO MULAI!" : "") + "</div><h3>" + esc(k.judul) + "</h3><p>" + k.langkah.length + " langkah praktik</p>" + LP.smpChips(node, k, i, op, dn) + "</div>" +
             '<div class="nacts">' + matBtn(k, op) + startBtn(k, i, op, dn) + "</div></div></div>" +
             renderExtrasAfter(i, dn);
         }).join("");
         return renderExtrasAfter(-1, true) + taskNodes;
-      })() + "</div></div>";
+      })() + '<div id="ujianPathNodes"></div></div></div>';
+    if (window.DCUjian && typeof window.DCUjian.forPath === "function") {
+      const regIdx = node.tasks.map((k, i) => (!(k.kumpul || k.project) ? i : -1)).filter((i) => i >= 0);
+      const regDone = regIdx.filter((i) => S.isDone(node.id, i)).length;
+      const ujianSlot = document.getElementById("ujianPathNodes");
+      if (ujianSlot) {
+        window.DCUjian.forPath({ grade: "SMK", pathId: [node.id, matchedCurriculumJalurId], selesai: regDone, total: regIdx.length }).then((uList) => {
+          if (!ujianSlot.isConnected || !uList.length) return;
+          const paintUjian = () => {
+            ujianSlot.innerHTML = window.DCUjian.nodesHtml(uList);
+            if (window.DCUjian.startCountdowns) window.DCUjian.startCountdowns(ujianSlot, uList);
+          };
+          paintUjian();
+          ujianSlot.onclick = (ev) => { window.DCUjian.handle(ev, uList, paintUjian); };
+        }).catch(() => {});
+      }
+    }
   }
   function modal(i) {
     const k = node.tasks[i], ov = document.createElement("div"); ov.className = "smk-overlay";

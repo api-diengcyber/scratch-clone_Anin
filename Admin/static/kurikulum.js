@@ -268,29 +268,17 @@
           goals: Array.isArray(t.goals) ? t.goals : defaultGoals
         };
       });
-      if (pb.project) {
-        list.push({
-          id: `${pb.id}-project`,
-          title: pb.project.title || 'Project Akhir',
-          label: 'Project Akhir',
-          desc: pb.project.desc || '',
-          poin: Number(pb.project.poin) || Number(jd.POIN_PROJECT) || 50,
-          hint: pb.project.hint || '',
-          type: 'project',
-          goals: []
-        });
-      }
       return list;
     }
     const nd = found.data;
-    return (nd.tasks || []).map((t, idx) => ({
+    return (nd.tasks || []).filter((t) => !(t.project || t.kumpul)).map((t, idx) => ({
       id: `${nd.id}-t${idx + 1}`,
       title: t.judul || `Task ${idx + 1}`,
-      label: t.project ? 'Project Akhir' : (nd.level || 'Praktik'),
+      label: nd.level || 'Praktik',
       desc: Array.isArray(t.langkah) ? t.langkah.join(' · ') : (nd.deskripsi || ''),
-      poin: t.project ? 50 : 10,
+      poin: 10,
       hint: nd.ringkasan || '',
-      type: t.project ? 'project' : 'interactive',
+      type: 'interactive',
       goals: Array.isArray(t.langkah) ? t.langkah.map((text) => ({ text })) : []
     }));
   }
@@ -334,21 +322,6 @@
           html: `<p>${esc(t.desc || '')}</p>${listHtml}${linkHtml}`
         };
       });
-      if (pb.project) {
-        const steps = Array.isArray(pb.project.steps) ? pb.project.steps : [];
-        const stepsHtml = steps.length ? `<ol>${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : '';
-        items.push({
-          id: `${pb.id}-m-project`,
-          judul: pb.project.title || 'Project Akhir',
-          tipe: 'Project Akhir',
-          durasi: '45 Mnt',
-          tes: false,
-          status: 'terbit',
-          badge: 'Project Akhir',
-          subjudul: pb.project.desc || '',
-          html: `<p>${esc(pb.project.desc || '')}</p>${stepsHtml}`
-        });
-      }
       return items;
     }
     const nd = found.data;
@@ -358,13 +331,13 @@
     const materiTags = Array.isArray(nd.materi) && nd.materi.length
       ? `<p><b>Topik:</b> ${esc(nd.materi.join(', '))}</p>`
       : '';
-    return (nd.tasks || []).map((t, idx) => {
+    return (nd.tasks || []).filter((t) => !(t.project || t.kumpul)).map((t, idx) => {
       const steps = Array.isArray(t.langkah) ? t.langkah : [];
       const stepsHtml = steps.length ? `<ol>${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : '';
       return {
         id: `${nd.id}-m${idx + 1}`,
         judul: t.judul || `Materi ${idx + 1}`,
-        tipe: t.project ? 'Project Akhir' : (nd.level || 'Praktik'),
+        tipe: nd.level || 'Praktik',
         durasi: nd.pertemuan ? `Pertemuan ${nd.pertemuan}` : '20 Mnt',
         tes: false,
         status: 'terbit',
@@ -402,6 +375,7 @@
         }
       });
     }
+    const isProjItem = (x) => !!(x && (x.type === 'project' || x.project || x.kumpul || /-m?-?project$/i.test(String(x.id || '')) || /^project\s*akhir$/i.test(String(x.tipe || x.label || x.badge || '').trim())));
     let needsSeedSave = false;
     doc.jalur = rawJalur.map((j) => {
       const hasServerTasks = Array.isArray(j.tasks) && j.tasks.length > 0;
@@ -415,8 +389,8 @@
         needsSeedSave = true;
         return {
           ...j,
-          materi: webSeed.materi.map((m) => ({ ...m })),
-          tasks: hasServerTasks ? j.tasks : webSeed.tasks.map((t) => ({ ...t }))
+          materi: webSeed.materi.map((m) => ({ ...m })).filter((m) => !isProjItem(m)),
+          tasks: (hasServerTasks ? j.tasks : webSeed.tasks.map((t) => ({ ...t }))).filter((t) => !isProjItem(t))
         };
       }
       const seededMateri = seedMateriFromUserData(j);
@@ -433,8 +407,8 @@
       }
       return {
         ...j,
-        materi: materiList,
-        tasks: hasServerTasks ? j.tasks : (hasCacheTasks ? cachedTasks[j.id] : seedTasksFromUserData(j))
+        materi: (materiList || []).filter((m) => !isProjItem(m)),
+        tasks: (hasServerTasks ? j.tasks : (hasCacheTasks ? cachedTasks[j.id] : seedTasksFromUserData(j))).filter((t) => !isProjItem(t))
       };
     });
     fillLencana(doc);
@@ -580,8 +554,7 @@
     (document.getElementById('kurStats') || document.createElement('div')).innerHTML =
       box({ key: 'modul', label: 'Total Modul', icon: 'fa-solid fa-cube', tone: 'bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400', hover: 'hover:border-sky-300 dark:hover:border-sky-500/50', text: 'group-hover:text-sky-600 dark:group-hover:text-sky-400', value: jalur.length, unit: 'Modul', note: `${Object.keys(JENJANG).filter((k) => jalur.some((j) => j.jenjang === k)).length} jenjang`, hint: 'Reset filter', active: false }) +
       box({ key: 'lab', label: 'Total Materi', icon: 'fa-solid fa-code', tone: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400', hover: 'hover:border-indigo-300 dark:hover:border-indigo-500/50', text: 'group-hover:text-indigo-600 dark:group-hover:text-indigo-400', value: totalLab, unit: 'Materi', note: 'Materi & praktik', hint: 'Urutkan', active: sortBy === 'lab' }) +
-      box({ key: 'siswa', label: 'Siswa Aktif', icon: 'fa-solid fa-users', tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400', hover: 'hover:border-emerald-300 dark:hover:border-emerald-500/50', text: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400', value: totalSiswa, unit: 'Siswa', note: 'Jumlah per modul', hint: 'Urutkan', active: sortBy === 'siswa' }) +
-      box({ key: 'capstone', label: 'Proyek Akhir', icon: 'fa-solid fa-trophy', tone: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400', hover: 'hover:border-amber-300 dark:hover:border-amber-500/50', text: 'group-hover:text-amber-600 dark:group-hover:text-amber-400', value: capstone, unit: 'Capstone', note: 'Penutup tiap tahap', hint: 'Filter', active: onlyCapstone });
+      box({ key: 'siswa', label: 'Siswa Aktif', icon: 'fa-solid fa-users', tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400', hover: 'hover:border-emerald-300 dark:hover:border-emerald-500/50', text: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400', value: totalSiswa, unit: 'Siswa', note: 'Jumlah per modul', hint: 'Urutkan', active: sortBy === 'siswa' });
     $('#kurCount').textContent = `${jalur.length} Modul Aktif`;
     animateStats();
   }
@@ -1868,6 +1841,7 @@
     }
     const ajt = e.target.closest('[data-add-jalur-tahap]');
     if (ajt) { const [jn, th] = ajt.dataset.addJalurTahap.split('|'); return openJalur(null, { jenjang: jn, tahap: Number(th) }); }
+    if (!e.target.closest('#view-kurikulum, #modalPreview')) return;
     const pv = e.target.closest('[data-prev]'); if (pv) return openPreview(pv.dataset.prev);
     const jne = e.target.closest('[data-jnedit]'); if (jne) return openJenjang(jne.dataset.jnedit);
     const jnd = e.target.closest('[data-jndel]'); if (jnd) return removeJenjang(jnd.dataset.jndel);

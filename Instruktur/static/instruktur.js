@@ -60,18 +60,19 @@
       const g = String(grade || '').trim().toUpperCase();
       if (!g) return false;
       const tNum = this.parseTahap(tahap);
-      if (this.assignments.length > 0) {
-        if (tNum > 0) return this.assignments.some((a) => a.grade === g && (a.tahap === 0 || a.tahap === tNum));
-        return this.assignments.some((a) => a.grade === g);
+      const gradeAssigns = this.assignments.filter((a) => a.grade === g);
+      if (gradeAssigns.length > 0) {
+        if (tNum > 0) return gradeAssigns.some((a) => a.tahap === 0 || a.tahap === tNum);
+        return true;
       }
       return this.grades.includes(g);
     },
     label() {
       if (!this.isRestricted()) return '';
-      if (this.assignments.length > 0) {
-        return this.assignments.map((a) => (GRADES[a.grade] || a.grade) + (a.tahap ? ' · Tahap ' + a.tahap : '')).join(', ');
-      }
-      return this.grades.map((g) => GRADES[g] || g).join(', ');
+      const parts = this.assignments.map((a) => (GRADES[a.grade] || a.grade) + (a.tahap ? ' · Tahap ' + a.tahap : ''));
+      const assignedGrades = new Set(this.assignments.map((a) => a.grade));
+      this.grades.filter((g) => !assignedGrades.has(g)).forEach((g) => parts.push(GRADES[g] || g));
+      return parts.join(', ');
     }
   };
   window.DC_MENTOR_SCOPE = MENTOR_SCOPE;
@@ -219,13 +220,39 @@
   function crud(cfg) {
     const view = $('#view-' + cfg.view);
     const store = stores[cfg.view];
-    let items = [], loaded = false;
-    const shown = () => (cfg.visible ? cfg.visible(items) : items);
+    let items = [], loaded = false, page = 1, pageSize = 10;
+    const fState = {};
+    (cfg.filters || []).forEach((f) => { fState[f.k] = ''; });
+    const shown = () => {
+      let list = cfg.visible ? cfg.visible(items) : items;
+      if (cfg.filters && cfg.filters.length) {
+        list = list.filter((it) => cfg.filters.every((f) => !fState[f.k] || f.match(it, fState[f.k])));
+      }
+      return list;
+    };
 
     function draw() {
       const list = shown();
+      const pages = Math.max(1, Math.ceil(list.length / pageSize));
+      if (page > pages) page = pages;
+      const pageItems = list.slice((page - 1) * pageSize, page * pageSize);
       const note = store.isLocal() ? `<div class="flex items-start gap-2.5 text-xs rounded-xl px-4 py-3 bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30"><i class="fa-solid fa-flask mt-0.5"></i><span><b>Mode contoh:</b> endpoint <code>/api/instruktur/${cfg.view}</code> belum tersedia, data disimpan di browser ini saja dan belum tampil ke siswa.</span></div>` : '';
       if (cfg.custom) { view.innerHTML = cfg.custom({ list: items, loaded, note }); if (cfg.afterDraw) cfg.afterDraw(view, draw); return; }
+      const filterBar = (cfg.filters && cfg.filters.length) ? `<div class="${CARD} p-3 sm:p-4 flex flex-wrap items-center gap-2.5">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1"><i class="fa-solid fa-filter mr-1"></i>Filter:</span>
+        ${cfg.filters.map((f) => {
+          const opts = typeof f.o === 'function' ? f.o(items) : f.o;
+          return `<select data-crud-filter="${esc(f.k)}" aria-label="${esc(f.l)}" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500/40">
+            <option value="">${esc(f.all || f.l)}</option>
+            ${opts.map(([v, lbl]) => `<option value="${esc(v)}"${String(fState[f.k]) === String(v) ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}
+          </select>`;
+        }).join('')}
+        ${Object.values(fState).some(Boolean) ? '<button type="button" data-crud-reset class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline ml-auto">Reset filter</button>' : ''}
+      </div>` : '';
+      const pagerBar = (loaded && list.length > 0 && window.dcPagerInfoHtml && window.dcPagerHtml) ? `<div data-crud-pager class="${CARD} flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+        ${window.dcPagerInfoHtml(list.length, page, pageSize, cfg.noun.toLowerCase())}
+        ${window.dcPagerHtml(page, pages)}
+      </div>` : '';
       view.innerHTML = `
         <div class="page-hero flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -238,16 +265,26 @@
             <button type="button" data-add class="dc-btn dc-btn-pri"><i class="fa-solid fa-plus text-xs"></i><span>${esc(cfg.addLabel)}</span></button></div>
         </div>
         ${note}
-        <div class="grid gap-3">${loaded ? (list.length ? list.map((it) => `<article class="${CARD} p-4 sm:p-5 flex flex-col md:flex-row md:items-center gap-4">${cfg.card(it)}
+        ${filterBar}
+        <div class="grid gap-3">${loaded ? (pageItems.length ? pageItems.map((it) => `<article class="${CARD} p-4 sm:p-5 flex flex-col md:flex-row md:items-center gap-4">${cfg.card(it)}
           <div class="flex md:flex-col gap-2 shrink-0">${cfg.actions ? cfg.actions(it) : ''}
             <button type="button" data-edit="${esc(it.id)}" class="dc-ib dc-ib-edit" aria-label="Ubah"><i class="fa-solid fa-pen"></i></button>
             <button type="button" data-del="${esc(it.id)}" class="dc-ib dc-ib-danger" aria-label="Hapus"><i class="fa-solid fa-trash-can"></i></button></div></article>`).join('')
           : `<div class="text-center text-sm text-slate-500 dark:text-slate-400 py-12 ${CARD}"><i class="${cfg.icon} text-2xl mb-2 block"></i>${esc(cfg.empty)}</div>`)
-          : '<div class="text-center text-sm text-slate-500 py-10"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Memuat...</div>'}</div>`;
+          : '<div class="text-center text-sm text-slate-500 py-10"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Memuat...</div>'}</div>
+        ${pagerBar}`;
+      const pRoot = view.querySelector('[data-crud-pager]');
+      if (pRoot && window.dcBindPager) window.dcBindPager(pRoot, (p) => { if (p !== page) { page = p; draw(); } }, (sz) => { pageSize = sz; page = 1; draw(); });
+      view.querySelectorAll('[data-crud-filter]').forEach((sel) => sel.addEventListener('change', () => { fState[sel.dataset.crudFilter] = sel.value; page = 1; draw(); }));
+      const rst = view.querySelector('[data-crud-reset]');
+      if (rst) rst.addEventListener('click', () => { Object.keys(fState).forEach((k) => { fState[k] = ''; }); page = 1; draw(); });
       if (cfg.afterDraw) cfg.afterDraw(view, draw);
     }
     async function load() {
-      try { items = await store.list(); } catch (e) { items = []; toast(e.message || 'Gagal memuat data.', 'error'); }
+      try {
+        items = await store.list();
+        if (typeof cfg.onLoaded === 'function') items = (await cfg.onLoaded(items, store)) || items;
+      } catch (e) { items = []; toast(e.message || 'Gagal memuat data.', 'error'); }
       loaded = true; draw();
     }
     function openForm(item, preset) {
@@ -277,7 +314,7 @@
         try { await store.remove(it.id); toast(cfg.noun + ' dihapus.'); await load(); } catch (ex) { toast(ex.message || 'Gagal menghapus.', 'error'); }
         return;
       }
-      if (cfg.onClick) cfg.onClick(e, { find, reload: load, redraw: draw });
+      if (cfg.onClick) cfg.onClick(e, { find, items, reload: load, redraw: draw });
     });
     window.addEventListener('dc:view', (ev) => { if (ev.detail === cfg.view && !loaded) load(); });
     return { load, items: () => items, openForm };
@@ -302,7 +339,7 @@
           tasks: (path.tasks || []).map((t, i) => ({
             id: t.id || `${path.id}-t${i + 1}`,
             name: `Task ${i + 1} · ${t.title || t.judul || t.label || 'Tanpa judul'}`
-          })).concat(path.project ? [{ id: path.project.id || `${path.id}-project`, name: `Project Akhir · ${path.project.title || path.project.judul || 'Proyek'}` }] : [])
+          }))
         }));
       });
     }
@@ -315,7 +352,7 @@
         id: node.id,
         tahapNo,
         name: `${jalur.nama || jalur.title || jalur.id} · ${node.title || node.id}`,
-        tasks: (node.tasks || []).map((t, i) => ({
+        tasks: (node.tasks || []).filter((t) => !(t.project || t.kumpul)).map((t, i) => ({
           id: t.id || `${node.id}-t${i + 1}`,
           name: `Task ${i + 1}: ${t.judul || t.title || 'Tanpa judul'}`
         }))
@@ -375,18 +412,24 @@
       { n: 'type', l: 'Jenis', t: 'select', o: Object.entries(TYPES), def: 'kode' },
       { n: 'points', l: 'Poin', t: 'number', min: 0, maxv: 1000, def: 30 },
       { n: 'due', l: 'Tenggat', t: 'date' },
+      { n: 'dueTime', l: 'Jam tenggat (WIB)', t: 'time', def: '23:59' },
       { n: 'status', l: 'Status', t: 'select', o: statusOpts, def: 'draft' },
       { n: 'description', l: 'Deskripsi / Instruksi', t: 'textarea', full: true, ph: 'Jelaskan apa yang harus dikerjakan siswa...' }
     ],
     visible: (list) => MENTOR_SCOPE.isRestricted() ? list.filter((it) => MENTOR_SCOPE.allows(it.grade, it.tahapNo || it.tahap)) : list,
+    filters: [
+      { k: 'grade', l: 'Jenjang', all: 'Semua Jenjang', o: gradeOpts, match: (t, v) => String(t.grade || '').toUpperCase() === v },
+      { k: 'tahap', l: 'Tahap', all: 'Semua Tahap', o: [['1', 'Tahap 1'], ['2', 'Tahap 2'], ['3', 'Tahap 3']], match: (t, v) => String(tahapOfItem(t)) === v },
+      { k: 'status', l: 'Status', all: 'Semua Status', o: statusOpts, match: (t, v) => t.status === v }
+    ],
     validate: (f) => (!f.title.trim() ? 'Judul wajib diisi.' : ''),
-    norm: (f) => ({ title: f.title.trim(), grade: f.grade, learningPathId: f.learningPathId || '', taskId: f.taskId || '', ...selectedTargetNames(f.grade, f.learningPathId, f.taskId), targetScope: f.taskId ? 'task' : f.learningPathId ? 'path' : 'grade', type: f.type, points: Number(f.points) || 0, due: f.due, status: f.status, description: f.description.trim() }),
-    pre: (it) => ({ ...it, learningPathId: it.learningPathId || '', taskId: it.taskId || '' }),
+    norm: (f) => ({ title: f.title.trim(), grade: f.grade, learningPathId: f.learningPathId || '', taskId: f.taskId || '', ...selectedTargetNames(f.grade, f.learningPathId, f.taskId), targetScope: f.taskId ? 'task' : f.learningPathId ? 'path' : 'grade', type: f.type, points: Number(f.points) || 0, due: f.due, dueTime: f.due ? (f.dueTime || '23:59') : '', status: f.status, description: f.description.trim() }),
+    pre: (it) => ({ ...it, dueTime: it.dueTime || '23:59', learningPathId: it.learningPathId || '', taskId: it.taskId || '' }),
     card: (t) => `<div class="flex-none w-12 h-12 rounded-xl grid place-items-center bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-300"><i class="fa-solid fa-list-check"></i></div>
       <div class="flex-1 min-w-0"><div class="flex items-center gap-2 flex-wrap"><h3 class="font-bold text-slate-900 dark:text-white">${esc(t.title)}</h3>${pill(GRADES[t.grade] || t.grade)}${pill(TYPES[t.type] || t.type, 'bg-slate-100 text-slate-600 border-slate-300/70 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700')}${statusPill(t.status)}</div>
       ${(t.learningPathName || t.taskName) ? `<p class="text-xs text-sky-700 dark:text-sky-300 mt-1"><i class="fa-solid fa-diagram-project mr-1"></i>${esc(t.learningPathName || 'Semua Learning Path')}${t.taskName ? ` · ${esc(t.taskName)}` : ''}</p>` : '<p class="text-xs text-slate-500 mt-1">Berlaku untuk seluruh jenjang yang dipilih</p>'}
       ${t.description ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${esc(t.description)}</p>` : ''}
-      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-star mr-1"></i>${esc(t.points)} poin${t.due ? ` &middot; <i class="fa-regular fa-calendar mr-1"></i>Tenggat ${esc(fmtDate(t.due))}` : ''}</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-star mr-1"></i>${esc(t.points)} poin${t.due ? ` &middot; <i class="fa-regular fa-calendar mr-1"></i>Tenggat ${esc(fmtDate(t.due))}${t.dueTime ? ` · ${esc(t.dueTime)} WIB` : ' · 23:59 WIB'}` : ''}</p>
       ${t.submissionCount != null ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-inbox mr-1"></i><b>${esc(t.submissionCount)}</b> terkumpul &middot; <b>${esc(t.gradedCount || 0)}</b> sudah dinilai</p>` : ''}</div>`,
     actions: (t) => `<button type="button" data-jawaban="${esc(t.id)}" class="dc-ib dc-ib-view" aria-label="Jawaban siswa ${esc(t.title)}" title="Lihat jawaban & beri nilai"><i class="fa-solid fa-clipboard-check"></i></button>${window.DCBankTugas ? `<button type="button" data-simpanbank="${esc(t.id)}" class="dc-ib dc-ib-view" aria-label="Simpan ${esc(t.title)} ke Bank Tugas" title="Simpan ke Bank Tugas"><i class="fa-regular fa-bookmark"></i></button>` : ''}`,
     afterDraw: (view) => { if (window.DCBankTugas) window.DCBankTugas.enhance(view, bankCtx()); },
@@ -448,7 +491,7 @@
   })();
 
   async function openJawaban(t, reload) {
-    const max = Number(t.points) > 0 ? Number(t.points) : 100;
+    const max = 100;
     const isScored = (s) => s.nilai != null && s.nilai !== '';
     const needs = (s) => (window.DCPenilaian ? window.DCPenilaian.needsAction(s) : !isScored(s));
     const waktu = (iso) => { try { return new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } };
@@ -530,10 +573,114 @@
   // ---------- Ujian Kelulusan ----------
   const FORMAT = { proyek: 'Projek Akhir', tes: 'Ujian Tes' };
   const hasilStat = (u) => { const h = u.hasil || []; const lulus = h.filter((x) => Number(x.nilai) >= Number(u.kkm)).length; return { total: h.length, lulus }; };
+  function tahapOfItem(u) {
+    const direct = Number(u.tahapNo || u.tahap);
+    if (direct > 0) return direct;
+    const m = String(u.learningPathName || '').match(/Tahap\s*(\d+)/i);
+    if (m) return Number(m[1]);
+    if (u.learningPathId && u.grade) {
+      const p = catalogPaths(u.grade).find((x) => String(x.id) === String(u.learningPathId));
+      if (p && p.tahapNo) return p.tahapNo;
+    }
+    return 0;
+  }
+  function builtinFinalProjects() {
+    const out = [];
+    const sd = window.LP_DATA || window.LP || {};
+    (sd.tahap || []).forEach((stage, sIdx) => {
+      const tahapNo = Number(stage.no || stage.tahap) || (sIdx + 1);
+      (stage.pembelajaran || []).forEach((pb) => {
+        if (!pb || !pb.project) return;
+        const steps = Array.isArray(pb.project.steps) ? pb.project.steps.map((s, i) => `${i + 1}. ${s}`).join('\n') : '';
+        out.push({
+          grade: 'SD', tahapNo, format: 'proyek',
+          learningPathId: pb.id,
+          learningPathName: `${stage.nama || 'SD'} · ${pb.judul || pb.nama || pb.id}`,
+          title: pb.project.title || `Project Akhir: ${pb.judul || pb.id}`,
+          description: [pb.project.desc || '', steps].filter(Boolean).join('\n\n'),
+          kkm: 75, durasi: '', buka: '', tutup: '', status: 'terbit'
+        });
+      });
+    });
+    const addTrack = (roots, grade) => {
+      (roots || []).forEach((jalur, jIdx) => {
+        const tahapNo = Number(jalur.tahap || jalur.no) || (jIdx + 1);
+        (jalur.nodes || []).forEach((node) => {
+          (node.tasks || []).forEach((t) => {
+            if (!t || (!t.project && !t.kumpul)) return;
+            const steps = Array.isArray(t.langkah) ? t.langkah.map((s, i) => `${i + 1}. ${s}`).join('\n') : '';
+            out.push({
+              grade, tahapNo, format: 'proyek',
+              learningPathId: node.id,
+              learningPathName: `${jalur.nama || jalur.title || jalur.id} · ${node.title || node.id}`,
+              title: t.judul || t.title || `Project Akhir: ${node.title || node.id}`,
+              description: [node.deskripsi || '', steps].filter(Boolean).join('\n\n'),
+              kkm: 75, durasi: '', buka: '', tutup: '', status: 'terbit'
+            });
+          });
+        });
+      });
+    };
+    addTrack(window.LP_SMP, 'SMP');
+    addTrack(window.LP_SMAK, 'SMK');
+    return out;
+  }
+  let syncingUjianPromise = null;
+  async function syncBuiltinUjian(existing, store, force) {
+    if (syncingUjianPromise) return syncingUjianPromise;
+    syncingUjianPromise = (async () => {
+      const list = Array.isArray(existing) ? existing : [];
+      // Bersihkan duplikat yang mungkin sempat terbuat sebelumnya (berdasarkan grade + learningPathId + title)
+      const seen = new Map();
+      const dups = [];
+      for (const it of list) {
+        const k = `${String(it.grade || '').toUpperCase()}|${String(it.learningPathId || '')}|${String(it.title || '').trim().toLowerCase()}`;
+        if (!it.learningPathId) continue;
+        if (seen.has(k)) dups.push(it);
+        else seen.set(k, it);
+      }
+      let removed = 0;
+      for (const d of dups) {
+        if (!MENTOR_SCOPE.isRestricted() || MENTOR_SCOPE.allows(d.grade, d.tahapNo || d.tahap)) {
+          try { await store.remove(d.id); removed++; } catch (_) {}
+        }
+      }
+      const scopeKey = 'dci-ujian-synced-all-v2';
+      if (!force && localStorage.getItem(scopeKey)) {
+        return removed > 0 ? await store.list() : list;
+      }
+      const all = builtinFinalProjects();
+      const has = (x) => list.some((it) =>
+        String(it.learningPathId || '') === String(x.learningPathId) &&
+        String(it.title || '').trim().toLowerCase() === String(x.title || '').trim().toLowerCase()
+      );
+      const missing = all.filter((x) => !has(x));
+      let added = 0;
+      for (const item of missing) {
+        try { await store.save(item); added++; } catch (_) {}
+      }
+      try { localStorage.setItem(scopeKey, '1'); } catch (_) {}
+      if (added > 0 || removed > 0) {
+        if (force && added > 0) toast(`${added} Project Akhir dari kurikulum diimpor ke Ujian Kelulusan.`);
+        return await store.list();
+      }
+      if (force) toast('Semua Project Akhir kurikulum sudah ada di Ujian Kelulusan.');
+      return list;
+    })();
+    try { return await syncingUjianPromise; } finally { syncingUjianPromise = null; }
+  }
   crud({
     view: 'ujian', crumb: 'Ujian Kelulusan', title: 'Ujian Kelulusan', noun: 'Ujian', addLabel: 'Buat Ujian', icon: 'fa-solid fa-graduation-cap',
     sub: 'Penentu lulus atau tidaknya siswa. Projek Akhir: siswa mengumpulkan karya, kamu menilai dengan rubrik; nilai di bawah KKM berstatus Revisi.', empty: 'Belum ada ujian kelulusan.',
     delMsg: 'Ujian beserta nilai peserta akan dihapus.',
+    extra: () => `<button type="button" data-sync-ujian class="dc-btn dc-btn-sec"><i class="fa-solid fa-file-import text-xs"></i><span>Impor Project Kurikulum</span></button>`,
+    onLoaded: (list, store) => syncBuiltinUjian(list, store, false),
+    filters: [
+      { k: 'grade', l: 'Jenjang', all: 'Semua Jenjang', o: gradeOpts, match: (u, v) => String(u.grade || '').toUpperCase() === v },
+      { k: 'tahap', l: 'Tahap', all: 'Semua Tahap', o: [['1', 'Tahap 1'], ['2', 'Tahap 2'], ['3', 'Tahap 3']], match: (u, v) => String(tahapOfItem(u)) === v },
+      { k: 'format', l: 'Format', all: 'Semua Format', o: [['proyek', 'Projek Akhir'], ['tes', 'Ujian Tes']], match: (u, v) => u.format === v },
+      { k: 'status', l: 'Status', all: 'Semua Status', o: statusOpts, match: (u, v) => u.status === v }
+    ],
     fields: [
       { n: 'title', l: 'Judul Ujian', full: true, ph: 'Contoh: Projek Akhir: Game 2D' },
       { n: 'grade', l: 'Jenjang', t: 'select', o: gradeOpts, def: defaultGrade },
@@ -555,7 +702,12 @@
       <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><i class="fa-solid fa-bullseye mr-1"></i>KKM ${esc(u.kkm)}${u.durasi ? ` &middot; ${esc(u.durasi)} menit` : ''}${u.buka ? ` &middot; ${esc(fmtDate(u.buka))}` : ''}${u.tutup ? ` – ${esc(fmtDate(u.tutup))}` : ''} &middot; ${u.format !== 'tes' && u.submissionCount != null ? `<b>${esc(u.lulusCount || 0)}</b> lulus &middot; <b>${esc(u.pendingCount || 0)}</b> menunggu nilai &middot; ${esc(u.submissionCount)} terkumpul` : `<b>${s.lulus}</b> lulus dari ${s.total} peserta`}</p>
       ${u.format !== 'tes' && u.learningPathName ? `<p class="text-xs text-sky-700 dark:text-sky-300 mt-1"><i class="fa-solid fa-lock-open mr-1"></i>Syarat: selesaikan semua task di ${esc(u.learningPathName)}</p>` : ''}</div>`; },
     actions: (u) => `<button type="button" data-hasil="${esc(u.id)}" class="dc-ib dc-ib-view" aria-label="Penilaian ${esc(u.title)}" title="${u.format === 'tes' ? 'Input nilai' : 'Pengumpulan & penilaian'}"><i class="fa-solid fa-clipboard-check"></i></button>`,
-    onClick: (e, ctx) => {
+    onClick: async (e, ctx) => {
+      if (e.target.closest('[data-sync-ujian]')) {
+        await syncBuiltinUjian(ctx.items || [], stores.ujian, true);
+        await ctx.reload();
+        return;
+      }
       const b = e.target.closest('[data-hasil]'); if (!b) return;
       const u = ctx.find(b.dataset.hasil); if (u) (u.format === 'tes' ? openHasil : openPenilaian)(u, ctx.reload);
     }

@@ -61,7 +61,7 @@
     const r = await fetchOr('/api/instruktur/siswa', () => ({ items: window.DCSiswaMock.list() }));
     const list = (r.items || r.siswa || []).map(norm);
     const scope = window.DC_MENTOR_SCOPE;
-    if (scope && scope.isRestricted()) {
+    if (isMock && scope && scope.isRestricted()) {
       return list.filter((s) => scope.allows(s.grade, s.tahap || s.stage));
     }
     return list;

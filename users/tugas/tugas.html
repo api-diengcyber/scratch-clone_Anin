@@ -110,9 +110,13 @@ main{max-width:920px;margin:0 auto;padding:18px 16px 32px;display:grid;gap:16px}
   function pill(t, cls) { return '<span class="pill' + (cls ? " " + cls : "") + '">' + esc(t) + "</span>"; }
 
   function tugasHtml(t) {
-    var td = todayYmd(), closed = t.status === "ditutup", late = !closed && validDay(t.due) && t.due.slice(0, 10) < td, state = closed ? "closed" : late ? "closed" : "open";
+    var td = todayYmd(), nowWib = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 16).replace("T", " "),
+      tm = (typeof t.dueTime === "string" && /^\d{2}:\d{2}/.test(t.dueTime)) ? t.dueTime.slice(0, 5) : "23:59",
+      closed = t.status === "ditutup",
+      late = !closed && validDay(t.due) && (nowWib > (t.due.slice(0, 10) + " " + tm)),
+      state = closed ? "closed" : late ? "closed" : "open";
     var due = "";
-    if (validDay(t.due)) { var n = dayNum(t.due) - dayNum(td); due = "Tenggat <b>" + esc(fmt(t.due)) + "</b>" + (closed ? "" : n < 0 ? " · lewat " + (-n) + " hari" : n === 0 ? " · hari ini" : " · " + n + " hari lagi"); }
+    if (validDay(t.due)) { var n = dayNum(t.due) - dayNum(td); due = "Tenggat <b>" + esc(fmt(t.due)) + " · " + esc(tm) + " WIB</b>" + (closed ? "" : late ? " · lewat tenggat" : n === 0 ? " · hari ini" : " · " + n + " hari lagi"); }
     return '<article class="it ' + state + '"><h3>' + esc(t.title) + (t.grade ? pill(GRADE[t.grade] || t.grade) : "") + (t.type ? pill(TYPE[t.type] || t.type, "off") : "") +
       (closed ? pill("Ditutup", "off") : late ? pill("Lewat tenggat", "bad") : pill("Terbuka", "ok")) + "</h3>" +
       ((t.learningPathName || t.taskName) ? "<p>🧩 " + esc(t.learningPathName || "") + (t.learningPathName && t.taskName ? " · " : "") + esc(t.taskName || "") + "</p>" : "") +
