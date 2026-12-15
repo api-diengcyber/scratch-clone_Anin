@@ -733,7 +733,8 @@ for (const [column, definition] of [
     ["learning_path_name", "TEXT NOT NULL DEFAULT ''"],
     ["task_id", "TEXT NOT NULL DEFAULT ''"],
     ["task_name", "TEXT NOT NULL DEFAULT ''"],
-    ["target_scope", "TEXT NOT NULL DEFAULT 'grade'"]
+    ["target_scope", "TEXT NOT NULL DEFAULT 'grade'"],
+    ["due_time", "TEXT NOT NULL DEFAULT '23:59'"]
 ]) {
     if (!tableColumns("instruktur_tasks").includes(column)) {
         db.exec(`ALTER TABLE instruktur_tasks ADD COLUMN ${column} ${definition}`);

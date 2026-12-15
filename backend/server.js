@@ -998,6 +998,24 @@ app.get("/api/auth/me", auth.requireAuth, (req, res) => {
 
     if (!user) return sendApiError(res, 404, "User tidak ditemukan", "NOT_FOUND");
 
+    // Info instruktur pembimbing untuk akun siswa (bisa null bila belum ditugaskan).
+    let instructor = null;
+    if ((user.role || "student") === "student") {
+        const row = db.prepare(`
+            SELECT u.id, u.username, u.full_name
+            FROM instructor_students ins
+            JOIN users u ON u.id = ins.instructor_user_id
+            WHERE ins.student_user_id = ?
+        `).get(user.id);
+        if (row) {
+            instructor = {
+                id: Number(row.id),
+                name: row.full_name || row.username,
+                username: row.username
+            };
+        }
+    }
+
     sendApiSuccess(res, {
         id: user.id,
         username: user.username,
@@ -1013,7 +1031,8 @@ app.get("/api/auth/me", auth.requireAuth, (req, res) => {
         status: user.status || "active",
         mustChangePassword: Boolean(user.must_change_password),
         lastLoginAt: user.last_login_at || null,
-        hasPassword: Boolean(user.password_hash)
+        hasPassword: Boolean(user.password_hash),
+        instructor
     });
 });
 
