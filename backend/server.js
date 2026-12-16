@@ -407,6 +407,71 @@ app.use((req, res, next) => {
     next();
 });
 
+// ------------------------------------------------------------
+// GATE KONTEN PEMBELAJARAN
+//
+// Dulu /kurikulum/** dan /{SD,SMP,SMK}/materi/** tersaji publik sehingga
+// bisa diunduh langsung tanpa login (kebocoran konten yang ditemukan).
+// Sekarang keduanya wajib sesi aktif (cookie). Akun trial dibatasi sesuai
+// jalur belajarnya untuk halaman materi; moduleId diturunkan dari nama
+// file, mis. "d1-t1.html" -> "d1".
+//
+// Catatan jujur: jalur-data-*.js berisi SATU berkas untuk seluruh modul
+// per jenjang, jadi untuk berkas itu server hanya bisa menegakkan "wajib
+// login". Penyaringan per-jalur penuh butuh migrasi frontend ke
+// /api/curriculum (di luar cakupan perubahan backend ini).
+// ------------------------------------------------------------
+const MATERI_PATH_RE = /^\/(sd|smp|smk)\/materi\//i;
+
+function contentModuleId(filePath) {
+    const base = String(filePath).split("/").pop() || "";
+    const m = /^(.*?)-t\d+\.html?$/i.exec(base);
+    return m ? m[1].toLowerCase() : null;
+}
+
+function isLearningContentPath(p) {
+    if (p === "/kurikulum" || p.startsWith("/kurikulum/")) return true;
+    return MATERI_PATH_RE.test(p);
+}
+
+app.use((req, res, next) => {
+    const p = req.path.toLowerCase();
+    if (!isLearningContentPath(p)) return next();
+
+    const token = readSessionCookie(req);
+    const session = token ? auth.getSessionUser(token) : null;
+    const wantsHtml = String(req.headers.accept || "").includes("text/html");
+
+    if (!session) {
+        res.setHeader("Cache-Control", "no-store");
+        if (wantsHtml) return res.redirect(302, "/");
+        return res.status(401).type("text/plain").send("Unauthorized");
+    }
+
+    // Akun trial: batasi halaman materi sesuai jalur belajar yang dipilih.
+    const materi = MATERI_PATH_RE.exec(p);
+    if (materi && session.role === "student" && session.accountType === "trial" && session.trialTrackId) {
+        const grade = materi[1].toUpperCase();
+        const moduleId = contentModuleId(p);
+        if (moduleId && !trialGate.isTaskAllowedForTrial(session.trialTrackId, grade, moduleId)) {
+            res.setHeader("Cache-Control", "no-store");
+            if (wantsHtml) {
+                return res.status(403).type("text/html").send(
+                    "<!doctype html><meta charset=\"utf-8\"><title>Akses terkunci</title>" +
+                    "<div style=\"font-family:system-ui;max-width:34rem;margin:18vh auto;padding:0 1.5rem;text-align:center;color:#0f172a\">" +
+                    "<h1 style=\"font-size:1.25rem\">Akses terkunci</h1>" +
+                    "<p style=\"color:#475569\">Materi ini di luar jalur belajar trial Anda.</p>" +
+                    "<p><a href=\"/dashboard.html\" style=\"color:#2563eb\">Kembali ke dashboard</a></p></div>"
+                );
+            }
+            return res.status(403).json({ ok: false, code: "TRIAL_LOCKED", message: "Akses terkunci: di luar jalur trial." });
+        }
+    }
+
+    res.setHeader("Cache-Control", "private, max-age=0, must-revalidate");
+    next();
+});
+
 // Gambar/font tidak berubah tiap request: cache 1 jam. CSS/JS dibolehkan cache
 // singkat (5 menit) dengan must-revalidate supaya perubahan tampilan cepat terlihat.
 const STATIC_CACHE_EXT = /\.(?:png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf)$/i;

@@ -191,7 +191,8 @@ function getSessionUser(token) {
     if (!token) return null;
     const tokenHash = sha256(token);
     const session = db.prepare(`
-        SELECT s.user_id, s.expires_at, u.username, u.role, u.status
+        SELECT s.user_id, s.expires_at, u.username, u.role, u.status,
+               u.account_type, u.trial_track_id
         FROM sessions s
         JOIN users u ON u.id = s.user_id
         WHERE s.token_hash = ?
@@ -203,7 +204,9 @@ function getSessionUser(token) {
         userId: session.user_id,
         username: session.username,
         role: session.role || "student",
-        status: session.status
+        status: session.status,
+        accountType: session.account_type || null,
+        trialTrackId: session.trial_track_id || null
     };
 }
 

@@ -24,6 +24,19 @@ db.prepare(`INSERT OR IGNORE INTO tasks (grade, module_id, task_id, task_index, 
   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run("SMP", "testmod", "testmod:project", 1, "Project Uji", JSON.stringify(["buat"]), 1, 0, 50, null);
 db.prepare("INSERT OR IGNORE INTO materials (grade, module_id, lesson_index, path) VALUES (?, ?, ?, ?)").run("SMP", "testmod", 0, "/SMP/materi/uji.html");
 
+// User + sesi untuk menguji gate konten (kurikulum & materi). Dibuat sebelum
+// server di-spawn agar tidak rebutan lock dengan proses server.
+const auth = require("./auth");
+function addGateUser(username, role, accountType, trialTrackId) {
+  const info = db.prepare(`INSERT INTO users (username, email, role, account_type, trial_track_id, status, must_change_password)
+    VALUES (?, ?, ?, ?, ?, 'active', 0)`).run(username, `${username}@example.com`, role, accountType, trialTrackId);
+  return Number(info.lastInsertRowid);
+}
+const gateAdminToken = auth.createSession(addGateUser("gate-admin", "admin", null, null));
+const gateFreeToken = auth.createSession(addGateUser("gate-free", "student", "free", null));
+const gateTrialToken = auth.createSession(addGateUser("gate-trial", "student", "trial", "smp_ai"));
+const cookie = (tok) => ({ Cookie: `dcc_session=${tok}` });
+
 const child = spawn("node", ["server.js"], { cwd: BACKEND, env: { ...process.env, DB_PATH: TMPDB, PORT: String(PORT), NODE_ENV: "test" } });
 let out = "";
 child.stdout.on("data", (d) => { out += d; });
@@ -303,6 +316,44 @@ const B = `http://localhost:${PORT}`;
   await t("static: dokumen .md tidak tersaji -> 404", async () => {
     const r = await fetch(`${B}/ANALISIS_INTEGRASI.md`);
     eq(r.status, 404, "status");
+  });
+
+  // ---------------- gate konten pembelajaran ----------------
+  await t("konten: /kurikulum tanpa sesi -> 401", async () => {
+    const r = await fetch(`${B}/kurikulum/data/jalur-data-smp.js`);
+    eq(r.status, 401, "status");
+  });
+  await t("konten: /kurikulum dengan sesi siswa -> 200", async () => {
+    const r = await fetch(`${B}/kurikulum/data/jalur-data-smp.js`, { headers: cookie(gateFreeToken) });
+    eq(r.status, 200, "status");
+  });
+  await t("konten: materi tanpa sesi -> 401", async () => {
+    const r = await fetch(`${B}/SMP/materi/3D/d1-t1.html`);
+    eq(r.status, 401, "status");
+  });
+  await t("konten: materi dengan sesi siswa free -> 200", async () => {
+    const r = await fetch(`${B}/SMP/materi/3D/d1-t1.html`, { headers: cookie(gateFreeToken) });
+    eq(r.status, 200, "status");
+  });
+  await t("konten: navigasi materi tanpa sesi -> redirect", async () => {
+    const r = await fetch(`${B}/SMP/materi/3D/d1-t1.html`, { redirect: "manual", headers: { Accept: "text/html" } });
+    eq(r.status, 302, "status");
+  });
+  await t("konten: trial smp_ai ke materi AI (sesuai jalur) -> 200", async () => {
+    const r = await fetch(`${B}/SMP/materi/AI/ai1-t1.html`, { headers: cookie(gateTrialToken) });
+    eq(r.status, 200, "status");
+  });
+  await t("konten: trial smp_ai ke materi 3D (di luar jalur) -> 403", async () => {
+    const r = await fetch(`${B}/SMP/materi/3D/d1-t1.html`, { headers: cookie(gateTrialToken) });
+    eq(r.status, 403, "status");
+  });
+  await t("konten: trial smp_ai ke materi SMK (beda jenjang) -> 403", async () => {
+    const r = await fetch(`${B}/SMK/materi/Data/da1-t1.html`, { headers: cookie(gateTrialToken) });
+    eq(r.status, 403, "status");
+  });
+  await t("konten: admin bebas akses materi trial manapun -> 200", async () => {
+    const r = await fetch(`${B}/SMP/materi/3D/d1-t1.html`, { headers: cookie(gateAdminToken) });
+    eq(r.status, 200, "status");
   });
 
   const fails = results.filter((r) => r[0] === "FAIL");
