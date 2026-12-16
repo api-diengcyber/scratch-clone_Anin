@@ -124,7 +124,7 @@ async function main() {
     db.prepare("INSERT OR REPLACE INTO materials (grade, module_id, lesson_index, path, judul, status) VALUES ('SD', 'p1', 0, '/m/p1.html', 'P1', 'terbit')").run();
     db.prepare("INSERT OR REPLACE INTO materials (grade, module_id, lesson_index, path, judul, status) VALUES ('SD', 'g1', 0, '/m/g1.html', 'G1', 'terbit')").run();
 
-    const res = await api("GET", "/api/materials?grade=SD&track=sd_basic");
+    const res = await api("GET", "/api/materials?grade=SD&track=sd_basic", { token: adminToken });
     eq(res.r.status, 200, "status materials");
     ok(Array.isArray(res.d.materials), "array materials");
     for (const m of res.d.materials) {
@@ -379,7 +379,7 @@ async function main() {
 
   await t("curriculum-dynamic: GET /api/curriculum publik, status/headerStyle/sdSlide materi, tasks+goals, dan progres koin task dinamis", async () => {
     // 1. Awal kosong sebelum disimpan
-    const emptyPub = await api("GET", "/api/curriculum");
+    const emptyPub = await api("GET", "/api/curriculum", { token: adminToken });
     eq(emptyPub.r.status, 200, "GET /api/curriculum awal 200");
     eq(emptyPub.d.exists, false, "exists false");
     eq(emptyPub.d.version, 0, "version 0");
@@ -464,7 +464,7 @@ async function main() {
     eq(savedJalur.tasks[0].goals.length, 3, "goals deklaratif tersimpan");
 
     // 4. GET /api/curriculum publik menyaring draft dan mengembalikan tasks + goals
-    const pubRes = await api("GET", "/api/curriculum");
+    const pubRes = await api("GET", "/api/curriculum", { token: adminToken });
     eq(pubRes.r.status, 200, "GET /api/curriculum 200");
     eq(pubRes.d.exists, true, "exists true");
     eq(pubRes.d.version, 1, "version 1");
@@ -492,11 +492,12 @@ async function main() {
   });
 
   await t("curriculum: header Cache-Control & ETag", async () => {
-    // 1. GET awal tanpa token: verifikasi status, Cache-Control, dan ETag ada
-    const get1 = await fetch(`http://127.0.0.1:3199/api/curriculum`);
+    // 1. GET dengan sesi (cookie): kurikulum kini di balik login, jadi cache
+    //    harus "private" (bukan public) agar tak tersaji ke pengunjung lain.
+    const get1 = await fetch(`http://127.0.0.1:3199/api/curriculum`, { headers: { Cookie: "dcc_session=" + adminToken } });
     const headers1 = get1.headers;
     eq(get1.status, 200, "status");
-    eq(headers1.get("Cache-Control"), "public, max-age=300, must-revalidate", "Cache-Control");
+    eq(headers1.get("Cache-Control"), "private, max-age=300, must-revalidate", "Cache-Control");
     ok(headers1.get("ETag"), "ETag ada (Express otomatis)");
   });
 

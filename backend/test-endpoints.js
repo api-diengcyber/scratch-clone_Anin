@@ -84,7 +84,7 @@ const B = `http://localhost:${PORT}`;
     eq(r.status, 200, "status"); eq(d.tasks.length, 2, "jumlah"); eq(d.tasks[0].task_id, "testmod:0", "task_id"); eq(d.tasks[1].points, 50, "points project");
   });
   await t("materials by module shape", async () => {
-    const r = await fetch(`${B}/api/materials/SMP/testmod`); const d = await j(r);
+    const r = await fetch(`${B}/api/materials/SMP/testmod`, { headers: cookie(gateFreeToken) }); const d = await j(r);
     eq(r.status, 200, "status"); eq(d.materials[0].path, "/SMP/materi/uji.html", "path");
   });
   await t("progress tanpa token -> 401 envelope", async () => {
@@ -354,6 +354,36 @@ const B = `http://localhost:${PORT}`;
   await t("konten: admin bebas akses materi trial manapun -> 200", async () => {
     const r = await fetch(`${B}/SMP/materi/3D/d1-t1.html`, { headers: cookie(gateAdminToken) });
     eq(r.status, 200, "status");
+  });
+
+  // ---------------- gate API konten (cookie) ----------------
+  await t("api: /api/curriculum tanpa sesi -> 401", async () => {
+    const r = await fetch(`${B}/api/curriculum`);
+    eq(r.status, 401, "status");
+  });
+  await t("api: /api/curriculum dengan sesi -> 200", async () => {
+    const r = await fetch(`${B}/api/curriculum`, { headers: cookie(gateFreeToken) });
+    eq(r.status, 200, "status");
+  });
+  await t("api: /api/materials tanpa sesi -> 401", async () => {
+    const r = await fetch(`${B}/api/materials`);
+    eq(r.status, 401, "status");
+  });
+  await t("api: /api/materials dengan sesi free memuat testmod", async () => {
+    const r = await fetch(`${B}/api/materials?grade=SMP`, { headers: cookie(gateFreeToken) });
+    const d = await j(r);
+    eq(r.status, 200, "status");
+    eq(d.materials.some((m) => m.module_id === "testmod"), true, "testmod tampil untuk akun free");
+  });
+  await t("api: trial smp_ai ke modul non-AI -> 403", async () => {
+    const r = await fetch(`${B}/api/materials/SMP/testmod`, { headers: cookie(gateTrialToken) });
+    eq(r.status, 403, "status");
+  });
+  await t("api: trial smp_ai daftar materi menyaring modul non-AI", async () => {
+    const r = await fetch(`${B}/api/materials?grade=SMP`, { headers: cookie(gateTrialToken) });
+    const d = await j(r);
+    eq(r.status, 200, "status");
+    eq(d.materials.some((m) => m.module_id === "testmod"), false, "testmod tersaring untuk trial smp_ai");
   });
 
   const fails = results.filter((r) => r[0] === "FAIL");

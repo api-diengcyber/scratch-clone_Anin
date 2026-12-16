@@ -132,6 +132,7 @@ Setiap perubahan progress menghitung ulang `points.total` dari seluruh task yang
 | DELETE | `/api/admin/materials/:id` | `{ id }` |
 
 - Satu baris `materials` = satu materi untuk satu task: `grade` + `moduleId` + `lessonIndex` (0-based) → `path` (tautan) + `judul` + `keterangan`.
+- `GET /api/materials*` **wajib sesi** (Bearer atau cookie). Akun trial hanya menerima materi pada jalur belajarnya; modul di luar jalur → `403 TRIAL_LOCKED`.
 - Body POST/PATCH: `grade`, `moduleId`, `lessonIndex`, `path`, `judul`, `keterangan`, `status`. Saat POST, `lessonIndex` default `0` dan `path` boleh kosong. `keterangan` maksimal 500 karakter.
 - Alias kompatibilitas untuk UI Admin: request boleh memakai `title` (untuk `judul`), `order` (untuk `lessonIndex`), `description` (untuk `keterangan`), dan `link` (untuk `path`). Respons admin juga memuat alias `title`, `order`, `description` di samping nama kanonik.
 - `path` bila diisi wajib alamat internal yang diawali `/` (bukan `//`), tanpa segmen `..`, maksimal 500 karakter. `moduleId` 1-64 karakter (`A-Z`, `a-z`, `0-9`, `-`, `_`). `lessonIndex` bilangan bulat 0-999. `judul` maksimal 200 karakter. `status` = `terbit`/`draft`; endpoint publik menyembunyikan `draft` dan baris tanpa `path`.
@@ -281,7 +282,7 @@ Semua endpoint di bawah wajib role `admin` atau `instruktur` (dibatasi permissio
 | GET | `/api/admin/audit?action=&actor=&targetType=&targetId=&page=&limit=` | - | `{ entries, page, limit, total, pages }`; `details` sudah di-parse |
 | GET | `/api/admin/stats` | - | `{ students, content, plugins, activity, grades, curriculum }` |
 | GET | `/api/admin/activity?limit=5` | - | `{ entries: [{ completed_at, task_id, user_id, username, full_name, title, points }] }`; submisi selesai terbaru (limit maks. 100) |
-| GET | `/api/curriculum` | - | `{ exists, version, updatedAt, curriculum: { tahap, jalur } }`; publik (tanpa login) untuk portal siswa & Scratch Studio; materi berstatus `draft` disaring |
+| GET | `/api/curriculum` | - | `{ exists, version, updatedAt, curriculum: { tahap, jalur } }`; **wajib sesi** (Bearer atau cookie) — dulu publik; materi berstatus `draft` disaring; cache `private` |
 | GET | `/api/admin/curriculum` | - | `{ exists, curriculum: { tahap, jalur }, version, updatedAt }` |
 | PUT | `/api/admin/curriculum` | `{ version, tahap, jalur }` | `{ exists, curriculum, version, updatedAt }`; mendukung `status` (`terbit`/`draft`), `headerStyle`, `sdSlide` pada materi serta `tasks` + `goals` deklaratif pada jalur (otomatis di-upsert ke tabel `tasks` agar valid di `POST /api/progress/:username`); `version` untuk optimistic concurrency |
 | GET | `/api/admin/notifications?limit=20` | - | `{ notifications, unreadCount }`; notifikasi milik admin yang login |

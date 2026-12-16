@@ -669,6 +669,29 @@ app.get("/api/health", (req, res) => {
 // PUBLIC CURRICULUM API
 // ============================================================
 
+// Terima sesi via Bearer (klien API) ATAU cookie (halaman web / fetch
+// same-origin). Dipakai endpoint konten agar bisa dikunci tanpa mengubah
+// frontend yang memakai fetch biasa (tanpa header Authorization).
+function requireSessionOrAuth(req, res, next) {
+    const bearer = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || "");
+    const token = bearer ? bearer[1].trim() : readSessionCookie(req);
+    const session = token ? auth.getSessionUser(token) : null;
+    if (!session) return sendApiError(res, 401, "Belum login", "UNAUTHORIZED");
+    req.userId = session.userId;
+    req.userRole = session.role;
+    req.sessionUser = session;
+    next();
+}
+
+// Akun trial hanya boleh melihat materi pada jalur belajarnya. Diterapkan
+// di server agar tidak bergantung pada filter di frontend.
+function restrictMaterialsForSession(session, materials) {
+    if (session && session.role === "student" && session.accountType === "trial" && session.trialTrackId) {
+        return materials.filter((m) => trialGate.isTaskAllowedForTrial(session.trialTrackId, m.grade, m.module_id));
+    }
+    return materials;
+}
+
 // Kurikulum publik sama untuk semua pengunjung, jadi boleh di-cache browser/CDN.
 // Request ber-token tidak di-cache (middleware /api sudah memasang no-store untuk
 // Authorization). Express otomatis memasang ETag dari body respons sehingga browser
@@ -676,12 +699,18 @@ app.get("/api/health", (req, res) => {
 // berubah. Versi naik setiap admin mengupdate kurikulum via PUT /api/admin/curriculum.
 function setCurriculumCacheHeaders(req, res) {
     if (req.headers.authorization) return;
+    // Konten kini di balik sesi; jangan biarkan cache bersama (CDN/proxy)
+    // menyimpan salinan yang bisa tersaji ke pengunjung lain.
+    if (req.sessionUser || readSessionCookie(req)) {
+        res.setHeader("Cache-Control", "private, max-age=300, must-revalidate");
+        return;
+    }
     res.setHeader("Cache-Control", "public, max-age=300, must-revalidate");
 }
 
 // Mengembalikan dokumen kurikulum terbaru ({ exists, version, curriculum: { tahap, jalur } })
 // untuk portal siswa dan Scratch Studio. Materi berstatus 'draft' disaring.
-app.get("/api/curriculum", (req, res) => {
+app.get("/api/curriculum", requireSessionOrAuth, (req, res) => {
     try {
         const row = db.prepare("SELECT version, payload_json, updated_at FROM curriculum_documents WHERE id = 'default'").get();
         if (!row) {
@@ -721,7 +750,7 @@ app.get("/api/curriculum", (req, res) => {
 
 // Ambil materi satu modul. Hanya materi berstatus 'terbit' yang dikirim
 // ke portal murid; draft tetap tersimpan untuk Admin.
-app.get("/api/materials/:grade/:moduleId", (req, res) => {
+app.get("/api/materials/:grade/:moduleId", requireSessionOrAuth, (req, res) => {
     try {
         const grade = normalizeGrade(req.params.grade);
         const moduleId = sanitizeString(req.params.moduleId, 64);
@@ -731,6 +760,12 @@ app.get("/api/materials/:grade/:moduleId", (req, res) => {
         }
         if (!isValidGrade(grade)) {
             return sendApiError(res, 400, "grade tidak valid (SD/SMP/SMK)", "VALIDATION_ERROR");
+        }
+
+        const session = req.sessionUser;
+        if (session && session.role === "student" && session.accountType === "trial" && session.trialTrackId
+            && !trialGate.isTaskAllowedForTrial(session.trialTrackId, grade, moduleId)) {
+            return sendApiError(res, 403, "Akses terkunci: akun trial hanya dapat mengakses materi pada jalur belajar yang dipilih saat pendaftaran.", "TRIAL_LOCKED");
         }
 
         const materials = db.prepare(`
@@ -749,7 +784,7 @@ app.get("/api/materials/:grade/:moduleId", (req, res) => {
 
 // GET ALL MATERIALS
 // Default hanya materi terbit. Filter opsional ?grade=SD|SMP|SMK dan ?track=.
-app.get("/api/materials", (req, res) => {
+app.get("/api/materials", requireSessionOrAuth, (req, res) => {
     try {
         const grade = req.query.grade ? normalizeGrade(req.query.grade) : null;
         const track = req.query.track ? sanitizeString(req.query.track, 64) : null;
@@ -774,6 +809,8 @@ app.get("/api/materials", (req, res) => {
         if (track) {
             materials = materials.filter(m => trialGate.isTaskAllowedForTrial(track, m.grade, m.module_id));
         }
+        // Batasi juga berdasarkan sesi (bukan hanya ?track= dari klien).
+        materials = restrictMaterialsForSession(req.sessionUser, materials);
 
         sendApiSuccess(res, { materials, total: materials.length });
     } catch (error) {

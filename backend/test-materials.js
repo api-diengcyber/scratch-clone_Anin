@@ -120,26 +120,26 @@ async function main() {
   let created = null;
 
   await t("materi publik: hanya status terbit", async () => {
-    const { r, d } = await api("GET", "/api/materials/SMP/smpmod");
+    const { r, d } = await api("GET", "/api/materials/SMP/smpmod", { token: studentToken });
     eq(r.status, 200, "status");
     eq(d.materials.map((m) => m.judul), ["Materi A"], "isi");
     eq(d.materials[0].status, "terbit", "status terbit");
   });
 
   await t("materi publik: draft tidak bocor", async () => {
-    const { d } = await api("GET", "/api/materials/SMP/smpmod");
+    const { d } = await api("GET", "/api/materials/SMP/smpmod", { token: studentToken });
     ok(!d.materials.some((m) => m.path.includes("draft")), "draft tidak boleh muncul");
   });
 
   await t("materi publik: filter grade", async () => {
-    const { r, d } = await api("GET", "/api/materials?grade=SD");
+    const { r, d } = await api("GET", "/api/materials?grade=SD", { token: studentToken });
     eq(r.status, 200, "status");
     eq(d.materials.map((m) => m.grade), ["SD"], "hanya SD");
     eq(d.materials[0].judul, "Materi SD", "judul");
   });
 
   await t("materi publik: grade tidak sah ditolak", async () => {
-    const { r, d } = await api("GET", "/api/materials?grade=SMA");
+    const { r, d } = await api("GET", "/api/materials?grade=SMA", { token: studentToken });
     eq(r.status, 400, "status");
     eq(d.code, "VALIDATION_ERROR", "code");
   });
@@ -172,7 +172,7 @@ async function main() {
     eq(d.item.keterangan, "Catatan awal", "keterangan");
     created = d.item;
 
-    const pub = await api("GET", "/api/materials/SMP/smpmod");
+    const pub = await api("GET", "/api/materials/SMP/smpmod", { token: studentToken });
     ok(!pub.d.materials.some((m) => m.id === created.id), "draft belum tampil di publik");
   });
 
@@ -185,7 +185,7 @@ async function main() {
     eq(d.item.judul, "Materi Baru Terbit", "judul");
     eq(d.item.keterangan, "Catatan awal", "keterangan dipertahankan");
 
-    const pub = await api("GET", "/api/materials/SMP/smpmod");
+    const pub = await api("GET", "/api/materials/SMP/smpmod", { token: studentToken });
     ok(pub.d.materials.some((m) => m.id === created.id), "materi terbit tampil di publik");
   });
 
@@ -233,7 +233,7 @@ async function main() {
     eq(d.item.lessonIndex, 0, "lessonIndex default");
     eq(d.item.keterangan, "Catatan", "keterangan");
 
-    const pub = await api("GET", "/api/materials/SMK/smkmod");
+    const pub = await api("GET", "/api/materials/SMK/smkmod", { token: studentToken });
     ok(!pub.d.materials.some((m) => m.id === d.item.id), "materi tanpa link tidak tampil di publik");
 
     const admin = await api("GET", "/api/admin/materials?grade=SMK", { token: adminToken });
@@ -279,7 +279,7 @@ async function main() {
     const { r, d } = await api("DELETE", `/api/admin/materials/${created.id}`, { token: adminToken });
     eq(r.status, 200, "status");
     eq(d.id, created.id, "id");
-    const pub = await api("GET", "/api/materials/SMP/smpmod");
+    const pub = await api("GET", "/api/materials/SMP/smpmod", { token: studentToken });
     ok(!pub.d.materials.some((m) => m.id === created.id), "materi hilang dari publik");
     const again = await api("DELETE", `/api/admin/materials/${created.id}`, { token: adminToken });
     eq(again.r.status, 404, "hapus dua kali");
