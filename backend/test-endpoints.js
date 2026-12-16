@@ -317,6 +317,14 @@ const B = `http://localhost:${PORT}`;
     const r = await fetch(`${B}/ANALISIS_INTEGRASI.md`);
     eq(r.status, 404, "status");
   });
+  await t("static: backup .zip tidak tersaji -> 404", async () => {
+    const r = await fetch(`${B}/jadwal/backup-instruktur-sesi.zip`);
+    eq(r.status, 404, "status");
+  });
+  await t("static: aset .json sah (starter tool) tetap tersaji -> 200", async () => {
+    const r = await fetch(`${B}/tools/Scratch/starters/animate-an-adventure-game/starter.json`);
+    eq(r.status, 200, "status");
+  });
 
   // ---------------- gate konten pembelajaran ----------------
   await t("konten: /kurikulum tanpa sesi -> 401", async () => {

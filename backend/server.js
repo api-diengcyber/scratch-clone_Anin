@@ -399,7 +399,8 @@ app.use((req, res, next) => {
         canon.startsWith("/.env.") ||
         canon === "/.git" ||
         canon.startsWith("/.git/") ||
-        /\.sqlite(-shm|-wal)?$/.test(canon) ||
+        /\.sqlite3?(?:-shm|-wal)?$/.test(canon) ||
+        /\.(?:db|zip|7z|rar|tar|gz|tgz|bz2|xz|bak|sql|csv|xlsx?|log|pem|key|p12|pfx)$/.test(canon) ||
         /\.md$/.test(canon)
     ) {
         return res.status(404).send("Not Found");
