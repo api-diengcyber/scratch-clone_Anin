@@ -63,6 +63,10 @@
   const $ = (id) => document.getElementById(id);
   const esc = window.DCUtils.esc;
 
+  if (window.DCCurriculumSync && typeof window.DCCurriculumSync.syncAll === "function") {
+    await window.DCCurriculumSync.syncAll().catch(() => null);
+  }
+
   // ---------- TASK atau MODE BEBAS ----------
   const params = new URLSearchParams(window.location.search);
   const taskId = params.get("task");

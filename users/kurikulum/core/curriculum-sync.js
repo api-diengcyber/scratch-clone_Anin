@@ -360,14 +360,44 @@
           const templateTask = (matchedPb.tasks || [])[0] || {};
           const nonProj = jal.tasks.filter((t) => t && t.type !== "project");
           const projItem = jal.tasks.find((t) => t && t.type === "project");
+          const bagian3d = (c) => (c && Array.isArray(c.parts) ? c.parts : []).filter((p) => p && p.shape !== "spawn");
+          const compile3dGoals = (goals) => {
+            const list = Array.isArray(goals) ? goals.filter((g) => g && g.rule && g.rule !== "step") : [];
+            if (!list.length) return [{ teks: "Tambahkan minimal 1 benda di dunia 3D", uji: (c) => bagian3d(c).length >= 1 }];
+            return list.map((g) => {
+              const num = Math.max(1, Number(g.minBlocks ?? g.min) || 1);
+              const shp = (Array.isArray(g.requireBlocks) && g.requireBlocks[0]) || g.shape || "box";
+              let uji = () => true;
+              if (g.rule === "minParts") uji = (c) => bagian3d(c).length >= num;
+              else if (g.rule === "minShapes") uji = (c) => new Set(bagian3d(c).map((p) => p.shape)).size >= num;
+              else if (g.rule === "hasShape") uji = (c) => shp === "spawn" ? (c.parts || []).some((p) => p.shape === "spawn") : bagian3d(c).some((p) => p.shape === shp);
+              else if (g.rule === "minColors") uji = (c) => new Set(bagian3d(c).map((p) => p.color)).size >= num;
+              else if (g.rule === "sizeChanged") uji = (c) => bagian3d(c).some((p) => Array.isArray(p.size) && p.size.some((v) => v !== 2));
+              else if (g.rule === "orbited") uji = (c) => !!c.orbited;
+              else if (g.rule === "played") uji = (c) => !!c.played;
+              else if (g.rule === "walked") uji = (c) => !!c.walked;
+              else if (g.rule === "jumped") uji = (c) => !!c.jumped;
+              else if (g.rule === "unanchored") uji = (c) => bagian3d(c).some((p) => !p.anchored);
+              return { teks: g.text || "Selesaikan syarat 3D", uji };
+            });
+          };
+          const extract3dSteps = (t) => {
+            if (Array.isArray(t.langkah) && t.langkah.length) return t.langkah;
+            if (Array.isArray(t.steps) && t.steps.length) return t.steps;
+            if (Array.isArray(t.goals)) {
+              const fromGoals = t.goals.filter((g) => g && g.rule === "step" && g.text).map((g) => g.text);
+              if (fromGoals.length) return fromGoals;
+            }
+            return [];
+          };
 
           matchedPb.tasks = nonProj.map((t, idx) => {
             const prev = oldTasksById.get(t.id);
             if (prev) {
-              return Object.assign({}, prev, {
+              const patched = Object.assign({}, prev, {
                 id: t.id || prev.id || (matchedPb.id + "-t" + (idx + 1)),
                 no: idx + 1,
-                type: t.type || prev.type,
+                type: (prev.kind === "model3d" ? "interactive" : (t.type || prev.type)),
                 label: t.label || prev.label,
                 title: t.title || prev.title,
                 desc: t.desc !== undefined ? t.desc : prev.desc,
@@ -375,6 +405,36 @@
                 poin: typeof t.poin === "number" ? t.poin : prev.poin,
                 goals: Array.isArray(t.goals) && t.goals.length ? t.goals : prev.goals
               });
+              const s3d = extract3dSteps(t);
+              if (s3d.length) patched.langkah = s3d;
+              if (prev.kind === "model3d" && Array.isArray(t.goals) && t.goals.some((g) => g && g.rule && g.rule !== "step")) {
+                patched.cek = compile3dGoals(t.goals);
+              }
+              return patched;
+            }
+            const is3D = t.type === "3d" || templateTask.kind === "model3d";
+            if (is3D) {
+              const s3d = extract3dSteps(t);
+              const steps3d = s3d.length ? s3d : [t.desc || "Ikuti langkah pada 3D Editor"];
+              return {
+                id: t.id || (matchedPb.id + "-t" + (idx + 1)),
+                _isDynamic: true,
+                no: idx + 1,
+                type: "interactive",
+                kind: "model3d",
+                praktik: "model3d",
+                label: t.label || "Berkreasi",
+                title: t.title || ("Task " + (idx + 1)),
+                desc: t.desc || "",
+                hint: t.hint || "",
+                poin: typeof t.poin === "number" ? t.poin : 15,
+                materi: [t.title || "Praktik 3D"],
+                langkah: steps3d,
+                steps: steps3d,
+                goals: Array.isArray(t.goals) ? t.goals : [],
+                cek: compile3dGoals(t.goals),
+                checklist: ["Sudah menyelesaikan tugas 3D ini"]
+              };
             }
             const isScratch = templateTask.kind === "editor" || templateTask.praktik === "block" || (Array.isArray(t.goals) && t.goals.length > 0);
             const isKode = templateTask.kind === "kode" || templateTask.praktik === "text";

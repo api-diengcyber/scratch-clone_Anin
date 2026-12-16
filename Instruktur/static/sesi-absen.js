@@ -46,7 +46,7 @@
   const initials = (n) => { const w = String(n).trim().split(/\s+/); return ((w[0] || '?')[0] + (w.length > 1 ? w[1][0] : '')).toUpperCase(); };
   const hash = (str) => { let h = 7; str = String(str); for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; };
   const level = (p) => (p == null ? 'na' : p > GOOD ? 'good' : p >= LOW ? 'mid' : 'low');
-  const demoOn = () => !!root.DC_REKAP_DEMO;
+  const demoOn = () => false;
   const weekOfMonth = (ymd) => { const [y, m, d] = parts(ymd); const first = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; return Math.ceil((d + first) / 7); };
   const waLink = (text) => 'https://wa.me/?text=' + encodeURIComponent(text);
 
@@ -74,7 +74,7 @@
       '&body=' + encodeURIComponent(body || '');
   };
 
-  // ---------- data contoh ----------
+
   let cache = null;
   function data() {
     const day = todayWib();
@@ -162,7 +162,12 @@
   function toSession(s) {
     const hadir = (s.hadir || []).map((x) => ({ id: x.siswaId, nama: x.nama, at: x.checkedInAt }));
     const absent = (s.tidakHadir || []).map((x) => ({ id: x.siswaId, nama: x.nama }));
+    const idByName = {};
+    hadir.concat(absent).forEach((x) => { if (x.nama && x.id != null) idByName[x.nama] = x.id; });
     const selesai = s.selesai || plusMin(s.mulai, 120);
+    const hadirNames = hadir.map((x) => x.nama);
+    const absentNames = absent.map((x) => x.nama);
+    const total = Number(s.total || (hadirNames.length + absentNames.length) || 0);
     return {
       id: String(s.id),
       judul: s.judul,
@@ -174,11 +179,12 @@
       s0: epoch(s.tanggal, s.mulai),
       s1: epoch(s.tanggal, selesai),
       status: s.status,
-      total: Number(s.total || 0),
+      total,
       pct: s.pct,
-      hadirNames: hadir.map((x) => x.nama),
-      absentNames: absent.map((x) => x.nama),
-      att: new Set(hadir.map((x) => x.nama))
+      idByName,
+      hadirNames,
+      absentNames,
+      att: new Set(hadirNames)
     };
   }
   // Satu permintaan untuk pekan yang tampil, satu untuk seluruh bulan terpilih (statistik),
@@ -246,10 +252,11 @@
     if (cssDone) return; cssDone = true;
     const st = document.createElement('style'); st.id = 'dc-sesi-css';
     st.textContent = `
-.sa{--acc:#14875b;--acc2:#106c49;--acc-soft:#effaf4;--tx:#1d2c24;--mut:#647a6f;--bd:#d9e6df;--bg:#fff;--soft:#f4f8f6;--good:#16a34a;--good-bg:#e8f8ef;--mid:#d97706;--mid-bg:#fff4d6;--low:#e11d48;--low-bg:#ffe9ed;--live:#0e867a;--live-bg:#d0f7ee;color:var(--tx);font-family:inherit;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.sa,.sa-zroot{--acc:#14875b;--acc2:#106c49;--acc-soft:#effaf4;--tx:#1d2c24;--mut:#647a6f;--bd:#d9e6df;--bg:#fff;--soft:#f4f8f6;--good:#16a34a;--good-bg:#e8f8ef;--mid:#d97706;--mid-bg:#fff4d6;--low:#e11d48;--low-bg:#ffe9ed;--live:#0e867a;--live-bg:#d0f7ee;color:var(--tx);font-family:inherit}
+.sa{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .sa>*{min-width:0}
-html.dark .sa{--acc:#3fb888;--acc2:#1fa06e;--acc-soft:rgba(63,184,136,.14);--tx:#e9f1ed;--mut:#8aa398;--bd:#25382e;--bg:#101c16;--soft:#16261e;--good:#4ade80;--good-bg:rgba(74,222,128,.13);--mid:#fbbf24;--mid-bg:rgba(251,191,36,.14);--low:#fb7185;--low-bg:rgba(251,113,133,.14);--live:#36c4ae;--live-bg:rgba(54,196,174,.16)}
-.sa *{box-sizing:border-box}.sa button,.sa input{font:inherit}.sa [hidden]{display:none!important}
+html.dark .sa,html.dark .sa-zroot{--acc:#3fb888;--acc2:#1fa06e;--acc-soft:rgba(63,184,136,.14);--tx:#e9f1ed;--mut:#8aa398;--bd:#25382e;--bg:#101c16;--soft:#16261e;--good:#4ade80;--good-bg:rgba(74,222,128,.13);--mid:#fbbf24;--mid-bg:rgba(251,191,36,.14);--low:#fb7185;--low-bg:rgba(251,113,133,.14);--live:#36c4ae;--live-bg:rgba(54,196,174,.16)}
+.sa *,.sa-zroot *{box-sizing:border-box}.sa button,.sa input,.sa-zroot button,.sa-zroot input,.sa-zroot select{font:inherit}.sa [hidden]{display:none!important}
 .sa-card{background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:16px;box-shadow:0 4px 18px rgba(16,70,49,.06)}
 .sa-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:14px}
 .sa-seg{display:inline-flex;gap:2px;padding:4px;background:var(--soft);border-radius:14px;max-width:100%;overflow-x:auto}
@@ -320,6 +327,20 @@ html.dark .sa{--acc:#3fb888;--acc2:#1fa06e;--acc-soft:rgba(63,184,136,.14);--tx:
 .sa-av{flex:none;width:30px;height:30px;border-radius:9px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}.no .sa-av{background:var(--low-bg);color:var(--low)}.yes .sa-av{background:var(--good-bg);color:var(--good)}
 .sa-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.sa-ck{color:var(--good);font-size:11px}
 .sa-fu{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:9px;border:1px solid rgba(225,29,72,.3);background:var(--low-bg);color:var(--low);text-decoration:none}
+.sa-mkbtn{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:9px;cursor:pointer;border:1px solid rgba(22,163,74,.35);background:var(--good-bg);color:var(--good)}
+.sa-mkbtn.undo{border-color:var(--bd);background:var(--soft);color:var(--mut)}
+.sa-zbtn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:11px;border:0;background:var(--acc);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(14,134,122,.22);transition:opacity .15s}
+.sa-zbtn:hover{opacity:.92}
+.sa-zbtn-sm{padding:6px 11px;font-size:12px;border-radius:9px;border:1px solid var(--bd);background:var(--soft);color:var(--tx);font-weight:700;cursor:pointer}
+.sa-zsel,.sa-zinp{width:100%;padding:8px 11px;border-radius:10px;border:1px solid var(--bd);background:var(--soft);color:var(--tx);font-size:13px;outline:none}
+.sa-zrow{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
+.sa-zrow-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sa-zradios{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600}
+.sa-zrad{display:inline-flex;align-items:center;gap:5px;cursor:pointer;padding:4px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--soft);color:var(--tx)}
+.sa-zrad.on-h{border-color:rgba(22,163,74,.45);background:var(--good-bg);color:var(--good)}
+.sa-zrad.on-t{border-color:rgba(225,29,72,.35);background:var(--low-bg);color:var(--low)}
+.sa-zrad.on-k{border-color:rgba(217,119,6,.4);background:var(--mid-bg);color:var(--mid)}
+.sa-zbadge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e}
 .sa-empty{padding:22px 10px;text-align:center;font-size:13px;color:var(--mut)}
 .sa-note{margin:0;font-size:12px;color:#a86a00}
 .sa-track{overflow-x:auto}.sa-tr{min-width:680px}
@@ -330,8 +351,8 @@ html.dark .sa{--acc:#3fb888;--acc2:#1fa06e;--acc-soft:rgba(63,184,136,.14);--tx:
 .sa-blk{position:absolute;top:4px;bottom:4px;border:0;border-radius:10px;padding:0 9px;display:flex;flex-direction:column;justify-content:center;gap:1px;color:#fff;font-size:11px;font-weight:700;text-align:left;cursor:pointer;overflow:hidden;white-space:nowrap}
 .sa-blk b{font-weight:800}.sa-blk small{font-size:10px;font-weight:600;opacity:.92}
 .sa-blk.good{background:#22c55e}.sa-blk.mid{background:#f59e0b}.sa-blk.low{background:#f43f5e}.sa-blk.live{background:#0e867a}.sa-blk.next{background:var(--soft);color:var(--mut);border:1.5px dashed var(--bd)}
-.sa-modalbg{position:fixed;inset:0;z-index:80;background:rgba(15,20,45,.5);display:flex;align-items:center;justify-content:center;padding:16px}
-.sa-modal{background:var(--bg);color:var(--tx);border-radius:20px;width:100%;max-width:520px;max-height:84vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.sa-modalbg{position:fixed;inset:0;z-index:80;background:rgba(15,20,45,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.sa-modal{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:20px;width:100%;max-width:520px;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .sa-mh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 10px}.sa-mh h3{margin:0;font-size:16px;font-weight:800}.sa-mh p{margin:4px 0 0;font-size:12px;color:var(--mut)}
 .sa-mx{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:var(--soft);color:var(--mut);cursor:pointer}.sa-mx:focus-visible{outline:3px solid #14875b;outline-offset:2px}
 .sa-mb{padding:6px 20px 20px;overflow-y:auto;display:grid;gap:8px}
@@ -348,7 +369,8 @@ html.dark .sa{--acc:#3fb888;--acc2:#1fa06e;--acc-soft:rgba(63,184,136,.14);--tx:
   function headerHtml(d, days) {
     const seg = [['daftar', 'fa-list-check', 'Daftar Sesi'], ['track', 'fa-diagram-project', 'Visual Time Track'], ['rekap', 'fa-chart-column', 'Rekap Bulanan']]
       .map((t) => `<button type="button" role="tab" data-sa-tab="${t[0]}" aria-selected="${S.tab === t[0]}" class="${S.tab === t[0] ? 'on' : ''}"><i class="fa-solid ${t[1]}" aria-hidden="true"></i>${t[2]}</button>`).join('');
-    if (S.tab === 'rekap') return `<section class="sa-card"><div class="sa-toolbar" style="margin:0"><div class="sa-seg" role="tablist" aria-label="Tampilan absen">${seg}</div></div></section>`;
+    const zoomBtn = `<button type="button" class="sa-zbtn" data-sa-zoom="open"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>Absen Zoom</button>`;
+    if (S.tab === 'rekap') return `<section class="sa-card"><div class="sa-toolbar" style="margin:0"><div class="sa-seg" role="tablist" aria-label="Tampilan absen">${seg}</div><div class="sa-navr">${zoomBtn}</div></div></section>`;
     const [y, m] = parts(S.sel), strip = days.map((day) => {
       const list = d ? d.sessions.filter((s) => s.tanggal === day) : [];
       const dots = list.slice(0, 3).map((s) => { const st = statusOf(s); return `<i class="${st === 'done' ? level(pctOf(d, s)) : st}"></i>`; }).join('');
@@ -357,7 +379,7 @@ html.dark .sa{--acc:#3fb888;--acc2:#1fa06e;--acc-soft:rgba(63,184,136,.14);--tx:
     }).join('');
     return `<section class="sa-card"><div class="sa-toolbar"><div class="sa-seg" role="tablist" aria-label="Tampilan absen">${seg}</div>
       <div class="sa-legend"><span><i class="g"></i>Presensi Baik (&gt;80%)</span><span><i class="m"></i>Cukup</span><span><i class="r"></i>Kurang (&lt;60%)</span><span><i class="b"></i>Sesi Live</span></div>
-      <div class="sa-navr"><span class="sa-month"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i>${BLN[m - 1]} ${y}<em>Minggu ke-${weekOfMonth(S.sel)}</em></span>
+      <div class="sa-navr">${zoomBtn}<span class="sa-month"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i>${BLN[m - 1]} ${y}<em>Minggu ke-${weekOfMonth(S.sel)}</em></span>
         <div class="sa-pager"><button type="button" data-sa-wk="-1" aria-label="Minggu sebelumnya"><i class="fa-solid fa-chevron-left"></i></button><button type="button" data-sa-today>Hari Ini</button><button type="button" data-sa-wk="1" aria-label="Minggu berikutnya"><i class="fa-solid fa-chevron-right"></i></button></div></div></div>
       <div class="sa-week">${strip}</div></section>`;
   }
@@ -391,15 +413,15 @@ html.dark .sa{--acc:#3fb888;--acc2:#1fa06e;--acc-soft:rgba(63,184,136,.14);--tx:
     return `<div class="sa-col no"><div class="sa-ch"><span><i class="fa-solid fa-user-xmark" aria-hidden="true"></i>${st === 'live' ? 'Belum Hadir' : 'Tidak Hadir'} (${no.length})</span><small>Perlu Penanganan</small></div>
         <div class="sa-rows">${no.length ? no.map((n) => {
           const item = fu(n);
-          return `<div class="sa-row"><span class="sa-av">${esc(initials(n))}</span><span class="sa-nm" title="${esc(n)} (${esc(item.email)})">${esc(n)}</span><a class="sa-fu" href="${esc(item.link)}" aria-label="Kirim email follow-up ke ${esc(n)} (${esc(item.email)})"><i class="fa-solid fa-envelope"></i>Follow-up</a></div>`;
+          return `<div class="sa-row"><span class="sa-av">${esc(initials(n))}</span><span class="sa-nm" title="${esc(n)} (${esc(item.email)})">${esc(n)}</span><button type="button" class="sa-mkbtn" data-sa-mark="${esc(s.id)}" data-name="${esc(n)}" data-present="1" title="Centang hadir"><i class="fa-solid fa-check"></i>Hadir</button><a class="sa-fu" href="${esc(item.link)}" aria-label="Kirim email follow-up ke ${esc(n)} (${esc(item.email)})"><i class="fa-solid fa-envelope"></i>Follow-up</a></div>`;
         }).join('') : '<div class="sa-empty">Tidak ada.</div>'}</div></div>
       <div class="sa-col yes"><div class="sa-ch"><span><i class="fa-solid fa-user-check" aria-hidden="true"></i>Hadir (${yes.length})</span><small>Terverifikasi Zoom</small></div>
-        <div class="sa-rows">${yes.length ? yes.map((n) => `<div class="sa-row"><span class="sa-av">${esc(initials(n))}</span><span class="sa-nm" title="${esc(n)}">${esc(n)}</span><i class="fa-solid fa-check sa-ck" aria-label="hadir"></i></div>`).join('') : '<div class="sa-empty">Tidak ada.</div>'}</div></div>`;
+        <div class="sa-rows">${yes.length ? yes.map((n) => `<div class="sa-row"><span class="sa-av">${esc(initials(n))}</span><span class="sa-nm" title="${esc(n)}">${esc(n)}</span><button type="button" class="sa-mkbtn undo" data-sa-mark="${esc(s.id)}" data-name="${esc(n)}" data-present="0" title="Batalkan hadir"><i class="fa-solid fa-xmark"></i></button></div>`).join('') : '<div class="sa-empty">Tidak ada.</div>'}</div></div>`;
   }
 
   function bodyHtml(d, s) {
     const st = statusOf(s);
-    if (st === 'next') return `<div class="sa-empty">Sesi belum dimulai. Siswa bisa absen lewat halaman Jadwal Saya mulai 15 menit sebelum kelas.</div>`;
+    if (st === 'next') return `<div class="sa-empty">Sesi belum dimulai. Kehadiran siswa dicatat oleh Instruktur saat kelas berlangsung.</div>`;
     const absentList = absentOf(d, s);
     const absent = absentList.length;
     const bccEmails = absentList.map((n) => getStudentEmail(n));
@@ -504,7 +526,7 @@ html.dark .sa{--acc:#3fb888;--acc2:#1fa06e;--acc-soft:rgba(63,184,136,.14);--tx:
     } else {
       const days = windowDays(), inWin = sessionsIn(d, days);
       html += headerHtml(d, days) + (S.tab === 'track' ? trackHtml(d, days, inWin) : daftarHtml(d, inWin));
-      if (demoOn()) html += `<p class="sa-note">Mode contoh: ini data percobaan (${d.names.length} siswa contoh), belum terhubung ke server.</p>`;
+      
       if (S.modal) html += modalHtml(d);
     }
     html += '<div class="sa-live" role="status" aria-live="polite"></div></div>';
@@ -535,11 +557,281 @@ html.dark .sa{--acc:#3fb888;--acc2:#1fa06e;--acc-soft:rgba(63,184,136,.14);--tx:
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
   }
 
+  function toggleMark(id, name, present) {
+    const d = model(), s = find(id); if (!d || !s) return;
+    if (present) s.att.add(name);
+    else s.att.delete(name);
+    const baseNames = (s.hadirNames || s.absentNames) ? (s.hadirNames || []).concat(s.absentNames || []) : (d.names || []);
+    const all = Array.from(new Set(baseNames));
+    if (s.hadirNames || s.absentNames) {
+      s.hadirNames = all.filter((n) => s.att.has(n));
+      s.absentNames = all.filter((n) => !s.att.has(n));
+    }
+    const hadirList = all.filter((n) => s.att.has(n));
+    if (s.total) s.pct = Math.round((hadirList.length * 100) / s.total);
+    if (!demoOn()) {
+      const presentStudentIds = hadirList.map((n) => s.idByName && s.idByName[n]).filter((v) => v != null);
+      let t = ''; try { t = root.localStorage.getItem('authToken') || ''; } catch (_) {}
+      fetch('/api/instruktur/attendance/' + encodeURIComponent(s.id), {
+        method: 'PUT',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}),
+        body: JSON.stringify({ presentStudentIds })
+      }).catch(() => {});
+    }
+    say(name + (present ? ' ditandai hadir.' : ' dibatalkan kehadirannya.'));
+    render();
+  }
+
+  async function openZoomAbsen() {
+    const d = model();
+    const today = todayWib();
+    let sessions = (d && d.sessions ? d.sessions : []).slice();
+    if (!sessions.length) {
+      try {
+        const jr = await api('/api/instruktur/jadwal?limit=50');
+        const items = (jr && (jr.items || (jr.data && jr.data.items))) || [];
+        sessions = items.map((x) => ({
+          id: String(x.id),
+          judul: x.judul || x.title || 'Sesi Mentoring',
+          tanggal: x.tanggal || today,
+          mulai: x.mulai || '',
+          selesai: x.selesai || '',
+          mentor: x.mentor || '',
+          hadirNames: [],
+          absentNames: [],
+          idByName: {}
+        }));
+      } catch (_) {}
+    }
+
+    let rosterStudents = [];
+    try {
+      const res = await api('/api/instruktur/siswa');
+      const items = (res && (res.items || (res.data && res.data.items))) || [];
+      rosterStudents = items.map((u) => ({
+        id: u.student_user_id != null ? u.student_user_id : u.id,
+        nama: u.full_name || u.nama || u.username || ('Siswa #' + (u.student_user_id || u.id)),
+        sub: u.grade ? (u.grade + (u.tahap ? ' · Tahap ' + u.tahap : '')) : ''
+      })).filter((u) => u.nama);
+    } catch (_) {}
+
+    let mentorName = '';
+    try {
+      const side = document.getElementById('sideName');
+      mentorName = (side && side.textContent && side.textContent.trim()) || localStorage.getItem('username') || 'Instruktur';
+    } catch (_) { mentorName = 'Instruktur'; }
+
+    let bg = document.getElementById('saZoomModal');
+    if (bg) bg.remove();
+    bg = document.createElement('div');
+    bg.id = 'saZoomModal';
+    bg.className = 'sa-modalbg sa-zroot';
+    bg.innerHTML = `<div class="sa-modal" style="max-width:740px" role="dialog" aria-modal="true" aria-labelledby="saZmTitle">
+      <div class="sa-mh" style="border-bottom:1px solid var(--bd);padding-bottom:14px">
+        <div>
+          <h3 id="saZmTitle" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <i class="fa-solid fa-clipboard-check" style="color:var(--acc)"></i>Tambah Data Absensi Mentoring
+          </h3>
+          <p>Isi data mentoring lalu pilih status kehadiran tiap siswa.</p>
+        </div>
+        <button type="button" class="sa-mx" data-zm-close aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sa-mb" style="gap:12px;padding-top:14px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:var(--mut)" for="zmMentor">Nama Mentor</label>
+            <input id="zmMentor" type="text" class="sa-zinp" value="${esc(mentorName)}" placeholder="Nama Instruktur">
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:var(--mut)" for="zmDate">Tanggal Mentoring</label>
+            <input id="zmDate" type="date" class="sa-zinp" value="${esc((sessions[0] && sessions[0].tanggal) || today)}">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:var(--mut)" for="zmSess">Sesi Jadwal</label>
+            <select id="zmSess" class="sa-zsel">
+              ${sessions.length
+                ? sessions.map((s, i) => `<option value="${esc(String(s.id))}" ${i === 0 ? 'selected' : ''}>${esc(s.tanggal)} · ${esc(s.mulai)} — ${esc(s.judul)}</option>`).join('')
+                : '<option value="">-- Belum ada jadwal sesi --</option>'}
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:var(--mut)" for="zmMateri">Materi</label>
+            <input id="zmMateri" type="text" class="sa-zinp" value="${esc((sessions[0] && sessions[0].judul) || '')}" placeholder="Contoh: Pengenalan Logika & Loop">
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px">
+          <div style="font-size:12px;font-weight:800">Peserta Hadir (Presensi Ulang)</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <input id="zmSearch" type="search" class="sa-zinp" style="width:180px;padding:6px 10px;font-size:12px" placeholder="Cari siswa..." autocomplete="off">
+            <button type="button" class="sa-zbtn-sm" data-zm-all="hadir">Semua Hadir</button>
+            <button type="button" class="sa-zbtn-sm" data-zm-all="tanpa_ket">Reset</button>
+          </div>
+        </div>
+
+        <div id="zmCount" style="font-size:12px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--bd)"></div>
+
+        <div id="zmList" style="display:grid;gap:8px;max-height:260px;overflow-y:auto;padding-right:2px"></div>
+        <div id="zmMsg" hidden style="font-size:12px;font-weight:600;padding:8px 12px;border-radius:10px;background:var(--low-bg);color:var(--low)"></div>
+
+        <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid var(--bd);flex-wrap:wrap">
+          <button type="button" class="sa-zbtn-sm" data-zm-close>Tutup</button>
+          <button type="button" class="sa-zbtn" id="zmSave"><i class="fa-solid fa-floppy-disk"></i>Simpan Absensi</button>
+        </div>
+      </div>
+    </div>`;
+    document.body.appendChild(bg);
+
+    const mentorInp = bg.querySelector('#zmMentor');
+    const dateInp = bg.querySelector('#zmDate');
+    const materiInp = bg.querySelector('#zmMateri');
+    const sel = bg.querySelector('#zmSess');
+    const search = bg.querySelector('#zmSearch');
+    const listEl = bg.querySelector('#zmList');
+    const countEl = bg.querySelector('#zmCount');
+    const msgEl = bg.querySelector('#zmMsg');
+
+    function currentSess() {
+      return sessions.find((s) => String(s.id) === sel.value) || null;
+    }
+    function studentsForSess(s) {
+      const sessNames = s ? Array.from(new Set((s.hadirNames || []).concat(s.absentNames || []))) : [];
+      const base = sessNames.length
+        ? sessNames.map((n) => ({ id: s.idByName && s.idByName[n], nama: n, sub: '' }))
+        : rosterStudents;
+      const q = search.value.trim().toLowerCase();
+      return q ? base.filter((u) => u.nama.toLowerCase().includes(q)) : base;
+    }
+
+    let statusMap = {};
+    function loadForSess(s) {
+      statusMap = {};
+      const hadirSet = new Set(s ? (s.att ? Array.from(s.att) : (s.hadirNames || [])) : []);
+      dateInp.value = (s && s.tanggal) || today;
+      materiInp.value = (s && s.judul) || '';
+      studentsForSess(s).forEach((u) => {
+        statusMap[u.nama] = { status: hadirSet.has(u.nama) ? 'hadir' : 'tanpa_ket', ket: '' };
+      });
+    }
+    function getStatus(nama) {
+      return statusMap[nama] || { status: 'tanpa_ket', ket: '' };
+    }
+    function updateCount() {
+      const all = studentsForSess(currentSess());
+      let h = 0, t = 0, k = 0;
+      all.forEach((u) => {
+        const st = getStatus(u.nama).status;
+        if (st === 'hadir') h++;
+        else if (st === 'dengan_ket') k++;
+        else t++;
+      });
+      countEl.innerHTML = `<span style="color:var(--good)">${h} Hadir</span> · <span style="color:var(--low)">${t} Tidak Hadir (Tanpa Ket.)</span> · <span style="color:var(--mid)">${k} Tidak Hadir (Dengan Ket.)</span>`;
+    }
+    function renderList() {
+      const rows = studentsForSess(currentSess());
+      listEl.innerHTML = rows.length ? rows.map((u, idx) => {
+        const rec = getStatus(u.nama);
+        const st = rec.status;
+        const rName = 'zm_st_' + idx;
+        return `<div class="sa-zrow" data-zm-row="${esc(u.nama)}">
+          <div class="sa-zrow-top">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1">
+              <span class="sa-av" style="background:var(--acc-soft);color:var(--acc)">${esc(initials(u.nama))}</span>
+              <div style="min-width:0">
+                <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.nama)}</div>
+                ${u.sub ? `<div style="font-size:11px;color:var(--mut)">${esc(u.sub)}</div>` : ''}
+              </div>
+            </div>
+            <div class="sa-zradios">
+              <label class="sa-zrad ${st === 'hadir' ? 'on-h' : ''}"><input type="radio" name="${rName}" value="hadir" data-zm-st="${esc(u.nama)}" ${st === 'hadir' ? 'checked' : ''} style="accent-color:var(--good)">Hadir</label>
+              <label class="sa-zrad ${st === 'tanpa_ket' ? 'on-t' : ''}"><input type="radio" name="${rName}" value="tanpa_ket" data-zm-st="${esc(u.nama)}" ${st === 'tanpa_ket' ? 'checked' : ''} style="accent-color:var(--low)">Tidak Hadir (Tanpa Ket.)</label>
+              <label class="sa-zrad ${st === 'dengan_ket' ? 'on-k' : ''}"><input type="radio" name="${rName}" value="dengan_ket" data-zm-st="${esc(u.nama)}" ${st === 'dengan_ket' ? 'checked' : ''} style="accent-color:var(--mid)">Tidak Hadir (Dengan Ket.)</label>
+            </div>
+          </div>
+          ${st === 'dengan_ket' ? `<input type="text" class="sa-zinp" style="padding:6px 10px;font-size:12px" data-zm-ket="${esc(u.nama)}" value="${esc(rec.ket || '')}" placeholder="Tulis keterangan (misal: Izin acara keluarga / Sakit)...">` : ''}
+        </div>`;
+      }).join('') : '<div class="sa-empty">Belum ada siswa binaan yang ditugaskan.</div>';
+      updateCount();
+    }
+
+    loadForSess(currentSess());
+    renderList();
+
+    sel.addEventListener('change', () => { loadForSess(currentSess()); renderList(); });
+    search.addEventListener('input', () => renderList());
+    listEl.addEventListener('change', (e) => {
+      const rd = e.target.closest('[data-zm-st]');
+      if (!rd) return;
+      const nama = rd.dataset.zmSt;
+      const prev = getStatus(nama);
+      statusMap[nama] = { status: rd.value, ket: rd.value === 'dengan_ket' ? prev.ket : '' };
+      renderList();
+    });
+    listEl.addEventListener('input', (e) => {
+      const inp = e.target.closest('[data-zm-ket]');
+      if (!inp) return;
+      const nama = inp.dataset.zmKet;
+      const prev = getStatus(nama);
+      statusMap[nama] = { status: prev.status, ket: inp.value };
+    });
+    bg.addEventListener('click', async (e) => {
+      if (e.target === bg || e.target.closest('[data-zm-close]')) { bg.remove(); return; }
+      const allBtn = e.target.closest('[data-zm-all]');
+      if (allBtn) {
+        const v = allBtn.dataset.zmAll;
+        studentsForSess(currentSess()).forEach((u) => { statusMap[u.nama] = { status: v, ket: '' }; });
+        renderList();
+        return;
+      }
+      if (e.target.closest('#zmSave')) {
+        const s = currentSess();
+        const rows = studentsForSess(s);
+        const records = rows.map((u) => {
+          const rec = getStatus(u.nama);
+          return { studentId: u.id, nama: u.nama, status: rec.status, ket: rec.ket || '' };
+        });
+        const hadirList = records.filter((r) => r.status === 'hadir').map((r) => r.nama);
+        const idMap = Object.assign({}, (s && s.idByName) || {});
+        rosterStudents.forEach((u) => { if (u.id != null) idMap[u.nama] = u.id; });
+        const presentStudentIds = hadirList.map((n) => idMap[n]).filter((v) => v != null);
+
+        const saveBtn = bg.querySelector('#zmSave');
+        saveBtn.disabled = true;
+        msgEl.hidden = true;
+        try {
+          let t = ''; try { t = root.localStorage.getItem('authToken') || ''; } catch (_) {}
+          const url = s ? ('/api/instruktur/attendance/' + encodeURIComponent(s.id)) : '/api/instruktur/attendance';
+          const res = await fetch(url, {
+            method: s ? 'PUT' : 'POST',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}),
+            body: JSON.stringify({ presentStudentIds, mentor: mentorInp.value.trim(), tanggal: dateInp.value, materi: materiInp.value.trim(), records })
+          });
+          if (!res.ok) {
+            const errBody = await res.json().catch(() => null);
+            throw new Error((errBody && errBody.message) || ('Endpoint backend belum tersedia (HTTP ' + res.status + ')'));
+          }
+          bg.remove();
+          S.loaded = '';
+          say(`Absensi disimpan ke server (${hadirList.length} hadir dari ${records.length} siswa).`);
+          render();
+        } catch (err) {
+          saveBtn.disabled = false;
+          msgEl.textContent = (err && err.message) || 'Gagal menyimpan absensi ke server.';
+          msgEl.hidden = false;
+        }
+      }
+    });
+  }
+
   function bind(host) {
     if (host.__sa) return; host.__sa = true;
     host.addEventListener('click', (e) => {
       const t = e.target, g = (sel) => t.closest(sel);
       let b;
+      if ((b = g('[data-sa-zoom]'))) return openZoomAbsen();
+      if ((b = g('[data-sa-mark]'))) return toggleMark(b.dataset.saMark, b.dataset.name, b.dataset.present === '1');
       if ((b = g('[data-sa-tab]'))) { S.tab = b.dataset.saTab; S.modal = false; return render(); }
       if (g('[data-sa-reload]')) { S.loaded = ''; S.failed = ''; S.model = null; S.err = ''; return render(); }
       if ((b = g('[data-sa-wk]'))) { const n = +b.dataset.saWk * 7; S.start = shift(S.start, n); S.sel = shift(S.sel, n); return render(); }

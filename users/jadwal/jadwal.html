@@ -81,9 +81,9 @@ html[data-theme="dark"] .warn{background:rgba(245,158,11,0.14);color:#fde68a}
 <script>
 // MODE CONTOH: streak + absen memakai data percobaan (tanpa backend).
 // GANTI ke false (atau hapus baris ini) kalau /api/streak & /api/attendance sudah siap.
-window.DC_STREAK_DEMO = !/[?&]demo=0(&|$)/.test(location.search);
+window.DC_STREAK_DEMO = false;
 </script>
-<script src="/shared/js/streak-absen.js?v=202612051235"></script>
+<script src="/shared/js/streak-absen.js?v=202612161000"></script>
 <script>
 (function () {
   "use strict";
@@ -103,8 +103,7 @@ window.DC_STREAK_DEMO = !/[?&]demo=0(&|$)/.test(location.search);
   var events = {};            // { "2026-11-09": [event, ...] }
   var cache = {};             // { "2026-11": true } bulan yang sudah dimuat
   // Data contoh aktif selama window.DC_STREAK_DEMO = true (lihat di atas). Tambah ?demo=0 di URL untuk mematikan.
-  var demo = !!window.DC_STREAK_DEMO;
-  if (demo) { var w = $("warn"); w.hidden = false; w.innerHTML = '<i class="fa-solid fa-flask" aria-hidden="true"></i><span>Mode contoh: jadwal, streak, dan absen di bawah hanya data percobaan, belum terhubung ke server.</span>'; }
+  var demo = false;
 
   // ---------- data ----------
   function startOf(ev) { var p = ev.tanggal.split("-"), t = (ev.mulai || "00:00").split(":"); return new Date(+p[0], +p[1] - 1, +p[2], +t[0] || 0, +t[1] || 0); }
@@ -140,7 +139,7 @@ window.DC_STREAK_DEMO = !/[?&]demo=0(&|$)/.test(location.search);
       mk("g", sh(4), "10:00", "11:00", "Tanya Jawab Coding")
     ];
     var seed = {};
-    ["a", "b", "c", "e"].forEach(function (k) {   // contoh sudah hadir; "d" sengaja dilewati (tidak hadir)
+    // Semua hari memiliki data dari server, tidak ada data contoh.
       var ev = list.filter(function (x) { return x.id === "demo-" + k; })[0];
       seed[ev.id] = { at: new Date(Date.parse(ev.tanggal + "T" + ev.mulai + ":00+07:00") + 2 * 6e4).toISOString() };
     });
@@ -232,22 +231,8 @@ window.DC_STREAK_DEMO = !/[?&]demo=0(&|$)/.test(location.search);
     if (+sp[0] !== vy || +sp[1] - 1 !== vm) selected = (today.getFullYear() === vy && today.getMonth() === vm) ? ymd(today) : vy + "-" + pad(vm + 1) + "-01";   // tanggal terpilih selalu di bulan yang tampil
     var key = view.getFullYear() + "-" + pad(view.getMonth() + 1); renderAll(); Promise.all([load(key), absenLoad(key)]).then(renderAll); }
 
-  // ---------- absen ----------
+  // ---------- absen (hanya baca status dari server; pencatatan oleh Admin / Instruktur) ----------
   function absenLoad(key) { return window.DCAbsen ? window.DCAbsen.load(key).catch(function () {}) : Promise.resolve(); }
-  function findEvent(id) {
-    var found = null;
-    Object.keys(events).forEach(function (k) { events[k].forEach(function (x) { if (String(x.id) === id) found = x; }); });
-    return found;
-  }
-  $("dayList").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-absen]"); if (!b || !window.DCAbsen) return;
-    var ev = findEvent(b.getAttribute("data-absen")); if (!ev) return;
-    b.disabled = true;
-    window.DCAbsen.mark(ev).then(function () { renderAll(); }, function (err) {
-      b.disabled = false;
-      var w = $("warn"); w.hidden = false; w.textContent = (err && err.message) || "Absen belum berhasil. Coba lagi.";
-    });
-  });
 
   // ---------- event ----------
   $("days").addEventListener("click", function (e) {

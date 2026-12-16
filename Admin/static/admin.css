@@ -572,7 +572,7 @@ html.dark #view-siswa [data-sw-mode].bg-white { background: rgba(31, 160, 110, .
 #view-siswa #swList td .font-mono { font-family: inherit; font-variant-numeric: tabular-nums; }
 #view-siswa #swList td, #view-siswa #swList th { color: inherit; }
 .sw-avatar { border-radius: 9999px; }
-.sw-badge { border-radius: 9999px; font-family: inherit; font-weight: 600; padding: .18rem .65rem; }
+.sw-badge { border-radius: 9999px; font-family: inherit; font-weight: 600; padding: .18rem .6rem; white-space: nowrap; line-height: 1.25; }
 #view-siswa .w-14.h-14 { border-radius: 9999px; }
 
 /* Mode kartu */

@@ -9,11 +9,31 @@
   <link rel="stylesheet" href="/tools/TextEditor/editor.css?v=202612051235">
   <style>
     .eh-title{display:flex;align-items:center;gap:8px}.eh-title img{width:30px;height:30px;object-fit:contain}
-    .tb{flex:none;display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 14px 0;padding:8px 12px;background:#fff;border-radius:18px;box-shadow:0 4px 12px rgba(60,80,140,.08)}
+    .mission{margin:8px 14px 0;padding:8px 14px;border-radius:16px;border-left-width:7px;max-height:24dvh}
+    .mission h2{font-size:16px;margin:1px 0}
+    .mission p{font-size:12.5px;line-height:1.35}
+    .m-tag{font-size:11px}
+    .m-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0}
+    .m-info-btn,.m-min-btn{cursor:pointer;border:1.5px solid #c7d0ff;background:#eef1ff;color:#4152c7;font-weight:bold;font-size:12px;padding:6px 11px;border-radius:10px;box-shadow:0 2px 0 #c7d0ff;transition:transform .1s,background .15s;display:inline-flex;align-items:center;gap:5px}
+    .m-info-btn:hover,.m-min-btn:hover{background:#dfe5ff}
+    .m-info-btn:active,.m-min-btn:active{transform:translateY(1px);box-shadow:0 1px 0 #c7d0ff}
+    .m-info-btn.on{background:#6d7eea;color:#fff;border-color:#5465d4;box-shadow:0 2px 0 #4858c0}
+    .m-min-btn{background:#fff4e5;color:#b86200;border-color:#ffd093;box-shadow:0 2px 0 #ffd093}
+    .m-min-btn:hover{background:#ffe8c9}
+    .m-goals{margin-top:6px;gap:5px 6px}
+    .m-goals li{padding:3px 9px;font-size:12px;border-radius:10px}
+    .m-info{margin-top:8px;max-height:18vh}
+    .m-prog{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#eef1ff;color:#4152c7;font-size:11px;font-weight:bold}
+    .m-prog.all{background:#e6f8ee;color:#1e8f52}
+    .mission.is-min{padding:6px 14px;max-height:none}
+    .mission.is-min .m-top{align-items:center}
+    .mission.is-min p,.mission.is-min .m-goals,.mission.is-min .m-info,.mission.is-min .m-done,.mission.is-min #infoBtn{display:none}
+    .mission.is-min h2{font-size:14px;margin:0}
+    .tb{flex:none;display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 14px 0;padding:6px 10px;background:#fff;border-radius:16px;box-shadow:0 4px 12px rgba(60,80,140,.08)}
     .grp{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.grp b{font-size:11px;color:#8a93b4;margin-right:2px}
-    .tb button{border:0;background:#eef1ff;color:#4a5bc8;font-weight:bold;font-size:13px;padding:8px 10px;border-radius:12px}
+    .tb button{border:0;background:#eef1ff;color:#4a5bc8;font-weight:bold;font-size:13px;padding:7px 9px;border-radius:11px;cursor:pointer}
     .tb button:hover{background:#dfe5ff}.tb button.on{background:#6d7eea;color:#fff}.tb button.play{background:#34c06f;color:#fff}.tb button.play.stop{background:#ef5b5b}
-    .work{flex:1;min-height:0;display:flex;gap:10px;margin:10px 14px 14px}
+    .work{flex:1;min-height:0;display:flex;gap:10px;margin:8px 14px 12px}
     #vp{flex:1;position:relative;border-radius:18px;overflow:hidden;background:#cfe8ff;min-width:0}
     #vp canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
     #tip{position:absolute;left:10px;top:10px;background:#fffd;padding:6px 10px;border-radius:10px;font-size:12px;pointer-events:none}
@@ -52,11 +72,12 @@
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="/kurikulum/data/jalur-data.js?v=202612051235"></script>
-  <script src="/kurikulum/core/jalur-belajar.js?v=202612051235"></script>
+  <script src="/kurikulum/core/jalur-belajar.js?v=202612151000"></script>
+  <script src="/kurikulum/core/curriculum-sync.js?v=202612150900"></script>
   <script src="/shared/js/profil-gate.js?v=202612051235"></script>
   <script src="/shared/js/task-celebration.js?v=202612051235"></script>
   <script src="/shared/js/utils.js?v=202612051235"></script>
-  <script src="editor3d.js?v=202612051235"></script>
+  <script src="editor3d.js?v=202612150945"></script>
   <script src="/shared/js/smp-taskpanel.js?v=202612111200"></script>
   <script src="/shared/js/materi-guard.js?v=202612051235"></script>
   <script src="/shared/js/icons.js?v=202612051235"></script>

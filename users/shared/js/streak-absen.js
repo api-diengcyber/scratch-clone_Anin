@@ -26,7 +26,7 @@
 // PENTING: server yang menentukan tanggal (WIB) dan jam buka/tutup absen. Pengecekan di
 // browser hanya untuk tampilan, jadi mudah dilewati kalau server tidak ikut memeriksa.
 //
-// MODE DEMO (tanpa backend): set window.DC_STREAK_DEMO = true SEBELUM file ini dimuat. Semua data
+// Mode demo non-aktif; seluruh data berasal dari server.
 // streak & absen disimpan di memori halaman saja (tidak ada request ke server, tidak ada localStorage).
 // Hapus baris itu kalau backend sudah siap.
 //
@@ -228,7 +228,7 @@
   }
   function absenKey() { return "dc-absen-" + user(); }
   function loadAbsen(bulan) {
-    if (root.DC_STREAK_DEMO) return Promise.resolve(amap);
+    
     if (absenLocal) { var o = lget(absenKey()) || {}; Object.keys(o).forEach(function (k) { amap[k] = o[k]; }); return Promise.resolve(amap); }
     return request(API_ABSEN + "?bulan=" + encodeURIComponent(bulan)).then(function (d) {
       normItems(d).forEach(function (x) { amap[x.id] = { at: x.at }; });
@@ -252,7 +252,7 @@
     if (st !== "buka") return Promise.reject(new Error(st === "belum" ? "Absen belum dibuka." : "Waktu absen sudah lewat."));
     function done(at) { var rec = { at: at || new Date().toISOString() }; amap[String(ev.id)] = rec; return rec; }
     function local() { var o = lget(absenKey()) || {}, rec = done(); o[String(ev.id)] = rec; lset(absenKey(), o); return rec; }
-    if (root.DC_STREAK_DEMO) return Promise.resolve(done());
+    
     if (absenLocal) return Promise.resolve(local());
     return request(API_ABSEN, { method: "POST", body: { jadwalId: ev.id } }).then(function (d) {
       var it = (d && d.item) || d || {};
@@ -268,8 +268,7 @@
     if (st === "none") return "";
     injectCss();
     if (st === "hadir") { var t = hmWib((amap[String(ev.id)] || {}).at); return '<div class="dca"><span class="dca-ok">✔ Hadir' + (t ? " · " + esc(t) + " WIB" : "") + "</span></div>"; }
-    if (st === "buka") return '<div class="dca"><button type="button" class="dca-btn" data-absen="' + esc(ev.id) + '">✅ Absen Hadir</button><span>Absen ditutup saat kelas selesai.</span></div>';
-    if (st === "belum") return '<div class="dca">🔒 Absen dibuka ' + OPEN_BEFORE_MIN + " menit sebelum kelas mulai.</div>";
+    if (st === "buka" || st === "belum") return '<div class="dca"><span>📋 Absensi dicatat oleh Instruktur saat kelas berlangsung.</span></div>';
     return '<div class="dca"><span class="dca-miss">Tidak tercatat hadir</span></div>';
   }
   function seedAbsen(map) { Object.keys(map || {}).forEach(function (k) { if (!amap[k]) amap[k] = map[k]; }); }   // hanya untuk demo
@@ -277,7 +276,7 @@
 
   // ---------- otomatis ----------
   function auto() {
-    if (!token() && !root.DC_STREAK_DEMO) return;
+    if (!token()) return;
     var el = document.getElementById("streakCard");
     if (el) mount(el);   // hanya menggambar kartu; streak baru tercatat kalau siswa menekan Klaim
   }

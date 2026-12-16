@@ -1481,12 +1481,97 @@
     wrap.appendChild(row);
   }
 
+  const RULES_3D = [
+    ['minParts', 'Minimal jumlah benda di dunia', 'num', 1],
+    ['minShapes', 'Minimal jumlah bentuk berbeda', 'num', 2],
+    ['hasShape', 'Wajib ada bentuk tertentu', 'shape', 'box'],
+    ['minColors', 'Minimal jumlah warna berbeda', 'num', 3],
+    ['sizeChanged', 'Ada benda yang ukurannya diubah', 'none'],
+    ['orbited', 'Sudah memutar pandangan (orbit)', 'none'],
+    ['played', 'Sudah klik tombol ▶ Main', 'none'],
+    ['walked', 'Sudah berjalan di mode Main (WASD)', 'none'],
+    ['jumped', 'Sudah melompat di mode Main (Spasi)', 'none'],
+    ['unanchored', 'Ada benda tidak Anchored (jatuh)', 'none']
+  ];
+  const SHAPES_3D = [
+    ['box', '🟦 Balok (Box)'],
+    ['sphere', '⚪ Bola (Sphere)'],
+    ['cyl', '🥫 Tabung (Cylinder)'],
+    ['cone', '🔺 Kerucut (Cone)'],
+    ['spawn', '⭐ Tempat Muncul (SpawnLocation)']
+  ];
+
+  function addTask3dGoalRow(g) {
+    const wrap = $('#task3dGoalsBuilder');
+    if (!wrap) return;
+    const row = document.createElement('div');
+    row.className = 'task3d-goal-row p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-700 space-y-2';
+    const rule = (g && g.rule) || 'minParts';
+    const meta = RULES_3D.find((r) => r[0] === rule) || RULES_3D[0];
+    const numVal = Number(g?.minBlocks ?? g?.min) || meta[3] || 1;
+    const shapeVal = (Array.isArray(g?.requireBlocks) && g.requireBlocks[0]) || g?.shape || 'box';
+    row.innerHTML = `
+      <div class="flex items-center gap-2">
+        <select class="tg3-rule flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          ${RULES_3D.map(([v, l]) => `<option value="${v}" ${v === rule ? 'selected' : ''}>${l}</option>`).join('')}
+        </select>
+        <input type="number" min="1" max="50" value="${numVal}" class="tg3-num w-20 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 ${meta[2] === 'num' ? '' : 'hidden'}" />
+        <select class="tg3-shape px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 ${meta[2] === 'shape' ? '' : 'hidden'}">
+          ${SHAPES_3D.map(([v, l]) => `<option value="${v}" ${v === shapeVal ? 'selected' : ''}>${l}</option>`).join('')}
+        </select>
+        <button type="button" class="tg3-del dc-ib dc-ib-danger" title="Hapus syarat"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="text" class="tg3-text w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" placeholder="Teks checklist (contoh: Ada 1 benda di dunia)" value="${esc(g?.text || '')}" />
+    `;
+    const rSel = row.querySelector('.tg3-rule');
+    const nInp = row.querySelector('.tg3-num');
+    const sSel = row.querySelector('.tg3-shape');
+    const tInp = row.querySelector('.tg3-text');
+    const syncText = () => {
+      const r = rSel.value;
+      const n = Math.max(1, parseInt(nInp.value, 10) || 1);
+      if (r === 'minParts') tInp.value = `Ada minimal ${n} benda di dunia`;
+      else if (r === 'minShapes') tInp.value = `Ada ${n} bentuk yang berbeda`;
+      else if (r === 'hasShape') tInp.value = `Ada ${(sSel.options[sSel.selectedIndex]?.text || 'benda').replace(/^[^\w]+/, '')}`;
+      else if (r === 'minColors') tInp.value = `Ada minimal ${n} warna berbeda`;
+      else if (r === 'sizeChanged') tInp.value = 'Ada benda yang ukurannya sudah diubah';
+      else if (r === 'orbited') tInp.value = 'Kamu sudah memutar pandangan';
+      else if (r === 'played') tInp.value = 'Kamu sudah klik ▶ Main';
+      else if (r === 'walked') tInp.value = 'Kamu sudah berjalan';
+      else if (r === 'jumped') tInp.value = 'Kamu sudah melompat';
+      else if (r === 'unanchored') tInp.value = 'Ada benda yang tidak Anchored';
+    };
+    rSel.addEventListener('change', () => {
+      const m = RULES_3D.find((x) => x[0] === rSel.value) || RULES_3D[0];
+      nInp.classList.toggle('hidden', m[2] !== 'num');
+      sSel.classList.toggle('hidden', m[2] !== 'shape');
+      if (m[2] === 'num' && m[3]) nInp.value = m[3];
+      syncText();
+    });
+    nInp.addEventListener('input', syncText);
+    sSel.addEventListener('change', syncText);
+    row.querySelector('.tg3-del').addEventListener('click', () => row.remove());
+    if (!g?.text) syncText();
+    wrap.appendChild(row);
+  }
+
+  const BUILTIN_3D_GOALS = {
+    'g2-t1': [{ rule: 'minParts', min: 1, text: 'Ada 1 benda di dunia' }, { rule: 'orbited', text: 'Kamu sudah memutar pandangan' }],
+    'g2-t2': [{ rule: 'minShapes', min: 4, text: 'Ada 4 bentuk yang berbeda' }, { rule: 'minParts', min: 4, text: 'Minimal 4 benda di dunia' }],
+    'g2-t3': [{ rule: 'minColors', min: 3, text: 'Ada minimal 3 warna berbeda' }, { rule: 'sizeChanged', text: 'Ada benda yang ukurannya sudah diubah' }],
+    'g2-t4': [{ rule: 'minParts', min: 3, text: 'Ada minimal 3 benda' }, { rule: 'hasShape', shape: 'box', text: 'Ada balok untuk dinding' }, { rule: 'hasShape', shape: 'cone', text: 'Ada atap kerucut' }],
+    'g2-t5': [{ rule: 'minParts', min: 4, text: 'Menara punya minimal 4 tingkat' }, { rule: 'minColors', min: 3, text: 'Ada minimal 3 warna' }],
+    'g2-t6': [{ rule: 'hasShape', shape: 'spawn', text: 'Ada Tempat Muncul' }, { rule: 'played', text: 'Kamu sudah klik ▶ Main' }],
+    'g2-t7': [{ rule: 'minParts', min: 2, text: 'Minimal 2 benda' }, { rule: 'unanchored', text: 'Ada benda tidak Anchored yang jatuh' }, { rule: 'played', text: 'Kamu sudah klik ▶ Main' }],
+    'g2-t8': [{ rule: 'hasShape', shape: 'spawn', text: 'Ada Tempat Muncul' }, { rule: 'minParts', min: 3, text: 'Ada minimal 3 benda' }, { rule: 'walked', text: 'Kamu sudah berjalan' }, { rule: 'jumped', text: 'Kamu sudah melompat' }]
+  };
+
   function detectModuleEditorMode(j) {
     if (!j) return 'scratch';
     const ed = String(j.editorUrl || '').toLowerCase();
     const id = String(j.id || '').toLowerCase();
     const nm = String(j.nama || '').toLowerCase();
-    if (ed.includes('editor3d') || id.includes('3d') || id.includes('roblox')) return '3d';
+    if (ed.includes('editor3d') || id.includes('3d') || id.includes('roblox') || id.includes('game-dev') || nm.includes('3d') || nm.includes('roblox') || nm.includes('game dev') || (j.jenjang === 'SMP' && Number(tahapOf(j)) === 3)) return '3d';
     if (id === 'sd-website-development' || ed.includes('texteditor')) return 'web';
     if (j.jenjang === 'SD' || ed.includes('scratch')) return 'scratch';
     if (/^(py|pl|da)\d/.test(id) || id.includes('python') || nm.includes('python')) return 'python';
@@ -1503,6 +1588,7 @@
           if (pb.id === j.id || String(pb.judul || '').trim().toLowerCase() === jName) {
             const mt = (pb.tasks || []).find((x) => x.id === t.id || String(x.title || '').trim().toLowerCase() === tTitle);
             if (mt && Array.isArray(mt.steps) && mt.steps.length) return mt.steps;
+            if (mt && Array.isArray(mt.langkah) && mt.langkah.length) return mt.langkah;
           }
         }
       }
@@ -1594,18 +1680,29 @@
     f.poin.value = t ? (Number(t.poin) || 15) : 15;
     f.hint.value = t ? (t.hint || '') : '';
     const mode = detectModuleEditorMode(j);
-    const modeName = mode === 'python' ? 'Task Python' : mode === '3d' ? 'Task 3D' : mode === 'web' ? 'Task Web / Kode' : 'Task Scratch';
+    const modeName = mode === 'python' ? 'Task Python' : mode === '3d' ? 'Task 3D Editor' : mode === 'web' ? 'Task Web / Kode' : 'Task Scratch';
     $('#modalTaskTitle').textContent = (t ? 'Edit ' : 'Tambah ') + modeName;
-    $('#modalTaskSub').textContent = `Modul: ${j.nama}`;
+    $('#modalTaskSub').textContent = mode === '3d'
+      ? `Modul: ${j.nama} · Atur langkah & syarat cek otomatis di 3D Editor.`
+      : mode === 'scratch'
+        ? `Modul: ${j.nama} · Atur tantangan & syarat cek otomatis di editor Scratch.`
+        : `Modul: ${j.nama} · Atur langkah praktik di editor.`;
 
     const scratchSec = $('#taskScratchSection');
+    const sec3d = $('#task3dSection');
     const codeSec = $('#taskCodeSection');
     if (scratchSec) scratchSec.classList.toggle('hidden', mode !== 'scratch');
-    if (codeSec) codeSec.classList.toggle('hidden', mode === 'scratch');
+    if (sec3d) sec3d.classList.toggle('hidden', mode !== '3d');
+    if (codeSec) codeSec.classList.toggle('hidden', mode === 'scratch' || mode === '3d');
     if ($('#taskStepsLines')) {
       let steps = Array.isArray(t?.goals) ? t.goals.map((g) => g?.text).filter(Boolean) : [];
       if (!steps.length && t) steps = findBuiltinTaskSteps(j, t);
       $('#taskStepsLines').value = steps.join('\n');
+    }
+    if ($('#task3dStepsLines')) {
+      const goalSteps = Array.isArray(t?.goals) ? t.goals.filter((g) => g && g.rule === 'step' && g.text).map((g) => g.text) : [];
+      let steps3d = Array.isArray(t?.langkah) && t.langkah.length ? t.langkah : (goalSteps.length ? goalSteps : (t ? findBuiltinTaskSteps(j, t) : []));
+      $('#task3dStepsLines').value = steps3d.join('\n');
     }
 
     const matSel = $('#taskMateriSelect');
@@ -1622,18 +1719,29 @@
       }
     }
 
-    const rawGoals = Array.isArray(t?.goals) ? t.goals : [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }];
-    const goals = (t && rawGoals.length <= 1 && rawGoals[0]?.rule === 'flag' && BUILTIN_TASK_GOALS[t.id])
-      ? BUILTIN_TASK_GOALS[t.id]
-      : rawGoals;
-    const hasFlag = goals.some((g) => g.rule === 'flag');
-    $('#taskGoalFlag').checked = hasFlag;
-    $('#taskGoalsBuilder').innerHTML = '';
-    goals.filter((g) => g.rule !== 'flag').forEach((g) => addTaskGoalRow(g));
+    if (mode === '3d') {
+      const goals3d = (Array.isArray(t?.goals) && t.goals.some((g) => g && g.rule && g.rule !== 'step'))
+        ? t.goals.filter((g) => g && g.rule && g.rule !== 'step')
+        : (t && BUILTIN_3D_GOALS[t.id] ? BUILTIN_3D_GOALS[t.id] : [{ rule: 'minParts', minBlocks: 1, text: 'Ada minimal 1 benda di dunia' }]);
+      if ($('#task3dGoalsBuilder')) {
+        $('#task3dGoalsBuilder').innerHTML = '';
+        goals3d.forEach((g) => addTask3dGoalRow(g));
+      }
+    } else {
+      const rawGoals = Array.isArray(t?.goals) ? t.goals : [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }];
+      const goals = (t && rawGoals.length <= 1 && rawGoals[0]?.rule === 'flag' && BUILTIN_TASK_GOALS[t.id])
+        ? BUILTIN_TASK_GOALS[t.id]
+        : rawGoals;
+      const hasFlag = goals.some((g) => g.rule === 'flag');
+      $('#taskGoalFlag').checked = hasFlag;
+      $('#taskGoalsBuilder').innerHTML = '';
+      goals.filter((g) => g.rule !== 'flag').forEach((g) => addTaskGoalRow(g));
+    }
     toggleModal('modalTask');
   }
 
   $('#btnAddTaskGoal')?.addEventListener('click', () => addTaskGoalRow(null));
+  $('#btnAddTask3dGoal')?.addEventListener('click', () => addTask3dGoalRow(null));
   $('#formTask')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target;
@@ -1643,6 +1751,7 @@
 
     const mode = detectModuleEditorMode(j);
     const goals = [];
+    let langkah = [];
     if (mode === 'scratch') {
       if ($('#taskGoalFlag')?.checked) {
         goals.push({ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' });
@@ -1660,6 +1769,18 @@
           if (blks.length) goals.push({ text, requireBlocks: blks });
         }
       });
+    } else if (mode === '3d') {
+      langkah = String($('#task3dStepsLines')?.value || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      langkah.forEach((text) => goals.push({ rule: 'step', text }));
+      document.querySelectorAll('#task3dGoalsBuilder .task3d-goal-row').forEach((row) => {
+        const rule = row.querySelector('.tg3-rule').value;
+        const text = row.querySelector('.tg3-text').value.trim() || 'Selesaikan syarat 3D';
+        const gObj = { rule, text };
+        const m = RULES_3D.find((x) => x[0] === rule);
+        if (m && m[2] === 'num') gObj.minBlocks = Math.max(1, parseInt(row.querySelector('.tg3-num').value, 10) || 1);
+        else if (m && m[2] === 'shape') gObj.requireBlocks = [row.querySelector('.tg3-shape').value || 'box'];
+        goals.push(gObj);
+      });
     } else {
       const lines = String($('#taskStepsLines')?.value || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
       lines.forEach((text) => goals.push({ text }));
@@ -1675,6 +1796,7 @@
       type: mode === 'scratch' ? 'interactive' : mode,
       goals
     };
+    if (mode === '3d' && langkah.length) rec.langkah = langkah;
 
     const idx = f.id.value ? j.tasks.findIndex((x) => x.id === f.id.value) : -1;
     if (idx >= 0) {

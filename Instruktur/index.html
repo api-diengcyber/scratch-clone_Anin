@@ -378,6 +378,17 @@
           </label>
           <div id="taskGoalsBuilder" class="space-y-2"></div>
         </div>
+        <div id="task3dSection" class="p-3.5 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 space-y-3 hidden">
+          <div>
+            <label class="block font-bold text-sky-700 dark:text-sky-300 mb-1"><i class="fa-solid fa-cubes mr-1.5"></i>Langkah-langkah di 3D Editor (1 baris = 1 langkah)</label>
+            <textarea id="task3dStepsLines" rows="3" placeholder="Contoh:&#10;Klik tombol Balok di bagian atas&#10;Tahan klik di dunia 3D lalu geser mouse untuk memutar pandangan" class="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white"></textarea>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span class="font-bold text-sky-700 dark:text-sky-300"><i class="fa-solid fa-list-check mr-1.5"></i>Syarat Cek Otomatis (3D Editor)</span>
+            <button type="button" id="btnAddTask3dGoal" class="dc-btn dc-btn-pri dc-btn-sm"><i class="fa-solid fa-plus mr-1"></i>Tambah Syarat 3D</button>
+          </div>
+          <div id="task3dGoalsBuilder" class="space-y-2"></div>
+        </div>
         <div id="taskCodeSection" class="p-3.5 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 space-y-2 hidden">
           <label class="block font-bold text-sky-700 dark:text-sky-300"><i class="fa-solid fa-code mr-1.5"></i>Langkah Praktik Editor (1 baris = 1 langkah)</label>
           <textarea name="stepsLines" id="taskStepsLines" rows="4" placeholder="Contoh:&#10;Buat variabel nama dan umur&#10;Tampilkan dengan fungsi print()" class="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white"></textarea>
@@ -399,7 +410,7 @@
   <script src="static/common.js?v=2"></script>
   <script src="static/dialog.js?v=3"></script>
   <script src="static/rekap-absen.js?v=3"></script>
-  <script src="static/sesi-absen.js?v=2"></script>
+  <script src="static/sesi-absen.js?v=7"></script>
   <script src="static/profil-instruktur.js?v=1"></script>
   <script src="static/jadwal-ui.js?v=1"></script>
   <script src="static/siswa-monitor-mock.js?v=2"></script>
@@ -428,7 +439,7 @@
       loadFile(0, function () {
         add('static/instruktur.js?v=202612141445', function () {
           add('static/editor.js?v=1', function () {
-            add('static/kurikulum.js?v=202612141555', function () {});
+            add('static/kurikulum.js?v=202612150930', function () {});
           });
         });
       });

@@ -48,6 +48,11 @@
   if (typeof LP === "undefined") { document.body.textContent = "Data jalur belajar belum termuat."; return; }
   if (typeof THREE === "undefined") { $("vp").innerHTML = '<p style="padding:20px">⚠️ Mesin 3D belum termuat. Pastikan komputer terhubung ke internet, lalu muat ulang halaman.</p>'; return; }
 
+  // Sinkronkan task 3D terbaru/kustom dari kurikulum server sebelum mencari taskId
+  if (window.DCCurriculumSync && typeof window.DCCurriculumSync.syncAll === "function") {
+    try { await window.DCCurriculumSync.syncAll(); } catch (_) {}
+  }
+
   // ---------- task / project / mode bebas ----------
   const Q = new URLSearchParams(location.search), taskId = Q.get("task"), projectId = Q.get("project"), dari = Q.get("dari");
   let info = null, task = null, proj = null;
@@ -284,6 +289,12 @@
     if (!task || !goalLis.length) return;
     const c = ctx(), r = goals.map((g) => { try { return !!g.uji(c); } catch (e) { return false; } });
     goalLis.forEach((li, i) => { li.classList.toggle("done", r[i]); li.firstChild.textContent = r[i] ? "✅" : "☐"; });
+    const prog = $("mProg");
+    if (prog) {
+      const doneCnt = r.filter(Boolean).length;
+      prog.textContent = doneCnt + "/" + r.length + " ✅";
+      prog.classList.toggle("all", doneCnt === r.length);
+    }
     if (r.every(Boolean) && !LP.isDone(taskId) && !doneNow) { doneNow = true; success(); }
   }
   async function success() {
@@ -304,8 +315,16 @@
   function missionCard() {
     const t = task || proj; if (!t) return;
     const m = $("mission"); m.hidden = false;
-    m.innerHTML = '<div class="m-top"><div><div class="m-tag"></div><h2></h2><p></p></div><button type="button" class="m-info-btn" id="infoBtn">📝 Langkah &amp; petunjuk</button></div><ul class="m-goals"></ul><div class="m-info" id="mInfo"></div>';
-    m.querySelector(".m-tag").textContent = task ? "🎯 TASK " + task.no + " • " + task.label.toUpperCase() + "  •  ⭐ " + LP.poinOf(task) + " koin" : "🏆 PROJECT AKHIR  •  ⭐ " + LP.poinOf(proj) + " koin";
+    m.innerHTML = '<div class="m-top"><div><div class="m-tag"></div><h2></h2><p></p></div><div class="m-actions"><button type="button" class="m-info-btn" id="infoBtn">📝 Langkah &amp; Petunjuk ▾</button><button type="button" class="m-min-btn" id="minBtn" title="Kecilkan panel task agar layar 3D lebih luas">🔽 Kecilkan Task</button></div></div><ul class="m-goals"></ul><div class="m-info" id="mInfo"></div>';
+    const tagEl = m.querySelector(".m-tag");
+    tagEl.textContent = task ? "🎯 TASK " + task.no + " • " + task.label.toUpperCase() + "  •  ⭐ " + LP.poinOf(task) + " koin" : "🏆 PROJECT AKHIR  •  ⭐ " + LP.poinOf(proj) + " koin";
+    if (task && goals.length) {
+      const prog = document.createElement("span");
+      prog.id = "mProg";
+      prog.className = "m-prog";
+      prog.textContent = "0/" + goals.length + " ✅";
+      tagEl.appendChild(prog);
+    }
     m.querySelector("h2").textContent = t.title; m.querySelector("p").textContent = t.desc;
     const list = task ? goals.map((g) => g.teks) : (proj.checklist || []);
     goalLis = list.map((x) => { const li = document.createElement("li"); li.innerHTML = "<span>☐</span><span></span>"; li.lastChild.textContent = x; m.querySelector(".m-goals").appendChild(li); return li; });
@@ -315,8 +334,24 @@
     if (task && task.hint) h += '<div class="m-box tip"><h4>💡 Petunjuk</h4>' + esc(task.hint) + "</div>";
     if (kond) h += '<div class="m-box ok"><h4>✅ Berhasil jika</h4>' + esc(kond.sukses) + "</div>";
     if (proj) h += '<div class="m-box ok"><h4>📸 Setelah selesai</h4>Klik tombol 📸 Screenshot, lalu unggah gambarnya di halaman Project.</div>';
-    $("mInfo").innerHTML = h; $("mInfo").hidden = task ? LP.isDone(taskId) : false;
-    $("infoBtn").addEventListener("click", () => { $("mInfo").hidden = !$("mInfo").hidden; });
+    $("mInfo").innerHTML = h;
+    // Default tertutup untuk task agar area 3D langsung luas; bisa dibuka lewat tombol
+    $("mInfo").hidden = !!task;
+    const syncInfoBtn = () => {
+      const open = !$("mInfo").hidden;
+      $("infoBtn").classList.toggle("on", open);
+      $("infoBtn").textContent = open ? "🔼 Tutup Langkah" : "📝 Langkah & Petunjuk ▾";
+    };
+    syncInfoBtn();
+    $("infoBtn").addEventListener("click", () => {
+      $("mInfo").hidden = !$("mInfo").hidden;
+      syncInfoBtn();
+    });
+    $("minBtn").addEventListener("click", () => {
+      const isMin = m.classList.toggle("is-min");
+      $("minBtn").textContent = isMin ? "🔼 Buka Task" : "🔽 Kecilkan Task";
+      $("minBtn").title = isMin ? "Tampilkan kembali detail task" : "Kecilkan panel task agar layar 3D lebih luas";
+    });
     if (task && LP.isDone(taskId)) { const d = document.createElement("div"); d.className = "m-done"; d.textContent = "✅ Sudah selesai! Mengulang tidak memberi koin tambahan."; m.appendChild(d); }
   }
 

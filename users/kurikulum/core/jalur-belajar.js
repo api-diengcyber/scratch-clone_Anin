@@ -201,8 +201,60 @@ const LP = Object.assign({}, window.LP_DATA, {
         };
   },
 
-  async loadFromServer() {
+  async _refreshUsernameFromServer() {
+    const token = localStorage.getItem("authToken");
+    if (!token) return null;
+    try {
+      const r = await fetch("/api/auth/me", { headers: this.authHeaders() });
+      if (!r.ok) return null;
+      const b = await r.json().catch(() => ({}));
+      const u = b.username || (b.user && b.user.username) || (b.data && b.data.username);
+      if (u && typeof u === "string") {
+        localStorage.setItem("username", u);
+        localStorage.setItem("scratch_user", u);
+        return u;
+      }
+    } catch (_) {}
+    return null;
+  },
+
+  _markUnsynced(id, add) {
+    if (!id) return;
+    const map = this._get("unsyncedProgress", {});
+    if (add) map[id] = 1;
+    else delete map[id];
+    this._set("unsyncedProgress", map);
+  },
+
+  async _flushUnsynced(serverCompletedSet) {
+    const token = localStorage.getItem("authToken");
     const username = this.user();
+    if (!token || username === "tamu") return false;
+    const unsynced = this._get("unsyncedProgress", {});
+    const candidates = new Set(Object.keys(unsynced));
+    // Jika server masih kosong atau belum sinkron untuk task yang sudah selesai secara lokal, ikut dorong ke server
+    const localSd = this._get("codingCompleted", {});
+    Object.keys(localSd).forEach((k) => {
+      if (localSd[k] && (!serverCompletedSet || !serverCompletedSet.has(k))) candidates.add(k);
+    });
+    const localSmp = this._get("smpTasks", {});
+    Object.keys(localSmp).forEach((k) => {
+      if (localSmp[k] && (!serverCompletedSet || !serverCompletedSet.has(k))) candidates.add(k);
+    });
+    if (!candidates.size) return false;
+    let pushed = false;
+    for (const tid of candidates) {
+      const res = await this.saveProgressToServer(tid, true);
+      if (res && res.ok) {
+        this._markUnsynced(tid, false);
+        pushed = true;
+      }
+    }
+    return pushed;
+  },
+
+  async loadFromServer() {
+    let username = this.user();
     const token = localStorage.getItem("authToken");
 
     if (!token || username === "tamu") {
@@ -213,7 +265,7 @@ const LP = Object.assign({}, window.LP_DATA, {
       // laporan gagal yang masih di jalan harus tiba DULU, supaya angka dari server sudah memuat laporan itu
       if (this._pend.length) await Promise.allSettled(this._pend.slice());
 
-      const [progressRes, pointsRes, attemptsRes] = await Promise.all([
+      let [progressRes, pointsRes, attemptsRes] = await Promise.all([
         fetch("/api/progress/" + encodeURIComponent(username), {
           headers: this.authHeaders()
         }),
@@ -228,6 +280,19 @@ const LP = Object.assign({}, window.LP_DATA, {
         }).catch(() => null)
       ]);
 
+      // Jika username di localStorage tidak cocok dengan token (mis. setelah rename), segarkan dari /api/auth/me lalu ulangi
+      if (progressRes.status === 403 || pointsRes.status === 403) {
+        const freshUser = await this._refreshUsernameFromServer();
+        if (freshUser && freshUser !== username) {
+          username = freshUser;
+          [progressRes, pointsRes, attemptsRes] = await Promise.all([
+            fetch("/api/progress/" + encodeURIComponent(username), { headers: this.authHeaders() }),
+            fetch("/api/points/" + encodeURIComponent(username), { headers: this.authHeaders() }),
+            fetch("/api/attempts/" + encodeURIComponent(username), { headers: this.authHeaders() }).catch(() => null)
+          ]);
+        }
+      }
+
       if (!progressRes.ok || !pointsRes.ok) {
         throw new Error("Gagal mengambil data progress dari server.");
       }
@@ -238,6 +303,39 @@ const LP = Object.assign({}, window.LP_DATA, {
       // Handle new API format: { ok: true, progress: [...] }
       const progressRows = progressData.progress || progressData;
       const pointsTotal = pointsData.total ?? pointsData;
+
+      const serverCompletedSet = new Set();
+      progressRows.forEach((row) => {
+        if (row && row.completed) serverCompletedSet.add(row.task_id);
+      });
+
+      // Dorong progress lokal yang belum sempat tersinkron ke server, lalu ambil ulang bila ada yang baru terkirim
+      const pushed = await this._flushUnsynced(serverCompletedSet);
+      if (pushed) {
+        const [pRes2, ptRes2] = await Promise.all([
+          fetch("/api/progress/" + encodeURIComponent(username), { headers: this.authHeaders() }),
+          fetch("/api/points/" + encodeURIComponent(username), { headers: this.authHeaders() })
+        ]);
+        if (pRes2.ok && ptRes2.ok) {
+          const pd2 = await pRes2.json();
+          const ptd2 = await ptRes2.json();
+          const rows2 = pd2.progress || pd2;
+          const total2 = ptd2.total ?? ptd2;
+          const completed2 = {};
+          rows2.forEach((row) => { if (row && row.completed) completed2[row.task_id] = true; });
+          this._set("codingCompleted", completed2);
+          const smpDone2 = this._get("smpTasks", {}), smpGiven2 = this._get("smpPoin", {});
+          rows2.forEach((row) => {
+            if (!row || String(row.task_id).indexOf(":") < 1) return;
+            if (row.completed) { smpDone2[row.task_id] = 1; smpGiven2[row.task_id] = 1; }
+            else delete smpDone2[row.task_id];
+          });
+          this._set("smpTasks", smpDone2);
+          this._set("smpPoin", smpGiven2);
+          localStorage.setItem("codingPoints_" + username, String(Number(total2) || 0));
+          return true;
+        }
+      }
 
       const completed = {};
 
@@ -382,7 +480,7 @@ const LP = Object.assign({}, window.LP_DATA, {
   //   { points: <total koin terbaru>, earned: { base, bonus } }
   // Mengembalikan { ok, points, earned } (points/earned bernilai null kalau server tidak mengirimnya), atau false bila gagal.
   async saveProgressToServer(id, completed) {
-    const username = this.user();
+    let username = this.user();
     const token = localStorage.getItem("authToken");
 
     if (!token || username === "tamu") {
@@ -394,27 +492,49 @@ const LP = Object.assign({}, window.LP_DATA, {
       await Promise.allSettled(this._pend.slice());
     }
 
+    const postProgress = async (uname, tid) => fetch(
+      "/api/progress/" + encodeURIComponent(uname),
+      {
+        method: "POST",
+        headers: this.authHeaders(),
+        body: JSON.stringify({
+          taskId: tid,
+          completed: completed === true
+        })
+      }
+    );
+
     try {
-      const response = await fetch(
-        "/api/progress/" + encodeURIComponent(username),
-        {
-          method: "POST",
-          headers: this.authHeaders(),
-          body: JSON.stringify({
-            taskId: id,
-            completed: completed === true
-          })
+      let response = await postProgress(username, id);
+
+      if (response.status === 403) {
+        const freshUser = await this._refreshUsernameFromServer();
+        if (freshUser && freshUser !== username) {
+          username = freshUser;
+          response = await postProgress(username, id);
         }
-      );
+      }
+
+      // Fallback untuk task SMP/SMK dinamis yang disimpan dengan id "modul-tN" alih-alih "modul:index"
+      if (response.status === 404 && String(id).indexOf(":") > 0) {
+        const parts = String(id).split(":");
+        const smpTask = this._smpTask(parts[0], Number(parts[1]));
+        if (smpTask && smpTask.id && smpTask.id !== id) {
+          const altRes = await postProgress(username, smpTask.id);
+          if (altRes.ok) response = altRes;
+        }
+      }
 
       if (!response.ok) {
-        throw new Error("Gagal menyimpan progress.");
+        throw new Error("Gagal menyimpan progress (" + response.status + ").");
       }
 
       let body = {};
       try { body = await response.json(); } catch (e) { body = {}; }
       const d = (body && typeof body.points !== "number" && body.data && typeof body.data === "object") ? body.data : (body || {});
       const e = d.earned && typeof d.earned === "object" ? d.earned : null;
+
+      if (completed === true) this._markUnsynced(id, false);
 
       return {
         ok: true,
@@ -423,6 +543,7 @@ const LP = Object.assign({}, window.LP_DATA, {
       };
 
     } catch (error) {
+      if (completed === true) this._markUnsynced(id, true);
       console.error(
         "Gagal menyimpan progress ke database:",
         error

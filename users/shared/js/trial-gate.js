@@ -327,6 +327,94 @@
       return (localStorage.getItem("trial_track_id") || "").toLowerCase();
     },
 
+    getTrackIds: function () {
+      if (this.isPaid()) {
+        try {
+          const raw = JSON.parse(localStorage.getItem("purchased_track_ids") || "[]");
+          if (Array.isArray(raw) && raw.length) {
+            return [...new Set(raw.map((x) => String(x || "").trim().toLowerCase()).filter(Boolean))];
+          }
+        } catch (_) {}
+      }
+      const single = this.getTrackId();
+      return single ? [single] : [];
+    },
+
+    pathKeyToTrackId: function (pathKey, grade) {
+      const pk = String(pathKey || "").trim();
+      const lower = pk.toLowerCase();
+      let g = String(grade || (pk.includes("|") ? pk.split("|")[0] : "") || "").trim().toLowerCase();
+      if (g === "smk" || g === "sma" || g === "sma/smk") g = "smak";
+      if (!lower || lower === "|semua jalur" || lower.endsWith("|semua jalur") || lower.includes("semua jalur") || lower.includes("all")) {
+        if (g === "sd") return "sd_all";
+        if (g === "smp") return "smp_all";
+        if (g === "smak") return "smk_all";
+        return "all_tracks";
+      }
+      if (lower.includes("basic") || lower === "sd_basic") return "sd_basic";
+      if ((g === "sd" || lower.startsWith("sd|")) && (lower.includes("game") || lower.includes("2d"))) return "sd_explore_game";
+      if ((g === "sd" || lower.startsWith("sd|")) && (lower.includes("3d") || lower.includes("roblox"))) return "sd_explore_3d";
+      if ((g === "sd" || lower.startsWith("sd|")) && lower.includes("web")) return "sd_explore_web";
+      if (lower.includes("python") || lower === "smp_python") return "smp_python";
+      if ((g === "smp" || lower.startsWith("smp|")) && (lower.includes("ai") || lower.includes("creative"))) return "smp_ai";
+      if ((g === "smp" || lower.startsWith("smp|")) && (lower.includes("3d") || lower.includes("game"))) return "smp_gamedev3d";
+      if (lower.includes("pemrograman") || lower.includes("algo") || lower === "smk_algo") return "smk_algo";
+      if ((g === "smak" || lower.startsWith("smk|")) && lower.includes("web")) return "smk_webdev";
+      if (lower.includes("data") || lower === "smk_data" || lower === "smk_data_ai") return "smk_data_ai";
+      return "";
+    },
+
+    syncFromSubscription: function (subOverview) {
+      if (!subOverview || typeof subOverview !== "object") return false;
+      const payments = Array.isArray(subOverview.payments) ? subOverview.payments : [];
+      const confirmed = payments.filter((p) => p && String(p.status || "").toLowerCase() === "confirmed");
+      const sub = subOverview.subscription || {};
+      const explicitPaths = Array.isArray(subOverview.allowedPaths) ? subOverview.allowedPaths : [];
+      const entries = [];
+
+      explicitPaths.forEach((pk) => {
+        const g = String(pk || "").split("|")[0] || "";
+        const tid = this.pathKeyToTrackId(pk, g);
+        if (tid) entries.push({ tid, grade: g, name: String(pk || "").split("|")[1] || pk });
+      });
+      confirmed.forEach((p) => {
+        const tid = this.pathKeyToTrackId(p.pathKey || p.pathName, p.grade);
+        if (tid) entries.push({ tid, grade: p.grade, name: p.pathName || p.pathKey });
+      });
+
+      if (!entries.length && sub.active && sub.grade) {
+        const tid = this.pathKeyToTrackId("|Semua jalur", sub.grade);
+        if (tid) entries.push({ tid, grade: sub.grade, name: "Semua Jalur " + String(sub.grade).toUpperCase() });
+      }
+      if (!entries.length) return false;
+
+      const trackIds = [...new Set(entries.map((e) => e.tid))];
+      const names = [...new Set(entries.map((e) => e.name).filter(Boolean))];
+      const normGrades = [...new Set(entries.map((e) => {
+        const s = String(e.grade || "").trim().toLowerCase();
+        return (s === "smk" || s === "sma" || s === "sma/smk") ? "smak" : s;
+      }).filter(Boolean))];
+
+      try {
+        localStorage.setItem("account_type", "paid_subscription");
+        localStorage.setItem("purchased_track_ids", JSON.stringify(trackIds));
+        localStorage.setItem("purchased_track_id", trackIds[0]);
+        if (names.length) {
+          localStorage.setItem("purchased_track_name", names.join(", "));
+          localStorage.setItem("purchased_package", names.join(", "));
+        }
+        if (normGrades.length) {
+          localStorage.setItem("purchased_package_grade", normGrades[0]);
+          const uname = localStorage.getItem("username");
+          if (uname) localStorage.setItem("allowedGrades_" + uname, JSON.stringify(normGrades));
+        }
+        localStorage.removeItem("trial_grade");
+        localStorage.removeItem("trial_track_id");
+        localStorage.removeItem("trial_course");
+      } catch (_) {}
+      return true;
+    },
+
     getGrade: function () {
       let g = "";
       if (this.isPaid()) {
@@ -347,66 +435,60 @@
       if (currentGrade === "smk") currentGrade = "smak";
 
       const myGrade = this.getGrade();
-      const myTrack = this.getTrackId();
+      const myTracks = this.getTrackIds();
 
       // Jika jenjang berbeda dari jenjang yang didaftarkan / dibeli -> Terkunci
       if (currentGrade && myGrade && currentGrade !== myGrade) {
         return false;
       }
 
+      if (!myTracks.length) return true;
+
       // Jika paket All-in-One (seluruh jalur pada jenjang terbuka)
-      if (["all_sd", "sd_all", "all_smp", "smp_all", "all_smak", "smk_all"].includes(myTrack)) {
+      if (myTracks.some((t) => ["all_sd", "sd_all", "all_smp", "smp_all", "all_smak", "smk_all", "all_tracks"].includes(t))) {
         return true;
       }
 
-      if (!myTrack) return true;
-
       const pId = String(pathOrTahapId || "").toLowerCase();
 
-      // 🎒 Jenjang SD
-      if (myTrack === "sd_basic") {
-        // Hanya boleh Tahap 1 Basic (p1 sampai p5)
-        return pId === "basic" || ["p1", "p2", "p3", "p4", "p5"].includes(pId);
-      }
-      if (myTrack === "sd_explore_game") {
-        // Hanya boleh game 2D di Tahap 2 (g1, p6, p7)
-        return pId === "g1" || pId === "explore" || ["p6", "p7"].includes(pId);
-      }
-      if (myTrack === "sd_explore_3d") {
-        // Hanya boleh 3D Roblox (g2, p8)
-        return pId === "g2" || pId === "explore" || pId === "p8";
-      }
-      if (myTrack === "sd_explore_web") {
-        // Hanya boleh Web Dev (g3, p9)
-        return pId === "g3" || pId === "explore" || pId === "p9";
-      }
+      return myTracks.some((myTrack) => {
+        // 🎒 Jenjang SD
+        if (myTrack === "sd_basic") {
+          return pId === "basic" || ["p1", "p2", "p3", "p4", "p5"].includes(pId);
+        }
+        if (myTrack === "sd_explore_game") {
+          return pId === "g1" || pId === "explore" || ["p6", "p7"].includes(pId);
+        }
+        if (myTrack === "sd_explore_3d") {
+          return pId === "g2" || pId === "explore" || pId === "p8";
+        }
+        if (myTrack === "sd_explore_web") {
+          return pId === "g3" || pId === "explore" || pId === "p9";
+        }
 
-      // 🎮 Jenjang SMP
-      if (myTrack === "smp_python") {
-        // Hanya boleh jalur python
-        return pId === "python" || pId.startsWith("py");
-      }
-      if (myTrack === "smp_ai") {
-        // Hanya boleh jalur AI & Creative Tech
-        return pId === "ai" || pId.startsWith("ai");
-      }
-      if (myTrack === "smp_gamedev3d") {
-        // Hanya boleh Game Dev 3D (d3)
-        return pId === "d3" || pId.startsWith("d");
-      }
+        // 🎮 Jenjang SMP
+        if (myTrack === "smp_python") {
+          return pId === "python" || pId.startsWith("py");
+        }
+        if (myTrack === "smp_ai") {
+          return pId === "ai" || pId.startsWith("ai");
+        }
+        if (myTrack === "smp_gamedev3d") {
+          return pId === "d3" || pId.startsWith("d");
+        }
 
-      // 💻 Jenjang SMA / SMK
-      if (myTrack === "smk_algo") {
-        return pId === "pl" || pId.startsWith("pl");
-      }
-      if (myTrack === "smk_web" || myTrack === "smk_webdev") {
-        return pId === "wb" || pId.startsWith("wb");
-      }
-      if (myTrack === "smk_data" || myTrack === "smk_data_ai") {
-        return pId === "da" || pId.startsWith("da");
-      }
-
-      return true;
+        // 💻 Jenjang SMA / SMK
+        if (myTrack === "smk_algo") {
+          return pId === "pl" || pId.startsWith("pl");
+        }
+        if (myTrack === "smk_web" || myTrack === "smk_webdev") {
+          return pId === "wb" || pId.startsWith("wb");
+        }
+        if (myTrack === "smk_data" || myTrack === "smk_data_ai") {
+          return pId === "da" || pId.startsWith("da");
+        }
+        return false;
+      });
     },
 
     // Tampilkan Popup Modal Ajakan Upgrade / Buka Jalur

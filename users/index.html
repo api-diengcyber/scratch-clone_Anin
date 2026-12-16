@@ -1072,6 +1072,49 @@
               }
             }
           } catch (_) {}
+          try {
+            const subRes = await fetch("/api/subscription", {
+              headers: { "Authorization": "Bearer " + data.token },
+              cache: "no-store"
+            });
+            if (subRes.ok) {
+              const subJson = await subRes.json().catch(() => ({}));
+              const subData = subJson.data || subJson;
+              const payments = Array.isArray(subData?.payments) ? subData.payments : [];
+              const confirmed = payments.filter((p) => p && String(p.status || "").toLowerCase() === "confirmed");
+              if (confirmed.length) {
+                const mapKey = (pk, gr) => {
+                  const low = String(pk || "").toLowerCase();
+                  const g = String(gr || "").toLowerCase();
+                  if (!low || low.includes("semua jalur") || low.includes("all")) return g === "sd" ? "sd_all" : g === "smp" ? "smp_all" : "smk_all";
+                  if (low.includes("basic")) return "sd_basic";
+                  if (g === "sd" && low.includes("game")) return "sd_explore_game";
+                  if (g === "sd" && (low.includes("3d") || low.includes("roblox"))) return "sd_explore_3d";
+                  if (g === "sd" && low.includes("web")) return "sd_explore_web";
+                  if (low.includes("python")) return "smp_python";
+                  if (g === "smp" && (low.includes("ai") || low.includes("creative"))) return "smp_ai";
+                  if (g === "smp" && (low.includes("3d") || low.includes("game"))) return "smp_gamedev3d";
+                  if (low.includes("pemrograman") || low.includes("algo")) return "smk_algo";
+                  if ((g === "smk" || g === "smak") && low.includes("web")) return "smk_webdev";
+                  if (low.includes("data")) return "smk_data_ai";
+                  return "";
+                };
+                const tids = [...new Set(confirmed.map((p) => mapKey(p.pathKey || p.pathName, p.grade)).filter(Boolean))];
+                const tnames = [...new Set(confirmed.map((p) => p.pathName || p.pathKey).filter(Boolean))];
+                if (tids.length) {
+                  localStorage.setItem("account_type", "paid_subscription");
+                  localStorage.setItem("purchased_track_ids", JSON.stringify(tids));
+                  localStorage.setItem("purchased_track_id", tids[0]);
+                  if (tnames.length) {
+                    localStorage.setItem("purchased_track_name", tnames.join(", "));
+                    localStorage.setItem("purchased_package", tnames.join(", "));
+                  }
+                  const g0 = String(confirmed[0].grade || "").toLowerCase();
+                  if (g0) localStorage.setItem("purchased_package_grade", g0 === "smk" ? "smak" : g0);
+                }
+              }
+            }
+          } catch (_) {}
         }
 
         // Jika akun baru yang wajib ganti password

@@ -17,7 +17,7 @@
   <!-- Tailwind CSS (compiled static, dimuat setelah Font Awesome agar .hidden menang atas .fa-solid) -->
   <link rel="stylesheet" href="static/tailwind.min.css?v=2">
 
-  <link rel="stylesheet" href="static/admin.css?v=21">
+  <link rel="stylesheet" href="static/admin.css?v=22">
   <link rel="stylesheet" href="static/glass.css?v=5">
   <link rel="stylesheet" href="static/frames.css?v=1">
 </head>
@@ -592,11 +592,27 @@
           <input type="text" name="fullName" id="addStudentName" required placeholder="Contoh: Raditya Pratama" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-800 dark:text-white focus:outline-none focus:border-sky-500">
         </div>
         <div>
-          <label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Jenjang Sekolah</label>
-          <select name="grade" id="addStudentGrade" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-800 dark:text-white focus:outline-none focus:border-sky-500">
-            <option value="SD">SD (Blockly/Scratch)</option>
-            <option value="SMP" selected>SMP (Web Development)</option>
-            <option value="SMK">SMA/SMK (Python/Algoritma)</option>
+          <label class="block font-mono font-semibold text-slate-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Paket &amp; Learning Path</label>
+          <select name="packageKey" id="addStudentPackage" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-800 dark:text-white focus:outline-none focus:border-sky-500">
+            <optgroup label="SD (Sekolah Dasar)">
+              <option value="SD|Semua Jalur">SD — Semua Jalur SD</option>
+              <option value="SD|Tahap 1: Basic">SD — Tahap 1: Basic</option>
+              <option value="SD|Game Development">SD — Game Development</option>
+              <option value="SD|3D &amp; Roblox">SD — 3D &amp; Roblox</option>
+              <option value="SD|Website Development">SD — Website Development</option>
+            </optgroup>
+            <optgroup label="SMP">
+              <option value="SMP|Semua Jalur">SMP — Semua Jalur SMP</option>
+              <option value="SMP|Python Start" selected>SMP — Python Start</option>
+              <option value="SMP|AI &amp; Creative Tech">SMP — AI &amp; Creative Tech</option>
+              <option value="SMP|Game Dev 3D Lanjutan">SMP — Game Dev 3D Lanjutan</option>
+            </optgroup>
+            <optgroup label="SMA / SMK">
+              <option value="SMK|Semua Jalur">SMA/SMK — Semua Jalur</option>
+              <option value="SMK|Pemrograman Lanjut">SMA/SMK — Pemrograman Lanjut</option>
+              <option value="SMK|Web Development">SMA/SMK — Web Development</option>
+              <option value="SMK|Data &amp; AI">SMA/SMK — Data &amp; AI</option>
+            </optgroup>
           </select>
         </div>
         <div>
@@ -866,6 +882,17 @@
           </label>
           <div id="taskGoalsBuilder" class="space-y-2"></div>
         </div>
+        <div id="task3dSection" class="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 space-y-3 hidden">
+          <div>
+            <label class="block font-bold text-sky-800 dark:text-sky-300 mb-1"><i class="fa-solid fa-cubes mr-1.5"></i>Langkah-langkah di 3D Editor (1 baris = 1 langkah)</label>
+            <textarea id="task3dStepsLines" rows="3" placeholder="Contoh:&#10;Klik tombol Balok di bagian atas&#10;Tahan klik di dunia 3D lalu geser mouse untuk memutar pandangan" class="w-full px-3 py-2 rounded-xl border border-sky-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sky-800 dark:text-sky-300"><i class="fa-solid fa-list-check mr-1.5"></i>Syarat Cek Otomatis (3D Editor)</span>
+            <button type="button" id="btnAddTask3dGoal" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-semibold hover:bg-sky-700"><i class="fa-solid fa-plus mr-1"></i>Tambah Syarat 3D</button>
+          </div>
+          <div id="task3dGoalsBuilder" class="space-y-2"></div>
+        </div>
         <div id="taskCodeSection" class="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 space-y-2 hidden">
           <label class="block font-bold text-sky-800 dark:text-sky-300"><i class="fa-solid fa-code mr-1.5"></i>Langkah Praktik Editor (1 baris = 1 langkah)</label>
           <textarea name="stepsLines" id="taskStepsLines" rows="4" placeholder="Contoh:&#10;Buat variabel nama dan umur&#10;Tampilkan dengan fungsi print()" class="w-full px-3 py-2 rounded-xl border border-sky-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
@@ -941,7 +968,7 @@
 <!-- Javascript Logic -->
 <script src="static/admin-api.js?v=6"></script>
 <script src="static/dashboard.js?v=1"></script>
-<script src="static/admin.js?v=62"></script>
+<script src="static/admin.js?v=63"></script>
 <script src="static/common.js?v=2"></script>
 <script src="static/dialog.js?v=4"></script>
 <script src="static/editor.js?v=13"></script>
@@ -949,16 +976,16 @@
 <script src="/kurikulum/data/jalur-data-smp.js"></script>
 <script src="/kurikulum/data/jalur-data-smak.js"></script>
 <script src="/kurikulum/core/smp-web-seed.js?v=202612111345"></script>
-<script src="static/kurikulum.js?v=79"></script>
+<script src="static/kurikulum.js?v=82"></script>
 <script src="static/plugins.js?v=2"></script>
    <script src="static/rekap-absen.js?v=3"></script>
-   <script src="static/siswa.js?v=12"></script>
+   <script src="static/siswa.js?v=19"></script>
    <script src="static/avatar-frame.js?v=1"></script>
    <script src="static/badge-tugas.js?v=16"></script>
-   <script src="static/pengaturan-akses.js?v=13"></script>
+   <script src="static/pengaturan-akses.js?v=15"></script>
    <script src="static/profil.js?v=10"></script>
    <script src="static/materi.js?v=2"></script>
-   <script src="static/instruktur-admin.js?v=2"></script>
+   <script src="static/instruktur-admin.js?v=5"></script>
 <script src="static/finance-data.js?v=63"></script>
 <script src="static/finance-store.js?v=1"></script>
 <script src="static/finance-audit.js?v=1"></script>

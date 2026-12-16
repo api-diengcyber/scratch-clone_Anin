@@ -176,7 +176,18 @@
   const nameOf = (u) => u.full_name || u.username || ('Siswa #' + u.id);
   const nisOf = (u) => '#DC-' + String(u.id).padStart(4, '0');
   // Email orangtua & kelengkapan data diri (aturan sama dengan sisi siswa: nama + email + email orangtua)
-  const parentOf = (u) => String((u && (u.parentEmail || u.parent_email)) || '').trim();
+  const parentOf = (u) => {
+    const direct = String((u && (u.parentEmail || u.parent_email)) || '').trim();
+    if (direct) return direct;
+    try {
+      const uname = String((u && u.username) || '').trim();
+      if (uname) {
+        const p = JSON.parse(localStorage.getItem('profile_' + uname) || '{}');
+        if (p && p.parentEmail) return String(p.parentEmail).trim();
+      }
+    } catch (_) {}
+    return '';
+  };
   const profileComplete = (u) => {
     const ok = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim());
     return !!String((u && (u.full_name || u.fullName)) || '').trim() && ok(u && u.email) && ok(parentOf(u));
@@ -188,10 +199,94 @@
   const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
   const isOpen = (node) => node && !node.classList.contains('hidden');
 
+  const PACKAGE_GROUPS = [
+    { grade: 'SD', label: 'SD (Sekolah Dasar)', items: [
+      { key: 'SD|Semua Jalur', name: 'Semua Jalur SD', all: true },
+      { key: 'SD|Tahap 1: Basic', name: 'Tahap 1: Basic' },
+      { key: 'SD|Game Development', name: 'Game Development' },
+      { key: 'SD|3D & Roblox', name: '3D & Roblox' },
+      { key: 'SD|Website Development', name: 'Website Development' }
+    ]},
+    { grade: 'SMP', label: 'SMP', items: [
+      { key: 'SMP|Semua Jalur', name: 'Semua Jalur SMP', all: true },
+      { key: 'SMP|Python Start', name: 'Python Start' },
+      { key: 'SMP|AI & Creative Tech', name: 'AI & Creative Tech' },
+      { key: 'SMP|Game Dev 3D Lanjutan', name: 'Game Dev 3D Lanjutan' }
+    ]},
+    { grade: 'SMK', label: 'SMA / SMK', items: [
+      { key: 'SMK|Semua Jalur', name: 'Semua Jalur SMA/SMK', all: true },
+      { key: 'SMK|Pemrograman Lanjut', name: 'Pemrograman Lanjut' },
+      { key: 'SMK|Web Development', name: 'Web Development' },
+      { key: 'SMK|Data & AI', name: 'Data & AI' }
+    ]}
+  ];
+  const PKG_LOCAL_KEY = 'dc_student_packages_v1';
+  let serverPkgMap = new Map();
+
+  function readLocalPkgMap() {
+    try { return JSON.parse(localStorage.getItem(PKG_LOCAL_KEY) || '{}') || {}; } catch (_) { return {}; }
+  }
+  function saveLocalPkg(userId, email, paths) {
+    if (!Array.isArray(paths)) return;
+    const map = readLocalPkgMap();
+    if (userId) map['id:' + userId] = paths;
+    if (email) map['mail:' + String(email).toLowerCase()] = paths;
+    try { localStorage.setItem(PKG_LOCAL_KEY, JSON.stringify(map)); } catch (_) {}
+  }
+  async function loadServerPackages() {
+    const token = localStorage.getItem('dc_admin_token') || localStorage.getItem('authToken') || '';
+    if (!token || !USE_BACKEND) return;
+    try {
+      const res = await fetch('/api/admin/subscription/payments?status=confirmed&limit=100', {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      if (!res.ok) return;
+      const json = await res.json();
+      const items = (json.data && json.data.items) || json.items || [];
+      const next = new Map();
+      items.forEach((p) => {
+        const uid = Number(p.studentUserId || p.student_user_id || 0);
+        const pk = p.pathKey || (p.grade && p.pathName ? p.grade + '|' + p.pathName : '');
+        if (!uid || !pk) return;
+        const arr = next.get(uid) || [];
+        if (!arr.includes(pk)) arr.push(pk);
+        next.set(uid, arr);
+      });
+      serverPkgMap = next;
+    } catch (_) {}
+  }
+  function pathsOf(u) {
+    if (Array.isArray(u.allowedPaths) && u.allowedPaths.length) return u.allowedPaths;
+    const srv = serverPkgMap.get(Number(u.id));
+    if (srv && srv.length) return srv;
+    const loc = readLocalPkgMap();
+    const byId = u.id ? loc['id:' + u.id] : null;
+    if (Array.isArray(byId) && byId.length) return byId;
+    const byMail = u.email ? loc['mail:' + String(u.email).toLowerCase()] : null;
+    if (Array.isArray(byMail) && byMail.length) return byMail;
+    return [];
+  }
+
   function gradeBadges(u) {
+    const gLbl = (g) => g === 'SMK' ? 'SMA/SMK' : ((GRADE_META[g] && GRADE_META[g].label) || g);
+    const paths = pathsOf(u);
+    if (paths.length) {
+      return paths.map((pk) => {
+        const parts = String(pk).split('|');
+        const g = (parts[0] || primaryGrade(u) || 'ALL').toUpperCase();
+        const m = GRADE_META[g] || GRADE_META.ALL;
+        const pName = parts[1] || pk;
+        return '<span class="sw-badge inline-flex items-center gap-1.5 text-[11px] font-semibold border whitespace-nowrap ' + m.badge + '"><i class="' + m.icon + ' text-[10px] shrink-0"></i><span>' + esc(gLbl(g) + ' · ' + pName) + '</span></span>';
+      }).join('');
+    }
+    if (u.accountType === 'trial' && u.trialCourse) {
+      const g = primaryGrade(u);
+      const m = GRADE_META[g] || GRADE_META.ALL;
+      return '<span class="sw-badge inline-flex items-center gap-1.5 text-[11px] font-semibold border whitespace-nowrap ' + m.badge + '"><i class="' + m.icon + ' text-[10px] shrink-0"></i><span>Trial · ' + esc(u.trialCourse) + '</span></span>';
+    }
     const gs = gradeOrder(u.allowedGrades);
-    if (!gs.length) return '<span class="sw-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border font-mono ' + GRADE_META.ALL.badge + '">Belum diatur</span>';
-    return gs.map((g) => '<span class="sw-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border font-mono ' + GRADE_META[g].badge + '"><i class="' + GRADE_META[g].icon + ' text-[10px]"></i>' + esc(GRADE_META[g].label) + '</span>').join(' ');
+    if (!gs.length) return '<span class="sw-badge inline-flex items-center gap-1 text-[11px] font-semibold border whitespace-nowrap ' + GRADE_META.ALL.badge + '">Belum diatur</span>';
+    return gs.map((g) => '<span class="sw-badge inline-flex items-center gap-1.5 text-[11px] font-semibold border whitespace-nowrap ' + GRADE_META[g].badge + '"><i class="' + GRADE_META[g].icon + ' text-[10px] shrink-0"></i><span>' + esc(gLbl(g) + ' · Semua Jalur') + '</span></span>').join('');
   }
   function statusPill(status) {
     const m = statusMeta(status);
@@ -458,7 +553,7 @@
           </button>
         </div>
       </td>
-      <td class="px-3 py-3.5 ${dim}"><div class="flex flex-wrap gap-1">${gradeBadges(u)}</div></td>
+      <td class="px-3 py-3.5 ${dim}"><div class="flex flex-col items-start gap-1">${gradeBadges(u)}</div></td>
       <td class="px-3 py-3.5">${statusPill(u.status)}</td>
       <td class="px-3 py-3.5 w-44 ${dim}">${progressBar(u)}</td>
       <td class="px-3 py-3.5 text-center hidden md:table-cell ${dim}">${hadirPill(u)}</td>
@@ -475,7 +570,7 @@
       <thead class="bg-slate-50 dark:bg-slate-950/50 text-xs text-center border-b border-slate-200 dark:border-slate-800">
         <tr>
           <th class="pl-5 pr-2 py-3.5 w-8"><input type="checkbox" id="swCheckAll" ${all ? 'checked' : ''} data-some="${some && !all ? '1' : ''}" aria-label="Pilih semua di halaman ini" class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-sky-600 focus:ring-sky-500/40 cursor-pointer"></th>
-          <th class="px-3 py-3.5 font-bold text-center">Siswa</th><th class="px-3 py-3.5 font-bold text-center">Jenjang</th><th class="px-3 py-3.5 font-bold text-center">Status</th>
+          <th class="px-3 py-3.5 font-bold text-center">Siswa</th><th class="px-3 py-3.5 font-bold text-center">Paket / Jalur</th><th class="px-3 py-3.5 font-bold text-center">Status</th>
           <th class="px-3 py-3.5 font-bold text-center">Progres</th><th class="px-3 py-3.5 font-bold text-center hidden md:table-cell">Kehadiran</th><th class="px-3 py-3.5 font-bold text-center hidden lg:table-cell">Poin</th>
           <th class="px-3 py-3.5 font-bold text-center hidden xl:table-cell">Terakhir Aktif</th><th class="pl-3 pr-4 py-3.5 font-bold text-center">Aksi</th>
         </tr>
@@ -649,7 +744,7 @@
   }
 
   async function reloadAll() {
-    await Promise.all([loadStats(), loadList()]);
+    await Promise.all([loadStats(), loadServerPackages(), loadList()]);
     if (S.drawer.id && isOpen($('#swDrawer'))) loadDetail(S.drawer.id, true);
   }
 
@@ -748,7 +843,7 @@
           ${infoRow('Email orangtua', parentOf(u) ? esc(parentOf(u)) : '<span class="text-amber-600 dark:text-amber-400 font-semibold">Belum diisi</span>', !!parentOf(u))}
           ${infoRow('Data diri', profileComplete(u) ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">Lengkap</span>' : '<span class="text-amber-600 dark:text-amber-400 font-semibold">Belum lengkap (siswa belum bisa mengakses course)</span>')}
           ${infoRow('NIS', nisOf(u), true)}
-          ${infoRow('Jenjang', gradeBadges(u))}
+          ${infoRow('Paket / Jalur', gradeBadges(u))}
           ${infoRow('Status', statusPill(u.status))}
           ${infoRow('Terdaftar', u.created_at ? esc(formatDate(u.created_at)) : '—')}
           ${infoRow('Terakhir aktif', lastSeen(u) ? esc(formatDate(lastSeen(u))) : '—')}
@@ -807,19 +902,40 @@
     let m = $('#swForm');
     if (m) return m;
     m = el(`<div id="swForm" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-3xl rounded-2xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
           <h3 id="swFormTitle" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2"></h3>
           <button type="button" data-sw-close-form class="dc-close" aria-label="Tutup"><i class="fa-solid fa-xmark text-lg"></i></button>
         </div>
         <form id="swFormEl" class="space-y-4 pt-4 text-xs" novalidate>
-          <div><label class="${LBL}" for="swfName">Nama Lengkap</label><input id="swfName" name="fullName" type="text" required maxlength="80" placeholder="Contoh: Raditya Pratama" class="${INPUT}"></div>
-          <div><label class="${LBL}" for="swfEmail">Email Akun Belajar <span class="text-rose-500">*</span></label><input id="swfEmail" name="email" type="email" required placeholder="siswa@ruangkka.sch.id" class="${INPUT}"></div>
-          <div><label class="${LBL}" for="swfParentEmail">Email Orangtua <span class="text-rose-500">*</span></label><input id="swfParentEmail" name="parentEmail" type="email" required autocomplete="off" placeholder="orangtua@email.com" class="${INPUT} read-only:opacity-70 read-only:cursor-not-allowed">
-            <label class="flex items-center gap-2 mt-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer"><input type="checkbox" name="parentSame"> Email orangtua sama dengan email user</label></div>
-          <div><span class="${LBL}">Jenjang</span>
-            <div class="grid grid-cols-3 gap-2">${GRADE_KEYS.map((g) => `<label class="cursor-pointer"><input type="checkbox" name="grade" value="${g}" class="peer sr-only"><span class="flex flex-col items-center gap-1 px-2 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 text-[11px] font-semibold text-center transition peer-checked:border-sky-500 peer-checked:bg-sky-50 dark:peer-checked:bg-sky-500/10 peer-checked:text-sky-700 dark:peer-checked:text-sky-300 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500/40 hover:bg-slate-50 dark:hover:bg-slate-800"><i class="${GRADE_META[g].icon} text-sm"></i>${esc(GRADE_META[g].label)}</span></label>`).join('')}</div>
-            <p class="text-[11px] text-slate-400 mt-1.5">Boleh memilih lebih dari satu jenjang.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div><label class="${LBL}" for="swfName">Nama Lengkap</label><input id="swfName" name="fullName" type="text" required maxlength="80" placeholder="Contoh: Raditya Pratama" class="${INPUT}"></div>
+            <div><label class="${LBL}" for="swfEmail">Email Akun Belajar <span class="text-rose-500">*</span></label><input id="swfEmail" name="email" type="email" required placeholder="siswa@ruangkka.sch.id" class="${INPUT}"></div>
+            <div id="swfParentWrap" class="md:col-span-2"><label class="${LBL}" for="swfParentEmail">Email Orangtua</label><input id="swfParentEmail" name="parentEmail" type="email" readonly tabindex="-1" placeholder="Belum diisi oleh siswa" class="${INPUT} bg-slate-100/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 cursor-not-allowed">
+              <p class="text-[11px] text-slate-400 mt-1">Mengikuti isian siswa pada halaman Profil (hanya baca).</p></div>
+          </div>
+          <div><span class="${LBL}">Paket &amp; Learning Path <span class="text-rose-500">*</span></span>
+            <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              ${PACKAGE_GROUPS.map((grp) => `
+                <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 bg-slate-50/60 dark:bg-slate-950/40">
+                  <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-2">
+                    <i class="${GRADE_META[grp.grade].icon}"></i><span>${esc(grp.label)}</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                    ${grp.items.map((it) => `
+                      <label class="cursor-pointer">
+                        <input type="checkbox" name="pkgPath" value="${esc(it.key)}" data-grade="${grp.grade}" data-all="${it.all ? '1' : '0'}" class="peer sr-only">
+                        <span class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 text-[11px] font-medium transition peer-checked:border-sky-500 peer-checked:bg-sky-50 dark:peer-checked:bg-sky-500/15 peer-checked:text-sky-700 dark:peer-checked:text-sky-300 peer-checked:font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">
+                          <i class="fa-solid ${it.all ? 'fa-layer-group' : 'fa-book-open'} text-[10px] opacity-70"></i>
+                          <span class="truncate">${esc(it.name)}</span>
+                        </span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1.5">Pilih satu atau lebih Learning Path, atau pilih "Semua Jalur" untuk membuka seluruh jalur di jenjang tersebut.</p>
           </div>
           <div id="swfPassWrap" class="space-y-2">
             <label class="${LBL}" for="swfPass">Password awal <span class="normal-case font-normal text-slate-400">(opsional)</span></label>
@@ -836,16 +952,7 @@
       </div></div>`);
     document.body.appendChild(m);
     $('#swFormEl', m).addEventListener('submit', submitForm);
-    const fe = $('#swFormEl', m);
-    fe.email.addEventListener('input', () => syncParentSame(fe));
-    fe.parentSame.addEventListener('change', () => syncParentSame(fe));
     return m;
-  }
-
-  // Centang "sama dengan email user": kolom email orangtua mengikuti email siswa dan dikunci.
-  function syncParentSame(f) {
-    if (f.parentSame.checked) f.parentEmail.value = f.email.value.trim();
-    f.parentEmail.readOnly = f.parentSame.checked;
   }
 
   function openForm(user) {
@@ -857,17 +964,38 @@
     $('#swFormTitle').innerHTML = user ? '<i class="fa-solid fa-user-pen text-sky-600 dark:text-sky-400"></i>Edit Data Siswa' : '<i class="fa-solid fa-user-plus text-sky-600 dark:text-sky-400"></i>Pendaftaran Siswa Baru';
     $('#swFormSubmit').textContent = user ? 'Simpan Perubahan' : 'Daftarkan Siswa';
     $('#swfPassWrap').classList.toggle('hidden', !!user);
+    const pwWrap = $('#swfParentWrap', m);
+    if (pwWrap) pwWrap.classList.toggle('hidden', !user);
     $('#swFormNote').innerHTML = user ? '<i class="fa-solid fa-circle-info mr-1.5"></i>Perubahan email tidak mengubah password siswa.' : '<i class="fa-solid fa-circle-info mr-1.5"></i>Password sementara dibuat otomatis dan ditampilkan sekali setelah akun dibuat.';
     if (user) {
       f.fullName.value = user.full_name || '';
       f.email.value = user.email || '';
       f.parentEmail.value = parentOf(user);
-      f.parentSame.checked = !!f.parentEmail.value && f.parentEmail.value.toLowerCase() === (user.email || '').trim().toLowerCase();
-      syncParentSame(f);
-      const gs = gradeOrder(user.allowedGrades);
-      $$('input[name="grade"]', f).forEach((c) => { c.checked = gs.includes(c.value); });
+      if (!f.parentEmail.value && user.id && !api().isLocal) {
+        const tok = localStorage.getItem('dc_admin_token') || localStorage.getItem('authToken') || '';
+        if (tok) {
+          fetch('/api/admin/users/' + encodeURIComponent(user.id) + '/guardians', { headers: { Authorization: 'Bearer ' + tok } })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+              const items = (d && d.data && d.data.items) || (d && d.items) || [];
+              const g = items.find((x) => x && x.email);
+              if (g && g.email && S.formUser && String(S.formUser.id) === String(user.id)) {
+                f.parentEmail.value = g.email;
+              }
+            }).catch(() => {});
+        }
+      }
+      const curPaths = pathsOf(user);
+      if (curPaths.length) {
+        $$('input[name="pkgPath"]', f).forEach((c) => { c.checked = curPaths.includes(c.value); });
+      } else {
+        const gs = gradeOrder(user.allowedGrades);
+        $$('input[name="pkgPath"]', f).forEach((c) => {
+          c.checked = c.dataset.all === '1' && gs.includes(c.dataset.grade);
+        });
+      }
     } else {
-      $$('input[name="grade"]', f).forEach((c) => { c.checked = c.value === 'SMP'; });
+      $$('input[name="pkgPath"]', f).forEach((c) => { c.checked = c.value === 'SMP|Python Start'; });
     }
     m.classList.remove('hidden');
     setTimeout(() => f.fullName.focus(), 30);
@@ -882,25 +1010,26 @@
     err.classList.add('hidden');
     const fullName = f.fullName.value.trim();
     const email = f.email.value.trim();
-    syncParentSame(f);
-    const parentEmail = f.parentEmail.value.trim();
-    const grades = $$('input[name="grade"]:checked', f).map((c) => c.value);
+    const parentEmail = S.formUser ? parentOf(S.formUser) : '';
+    const checkedPkgs = $$('input[name="pkgPath"]:checked', f);
+    const allowedPaths = checkedPkgs.map((c) => c.value);
+    const grades = [...new Set(checkedPkgs.map((c) => c.dataset.grade).filter(Boolean))];
     if (fullName.length < 2) return fail('Nama lengkap minimal 2 huruf.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Format email belum benar.');
-    if (!parentEmail) return fail('Email orangtua wajib diisi.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) return fail('Format email orangtua belum benar.');
-    if (!grades.length) return fail('Pilih minimal satu jenjang.');
+    if (!allowedPaths.length) return fail('Pilih minimal satu Paket / Learning Path.');
     const btn = $('#swFormSubmit');
     btn.disabled = true;
     try {
       if (S.formUser) {
-        await api().updateUser(S.formUser.id, { fullName, email, parentEmail, allowedGrades: grades });
+        await api().updateUser(S.formUser.id, { fullName, email, ...(parentEmail ? { parentEmail } : {}), allowedGrades: grades, allowedPaths });
+        saveLocalPkg(S.formUser.id, email, allowedPaths);
         closeForm();
         showToast('Data siswa diperbarui.');
       } else {
         const pw = (f.password.value || '').trim();
         if (pw && pw.length < 8) { btn.disabled = false; return fail('Password awal minimal 8 karakter.'); }
-        const r = await api().createUser({ fullName, email, parentEmail, allowedGrades: grades, ...(pw ? { password: pw, mustChangePassword: f.mustChange.checked } : {}) });
+        const r = await api().createUser({ fullName, email, allowedGrades: grades, allowedPaths, ...(pw ? { password: pw, mustChangePassword: f.mustChange.checked } : {}) });
+        saveLocalPkg(r.id, email, allowedPaths);
         closeForm();
         S.page = 1;
         showCredResult(r, pw, { name: fullName, username: r.username, title: 'Siswa berhasil dibuat' });

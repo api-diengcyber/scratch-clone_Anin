@@ -18,7 +18,7 @@
 //   Admin      GET /api/admin/users/:id/attendance?bulan=YYYY-MM
 //   Server yang menghitung hadir/tidak hadir; browser hanya menampilkan.
 //
-// MODE DEMO (tanpa backend): set window.DC_REKAP_DEMO = true SEBELUM file ini dimuat.
+// Mode demo non-aktif; seluruh data berasal dari server.
 // Semua data di bawah jadi data percobaan yang dibuat di browser, tanpa request ke server.
 //
 // File ini ada 3 salinan sama persis: users/shared/js, Admin/static, Instruktur/static
@@ -43,7 +43,7 @@
   function addMonth(ym, n) { return new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5) - 1 + n, 1)).toISOString().slice(0, 7); }
   function monthLabel(ym) { return BLN_FULL[+ym.slice(5) - 1] + " " + ym.slice(0, 4); }
   function hash(str) { var h = 7; str = String(str); for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; }
-  function demo() { return !!root.DC_REKAP_DEMO; }
+  function demo() { return false; }
   function pctOf(h, n) { return n ? Math.round(h * 100 / n) : null; }
   function hhmmWib(iso) {
     if (!iso) return "";

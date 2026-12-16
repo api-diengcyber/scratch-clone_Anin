@@ -160,6 +160,15 @@ function primaryGrade(user) {
   return grades[0] || 'ALL';
 }
 function gradeText(user) {
+  if (user && Array.isArray(user.allowedPaths) && user.allowedPaths.length) {
+    return user.allowedPaths.map((pk) => pk.replace('|', ' · ')).join(', ');
+  }
+  try {
+    const loc = JSON.parse(localStorage.getItem('dc_student_packages_v1') || '{}') || {};
+    const found = (user && user.id && loc['id:' + user.id]) || (user && user.email && loc['mail:' + String(user.email).toLowerCase()]);
+    if (Array.isArray(found) && found.length) return found.map((pk) => pk.replace('|', ' · ')).join(', ');
+  } catch (_) {}
+  if (user && user.accountType === 'trial' && user.trialCourse) return 'Trial · ' + user.trialCourse;
   const grades = gradeOrder(user && user.allowedGrades);
   return grades.length ? grades.map((g) => GRADE_META[g].label).join(' / ') : GRADE_META.ALL.label;
 }
@@ -467,16 +476,26 @@ async function handleStudentSubmit(e) {
   const data = new FormData(form);
   const fullName = String(data.get('fullName') || '').trim();
   const email = String(data.get('email') || '').trim();
-  const grade = String(data.get('grade') || '').toUpperCase();
+  const packageKey = String(data.get('packageKey') || '').trim();
+  const grade = (packageKey ? packageKey.split('|')[0] : String(data.get('grade') || '')).toUpperCase();
   if (!fullName || !email || !grade) {
-    showToast('Nama, email, dan jenjang wajib diisi.');
+    showToast('Nama, email, dan paket belajar wajib diisi.');
     return;
   }
 
   const submit = form.querySelector('button[type="submit"]');
   if (submit) submit.disabled = true;
   try {
-    const result = await window.DCAdminApi.createUser({ fullName, email, allowedGrades: [grade] });
+    const allowedPaths = packageKey ? [packageKey] : [];
+    const result = await window.DCAdminApi.createUser({ fullName, email, allowedGrades: [grade], allowedPaths });
+    if (allowedPaths.length) {
+      try {
+        const loc = JSON.parse(localStorage.getItem('dc_student_packages_v1') || '{}') || {};
+        if (result && result.id) loc['id:' + result.id] = allowedPaths;
+        loc['mail:' + email.toLowerCase()] = allowedPaths;
+        localStorage.setItem('dc_student_packages_v1', JSON.stringify(loc));
+      } catch (_) {}
+    }
     toggleModal('modalAddStudent');
     form.reset();
     adminState.page = 1;

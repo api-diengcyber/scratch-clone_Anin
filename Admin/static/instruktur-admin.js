@@ -39,7 +39,70 @@
     { jenjang: 'SMK', no: 1, nama: 'Python Lanjutan & Algoritma' }, { jenjang: 'SMK', no: 2, nama: 'Web Development Advanced' }, { jenjang: 'SMK', no: 3, nama: 'Data & AI Terapan' }
   ];
 
-  const S = { all: [], people: [], students: [], tahap: DEFAULT_TAHAP, q: '', g: '', page: 1, size: 10, detail: null, loading: false, loaded: false, error: '' };
+  const S = { all: [], people: [], students: [], tahap: DEFAULT_TAHAP, paidPaths: new Map(), q: '', g: '', page: 1, size: 10, detail: null, loading: false, loaded: false, error: '' };
+
+  async function loadPaidPaths() {
+    const token = localStorage.getItem('dc_admin_token') || localStorage.getItem('authToken') || '';
+    const map = new Map();
+    if (!token) return map;
+    try {
+      const res = await fetch('/api/admin/subscription/payments?status=confirmed&limit=200', {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      if (!res.ok) return map;
+      const json = await res.json();
+      const items = (json.data && json.data.items) || json.items || [];
+      items.forEach((p) => {
+        const uid = Number(p.studentUserId || p.student_user_id || 0);
+        const pk = p.pathKey || (p.grade && p.pathName ? p.grade + '|' + p.pathName : '');
+        if (!uid || !pk) return;
+        const arr = map.get(uid) || [];
+        if (!arr.includes(pk)) arr.push(pk);
+        map.set(uid, arr);
+      });
+    } catch (_) {}
+    return map;
+  }
+
+  function pathsOfStudent(u) {
+    if (Array.isArray(u.allowedPaths) && u.allowedPaths.length) return u.allowedPaths;
+    const srv = S.paidPaths.get(Number(u.id));
+    if (srv && srv.length) return srv;
+    try {
+      const loc = JSON.parse(localStorage.getItem('dc_student_packages_v1') || '{}') || {};
+      const byId = u.id ? loc['id:' + u.id] : null;
+      if (Array.isArray(byId) && byId.length) return byId;
+      const byMail = u.email ? loc['mail:' + String(u.email).toLowerCase()] : null;
+      if (Array.isArray(byMail) && byMail.length) return byMail;
+    } catch (_) {}
+    return [];
+  }
+
+  function pathMatchesSlot(pk, grade, tahap) {
+    const parts = String(pk || '').split('|');
+    const g = normGrade(parts[0]);
+    const name = String(parts[1] || '').toLowerCase();
+    if (g !== grade) return false;
+    if (!name || name.includes('semua jalur')) return true;
+    if (grade === 'SD') {
+      if (tahap === 1) return name.includes('basic') || name.includes('tahap 1');
+      if (tahap === 2) return name.includes('game') || name.includes('3d') || name.includes('roblox') || name.includes('web') || name.includes('explore');
+      return true;
+    }
+    if (grade === 'SMP') {
+      if (tahap === 1) return name.includes('python');
+      if (tahap === 2) return name.includes('ai');
+      if (tahap === 3) return name.includes('3d') || name.includes('game');
+      return true;
+    }
+    if (grade === 'SMK') {
+      if (tahap === 1) return name.includes('lanjut') || name.includes('algo');
+      if (tahap === 2) return name.includes('web');
+      if (tahap === 3) return name.includes('data') || name.includes('ai');
+      return true;
+    }
+    return true;
+  }
 
   // ---------- helper data ----------
   const normGrade = (v) => {
@@ -104,7 +167,8 @@
     S.loading = true; S.error = '';
     if (!S.loaded) draw();
     try {
-      const [all, students, tahap] = await Promise.all([store.list(), loadStudents(), loadTahap()]);
+      const [all, students, tahap, paidPaths] = await Promise.all([store.list(), loadStudents(), loadTahap(), loadPaidPaths()]);
+      S.paidPaths = paidPaths;
       S.all = all;
       S.people = all.filter((p) => p.role === 'instruktur').map(norm);
       try {
@@ -167,6 +231,7 @@
         <td class="py-3.5 px-4"><span class="font-mono font-semibold text-slate-700 dark:text-slate-200">${allStudentIds(p).length}</span> <span class="text-xs text-slate-500 dark:text-slate-400">siswa</span></td>
         <td class="py-3.5 px-4">${statusPill(p.active !== false)}</td>
         <td class="py-3.5 px-6 text-right"><div class="inline-flex items-center gap-1">
+          <button type="button" data-a="pick-students" data-id="${esc(p.id)}" class="dc-ib dc-ib-edit" title="Atur siswa" aria-label="Atur siswa ${esc(p.name)}"><i class="fa-solid fa-user-plus"></i></button>
           <button type="button" data-a="detail" data-id="${esc(p.id)}" class="dc-ib dc-ib-edit" title="Detail" aria-label="Detail ${esc(p.name)}"><i class="fa-solid fa-eye"></i></button>
           <button type="button" data-a="edit" data-id="${esc(p.id)}" class="dc-ib dc-ib-edit" title="Ubah" aria-label="Ubah ${esc(p.name)}"><i class="fa-solid fa-pen"></i></button>
           <button type="button" data-a="del" data-id="${esc(p.id)}" class="dc-ib dc-ib-danger" title="Hapus" aria-label="Hapus ${esc(p.name)}"><i class="fa-regular fa-trash-can text-sm"></i></button></div></td></tr>`).join('');
@@ -285,14 +350,50 @@
       }, true);
   }
 
+  // ---------- pilih tahap lalu atur siswa ----------
+  function pickSlotForm(p) {
+    const slots = p.assignments || [];
+    if (!slots.length) {
+      toast('Instruktur belum punya tahap. Pilih tahap yang diampu dulu.', 'error');
+      return personForm(p);
+    }
+    if (slots.length === 1) return studentsForm(p, keyOf(slots[0].grade, slots[0].tahap));
+    const list = slots.map((a) => `
+      <button type="button" data-pick-slot="${esc(keyOf(a.grade, a.tahap))}" class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-sky-400 dark:hover:border-sky-500 hover:bg-sky-50/50 dark:hover:bg-sky-500/10 text-left transition">
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-slate-900 dark:text-white">${esc(GRADES[a.grade] || a.grade)} · ${esc(tahapLabel(a.grade, a.tahap))}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${a.studentIds.length} siswa terdaftar</p>
+        </div>
+        <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+      </button>`).join('');
+    const el = modal('Pilih Tahap · ' + p.name, `
+      <p class="text-xs text-slate-500 dark:text-slate-400">Pilih jenjang &amp; tahap untuk mengatur siswa:</p>
+      <div class="space-y-2">${list}</div>`, null, true);
+    const submitBtn = el.querySelector('[type=submit]');
+    if (submitBtn) submitBtn.classList.add('hidden');
+    el.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pick-slot]');
+      if (!btn) return;
+      const slotKey = btn.dataset.pickSlot;
+      const cancelBtn = el.querySelector('[data-x]');
+      if (cancelBtn) cancelBtn.click();
+      studentsForm(p, slotKey);
+    });
+  }
+
   // ---------- atur siswa per tahap ----------
   function studentsForm(p, slotKey) {
     const [grade, tahapStr] = slotKey.split('|');
     const tahap = Number(tahapStr);
     const slot = p.assignments.find((a) => a.grade === grade && a.tahap === tahap);
     if (!slot) return;
-    const pool = S.students.filter((u) => (u.allowedGrades || []).includes(grade)).sort((a, b) => studentName(a).localeCompare(studentName(b), 'id'));
     const mine = new Set(slot.studentIds.map(String));
+    const pool = S.students.filter((u) => {
+      if (mine.has(String(u.id))) return true;
+      const paths = pathsOfStudent(u);
+      if (paths.length) return paths.some((pk) => pathMatchesSlot(pk, grade, tahap));
+      return (u.allowedGrades || []).includes(grade);
+    }).sort((a, b) => studentName(a).localeCompare(studentName(b), 'id'));
 
     // pemilik saat ini tiap siswa (satu siswa hanya di satu instruktur dan satu tahap)
     const owner = {};
@@ -385,6 +486,7 @@
     if (act === 'detail' && p) { S.detail = p.id; draw(); window.scrollTo({ top: 0 }); return; }
     if (act === 'edit' && p) return personForm(p);
     if (act === 'del' && p) return remove(p);
+    if (act === 'pick-students' && p) return pickSlotForm(p);
     if (act === 'students' && p) return studentsForm(p, a.dataset.slot);
   });
   view.addEventListener('input', (e) => {

@@ -217,80 +217,66 @@ function renderGrade(grade) {
   const userTrackId = String(rawUserTrack).toLowerCase();
   const rawUserPkg = localStorage.getItem('purchased_package_id') || '';
   const userPkgId = String(rawUserPkg).toLowerCase();
+  let trackList = [];
+  if (window.TrialGate && typeof window.TrialGate.getTrackIds === 'function') {
+    trackList = window.TrialGate.getTrackIds();
+  }
+  if (!trackList.length && userTrackId) trackList = [userTrackId];
+  const isAllTracks = trackList.some((t) => ['all_sd', 'sd_all', 'all_smp', 'smp_all', 'all_smak', 'smk_all', 'all_tracks'].includes(t));
 
   if (normGrade === 'sd') {
     if (typeof LP !== 'undefined' && Array.isArray(LP.tahap)) {
-      if (userTrackId === 'sd_basic') {
-        // Siswa memilih paket SD Basic: hanya sajikan Tahap 1 (Basic)
-        const th1 = LP.tahap.filter(th => th.id === 'basic');
-        area.innerHTML = th1.map(tahapBlock).join('');
-      } else if (userTrackId === 'sd_explore_game') {
-        // Siswa memilih SD Explore (Game Development): hanya sajikan jalur Game Dev
-        const th2 = LP.tahap.find(th => th.id === 'explore');
-        if (th2) {
-          const customTh = Object.assign({}, th2, {
-            mode: false,
-            nama: 'Tahap 2 — Explore: Game Development (2D Arcade)',
-            desc: 'Jalur Belajar Pilihanmu: Game Development. Kuasai logika kontrol, mekanik game, skor, waktu, dan rancang game buatanmu sendiri!',
-            slogan: 'Kreasikan game 2D seru dengan logika visual Scratch!',
-            pembelajaran: th2.pembelajaran.filter(pb => pb.id === 'g1')
-          });
-          area.innerHTML = [customTh].map(tahapBlock).join('');
-        } else {
-          area.innerHTML = LP.tahap.map(tahapBlock).join('');
+      if (!isAllTracks && trackList.length) {
+        const blocks = [];
+        if (trackList.includes('sd_basic')) {
+          LP.tahap.filter(th => th.id === 'basic').forEach(th => blocks.push(th));
         }
-      } else if (userTrackId === 'sd_explore_3d') {
-        // Siswa memilih SD Explore (3D & Roblox): hanya sajikan jalur 3D & Roblox
-        const th2 = LP.tahap.find(th => th.id === 'explore');
-        if (th2) {
-          const customTh = Object.assign({}, th2, {
-            mode: false,
-            nama: 'Tahap 2 — Explore: 3D Design & Roblox World',
-            desc: 'Jalur Belajar Pilihanmu: 3D Design & Roblox. Bangun objek 3D, atur material warna, susun menara, dan ciptakan dunia 3D mini!',
-            slogan: 'Membangun dunia 3D interaktif langsung di browsermu!',
-            pembelajaran: th2.pembelajaran.filter(pb => pb.id === 'g2')
-          });
-          area.innerHTML = [customTh].map(tahapBlock).join('');
-        } else {
-          area.innerHTML = LP.tahap.map(tahapBlock).join('');
+        const sdExploreIds = [];
+        if (trackList.includes('sd_explore_game')) sdExploreIds.push('g1');
+        if (trackList.includes('sd_explore_3d')) sdExploreIds.push('g2');
+        if (trackList.includes('sd_explore_web')) sdExploreIds.push('g3');
+        if (sdExploreIds.length) {
+          const th2 = LP.tahap.find(th => th.id === 'explore');
+          if (th2) {
+            blocks.push(Object.assign({}, th2, {
+              mode: false,
+              nama: sdExploreIds.length === 1
+                ? (sdExploreIds[0] === 'g1' ? 'Tahap 2 — Explore: Game Development (2D Arcade)' : sdExploreIds[0] === 'g2' ? 'Tahap 2 — Explore: 3D Design & Roblox World' : 'Tahap 2 — Explore: Website Development (Web Kreatif)')
+                : th2.nama,
+              pembelajaran: th2.pembelajaran.filter(pb => sdExploreIds.includes(pb.id))
+            }));
+          }
         }
-      } else if (userTrackId === 'sd_explore_web') {
-        // Siswa memilih SD Explore (Website Development): hanya sajikan jalur Web Dev
-        const th2 = LP.tahap.find(th => th.id === 'explore');
-        if (th2) {
-          const customTh = Object.assign({}, th2, {
-            mode: false,
-            nama: 'Tahap 2 — Explore: Website Development (Web Kreatif)',
-            desc: 'Jalur Belajar Pilihanmu: Website Development. Pelajari struktur HTML, styling modern CSS, dan buat website pertamamu!',
-            slogan: 'Menulis kode web asli dan luncurkan websitemu sendiri!',
-            pembelajaran: th2.pembelajaran.filter(pb => pb.id === 'g3')
-          });
-          area.innerHTML = [customTh].map(tahapBlock).join('');
-        } else {
-          area.innerHTML = LP.tahap.map(tahapBlock).join('');
-        }
+        area.innerHTML = (blocks.length ? blocks : LP.tahap).map(tahapBlock).join('');
       } else {
-        // sd_all atau tanpa batasan: tampilkan seluruh tahap SD
         area.innerHTML = LP.tahap.map(tahapBlock).join('');
       }
     }
   } else if (normGrade === 'smp' && window.renderSMP) {
-    if (userTrackId === 'smp_python' || userPkgId === 'smp_python') {
-      window.renderSMP(area, 'python');
-    } else if (userTrackId === 'smp_ai' || userPkgId === 'smp_ai') {
-      window.renderSMP(area, 'ai');
-    } else if (userTrackId === 'smp_gamedev3d' || userPkgId === 'smp_gamedev3d') {
-      window.renderSMP(area, 'd3');
+    if (!isAllTracks && trackList.length === 1) {
+      if (trackList[0] === 'smp_python' || userPkgId === 'smp_python') {
+        window.renderSMP(area, 'python');
+      } else if (trackList[0] === 'smp_ai' || userPkgId === 'smp_ai') {
+        window.renderSMP(area, 'ai');
+      } else if (trackList[0] === 'smp_gamedev3d' || userPkgId === 'smp_gamedev3d') {
+        window.renderSMP(area, 'd3');
+      } else {
+        window.renderSMP(area);
+      }
     } else {
       window.renderSMP(area);
     }
   } else if (normGrade === 'smak' && window.renderSMAK) {
-    if (userTrackId === 'smk_algo' || userPkgId === 'smk_algo') {
-      window.renderSMAK(area, 'pl');
-    } else if (userTrackId === 'smk_web' || userTrackId === 'smk_webdev' || userPkgId === 'smk_webdev') {
-      window.renderSMAK(area, 'wb');
-    } else if (userTrackId === 'smk_data' || userTrackId === 'smk_data_ai' || userPkgId === 'smk_data_ai') {
-      window.renderSMAK(area, 'da');
+    if (!isAllTracks && trackList.length === 1) {
+      if (trackList[0] === 'smk_algo' || userPkgId === 'smk_algo') {
+        window.renderSMAK(area, 'pl');
+      } else if (trackList[0] === 'smk_web' || trackList[0] === 'smk_webdev' || userPkgId === 'smk_webdev') {
+        window.renderSMAK(area, 'wb');
+      } else if (trackList[0] === 'smk_data' || trackList[0] === 'smk_data_ai' || userPkgId === 'smk_data_ai') {
+        window.renderSMAK(area, 'da');
+      } else {
+        window.renderSMAK(area);
+      }
     } else {
       window.renderSMAK(area);
     }
@@ -407,7 +393,15 @@ if (window.DCCurriculumSync && typeof window.DCCurriculumSync.syncAll === 'funct
     });
     if (!res.ok) return;
     const json = await res.json();
-    const sub = (json.data || json)?.subscription;
+    const payload = json.data || json;
+    if (window.TrialGate && typeof window.TrialGate.syncFromSubscription === 'function') {
+      if (window.TrialGate.syncFromSubscription(payload)) {
+        const activeTab = document.querySelector('.grade-tab.active');
+        const currentG = activeTab ? normalizeGrade(activeTab.dataset.grade) : targetGrade;
+        renderGrade(currentG);
+      }
+    }
+    const sub = payload?.subscription;
     if (!sub || !sub.endsAt) return;
 
     const daysLeft = Number(sub.daysLeft || 0);
@@ -456,7 +450,7 @@ if (window.DCCurriculumSync && typeof window.DCCurriculumSync.syncAll === 'funct
     [
       'isLoggedIn', 'username', 'scratch_user', 'authToken', 'email', 'role',
       'account_type', 'purchased_package', 'purchased_package_id', 'purchased_package_grade',
-      'purchased_track_id', 'purchased_track_name', 'payment_pending',
+      'purchased_track_id', 'purchased_track_ids', 'purchased_track_name', 'payment_pending',
       'pending_invoice_code', 'pending_invoice_total', 'pending_invoice_expiry_ts',
       'trial_grade', 'trial_track_id', 'trial_course', 'trial_child_age',
       'trial_parent_name', 'trial_phone', 'trial_city', 'trial_source', 'trial_registered_at',
