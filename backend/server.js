@@ -324,17 +324,29 @@ app.use((req, res, next) => {
     // Bandingkan lowercase: di Windows filesystem tidak case-sensitive,
     // sehingga /Backend/... bisa membuka file yang sama dengan /backend/...
     const lower = req.path.toLowerCase();
+    // Mount "/users" menyajikan folder yang sama dengan root (PROJECT_ROOT =
+    // users/), jadi buang prefix "/users" dulu. Tanpa ini, aturan blokir bisa
+    // dilewati lewat /users/node_modules/... atau /users/package.json.
+    const canon = lower === "/users"
+        ? "/"
+        : lower.startsWith("/users/")
+            ? lower.slice("/users".length)
+            : lower;
     if (
-        lower === "/backend" ||
-        lower.startsWith("/backend/") ||
-        lower.startsWith("/node_modules") ||
-        lower === "/package.json" ||
-        lower === "/package-lock.json" ||
-        lower === "/.env" ||
-        lower.startsWith("/.env.") ||
-        lower === "/.git" ||
-        lower.startsWith("/.git/") ||
-        /\.sqlite(-shm|-wal)?$/.test(lower)
+        canon === "/backend" ||
+        canon.startsWith("/backend/") ||
+        canon === "/node_modules" ||
+        canon.startsWith("/node_modules/") ||
+        canon === "/scripts" ||
+        canon.startsWith("/scripts/") ||
+        canon === "/package.json" ||
+        canon === "/package-lock.json" ||
+        canon === "/.env" ||
+        canon.startsWith("/.env.") ||
+        canon === "/.git" ||
+        canon.startsWith("/.git/") ||
+        /\.sqlite(-shm|-wal)?$/.test(canon) ||
+        /\.md$/.test(canon)
     ) {
         return res.status(404).send("Not Found");
     }

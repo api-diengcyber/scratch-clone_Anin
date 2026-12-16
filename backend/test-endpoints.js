@@ -284,6 +284,26 @@ const B = `http://localhost:${PORT}`;
     const r = await fetch(`${B}/.git/config`);
     eq(r.status, 404, "status");
   });
+  await t("static: /users/package.json tidak tersaji (bypass ditutup) -> 404", async () => {
+    const r = await fetch(`${B}/users/package.json`);
+    eq(r.status, 404, "status");
+  });
+  await t("static: /users/node_modules tidak tersaji (bypass ditutup) -> 404", async () => {
+    const r = await fetch(`${B}/users/node_modules/.package-lock.json`);
+    eq(r.status, 404, "status");
+  });
+  await t("static: aset sah /shared masih tersaji -> 200", async () => {
+    const r = await fetch(`${B}/shared/js/auth-guard.js`);
+    eq(r.status, 200, "status");
+  });
+  await t("static: /scripts tidak tersaji -> 404", async () => {
+    const r = await fetch(`${B}/scripts/build-scratch.js`);
+    eq(r.status, 404, "status");
+  });
+  await t("static: dokumen .md tidak tersaji -> 404", async () => {
+    const r = await fetch(`${B}/ANALISIS_INTEGRASI.md`);
+    eq(r.status, 404, "status");
+  });
 
   const fails = results.filter((r) => r[0] === "FAIL");
   console.log("");
