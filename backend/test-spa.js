@@ -26,7 +26,21 @@ process.env.REPORT_EMAIL_ENABLED = "false";
 process.env.LOG_LEVEL = "error";
 
 const db = require("./database");
+const auth = require("./auth");
 const ADMIN_VIEWS = require("./admin-views");
+
+function addUser(username, role, grades = null) {
+  return Number(db.prepare(`INSERT INTO users (username, email, role, allowed_grades, status, must_change_password)
+    VALUES (?, ?, ?, ?, 'active', 0)`)
+    .run(username, `${username}@example.com`, role, grades ? JSON.stringify(grades) : null).lastInsertRowid);
+}
+const spaAdminId = addUser("spa-admin", "admin");
+const spaInstrukturId = addUser("spa-instruktur", "instruktur", ["SMP"]);
+const spaStudentId = addUser("spa-student", "student", ["SMP"]);
+const spaAdminToken = auth.createSession(spaAdminId);
+const spaInstrukturToken = auth.createSession(spaInstrukturId);
+const spaStudentToken = auth.createSession(spaStudentId);
+const sessionCookie = (token) => ({ Cookie: `dcc_session=${token}` });
 
 const B = `http://127.0.0.1:${PORT}`;
 
@@ -127,7 +141,7 @@ async function main() {
 
   for (const view of views) {
     await t(`spa: /admin/${view} membuka SPA`, async () => {
-      const r = await fetch(`${B}/admin/${view}`);
+      const r = await fetch(`${B}/admin/${view}`, { headers: sessionCookie(spaAdminToken) });
       eq(r.status, 200, "status");
       const html = await r.text();
       ok(html.includes("Ruang KKA"), "kerangka SPA admin tidak dimuat");
@@ -135,6 +149,46 @@ async function main() {
       if (!LEGACY.has(view)) ok(html.includes(`id="view-${view}"`), `view-${view} tidak ada di index.html`);
     });
   }
+
+  // Gating halaman staf: tanpa sesi sah, HTML admin/instruktur tidak boleh terkirim.
+  await t("spa: /admin tanpa sesi -> redirect, tanpa konten admin", async () => {
+    const r = await fetch(`${B}/admin/`, { redirect: "manual", headers: { Accept: "text/html" } });
+    eq(r.status, 302, "status redirect");
+    const body = await r.text();
+    ok(!/view-dashboard|Ruang KKA|id="view-/.test(body), "konten admin bocor tanpa login");
+  });
+
+  await t("spa: /admin dengan cookie admin -> 200", async () => {
+    const r = await fetch(`${B}/admin/`, { headers: sessionCookie(spaAdminToken) });
+    eq(r.status, 200, "status");
+    ok((await r.text()).includes("Ruang KKA"), "kerangka admin tidak dimuat");
+    eq(r.headers.get("cache-control"), "no-store", "cache-control");
+  });
+
+  await t("spa: /admin dengan cookie siswa -> redirect", async () => {
+    const r = await fetch(`${B}/admin/`, { redirect: "manual", headers: { Accept: "text/html", ...sessionCookie(spaStudentToken) } });
+    eq(r.status, 302, "status");
+  });
+
+  await t("spa: /admin/<view> tanpa sesi -> redirect", async () => {
+    const r = await fetch(`${B}/admin/${views[0]}`, { redirect: "manual", headers: { Accept: "text/html" } });
+    eq(r.status, 302, "status");
+  });
+
+  await t("spa: /instruktur tanpa sesi -> redirect", async () => {
+    const r = await fetch(`${B}/instruktur/`, { redirect: "manual", headers: { Accept: "text/html" } });
+    eq(r.status, 302, "status");
+  });
+
+  await t("spa: /instruktur dengan cookie instruktur -> 200", async () => {
+    const r = await fetch(`${B}/instruktur/`, { headers: sessionCookie(spaInstrukturToken) });
+    eq(r.status, 200, "status");
+  });
+
+  await t("spa: /instruktur dengan cookie siswa -> redirect", async () => {
+    const r = await fetch(`${B}/instruktur/`, { redirect: "manual", headers: { Accept: "text/html", ...sessionCookie(spaStudentToken) } });
+    eq(r.status, 302, "status");
+  });
 
   await t("spa: view yang tidak dikenal tetap 404", async () => {
     const r = await fetch(`${B}/admin/tidak-ada-view-ini`);

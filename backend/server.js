@@ -71,6 +71,60 @@ function sendApiSuccess(res, data, message = "OK", status = 200) {
     return res.status(status).json({ ok: true, message, ...data });
 }
 
+// ------------------------------------------------------------
+// COOKIE SESI (khusus gating halaman statis)
+//
+// API tetap memakai Bearer token dari localStorage. Cookie HttpOnly ini
+// dipakai HANYA agar server bisa menolak halaman /admin & /instruktur
+// (dan nanti konten) SEBELUM HTML terkirim ke browser. Tanpa cookie,
+// halaman sempat tampil sekejap lalu ditendang oleh JS (flash of content).
+// ------------------------------------------------------------
+const SESSION_COOKIE = "dcc_session";
+
+function parseCookieHeader(header) {
+    const out = {};
+    if (!header) return out;
+    for (const part of String(header).split(";")) {
+        const idx = part.indexOf("=");
+        if (idx < 0) continue;
+        const key = part.slice(0, idx).trim();
+        if (!key) continue;
+        try {
+            out[key] = decodeURIComponent(part.slice(idx + 1).trim());
+        } catch (_) {
+            out[key] = part.slice(idx + 1).trim();
+        }
+    }
+    return out;
+}
+
+function readSessionCookie(req) {
+    return parseCookieHeader(req.headers.cookie)[SESSION_COOKIE] || null;
+}
+
+function isSecureRequest(req) {
+    const forwarded = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim();
+    return Boolean(req.secure) || forwarded === "https";
+}
+
+function setSessionCookie(req, res, token) {
+    const hours = sessionHoursFromSettings();
+    const maxAge = Math.max(1, hours) * 3600;
+    const parts = [
+        `${SESSION_COOKIE}=${encodeURIComponent(token)}`,
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax",
+        `Max-Age=${maxAge}`
+    ];
+    if (isSecureRequest(req)) parts.push("Secure");
+    res.setHeader("Set-Cookie", parts.join("; "));
+}
+
+function clearSessionCookie(res) {
+    res.setHeader("Set-Cookie", `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+}
+
 function requireDevelopmentMode(req, res, next) {
     if (process.env.NODE_ENV === "production") {
         return sendApiError(res, 404, "Endpoint tidak ditemukan", "NOT_FOUND");
@@ -401,6 +455,57 @@ app.use(
     })
 );
 
+// Daftar view SPA admin dipakai juga oleh gate di bawah agar URL bersih
+// seperti /admin/finance-invoice ikut terlindungi.
+const ADMIN_VIEWS = new Set(require("./admin-views"));
+
+// ------------------------------------------------------------
+// GATE HALAMAN STAF (admin & instruktur)
+//
+// Dijalankan SEBELUM file halaman disajikan, supaya pengunjung tanpa sesi
+// sah TIDAK menerima HTML admin sama sekali (tidak ada kilatan konten).
+// Aset statis (kode JS/CSS) tetap boleh diambil karena tidak menampilkan apa
+// pun; yang dikunci adalah dokumen halamannya.
+// ------------------------------------------------------------
+function isAdminPagePath(p) {
+    if (p === "/admin" || p === "/admin/" || p === "/admin/index.html") return true;
+    if (p.startsWith("/admin/") && !p.startsWith("/admin/static/")) {
+        const view = p.slice("/admin/".length).replace(/\/+$/, "");
+        return ADMIN_VIEWS.has(view);
+    }
+    return false;
+}
+
+function isInstrukturPagePath(p) {
+    return p === "/instruktur" || p === "/instruktur/" || p === "/instruktur/index.html";
+}
+
+app.use((req, res, next) => {
+    const p = req.path.toLowerCase();
+    let allowedRoles = null;
+    if (isAdminPagePath(p)) {
+        allowedRoles = ["admin"];
+    } else if (isInstrukturPagePath(p)) {
+        allowedRoles = ["admin", "instruktur"];
+    }
+    if (!allowedRoles) return next();
+
+    const token = readSessionCookie(req);
+    const session = token ? auth.getSessionUser(token) : null;
+    if (!session || !allowedRoles.includes(session.role)) {
+        // Jangan pernah kirim konten halaman. Navigasi diarahkan ke login;
+        // permintaan non-HTML (mis. fetch) dijawab 401.
+        const wantsHtml = String(req.headers.accept || "").includes("text/html");
+        res.setHeader("Cache-Control", "no-store");
+        if (wantsHtml) return res.redirect(302, "/");
+        return res.status(401).json({ ok: false, code: "UNAUTHORIZED", message: "Belum login" });
+    }
+
+    // Halaman pribadi tidak boleh tersimpan di cache browser/proxy.
+    res.setHeader("Cache-Control", "no-store");
+    next();
+});
+
 // Halaman admin: http://localhost:3000/admin/
 app.use("/admin", express.static(ADMIN_ROOT, { index: "index.html" }));
 
@@ -410,7 +515,6 @@ app.use("/instruktur", express.static(INSTRUKTUR_ROOT, { index: "index.html" }))
 // URL bersih antar-halaman admin (mis. /admin/finance-invoice) tetap membuka
 // SPA Admin, termasuk saat halaman di-refresh. Hanya nama view yang dikenal;
 // daftarnya di admin-views.js agar sinkron dengan VIEWS di kurikulum.js.
-const ADMIN_VIEWS = new Set(require("./admin-views"));
 app.get("/admin/:view", (req, res, next) => {
     if (ADMIN_VIEWS.has(req.params.view)) {
         return res.sendFile(path.join(ADMIN_ROOT, "index.html"));
@@ -788,6 +892,7 @@ app.post("/api/auth/login", rateLimitMiddleware(LOGIN_RATE_LIMIT), (req, res) =>
         userAgent: req.get("user-agent"),
         ip: req.ip
     });
+    setSessionCookie(req, res, token);
     sendApiSuccess(res, {
         id: user.id,
         username: user.username,
@@ -840,6 +945,7 @@ app.post("/api/auth/firebase-login", async (req, res) => {
             userAgent: req.get("user-agent"),
             ip: req.ip
         });
+        setSessionCookie(req, res, token);
         sendApiSuccess(res, {
             id: user.id,
             username: user.username,
@@ -941,6 +1047,7 @@ app.post("/api/auth/register", rateLimitMiddleware(5), (req, res) => {
         userAgent: req.get("user-agent"),
         ip: req.ip
     });
+    setSessionCookie(req, res, token);
     sendApiSuccess(res, { id: userId, username, token, email: finalEmail, role: "student", accountStatus: "active" }, "Registrasi berhasil", 201);
 });
 
@@ -981,6 +1088,7 @@ app.post("/api/auth/firebase-register", async (req, res) => {
             userAgent: req.get("user-agent"),
             ip: req.ip
         });
+        setSessionCookie(req, res, token);
         sendApiSuccess(res, {
             id: userId,
             username,
@@ -1050,6 +1158,7 @@ app.get("/api/auth/me", auth.requireAuth, (req, res) => {
 
 app.post("/api/auth/logout", auth.requireAuth, (req, res) => {
     auth.deleteSession(req.token);
+    clearSessionCookie(res);
     sendApiSuccess(res, {}, "Logout berhasil");
 });
 

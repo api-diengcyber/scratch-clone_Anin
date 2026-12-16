@@ -184,6 +184,29 @@ function deleteSession(token) {
     return db.prepare("DELETE FROM sessions WHERE token_hash = ?").run(sha256(token)).changes;
 }
 
+// Validasi token sesi tanpa middleware: dipakai untuk gating halaman statis
+// (cookie) sebelum HTML/halaman dikirim ke browser. Mengembalikan null bila
+// token tidak ada, kedaluwarsa, atau akun tidak aktif.
+function getSessionUser(token) {
+    if (!token) return null;
+    const tokenHash = sha256(token);
+    const session = db.prepare(`
+        SELECT s.user_id, s.expires_at, u.username, u.role, u.status
+        FROM sessions s
+        JOIN users u ON u.id = s.user_id
+        WHERE s.token_hash = ?
+    `).get(tokenHash);
+    if (!session) return null;
+    if (!session.expires_at || new Date(session.expires_at) < new Date()) return null;
+    if (session.status !== "active") return null;
+    return {
+        userId: session.user_id,
+        username: session.username,
+        role: session.role || "student",
+        status: session.status
+    };
+}
+
 // Cabut semua sesi user, kecuali token yang sedang dipakai (kalau ada).
 // Dipakai setelah ganti password supaya sesi lama di perangkat lain ikut mati.
 function deleteOtherSessions(userId, keepToken) {
@@ -399,6 +422,7 @@ module.exports = {
     verifyFirebaseToken,
     createSession,
     deleteSession,
+    getSessionUser,
     deleteOtherSessions,
     deleteAllSessions,
     sessionKey,

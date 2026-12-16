@@ -365,7 +365,8 @@ async function main() {
   });
 
   await t("jadwal: URL admin /admin/jadwal membuka halaman admin", async () => {
-    const r = await fetch(B + "/admin/jadwal");
+    // Halaman staf kini di-gate di server: butuh cookie sesi admin.
+    const r = await fetch(B + "/admin/jadwal", { headers: { Cookie: `dcc_session=${adminToken}` } });
     eq(r.status, 200, "status");
     const html = await r.text();
     // Sejak menu jadwal dirender oleh static/jadwal.js, cek kerangka SPA Admin.

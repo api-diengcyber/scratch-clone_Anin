@@ -474,7 +474,8 @@ async function main() {
   });
 
   await t("jadwal: halaman portal instruktur tersaji", async () => {
-    const r = await fetch(`${B}/instruktur/`);
+    // Halaman staf kini di-gate di server: butuh cookie sesi instruktur.
+    const r = await fetch(`${B}/instruktur/`, { headers: { Cookie: `dcc_session=${tokenA}` } });
     eq(r.status, 200, "status");
     const html = await r.text();
     ok(html.includes("Portal Instruktur") || html.includes("Instruktur"), "judul halaman");
