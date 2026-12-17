@@ -323,13 +323,11 @@
       const judul = j.judul || "";
       const style = ' style="--c:' + (j.warna || g.warna) + '; --d:' + (i * 0.07) + 's"';
       const head = '<div class="sj-icon">' + pathIcon(g, "color:#fff") + "</div><h3>" + esc(judul) + "</h3><p>" + esc(j.desc || "") + "</p>";
-      if (!real) {
-        return '<div class="sj-card soon" aria-disabled="true"' + style + ">" + head + '<span class="sj-status">Segera hadir</span></div>';
-      }
-      const p = LP.progressOf(real);
-      const dots = real.tasks.map((t) => '<i class="' + (LP.isDone(t.id) ? "on" : "") + '"></i>').join("") + '<i class="trophy ' + (p.projectDone ? "on" : "") + '">' + fa("fa-trophy") + '</i>';
+      const target = real || g;
+      const p = LP.progressOf(target);
+      const dots = target.tasks.map((t) => '<i class="' + (LP.isDone(t.id) ? "on" : "") + '"></i>').join("") + '<i class="trophy ' + (p.projectDone ? "on" : "") + '">' + fa("fa-trophy") + '</i>';
       const status = p.done === 0 ? "Belum mulai" : p.done === p.total ? "✓ Selesai!" : p.done + "/" + p.total + " selesai";
-      return '<button type="button" class="sj-card' + (p.done === p.total ? " complete" : "") + '" data-p="' + real.id + '"' + style + ">" + head +
+      return '<button type="button" class="sj-card' + (p.done === p.total ? " complete" : "") + '" data-p="' + target.id + '"' + style + ">" + head +
         '<div class="sj-dots">' + dots + '</div><span class="sj-status">' + status + "</span></button>";
     }).join("");
 
