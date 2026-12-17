@@ -137,8 +137,9 @@ function tahapBlock(th) {
   const pct = tp.total ? Math.round(tp.done / tp.total * 100) : 0;
   const chosenId = pilih && tp.chosen ? tp.chosen.id : null;
 
+  const kartu = th.pembelajaran.filter(pb => !pb.induk);
   let text, btn;
-  if (pilih && th.pembelajaran.length > 1) {
+  if (pilih && kartu.length > 1) {
     text = tp.chosen ? `Jalurmu: ${esc(tp.chosen.judul)} • ${tp.done} dari ${tp.total} langkah selesai` : 'Kamu belum memilih jalur';
     btn = !tp.chosen ? 'Pilih Jalurmu →' : tp.done === tp.total ? 'Lihat Lagi →' : 'Lanjutkan Belajar →';
   } else {
@@ -148,15 +149,18 @@ function tahapBlock(th) {
 
   // Grid menyesuaikan jumlah kartu: <=4 kartu memenuhi satu baris (tidak ada kolom kosong),
   // <=3 kartu dibuat lebih besar. Lebih dari itu pakai grid otomatis.
-  const n = th.pembelajaran.length;
+  const n = kartu.length;
   const gridClass = n <= 4 ? `fit n${n}${n <= 3 ? ' big' : ''}` : '';
-  const bannerTargetHref = (th.pembelajaran.length === 1) ? `/belajar.html?p=${th.pembelajaran[0].id}` : `/belajar.html?t=${th.id}`;
+  const bannerTargetHref = (kartu.length === 1) ? `/belajar.html?p=${kartu[0].id}` : `/belajar.html?t=${th.id}`;
 
-  const cards = th.pembelajaran.map((pb, i) => {
-    const p = LP.progressOf(pb);
-    const dots = pb.tasks.map(t => `<i class="${LP.isDone(t.id) ? 'on' : ''}"></i>`).join('') +
-      `<i class="trophy ${p.projectDone ? 'on' : ''}"><i class="fa-solid fa-trophy" aria-hidden="true"></i></i>`;
-    const status = p.done === 0 ? (pilih && th.pembelajaran.length > 1 ? 'Ayo pilih!' : 'Belum mulai') : p.done === p.total ? '✓ Selesai!' : `${p.done}/${p.total} selesai`;
+  const cards = kartu.map((pb, i) => {
+    const anak = typeof LP.anakJalur === 'function' ? LP.anakJalur(pb) : [];
+    const p = anak.length && typeof LP.progressOfGrup === 'function' ? LP.progressOfGrup(pb) : LP.progressOf(pb);
+    const dotItems = anak.length
+      ? [pb].concat(anak).map(x => { const xp = LP.progressOf(x); return `<i class="${xp.done === xp.total && xp.total > 0 ? 'on' : ''}"></i>`; }).join('')
+      : pb.tasks.map(t => `<i class="${LP.isDone(t.id) ? 'on' : ''}"></i>`).join('');
+    const dots = dotItems + `<i class="trophy ${p.projectDone ? 'on' : ''}"><i class="fa-solid fa-trophy" aria-hidden="true"></i></i>`;
+    const status = p.done === 0 ? (pilih && kartu.length > 1 ? 'Ayo pilih!' : 'Belum mulai') : p.done === p.total ? '✓ Selesai!' : `${p.done}/${p.total} selesai`;
     const sdIcons = {
       p1: '<i class="fa-solid fa-clapperboard" aria-hidden="true"></i>',
       p2: '<i class="fa-solid fa-desktop" aria-hidden="true"></i>',
@@ -167,7 +171,7 @@ function tahapBlock(th) {
       g2: '<i class="fa-solid fa-cube" aria-hidden="true"></i>',
       g3: '<i class="fa-solid fa-globe" aria-hidden="true"></i>'
     };
-    const isMine = chosenId === pb.id || th.pembelajaran.length === 1;
+    const isMine = chosenId === pb.id || kartu.length === 1;
     const ico = sdIcons[pb.id] || '<i class="fa-solid fa-code" aria-hidden="true"></i>';
     return `<a class="tg-card ${p.done === p.total ? 'complete' : ''} ${isMine ? 'mine' : ''}" href="/belajar.html?p=${pb.id}" style="--c:${pb.warna}; --d:${i * 0.07}s">
       ${isMine ? '<span class="tg-chip"><i class="fa-solid fa-star" aria-hidden="true"></i> Jalurmu</span>' : ''}
