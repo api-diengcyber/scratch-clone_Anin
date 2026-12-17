@@ -187,17 +187,67 @@
     if (!window.DCAdminApi) throw new Error('Klien API Admin belum dimuat.');
     return window.DCAdminApi;
   }
+  function seedSdFromUserData(j) {
+    if (!j || j.jenjang !== 'SD' || !window.LP_DATA || !Array.isArray(window.LP_DATA.tahap)) return null;
+    const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const targetName = norm(j.nama);
+    for (const th of window.LP_DATA.tahap) {
+      const pb = (th.pembelajaran || []).find((x) => norm(x.judul) === targetName);
+      if (!pb) continue;
+      const pbs = (pb.jalur && Array.isArray(th.pembelajaran))
+        ? [pb].concat(th.pembelajaran.filter((x) => x && x.induk === pb.id && !x.isFinal))
+        : [pb];
+      const labels = Array.isArray(window.LP_DATA.LABEL) ? window.LP_DATA.LABEL : ['Kenalan', 'Mencoba', 'Berkreasi', 'Mengembangkan', 'Menggabungkan'];
+      const tasks = [], materi = [];
+      pbs.forEach((sub) => {
+        (sub.tasks || []).forEach((t, idx) => {
+          const tid = `${sub.id}-t${idx + 1}`;
+          const arr = (v) => (v ? [].concat(v).filter(Boolean) : []);
+          const topik = arr(t.materi);
+          tasks.push({
+            id: tid, title: t.title || `Task ${idx + 1}`,
+            label: sub.induk ? sub.judul : (t.label || labels[idx] || 'Berkreasi'),
+            desc: t.desc || '', poin: Number(t.poin) || Number(window.LP_DATA.POIN_TASK) || 10,
+            hint: t.hint || '', type: t.type || 'interactive',
+            goals: Array.isArray(t.goals) ? t.goals : (Array.isArray(t.steps) && t.steps.length && (sub.id === 'r1' || sub.id === 'w1' || sub.induk === 'g2' || sub.induk === 'g3') ? t.steps.map((text) => ({ text })) : [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }])
+          });
+          materi.push({
+            id: `${sub.id}-m${idx + 1}`, judul: t.title || `Materi ${idx + 1}`,
+            tipe: t.halamanMateri ? 'Halaman Materi' : 'Video & Slide Interaktif',
+            durasi: '15 Mnt', tes: false, status: 'terbit',
+            badge: sub.induk ? sub.judul : (t.label || labels[idx] || 'Materi'),
+            subjudul: t.desc || '',
+            sourceUrl: t.halamanMateri || `/SD/materi/sd.html?task=${tid}`,
+            html: `<p>${esc(t.desc || '')}</p>${topik.length ? `<ul>${topik.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`
+          });
+        });
+      });
+      return { tasks, materi, isMulti: pbs.length > 1 };
+    }
+    return null;
+  }
   function setDocument(data) {
     const curriculum = data.curriculum || data;
     doc.exists = Boolean(data.exists);
     doc.version = Number(data.version) || 0;
     const isProjItem = (x) => !!(x && (x.type === 'project' || x.project || x.kumpul || /-m?-?project$/i.test(String(x.id || '')) || /^project\s*akhir$/i.test(String(x.tipe || x.label || x.badge || '').trim())));
     doc.tahap = Array.isArray(curriculum.tahap) ? curriculum.tahap : [];
-    doc.jalur = (Array.isArray(curriculum.jalur) ? curriculum.jalur : []).map((j) => ({
-      ...j,
-      materi: Array.isArray(j.materi) ? j.materi.filter((m) => !isProjItem(m)) : [],
-      tasks: Array.isArray(j.tasks) ? j.tasks.filter((t) => !isProjItem(t)) : j.tasks
-    }));
+    doc.jalur = (Array.isArray(curriculum.jalur) ? curriculum.jalur : []).map((j) => {
+      let mat = Array.isArray(j.materi) ? j.materi.filter((m) => !isProjItem(m)) : [];
+      let tsk = Array.isArray(j.tasks) ? j.tasks.filter((t) => !isProjItem(t)) : [];
+      const sdSeed = seedSdFromUserData(j);
+      if (sdSeed) {
+        if (!mat.length || mat.every((m) => !String(m.html || '').trim()) || (sdSeed.isMulti && sdSeed.materi.length > mat.length)) {
+          const haveM = new Set(mat.filter((m) => m && m.html).map((m) => m.id));
+          mat = mat.filter((m) => m && m.html).concat(sdSeed.materi.filter((m) => !haveM.has(m.id)));
+        }
+        if (!tsk.length || (sdSeed.isMulti && sdSeed.tasks.length > tsk.length)) {
+          const haveT = new Set(tsk.map((t) => t.id));
+          tsk = tsk.concat(sdSeed.tasks.filter((t) => !haveT.has(t.id)));
+        }
+      }
+      return { ...j, materi: mat, tasks: tsk };
+    });
     fillLencana(doc);
     doc.loaded = true;
     if (doc.exists) {

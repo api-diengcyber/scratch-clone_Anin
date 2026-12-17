@@ -645,7 +645,7 @@
           try { await store.remove(d.id); removed++; } catch (_) {}
         }
       }
-      const scopeKey = 'dci-ujian-synced-all-v2';
+      const scopeKey = 'dci-ujian-synced-all-v3';
       if (!force && localStorage.getItem(scopeKey)) {
         return removed > 0 ? await store.list() : list;
       }

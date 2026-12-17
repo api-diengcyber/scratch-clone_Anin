@@ -256,7 +256,7 @@
       if (!jd || !Array.isArray(jd.tahap)) return null;
       for (const th of jd.tahap) {
         for (const pb of (th.pembelajaran || [])) {
-          if (norm(pb.judul) === targetName) return { kind: 'sd', data: pb, root: jd };
+          if (norm(pb.judul) === targetName) return { kind: 'sd', data: pb, tahap: th, root: jd };
         }
       }
       return null;
@@ -277,24 +277,31 @@
     if (found.kind === 'sd') {
       const pb = found.data;
       const jd = found.root;
+      const th = found.tahap;
       const labels = Array.isArray(jd.LABEL) ? jd.LABEL : ['Kenalan', 'Mencoba', 'Berkreasi', 'Mengembangkan', 'Menggabungkan'];
-      const list = (pb.tasks || []).map((t, idx) => {
-        const tid = `${pb.id}-t${idx + 1}`;
-        const defaultGoals = BUILTIN_TASK_GOALS[tid]
-          ? BUILTIN_TASK_GOALS[tid]
-          : (Array.isArray(t.steps) && t.steps.length && (pb.id === 'r1' || pb.id === 'w1')
-            ? t.steps.map((text) => ({ text }))
-            : [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }]);
-        return {
-          id: tid,
-          title: t.title || `Task ${idx + 1}`,
-          label: t.label || labels[idx] || 'Berkreasi',
-          desc: t.desc || '',
-          poin: Number(t.poin) || Number(jd.POIN_TASK) || 10,
-          hint: t.hint || '',
-          type: t.type || 'interactive',
-          goals: Array.isArray(t.goals) ? t.goals : defaultGoals
-        };
+      const pbs = (pb.jalur && th && Array.isArray(th.pembelajaran))
+        ? [pb].concat(th.pembelajaran.filter((x) => x && x.induk === pb.id && !x.isFinal))
+        : [pb];
+      const list = [];
+      pbs.forEach((sub) => {
+        (sub.tasks || []).forEach((t, idx) => {
+          const tid = `${sub.id}-t${idx + 1}`;
+          const defaultGoals = BUILTIN_TASK_GOALS[tid]
+            ? BUILTIN_TASK_GOALS[tid]
+            : (Array.isArray(t.steps) && t.steps.length && (sub.id === 'r1' || sub.id === 'w1' || sub.induk === 'g2' || sub.induk === 'g3')
+              ? t.steps.map((text) => ({ text }))
+              : [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }]);
+          list.push({
+            id: tid,
+            title: t.title || `Task ${idx + 1}`,
+            label: sub.induk ? sub.judul : (t.label || labels[idx] || 'Berkreasi'),
+            desc: t.desc || '',
+            poin: Number(t.poin) || Number(jd.POIN_TASK) || 10,
+            hint: t.hint || '',
+            type: t.type || 'interactive',
+            goals: Array.isArray(t.goals) ? t.goals : defaultGoals
+          });
+        });
       });
       return list;
     }
@@ -317,38 +324,45 @@
     if (found.kind === 'sd') {
       const pb = found.data;
       const jd = found.root;
+      const th = found.tahap;
       const labels = Array.isArray(jd.LABEL) ? jd.LABEL : ['Kenalan', 'Mencoba', 'Berkreasi', 'Mengembangkan', 'Menggabungkan'];
-      const items = (pb.tasks || []).map((t, idx) => {
-        const arr = (v) => (v ? [].concat(v).filter(Boolean) : []);
-        const topik = arr(t.materi);
-        const hintArr = arr(t.hint).length ? arr(t.hint) : arr(t.steps);
-        const suksesArr = arr(t.sukses);
-        const listHtml = topik.length
-          ? `<ul>${topik.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`
-          : '';
-        const linkHtml = t.halamanMateri
-          ? `<p><a href="${esc(t.halamanMateri)}" target="_blank">Buka Halaman Materi</a></p>`
-          : '';
-        return {
-          id: `${pb.id}-m${idx + 1}`,
-          judul: t.title || `Materi ${idx + 1}`,
-          tipe: t.halamanMateri ? 'Halaman Materi' : 'Video & Slide Interaktif',
-          durasi: '15 Mnt',
-          tes: false,
-          status: 'terbit',
-          badge: t.label || labels[idx] || 'Materi',
-          subjudul: t.desc || '',
-          sourceUrl: t.halamanMateri || `/SD/materi/sd.html?task=${pb.id}-t${idx + 1}`,
-          sdSlide: t.halamanMateri ? null : {
-            title: t.title || `Materi ${idx + 1}`,
-            emoji: pb.emoji || '🎬',
-            desc: t.desc || '',
-            materi: topik,
-            hint: hintArr,
-            sukses: suksesArr
-          },
-          html: `<p>${esc(t.desc || '')}</p>${listHtml}${linkHtml}`
-        };
+      const pbs = (pb.jalur && th && Array.isArray(th.pembelajaran))
+        ? [pb].concat(th.pembelajaran.filter((x) => x && x.induk === pb.id && !x.isFinal))
+        : [pb];
+      const items = [];
+      pbs.forEach((sub) => {
+        (sub.tasks || []).forEach((t, idx) => {
+          const arr = (v) => (v ? [].concat(v).filter(Boolean) : []);
+          const topik = arr(t.materi);
+          const hintArr = arr(t.hint).length ? arr(t.hint) : arr(t.steps);
+          const suksesArr = arr(t.sukses);
+          const listHtml = topik.length
+            ? `<ul>${topik.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`
+            : '';
+          const linkHtml = t.halamanMateri
+            ? `<p><a href="${esc(t.halamanMateri)}" target="_blank">Buka Halaman Materi</a></p>`
+            : '';
+          items.push({
+            id: `${sub.id}-m${idx + 1}`,
+            judul: t.title || `Materi ${idx + 1}`,
+            tipe: t.halamanMateri ? 'Halaman Materi' : 'Video & Slide Interaktif',
+            durasi: '15 Mnt',
+            tes: false,
+            status: 'terbit',
+            badge: sub.induk ? sub.judul : (t.label || labels[idx] || 'Materi'),
+            subjudul: t.desc || '',
+            sourceUrl: t.halamanMateri || `/SD/materi/sd.html?task=${sub.id}-t${idx + 1}`,
+            sdSlide: t.halamanMateri ? null : {
+              title: t.title || `Materi ${idx + 1}`,
+              emoji: sub.emoji || pb.emoji || '🎬',
+              desc: t.desc || '',
+              materi: topik,
+              hint: hintArr,
+              sukses: suksesArr
+            },
+            html: `<p>${esc(t.desc || '')}</p>${listHtml}${linkHtml}`
+          });
+        });
       });
       return items;
     }
@@ -422,10 +436,18 @@
         };
       }
       const seededMateri = seedMateriFromUserData(j);
+      const seededTasks = seedTasksFromUserData(j);
+      const isSd2Pkg = j.jenjang === 'SD' && Number(j.tahap) === 2 && seededTasks.length > 8;
       let materiList = hasServerMateri ? j.materi : seededMateri;
+      if (isSd2Pkg && seededMateri.length > (materiList || []).length) {
+        const haveM = new Set((materiList || []).filter((m) => m && m.html).map((m) => m.id));
+        const baseM = (materiList || []).filter((m) => m && m.html);
+        materiList = baseM.concat(seededMateri.filter((m) => !haveM.has(m.id)));
+        needsSeedSave = true;
+      }
       if (hasServerMateri && seededMateri.length) {
         const byId = new Map(seededMateri.map((sm) => [sm.id, sm]));
-        materiList = j.materi.map((m) => {
+        materiList = (materiList || []).map((m) => {
           const sm = byId.get(m.id);
           if (sm && sm.sourceUrl && !m.sourceUrl && !String(m.html || '').includes('section-title')) {
             return { ...m, sourceUrl: sm.sourceUrl };
@@ -433,10 +455,16 @@
           return m;
         });
       }
+      let taskList = hasServerTasks ? j.tasks : (hasCacheTasks ? cachedTasks[j.id] : seededTasks);
+      if (isSd2Pkg && seededTasks.length > (taskList || []).length) {
+        const haveT = new Set((taskList || []).map((t) => t.id));
+        taskList = (taskList || []).concat(seededTasks.filter((t) => !haveT.has(t.id)));
+        needsSeedSave = true;
+      }
       return {
         ...j,
         materi: (materiList || []).filter((m) => !isProjItem(m)),
-        tasks: (hasServerTasks ? j.tasks : (hasCacheTasks ? cachedTasks[j.id] : seedTasksFromUserData(j))).filter((t) => !isProjItem(t))
+        tasks: (taskList || []).filter((t) => !isProjItem(t))
       };
     });
     fillLencana(doc);
