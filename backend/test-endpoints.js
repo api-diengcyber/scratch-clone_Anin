@@ -68,19 +68,26 @@ const B = `http://localhost:${PORT}`;
     const r = await fetch(`${B}/api/health`); const d = await j(r);
     eq(r.status, 200, "status"); eq(d.ok, true, "ok");
   });
+  await t("modules tanpa sesi -> 401", async () => {
+    const r = await fetch(`${B}/api/modules/SMP`); eq(r.status, 401, "status");
+  });
   await t("modules uppercase", async () => {
-    const r = await fetch(`${B}/api/modules/SMP`); const d = await j(r);
+    const r = await fetch(`${B}/api/modules/SMP`, { headers: cookie(gateFreeToken) }); const d = await j(r);
     eq(r.status, 200, "status"); eq(Array.isArray(d.modules), true, "modules array");
   });
   await t("modules lowercase dinormalisasi", async () => {
-    const r = await fetch(`${B}/api/modules/smp`); eq(r.status, 200, "status");
+    const r = await fetch(`${B}/api/modules/smp`, { headers: cookie(gateFreeToken) }); eq(r.status, 200, "status");
   });
   await t("modules grade ngawur -> 400", async () => {
-    const r = await fetch(`${B}/api/modules/XXX`); const d = await j(r);
+    const r = await fetch(`${B}/api/modules/XXX`, { headers: cookie(gateFreeToken) }); const d = await j(r);
     eq(r.status, 400, "status"); eq(d.ok, false, "ok"); eq(d.code, "VALIDATION_ERROR", "code");
   });
+  await t("tasks tanpa sesi -> 401", async () => {
+    let r = await fetch(`${B}/api/tasks/SMP/testmod`); eq(r.status, 401, "by module");
+    r = await fetch(`${B}/api/tasks`); eq(r.status, 401, "all tasks");
+  });
   await t("tasks by module shape", async () => {
-    const r = await fetch(`${B}/api/tasks/SMP/testmod`); const d = await j(r);
+    const r = await fetch(`${B}/api/tasks/SMP/testmod`, { headers: cookie(gateFreeToken) }); const d = await j(r);
     eq(r.status, 200, "status"); eq(d.tasks.length, 2, "jumlah"); eq(d.tasks[0].task_id, "testmod:0", "task_id"); eq(d.tasks[1].points, 50, "points project");
   });
   await t("materials by module shape", async () => {
@@ -391,6 +398,22 @@ const B = `http://localhost:${PORT}`;
   });
   await t("konten: /users/checkout.html (halaman sah) tetap tersaji -> 200", async () => {
     const r = await fetch(`${B}/users/checkout.html`);
+    eq(r.status, 200, "status");
+  });
+  await t("portal: /dashboard.html tanpa sesi -> redirect", async () => {
+    const r = await fetch(`${B}/dashboard.html`, { redirect: "manual", headers: { Accept: "text/html" } });
+    eq(r.status, 302, "status");
+  });
+  await t("portal: /users/jadwal/jadwal.html tanpa sesi -> 401", async () => {
+    const r = await fetch(`${B}/users/jadwal/jadwal.html`);
+    eq(r.status, 401, "status");
+  });
+  await t("portal: /orangtua/laporan.html tanpa sesi -> 401", async () => {
+    const r = await fetch(`${B}/orangtua/laporan.html`);
+    eq(r.status, 401, "status");
+  });
+  await t("portal: /dashboard.html dengan sesi -> 200", async () => {
+    const r = await fetch(`${B}/dashboard.html`, { headers: cookie(gateFreeToken) });
     eq(r.status, 200, "status");
   });
   await t("blocklist: bypass ter-encode node_modules -> 404", async () => {

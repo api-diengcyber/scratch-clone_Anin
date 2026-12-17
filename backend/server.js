@@ -501,6 +501,55 @@ app.use((req, res, next) => {
     next();
 });
 
+// ------------------------------------------------------------
+// GATE HALAMAN PORTAL SISWA & ORANGTUA
+//
+// Halaman internal portal (dashboard, belajar, jadwal, laporan, orangtua,
+// paket, poin, profil, tugas, tanya-mentor, ganti-password) wajib sesi aktif
+// (cookie dcc_session) agar HTML-nya tidak terkirim ke pengunjung anonim.
+// Halaman publik (login, register, pendaftaran, checkout, galeri) tetap terbuka.
+// ------------------------------------------------------------
+const PORTAL_PAGE_PATHS = new Set([
+    "/dashboard.html",
+    "/dashboard/dashboard.html",
+    "/belajar.html",
+    "/sd/belajar.html",
+    "/belajar-smp.html",
+    "/smp/belajar-smp.html",
+    "/smp.html",
+    "/belajar-smk.html",
+    "/smk/belajar-smk.html",
+    "/jadwal/jadwal.html",
+    "/laporan/laporan.html",
+    "/orangtua/jadwal.html",
+    "/orangtua/laporan.html",
+    "/paket/paket.html",
+    "/paket/katalog.html",
+    "/poin/poin.html",
+    "/profil/profil.html",
+    "/tugas/tugas.html",
+    "/tanya-mentor.html",
+    "/ganti-password.html"
+]);
+
+app.use((req, res, next) => {
+    const p = canonicalStaticPath(req.path);
+    if (p === null) return res.status(400).send("Bad Request");
+    if (!PORTAL_PAGE_PATHS.has(p)) return next();
+
+    const token = readSessionCookie(req);
+    const session = token ? auth.getSessionUser(token) : null;
+    if (!session) {
+        const wantsHtml = String(req.headers.accept || "").includes("text/html");
+        res.setHeader("Cache-Control", "no-store");
+        if (wantsHtml) return res.redirect(302, "/");
+        return res.status(401).json({ ok: false, code: "UNAUTHORIZED", message: "Belum login" });
+    }
+
+    res.setHeader("Cache-Control", "no-store");
+    next();
+});
+
 // Gambar/font tidak berubah tiap request: cache 1 jam. CSS/JS dibolehkan cache
 // singkat (5 menit) dengan must-revalidate supaya perubahan tampilan cepat terlihat.
 const STATIC_CACHE_EXT = /\.(?:png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf)$/i;
@@ -575,7 +624,8 @@ function isInstrukturPagePath(p) {
 }
 
 app.use((req, res, next) => {
-    const p = req.path.toLowerCase();
+    const p = canonicalStaticPath(req.path);
+    if (p === null) return res.status(400).send("Bad Request");
     let allowedRoles = null;
     if (isAdminPagePath(p)) {
         allowedRoles = ["admin"];
@@ -853,7 +903,7 @@ app.get("/api/materials", requireSessionOrAuth, (req, res) => {
 // ============================================================
 
 // GET TASKS BY MODULE
-app.get("/api/tasks/:grade/:moduleId", (req, res) => {
+app.get("/api/tasks/:grade/:moduleId", requireSessionOrAuth, (req, res) => {
     try {
         const grade = normalizeGrade(req.params.grade);
         const moduleId = sanitizeString(req.params.moduleId, 64);
@@ -863,6 +913,12 @@ app.get("/api/tasks/:grade/:moduleId", (req, res) => {
         }
         if (!isValidGrade(grade)) {
             return sendApiError(res, 400, "grade tidak valid (SD/SMP/SMK)", "VALIDATION_ERROR");
+        }
+
+        const session = req.sessionUser;
+        if (session && session.role === "student" && session.accountType === "trial" && session.trialTrackId
+            && !trialGate.isTaskAllowedForTrial(session.trialTrackId, grade, moduleId)) {
+            return sendApiError(res, 403, "Akses terkunci: akun trial hanya dapat mengakses modul pada jalur belajar yang dipilih saat pendaftaran.", "TRIAL_LOCKED");
         }
 
         const rows = db.prepare(`
@@ -886,7 +942,7 @@ app.get("/api/tasks/:grade/:moduleId", (req, res) => {
 });
 
 // GET ALL TASKS (for admin/debug)
-app.get("/api/tasks", (req, res) => {
+app.get("/api/tasks", requireSessionOrAuth, (req, res) => {
     try {
         const rows = db.prepare(`
             SELECT id, grade, module_id, task_id, task_index, title, steps,
@@ -894,7 +950,8 @@ app.get("/api/tasks", (req, res) => {
             FROM tasks
             ORDER BY grade ASC, module_id ASC, task_index ASC
         `).all();
-        const tasks = rows.map((task) => ({
+        const filtered = restrictMaterialsForSession(req.sessionUser, rows);
+        const tasks = filtered.map((task) => ({
             ...task,
             steps: JSON.parse(task.steps || "[]")
         }));
@@ -909,13 +966,13 @@ app.get("/api/tasks", (req, res) => {
 // MODULES API
 // ============================================================
 
-app.get("/api/modules/:grade", (req, res) => {
+app.get("/api/modules/:grade", requireSessionOrAuth, (req, res) => {
     try {
         const grade = normalizeGrade(req.params.grade);
         if (!grade) return sendApiError(res, 400, "grade wajib diisi", "VALIDATION_ERROR");
         if (!isValidGrade(grade)) return sendApiError(res, 400, "grade tidak valid (SD/SMP/SMK)", "VALIDATION_ERROR");
 
-        const modules = db.prepare(`
+        const rawModules = db.prepare(`
             SELECT m.id, m.grade, m.module_id, m.created_at,
                    COUNT(DISTINCT t.id) as task_count,
                    COUNT(DISTINCT a.id) as material_count
@@ -927,6 +984,7 @@ app.get("/api/modules/:grade", (req, res) => {
             ORDER BY m.module_id ASC
         `).all(grade);
 
+        const modules = restrictMaterialsForSession(req.sessionUser, rawModules);
         sendApiSuccess(res, { modules });
     } catch (error) {
         console.error("Gagal mengambil modul:", error);
