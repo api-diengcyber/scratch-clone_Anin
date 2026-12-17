@@ -131,29 +131,37 @@
     mk('SD', 1, 'Memahat Tanah Liat', '#f59e0b', 'fa-solid fa-hands'),
     mk('SD', 1, 'Mendesain Rumah', '#f59e0b', 'fa-solid fa-house'),
     mk('SD', 1, 'Animasi ala Peppa Pig', '#f59e0b', 'fa-solid fa-tv'),
-    // ===== SD Tahap 2 — Game Development (6 Learning Path) =====
-    mk('SD', 2, 'Game Development: Dasar Membuat Game', '#7c3aed', 'fa-solid fa-gamepad', 'Karakter berjalan, kontrol tombol, skor, dan waktu sampai game sederhana.'),
-    mk('SD', 2, 'Game Development: Kontrol & Aksi Pemain', '#0ea5e9', 'fa-solid fa-gamepad', 'Gerak lincah, lompat, suara aksi, sentuhan sprite, dan menghindar.'),
-    mk('SD', 2, 'Game Development: Skor, Nyawa & Level', '#f97316', 'fa-solid fa-gamepad', 'Menghitung poin, nyawa pemain, pindah level, dan kondisi menang/kalah.'),
-    mk('SD', 2, 'Game Development: Animasi & Efek Game', '#10b981', 'fa-solid fa-gamepad', 'Kostum bergerak, efek klon, latar berganti, dan item bonus.'),
-    mk('SD', 2, 'Game Development: Game Arcade Lengkap', '#ec4899', 'fa-solid fa-gamepad', 'Layar mulai, tantangan beruntun, skor tertinggi, dan layar selesai.'),
-    mk('SD', 2, 'Game Development: Final Project Game Dev', '#eab308', 'fa-solid fa-trophy', 'Ujian akhir: buat game 2D lengkap karyamu sendiri tanpa materi.', { capstone: true, proyek: 'Game 2D Lengkap' }),
-
-    // ===== SD Tahap 2 — 3D & Roblox (6 Learning Path) =====
-    mk('SD', 2, '3D & Roblox: Dasar Dunia 3D', '#c026d3', 'fa-solid fa-cube', 'Mengenal bentuk 3D, warna, ukuran, menyusun benda, dan SpawnLocation.'),
-    mk('SD', 2, '3D & Roblox: Arsitektur & Bangunan 3D', '#0ea5e9', 'fa-solid fa-cube', 'Merancang rumah, menara, jembatan, taman kota, dan skala presisi.'),
-    mk('SD', 2, '3D & Roblox: Fisika & Obby 3D', '#f97316', 'fa-solid fa-cube', 'Anchored vs jatuh, rintangan lompat, platform bertingkat, dan uji main.'),
-    mk('SD', 2, '3D & Roblox: Arena & Lingkungan 3D', '#10b981', 'fa-solid fa-cube', 'Pulau mini, pepohonan, jalur jalan, dan arena petualangan 3D.'),
-    mk('SD', 2, '3D & Roblox: Dunia Interaktif 3D', '#7c3aed', 'fa-solid fa-cube', 'Rintangan menantang, zona rahasia, dekorasi detail, dan playtest.'),
-    mk('SD', 2, '3D & Roblox: Final Project 3D & Roblox', '#eab308', 'fa-solid fa-trophy', 'Ujian akhir: bangun dunia 3D utuh karyamu sendiri tanpa materi.', { capstone: true, proyek: 'Dunia 3D Utuh' }),
-
-    // ===== SD Tahap 2 — Website Development (6 Learning Path) =====
-    mk('SD', 2, 'Website Development: Dasar HTML & Halaman Web', '#437f08', 'fa-solid fa-globe', 'Menyusun kerangka HTML, teks, gambar, tautan, menu, dan CSS dasar.'),
-    mk('SD', 2, 'Website Development: Styling dengan CSS', '#0ea5e9', 'fa-solid fa-globe', 'Mengatur warna, font, jarak, border, tombol, dan kartu profil.'),
-    mk('SD', 2, 'Website Development: Layout & Navigasi Web', '#f97316', 'fa-solid fa-globe', 'Header, menu navigasi, susunan kartu, galeri foto, dan footer.'),
-    mk('SD', 2, 'Website Development: Komponen & Konten Web', '#7c3aed', 'fa-solid fa-globe', 'Tabel jadwal, kartu info, daftar bertingkat, dan sorotan konten.'),
-    mk('SD', 2, 'Website Development: Website Portofolio Mini', '#ec4899', 'fa-solid fa-globe', 'Halaman profil lengkap: hero, tentang aku, daftar karya, dan kontak.'),
-    mk('SD', 2, 'Website Development: Final Project Website', '#eab308', 'fa-solid fa-trophy', 'Ujian akhir: buat website lengkap karyamu sendiri tanpa materi.', { capstone: true, proyek: 'Website Lengkap' }),
+    // 3 Learning Path di tahap 2: Game Development, 3D & Roblox, Website Development (masing-masing 6 modul di dalamnya)
+    mk('SD', 2, 'Game Development', '#7c3aed', 'fa-solid fa-gamepad',
+      'Jalur 2D Game Development: dari karakter berjalan, kontrol, skor, animasi, arcade sampai Final Project.',
+      { lab: 6, proyek: 'Game 2D Lengkap', materi: [
+        lab('Dasar Membuat Game', 'Block Editor · 5 Task + Project', '60 Mnt'),
+        lab('Kontrol & Aksi Pemain', 'Block Editor · 5 Task + Project', '60 Mnt'),
+        lab('Skor, Nyawa & Level', 'Block Editor · 5 Task + Project', '60 Mnt'),
+        lab('Animasi & Efek Game', 'Block Editor · 5 Task + Project', '60 Mnt'),
+        lab('Game Arcade Lengkap', 'Block Editor · 5 Task + Project', '60 Mnt'),
+        lab('Final Project Game Dev', 'Ujian Final Project', '90 Mnt', true),
+      ] }),
+    mk('SD', 2, '3D & Roblox', '#c026d3', 'fa-solid fa-cube',
+      'Jalur 3D: membangun benda, arsitektur, obby, arena, dan dunia interaktif sampai Final Project.',
+      { lab: 6, proyek: 'Dunia 3D Utuh', materi: [
+        lab('Dasar Dunia 3D', 'Editor 3D · 8 Task + Project', '60 Mnt'),
+        lab('Arsitektur & Bangunan 3D', 'Editor 3D · 5 Task + Project', '60 Mnt'),
+        lab('Fisika & Obby 3D', 'Editor 3D · 5 Task + Project', '60 Mnt'),
+        lab('Arena & Lingkungan 3D', 'Editor 3D · 5 Task + Project', '60 Mnt'),
+        lab('Dunia Interaktif 3D', 'Editor 3D · 5 Task + Project', '60 Mnt'),
+        lab('Final Project 3D & Roblox', 'Ujian Final Project', '90 Mnt', true),
+      ] }),
+    mk('SD', 2, 'Website Development', '#437f08', 'fa-solid fa-globe',
+      'Jalur Website Development: HTML, CSS, layout, komponen, portofolio mini sampai Final Project.',
+      { lab: 6, proyek: 'Website Lengkap', materi: [
+        lab('Dasar HTML & Halaman Web', 'Text Editor · 5 Task + Project', '60 Mnt'),
+        lab('Styling dengan CSS', 'Text Editor · 5 Task + Project', '60 Mnt'),
+        lab('Layout & Navigasi Web', 'Text Editor · 5 Task + Project', '60 Mnt'),
+        lab('Komponen & Konten Web', 'Text Editor · 5 Task + Project', '60 Mnt'),
+        lab('Website Portofolio Mini', 'Text Editor · 5 Task + Project', '60 Mnt'),
+        lab('Final Project Website', 'Ujian Final Project', '90 Mnt', true),
+      ] }),
 
     // ===== SMP · Tahap 1 — Python Start =====
     mk('SMP', 1, 'Dasar Python & Variabel', '#2563eb', 'fa-brands fa-python',
