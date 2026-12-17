@@ -1289,6 +1289,76 @@ function registerInstrukturApi(app, deps) {
     return sendApiSuccess(res, result);
   }));
 
+  function syncJadwalAttendance(jadwalId, rawIds) {
+    const cleanIds = [...new Set(
+      (Array.isArray(rawIds) ? rawIds : [])
+        .map((v) => Number(v))
+        .filter((n) => Number.isSafeInteger(n) && n > 0)
+    )];
+    const validIds = cleanIds.length
+      ? db.prepare(`SELECT id FROM users WHERE role = 'student' AND id IN (${cleanIds.map(() => "?").join(",")})`).all(...cleanIds).map((r) => Number(r.id))
+      : [];
+    const nowIso = new Date().toISOString();
+    const tx = db.transaction(() => {
+      if (validIds.length) {
+        db.prepare(`DELETE FROM mentoring_attendance WHERE jadwal_id = ? AND student_user_id NOT IN (${validIds.map(() => "?").join(",")})`).run(jadwalId, ...validIds);
+      } else {
+        db.prepare("DELETE FROM mentoring_attendance WHERE jadwal_id = ?").run(jadwalId);
+      }
+      const ins = db.prepare("INSERT OR IGNORE INTO mentoring_attendance (student_user_id, jadwal_id, checked_in_at) VALUES (?, ?, ?)");
+      for (const sid of validIds) {
+        ins.run(sid, jadwalId, nowIso);
+      }
+    });
+    tx();
+    return validIds;
+  }
+
+  function extractPresentIds(body) {
+    if (Array.isArray(body && body.presentStudentIds)) return body.presentStudentIds;
+    if (Array.isArray(body && body.records)) {
+      return body.records.filter((r) => r && r.status === "hadir" && r.studentId != null).map((r) => r.studentId);
+    }
+    return [];
+  }
+
+  app.put("/api/instruktur/attendance/:id", sesiGuard, writeLimit, (req, res) => guard(res, () => {
+    const jadwal = findSchedule(req, req.params.id);
+    if (!jadwal) return sendApiError(res, 404, "Jadwal mentoring tidak ditemukan.", "NOT_FOUND");
+    const presentStudentIds = syncJadwalAttendance(Number(jadwal.id), extractPresentIds(req.body || {}));
+    return sendApiSuccess(res, {
+      jadwalId: Number(jadwal.id),
+      presentStudentIds,
+      total: presentStudentIds.length
+    });
+  }));
+
+  app.post("/api/instruktur/attendance", sesiGuard, writeLimit, (req, res) => guard(res, () => {
+    const body = req.body || {};
+    const tanggal = dateOnly(body.tanggal, "tanggal") || attendanceService.jakartaToday();
+    const judul = text(body.materi || body.judul, "materi", 120) || "Live Mentoring";
+    let mentor = text(body.mentor, "mentor", 80);
+    if (!mentor) {
+      const owner = db.prepare("SELECT username, full_name FROM users WHERE id = ?").get(req.userId);
+      mentor = String((owner && (owner.full_name || owner.username)) || "").trim();
+    }
+    const info = db.prepare(`INSERT INTO mentoring_schedules
+      (judul, jenis, mentor, tanggal, mulai, selesai, grades, target_scope, created_by)
+      VALUES (?, 'Live Mentoring', ?, ?, '15:00', '16:30', '[]', 'grade', ?)`).run(
+      judul,
+      mentor || null,
+      tanggal,
+      req.userId
+    );
+    const jadwalId = Number(info.lastInsertRowid);
+    const presentStudentIds = syncJadwalAttendance(jadwalId, extractPresentIds(body));
+    return sendApiSuccess(res, {
+      jadwalId,
+      presentStudentIds,
+      total: presentStudentIds.length
+    }, "Absensi mentoring disimpan", 201);
+  }));
+
   // ----------------------------------------------------------
   // Tugas tambahan
   // ----------------------------------------------------------

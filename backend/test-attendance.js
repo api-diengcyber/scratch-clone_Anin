@@ -472,6 +472,29 @@ async function main() {
     eq(res.d.item.studentIds.length, 0, "tanpa murid");
   });
 
+  await t("instruktur attendance: PUT update kehadiran sesi & POST buat sesi baru", async () => {
+    const postRes = await api("POST", "/api/instruktur/attendance", {
+      token: instructorToken,
+      body: { tanggal: REPORT_MONTH + "-20", materi: "Sesi Tambahan", presentStudentIds: [sdId] }
+    });
+    eq(postRes.r.status, 201, "post status");
+    eq(postRes.d.total, 1, "post total hadir");
+    const newId = postRes.d.jadwalId;
+
+    const putRes = await api("PUT", `/api/instruktur/attendance/${newId}`, {
+      token: instructorToken,
+      body: { presentStudentIds: [sdId, smpId] }
+    });
+    eq(putRes.r.status, 200, "put status");
+    eq(putRes.d.total, 2, "put total hadir");
+
+    const studentRes = await api("PUT", `/api/instruktur/attendance/${newId}`, {
+      token: sdToken,
+      body: { presentStudentIds: [] }
+    });
+    eq(studentRes.r.status, 403, "murid ditolak");
+  });
+
   const fails = results.filter((r) => r[0] === "FAIL");
   console.log("");
   for (const [status, name] of results) console.log(`${status}  ${name}`);
