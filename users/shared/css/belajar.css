@@ -71,10 +71,10 @@ button { font: inherit; cursor: pointer; }
 .badge { display: inline-block; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 12px; margin-top: 6px; background: #f1f3fb; color: #55608a; }
 .btn { border: 0; border-radius: 16px; padding: 12px 20px; font-weight: bold; font-size: 15px; background: #6d7eea; color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
 .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
-.btn.green { background: #059669; color: #fff; }
+.btn.green { background: #34c06f; }
 .btn.gold { background: #ffb02e; color: #4a3200; }
-.btn.grey { background: #e2e8f0; color: #475569; box-shadow: none; cursor: not-allowed; }
-.btn.ghost { background: #eef1ff; color: #4353c4; box-shadow: none; }
+.btn.grey { background: #c9cfe4; color: #fff; box-shadow: none; cursor: not-allowed; }
+.btn.ghost { background: #eef1ff; color: #5a6bd8; box-shadow: none; }
 
 /* ----- Detail task ----- */
 .tcard { background: #fff; border-radius: 28px; padding: 24px 26px; box-shadow: 0 8px 22px rgba(60,80,140,.1); }
@@ -126,13 +126,6 @@ button { font: inherit; cursor: pointer; }
   .tcard { padding: 18px; }
 }
 
-@media (max-width: 480px) {
-  .mission-popup { padding: 20px 16px; border-radius: 20px; }
-  .mp-emoji { font-size: 46px; }
-  .mission-popup h2 { font-size: 22px; }
-  .mission-overlay { padding: 12px; }
-}
-
 /* ---------- Percantik peta Tahap 1 ---------- */
 .tahap-hero { background: linear-gradient(120deg, #3fcf8e 0%, #3db8f5 60%, #7c8cff 100%); }
 .tahap-hero::before, .tahap-hero::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.16); animation: bfloat 6s ease-in-out infinite; }
@@ -148,22 +141,8 @@ button { font: inherit; cursor: pointer; }
 .go { box-shadow: 0 4px 0 rgba(0,0,0,.15); }
 .go:active { transform: translateY(2px); }
 
-/* ---------- Tahap 2 & 3: pilih jalur & styling ---------- */
+/* ---------- Tahap 2: pilih jalur ---------- */
 .tahap-hero.t2 { background: linear-gradient(120deg, #4c1d95 0%, #7c3aed 55%, #c026d3 100%); box-shadow: 0 10px 24px rgba(124,58,237,.3); }
-.tahap-hero.t3 { background: linear-gradient(120deg, #065f46 0%, #10b981 55%, #0ea5e9 100%); box-shadow: 0 10px 24px rgba(16,185,129,.3); }
-
-/* ---------- Tab Navigasi Tahapan Usia Belajar ---------- */
-.tahap-nav-wrap { margin-bottom: 16px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 2px 2px 8px; }
-.tahap-nav-tabs { display: flex; gap: 10px; min-width: max-content; }
-.tahap-tab-btn { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid #e2e8f0; border-radius: 18px; padding: 10px 18px; cursor: pointer; transition: all .2s ease; box-shadow: 0 2px 8px rgba(0,0,0,.04); text-align: left; }
-.tahap-tab-btn:hover { border-color: #10b981; transform: translateY(-2px); box-shadow: 0 6px 14px rgba(16,185,129,.12); }
-.tahap-tab-btn.is-active { border-color: #10b981; background: #ecfdf5; box-shadow: 0 6px 16px rgba(16,185,129,.18); }
-.tahap-tab-btn .t-emoji { font-size: 24px; line-height: 1; }
-.tahap-tab-btn .t-meta { display: flex; flex-direction: column; }
-.tahap-tab-btn .t-meta b { font-size: 13.5px; color: #1e293b; line-height: 1.25; font-weight: 700; }
-.tahap-tab-btn.is-active .t-meta b { color: #047857; }
-.tahap-tab-btn .t-meta small { font-size: 11px; color: #64748b; font-weight: 600; margin-top: 2px; }
-.tahap-tab-btn.is-active .t-meta small { color: #059669; }
 .jgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
 .jcard { position: relative; overflow: hidden; text-align: left; background: #fff; border: 4px solid transparent; border-radius: 30px; padding: 24px 20px 20px; box-shadow: 0 10px 24px rgba(60,80,140,.12); display: flex; flex-direction: column; gap: 8px; transition: .18s; animation: bpop .45s ease backwards; }
 .jcard:nth-child(2) { animation-delay: .08s; } .jcard:nth-child(3) { animation-delay: .16s; }
@@ -238,10 +217,8 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- Tombol Materi di kartu task (daftar jalur) ---------- */
 .nacts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.mlink { display: inline-block; text-decoration: none; background: #e3f0ff; color: #1d4ed8; }
+.mlink { display: inline-block; text-decoration: none; background: #e3f0ff; color: #2f6fd0; }
 .mlink:hover { background: #d3e6ff; }
-.btn.green.mlink { background: #059669; color: #fff; }
-.btn.green.mlink:hover { background: #047857; }
 @media (max-width: 600px) {
   .nacts { width: 100%; }
   .nacts .btn { flex: 1; text-align: center; padding: 12px 10px; font-size: 14px; }
@@ -254,3 +231,33 @@ a.btn:focus-visible, button.btn:focus-visible { outline: 3px solid #5b3dff; outl
 
 a.points-chip { text-decoration: none; cursor: pointer; transition: transform .15s, box-shadow .15s; }
 a.points-chip:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(168,106,0,.25); }
+
+/* ---------- Kartu pilihan jalur di dalam pembelajaran (Game Development: Jalur 1, 2, ...) ----------
+   Meniru kartu dashboard (.tg-card di style.css): kotak ikon berwarna, judul, deskripsi, titik progres, status berwarna. */
+.sj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 14px; }
+.sj-card { position: relative; display: flex; flex-direction: column; gap: 6px; text-align: left; font: inherit; color: #2b3350; background: #fff; border: 3px solid transparent; border-radius: 26px; padding: 18px 16px 16px; box-shadow: 0 8px 20px rgba(60,80,140,.1); transition: .18s; animation: bpop .45s ease backwards; animation-delay: var(--d, 0s); cursor: pointer; }
+.sj-card:hover, .sj-card:focus-visible { transform: translateY(-6px) rotate(-.6deg); border-color: var(--c); box-shadow: 0 14px 26px rgba(60,80,140,.16); outline: none; }
+.sj-card:active { transform: translateY(-2px); }
+.sj-icon { width: 58px; height: 58px; border-radius: 20px; background: var(--c); color: #fff; display: grid; place-items: center; font-size: 26px; box-shadow: 0 5px 0 rgba(0,0,0,.12); }
+.sj-card h3 { margin: 8px 0 0; font-size: 16px; }
+.sj-card p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #6b7494; flex: 1; }
+.sj-dots { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; }
+.sj-dots i { width: 14px; height: 14px; border-radius: 50%; background: #e6e9f5; }
+.sj-dots i.on { background: #34c06f; }
+.sj-dots i.trophy { width: auto; height: auto; background: none; font-size: 13px; font-style: normal; color: #cbd5e1; }
+.sj-dots i.trophy.on { color: #f59e0b; }
+.sj-status { font-size: 12px; font-weight: bold; color: #2b3350; color: color-mix(in srgb, var(--c) 62%, #000); }   /* warna jalur digelapkan agar kontras teks kecil lolos 4.5:1 */
+.sj-card.complete::after { content: "⭐"; position: absolute; top: 10px; right: 12px; font-size: 20px; }
+.sj-card.soon { cursor: not-allowed; background: #f3f5fb; box-shadow: none; }
+.sj-card.soon .sj-icon { filter: grayscale(1); opacity: .55; box-shadow: none; }
+.sj-card.soon p { color: #5d6685; }
+.sj-card.soon:hover { transform: none; border-color: transparent; }
+.sj-card.soon .sj-status { color: #5d6685; }
+@media (max-width: 600px) {
+  .sj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sj-card { border-radius: 22px; padding: 16px 14px 14px; }
+  .sj-icon { width: 52px; height: 52px; font-size: 28px; border-radius: 18px; }
+  .sj-card:hover { transform: none; }
+}
+@media (max-width: 380px) { .sj-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .sj-card { animation: none; transition: none; } .sj-card:hover, .sj-card:focus-visible { transform: none; } }
