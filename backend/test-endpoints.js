@@ -428,6 +428,10 @@ const B = `http://localhost:${PORT}`;
     const r = await fetch(`${B}/%6eode_modules/.package-lock.json`);
     eq(r.status, 404, "status");
   });
+  await t("blocklist: dotfiles (.gitignore, .gitattributes) -> 404", async () => {
+    let r = await fetch(`${B}/users/.gitignore`); eq(r.status, 404, "users/.gitignore");
+    r = await fetch(`${B}/admin/.gitattributes`); eq(r.status, 404, "admin/.gitattributes");
+  });
 
   // ---------------- gate API konten (cookie) ----------------
   await t("api: /api/curriculum tanpa sesi -> 401", async () => {

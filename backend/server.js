@@ -419,10 +419,7 @@ app.use((req, res, next) => {
         canon.startsWith("/scripts/") ||
         canon === "/package.json" ||
         canon === "/package-lock.json" ||
-        canon === "/.env" ||
-        canon.startsWith("/.env.") ||
-        canon === "/.git" ||
-        canon.startsWith("/.git/") ||
+        /\/\.[^/]+/.test(canon) ||
         /\.sqlite3?(?:-shm|-wal)?$/.test(canon) ||
         /\.(?:db|zip|7z|rar|tar|gz|tgz|bz2|xz|bak|sql|csv|xlsx?|log|pem|key|p12|pfx)$/.test(canon) ||
         /\.md$/.test(canon)
@@ -1377,6 +1374,7 @@ app.delete("/api/auth/sessions/:key", auth.requireAuth, rateLimitMiddleware(30),
 
 app.post("/api/auth/logout-all", auth.requireAuth, (req, res) => {
     const revoked = auth.deleteAllSessions(req.userId);
+    clearSessionCookie(res);
     sendApiSuccess(res, { revoked }, "Semua sesi dicabut. Silakan login lagi.");
 });
 
