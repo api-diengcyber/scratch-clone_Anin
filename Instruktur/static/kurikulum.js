@@ -1015,7 +1015,24 @@
     'p1-t2': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Pakai blok "switch backdrop" atau "next backdrop"', requireBlocks: ['switch_backdrop', 'next_backdrop'] }],
     'p1-t3': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Pakai 2 blok bicara atau lebih (say / think)', requireBlocks: ['say', 'say_for_secs', 'think', 'think_for_secs'] }],
     'p1-t4': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Ada blok aksi (Motion / Looks)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada blok Sound di rangkaian yang sama', requireBlocks: ['start_sound', 'play_sound_until_done'] }],
-    'p1-t5': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Ada blok gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada blok bicara (say / think)', requireBlocks: ['say', 'say_for_secs', 'think', 'think_for_secs'] }, { text: 'Ada blok suara (Sound)', requireBlocks: ['start_sound', 'play_sound_until_done'] }]
+    'p1-t5': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Ada blok gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada blok bicara (say / think)', requireBlocks: ['say', 'say_for_secs', 'think', 'think_for_secs'] }, { text: 'Ada blok suara (Sound)', requireBlocks: ['start_sound', 'play_sound_until_done'] }],
+
+    // --- Goals baru untuk 3 Learning Path Editor3D ---
+    '3d-t1': [{ rule: 'minParts', min: 1, text: 'Ada minimal 1 benda di dunia 3D' }, { rule: 'orbited', text: 'Kamu sudah memutar pandangan' }],
+    '3d-t2': [{ rule: 'minShapes', min: 4, text: 'Ada 4 bentuk yang berbeda' }, { rule: 'minParts', min: 4, text: 'Minimal 4 benda di dunia 3D' }],
+    '3d-t3': [{ rule: 'minColors', min: 3, text: 'Ada minimal 3 warna berbeda' }, { rule: 'sizeChanged', text: 'Ada benda yang ukurannya sudah diubah' }],
+    '3d-t4': [{ rule: 'minParts', min: 3, text: 'Ada minimal 3 benda' }, { rule: 'hasShape', shape: 'box', text: 'Ada balok untuk dinding' }, { rule: 'hasShape', shape: 'cone', text: 'Ada atap kerucut' }],
+    '3d-t5': [{ rule: 'minParts', min: 4, text: 'Menara punya minimal 4 tingkat' }, { rule: 'minColors', min: 3, text: 'Ada minimal 3 warna' }],
+    'game-t1': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Ada blok gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada blok variabel skor', requireBlocks: ['set_var', 'change_var', 'show_var'] }],
+    'game-t2': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Ada repeat berisi next costume', requireLoop: true, insideLoopBlocks: ['next_costume', 'switch_costume'] }, { text: 'Ada blok gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }],
+    'game-t3': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Ada blok variabel skor', requireBlocks: ['set_var', 'change_var', 'show_var'] }],
+    'game-t4': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Ada repeat berisi change variable', requireLoop: true, insideLoopBlocks: ['set_var', 'change_var', 'show_var'] }],
+    'game-t5': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Ada bloc gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada bloc suara (Sound)', requireBlocks: ['start_sound', 'play_sound_until_done'] }],
+    'smp3-t1': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Pakai blok gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }],
+    'smp3-t2': [{ rule: 'flag', text: 'Susun minimal 4 blok kontrol/gerak', minBlocks: 4 }],
+    'smp3-t3': [{ rule: 'flag', text: 'Pakai blok tampilan (Looks)', requireBlocks: ['say', 'say_for_secs', 'think', 'think_for_secs'] }],
+    'smp3-t4': [{ rule: 'flag', text: 'Pakai blok ubah ukuran (size)', requireBlocks: ['change_size', 'set_size'] }],
+    'smp3-t5': [{ rule: 'flag', text: 'Pakai blok "when 🚩 clicked"' }, { text: 'Ada blok gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada blok suara (Sound)', requireBlocks: ['start_sound', 'play_sound_until_done'] }]
   };
 
   function openTaskModal(jalurId, taskId) {

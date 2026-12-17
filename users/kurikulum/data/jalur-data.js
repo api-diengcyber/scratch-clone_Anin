@@ -465,7 +465,28 @@ window.LP_DATA = {
              "Buka di browser, lalu perbaiki bagian yang belum rapi.",
              "Ambil screenshot websitemu, atau tempel link-nya."],
             ["Websiteku punya minimal 2 halaman", "Ada gambar dan teks", "Tampilan diatur dengan CSS (warna dan huruf)", "Ada menu untuk berpindah halaman", "Aku memakai ide dari Task 1–5"])
-        }
+        },
+
+        // ---------------- JALUR 4: SMP TAHAP 3 ----------------
+        {
+          id: "smp3", emoji: "🎓", warna: "#f97316", judul: "SMP Tahap 3",
+          tagline: "Pelajaran lanjutan untuk kelas SMP!",
+          desc: "Jalur Pembelajaran Lanjutan SMP: matematika intermededi, fisika dasar, dan pemrograman dasar.",
+          topik: ["Matematika Intermededi", "Fisika Dasar", "Pemrograman Dasar", "Elektronika", "Desain Grafis", "Project Akhir SMP"],
+          tasks: [
+            // Task 1: Matematika Intermededi
+            editor({"materi": ["Konsep variabel", "Operasi matematika dasar", "Soal cerita sederhana"], "sukses": "Ada blok variabel yang terdefinisi dan operasi matematika yang digunakan, lalu bendera hijau diklik.", "gagal": "Belum ada blok variabel yang terdefinisi, atau operasi matematika belum digunakan."}, "Matematika Intermededi", "Mengerti konsep variabel dan operasi matematika dasar.", "Buat variabel \"hasil\" dan isi dengan \"5 + 3\", lalu tampilkan."),
+            // Task 2: Fisika Dasar
+            editor({"materi": ["Konsep gravitasi", "Lokasi objek", "Pengamatan"], "sukses": "Ada blok konsep fisika dasar yang diterapkan, lalu bendera hijau diklik.", "gagal": "Belum ada blok konsep fisika dasar yang diterapkan."}, "Fisika Dasar", "Mengerti konsep gravitasi dan pergerakan objek.", "Buat simulas gravitasi sederhana dengan change y by -1 per iterasi."),
+            // Task 3: Pemrograman Dasar
+            editor({"materi": ["Logika if-else", "Perulangan sederhana", "Variabel skor"], "sukses": "Ada blok if-else dan perulangan sederhana dengan variabel skor, lalu bendera hijau diklik.", "gagal": "Belum ada blok if-else atau perulangan sederhana."}, "Pemrograman Dasar", "Mengerti basic pemrograman: kondisi dan perulangan.", "Buat logika: jika skor > 5 maka say \"Lulus\" lainnya say \"Coba lagi\"."),
+            // Task 4: Elektronika
+            editor({"materi": ["Konsep sirkuit dasar", "Komponen elektronik", "Pengamatan"], "sukses": "Ada blok konsep elektronik dasar yang diterapkan, lalu bendera hijau diklik.", "gagal": "Belum ada blok konsep elektronik dasar yang diterapkan."}, "Elektronika", "Mengerti konsep sirkuit dasar dan komponen.", "Buat representasi sirkuit sederhana dengan 2 komponen."),
+            // Task 5: Desain Grafis
+            editor({"materi": ["Prinsip desain", "Komposisi visual", "Warna dan typografi"], "sukses": "Ada blok prinsip desain yang diterapkan dengan warna dan typografi yang tepat, lalu bendera hijau diklik.", "gagal": "Belum ada blok prinsip desain yang diterapkan dengan kombinasi warna dan typografi."}, "Desain Grafis", "Mengerti prinsip desain grafis dasar: warna, typografi, komposisi.", "Buat desain sederhana dengan 3 warna yang berbeda dan 2 jenis huruf."),
+          ],
+          project: proyek({"jenis": "external", "aplikasi": "Aplikasi pilihanmu", "tujuan": "Proyek akhir untuk kelas SMP: aplikasi atau desain pilihanmu.", "kumpul": ["Selesaikan project-mu", "Ambil screenshot atau foto hasil", "Unggah screenshot/foto di halaman ini"], "lencana": "📊 Lencana Kelas SMP"}, "Project Akhir SMP", "Buat proyek akhir untuk kelas SMPmu memakai semua yang sudah kamu pelajari tentang matematika, fisika, dan pemrograman.", ["Pilih topik proyek: matematika, fisika, atau pemrograman.", "Rancang konsep dan desain proyek-mu.", "Buat proyek menggunakan tools yang kamu pelajari.", "Selesaikan dan ambil screenshot/foto hasil.", "Unggah screenshot/foto di halaman ini."], ["Project punya topik yang jelas", "Ada desain atau konsep yang terstruktur", "Ada screenshot/foto hasil", "Aku memakai ide dari Task 1–5"]),
+        },
       ]
     }
   ]
