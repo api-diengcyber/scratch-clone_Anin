@@ -141,6 +141,7 @@
 
   function showTahap() {
     curPemb = null;
+    setBackGrup(null);
     if (tahap.mode === "pilih-jalur") return showJalur();   // Tahap 2: anak memilih satu jalur
     const prog = LP.progressOfTahap(tahap);
     const pct = Math.round((prog.done / prog.total) * 100);
@@ -194,6 +195,7 @@
   // ---------- 1b. PILIH JALUR (Tahap 2) ----------
   function showJalur() {
     curPemb = null;
+    setBackGrup(null);
     const chosen = LP.chosen(tahap.id);
     const cards = tahap.pembelajaran.filter((pb) => !pb.induk).map((pb) => {
       const p = typeof LP.progressOfGrup === "function" ? LP.progressOfGrup(pb) : LP.progressOf(pb);
@@ -316,9 +318,28 @@
     return crumbs(parts);
   }
 
-  function showSubJalur(g) {
+  const $bhBack = document.querySelector(".bh-back");
+  let _backGrup = null;
+  if ($bhBack) {
+    $bhBack.addEventListener("click", (e) => {
+      if (_backGrup) { e.preventDefault(); showSubJalur(_backGrup); }
+    });
+  }
+  function setBackGrup(g) {
+    _backGrup = g || null;
+    if (!$bhBack) return;
+    if (g) { $bhBack.textContent = "← " + g.judul; $bhBack.href = "/belajar.html?p=" + g.id; }
+    else { $bhBack.textContent = "← Dashboard"; $bhBack.href = "/dashboard.html"; }
+  }
+
+  function showSubJalur(g, skipPush) {
     curPemb = null;
+    setBackGrup(null);
     tahap = tahapOf(g);
+    if (!skipPush && window.history && history.pushState) {
+      const want = "?p=" + encodeURIComponent(g.id);
+      if (window.location.search !== want) history.pushState({ view: "grup", id: g.id }, "", "/belajar.html" + want);
+    }
     const gp = LP.progressOfGrup(g), pct = gp.total ? Math.round((gp.done / gp.total) * 100) : 0;
     const cards = g.jalur.map((j, i) => {
       const real = j.id === g.id ? g : LP.anakJalur(g).find((a) => a.id === j.id);
@@ -339,7 +360,7 @@
       crumbs([tahapCrumb(), { go: "grup", text: pathIcon(g) + " " + esc(g.judul) }]) +
       '<div style="--c:' + g.warna + '"><div class="phead"><div class="pe">' + pathIcon(g, "color:#fff") + "</div><div><h1>" + esc(g.judul) + "</h1><p>" + esc(g.desc) + "</p>" +
         '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="bar-text">' + gp.done + " dari " + gp.total + " selesai</div></div></div></div>" +
-      '<h2 class="sec-title">' + fa("fa-compass") + ' Pilih jalur</h2><div class="sj-grid">' + cards + "</div>";
+      '<div class="sj-grid">' + cards + "</div>";
     app.querySelectorAll(".crumbs button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.go === "tahap") showTahap(); }));
     app.querySelectorAll(".sj-card[data-p]").forEach((c) => c.addEventListener("click", () => showPath(c.dataset.p)));
     window.scrollTo(0, 0);
@@ -363,11 +384,17 @@
     showPath(pbId);
   }
 
-  function showPath(pbId) {
+  function showPath(pbId, skipPush) {
     const pb = findPemb(pbId);
     if (!pb) return showTahap();
     curPemb = pbId;
     tahap = tahapOf(pb);
+    const gParent = grupOf(pb);
+    setBackGrup(gParent);
+    if (!skipPush && gParent && window.history && history.pushState) {
+      const want = "?p=" + encodeURIComponent(pb.id) + "&sub=1";
+      if (window.location.search !== want) history.pushState({ view: "path", id: pb.id, gId: gParent.id }, "", "/belajar.html" + want);
+    }
     if (tahap.mode === "pilih-jalur") LP.choose(tahap.id, pb.id);   // ingat jalur yang dipilih
     const items = pb.isFinal && pb.project
       ? [Object.assign({}, pb.project, { _materiDeleted: true })]
@@ -891,6 +918,17 @@
       if (!curPemb) showTahap();
       else showPemb(curPemb);
     }
+  });
+  window.addEventListener("popstate", () => {
+    const sp = new URLSearchParams(window.location.search);
+    const pParam = sp.get("p");
+    if (pParam) {
+      const pb = findPemb(pParam);
+      if (pb && pb.jalur && !pb.induk && !sp.get("sub")) return showSubJalur(pb, true);
+      if (pb) return showPath(pb.id, true);
+    }
+    setBackGrup(null);
+    showTahap();
   });
   window.addEventListener("pageshow", (e) => {
     refreshPoints();
