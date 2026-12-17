@@ -145,15 +145,16 @@
     const prog = LP.progressOfTahap(tahap);
     const pct = Math.round((prog.done / prog.total) * 100);
 
-    const cards = tahap.pembelajaran.map((pb) => {
-      const p = LP.progressOf(pb);
-      const dots = pb.tasks.map((t) => '<i class="' + (LP.isDone(t.id) ? "on" : "") + '">' + (LP.isDone(t.id) ? "✓" : "") + "</i>").join("") +
+    const cards = tahap.pembelajaran.filter((pb) => !pb.induk).map((pb) => {
+      const p = typeof LP.progressOfGrup === "function" ? LP.progressOfGrup(pb) : LP.progressOf(pb);
+      const allTasks = [pb].concat(typeof LP.anakJalur === "function" ? LP.anakJalur(pb) : []).reduce((a, x) => a.concat(x.tasks || []), []);
+      const dots = allTasks.map((t) => '<i class="' + (LP.isDone(t.id) ? "on" : "") + '">' + (LP.isDone(t.id) ? "✓" : "") + "</i>").join("") +
                    '<i class="trophy ' + (p.projectDone ? "on" : "") + '">' + fa("fa-trophy") + '</i>';
       const label = p.done === 0 ? "Mulai belajar" : p.done === p.total ? "Lihat lagi" : "Lanjutkan";
       return '<button class="pcard" data-p="' + pb.id + '" style="--c:' + pb.warna + '">' +
         '<div class="pe">' + pathIcon(pb, "color:#fff") + "</div><h3>" + esc(pb.judul) + "</h3><p>" + esc(pb.desc) + "</p>" +
         '<div class="dots">' + dots + "</div>" +
-        '<div class="pcount">' + p.taskDone + " dari " + pb.tasks.length + " task" + (p.projectDone ? " • Project selesai!" : "") + "</div>" +
+        '<div class="pcount">' + p.taskDone + " dari " + allTasks.length + " task" + (p.projectDone ? " • Project selesai!" : "") + "</div>" +
         '<span class="go">' + label + " →</span></button>";
     }).join("");
 
@@ -194,9 +195,10 @@
   function showJalur() {
     curPemb = null;
     const chosen = LP.chosen(tahap.id);
-    const cards = tahap.pembelajaran.map((pb) => {
-      const p = LP.progressOf(pb);
-      const dots = pb.tasks.map((t) => '<i class="' + (LP.isDone(t.id) ? "on" : "") + '">' + (LP.isDone(t.id) ? "✓" : "") + "</i>").join("") +
+    const cards = tahap.pembelajaran.filter((pb) => !pb.induk).map((pb) => {
+      const p = typeof LP.progressOfGrup === "function" ? LP.progressOfGrup(pb) : LP.progressOf(pb);
+      const allTasks = [pb].concat(typeof LP.anakJalur === "function" ? LP.anakJalur(pb) : []).reduce((a, x) => a.concat(x.tasks || []), []);
+      const dots = allTasks.map((t) => '<i class="' + (LP.isDone(t.id) ? "on" : "") + '">' + (LP.isDone(t.id) ? "✓" : "") + "</i>").join("") +
                    '<i class="trophy ' + (p.projectDone ? "on" : "") + '">' + fa("fa-trophy") + '</i>';
       const label = p.done === 0 ? "Pilih jalur ini" : p.done === p.total ? "Lihat lagi" : "Lanjutkan";
       const topik = pb.topik.map((t) => "<li>" + esc(t) + "</li>").join("");
@@ -205,7 +207,7 @@
         '<div class="j-emoji">' + pathIcon(pb, "color:#fff") + "</div><h3>" + esc(pb.judul) + '</h3><p class="j-tag">“' + esc(pb.tagline) + "”</p>" +
         '<ul class="j-topics">' + topik + "</ul>" +
         '<div class="dots">' + dots + "</div>" +
-        '<div class="pcount">' + p.taskDone + " dari " + pb.tasks.length + " task" + (p.projectDone ? " • Project selesai!" : "") + "</div>" +
+        '<div class="pcount">' + p.taskDone + " dari " + allTasks.length + " task" + (p.projectDone ? " • Project selesai!" : "") + "</div>" +
         '<span class="go">' + label + " →</span></button>";
     }).join("");
 
@@ -322,11 +324,13 @@
       const real = j.id === g.id ? g : LP.anakJalur(g).find((a) => a.id === j.id);
       const judul = j.judul || "";
       const style = ' style="--c:' + (j.warna || g.warna) + '; --d:' + (i * 0.07) + 's"';
-      const head = '<div class="sj-icon">' + pathIcon(g, "color:#fff") + "</div><h3>" + esc(judul) + "</h3><p>" + esc(j.desc || "") + "</p>";
       const target = real || g;
+      const isFin = !!target.isFinal;
+      const cardIcon = isFin ? fa("fa-trophy", "color:#fff") : pathIcon(g, "color:#fff");
+      const head = '<div class="sj-icon">' + cardIcon + "</div><h3>" + esc(judul) + "</h3><p>" + esc(j.desc || "") + "</p>";
       const p = LP.progressOf(target);
-      const dots = target.tasks.map((t) => '<i class="' + (LP.isDone(t.id) ? "on" : "") + '"></i>').join("") + '<i class="trophy ' + (p.projectDone ? "on" : "") + '">' + fa("fa-trophy") + '</i>';
-      const status = p.done === 0 ? "Belum mulai" : p.done === p.total ? "✓ Selesai!" : p.done + "/" + p.total + " selesai";
+      const dots = (target.tasks || []).map((t) => '<i class="' + (LP.isDone(t.id) ? "on" : "") + '"></i>').join("") + '<i class="trophy ' + (p.projectDone ? "on" : "") + '">' + fa("fa-trophy") + '</i>';
+      const status = isFin ? (p.projectDone ? "✓ Lulus Final Project!" : "Ujian Final Project") : (p.done === 0 ? "Belum mulai" : p.done === p.total ? "✓ Selesai!" : p.done + "/" + p.total + " selesai");
       return '<button type="button" class="sj-card' + (p.done === p.total ? " complete" : "") + '" data-p="' + target.id + '"' + style + ">" + head +
         '<div class="sj-dots">' + dots + '</div><span class="sj-status">' + status + "</span></button>";
     }).join("");
@@ -365,7 +369,9 @@
     curPemb = pbId;
     tahap = tahapOf(pb);
     if (tahap.mode === "pilih-jalur") LP.choose(tahap.id, pb.id);   // ingat jalur yang dipilih
-    const items = (pb.tasks || []).filter((t) => t.type !== "project");
+    const items = pb.isFinal && pb.project
+      ? [Object.assign({}, pb.project, { _materiDeleted: true })]
+      : (pb.tasks || []).filter((t) => t.type !== "project");
     const p = { done: items.filter((t) => LP.isDone(t.id)).length, total: items.length };
     const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
 

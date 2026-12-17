@@ -457,13 +457,13 @@
           return pId === "basic" || ["p1", "p2", "p3", "p4", "p5"].includes(pId);
         }
         if (myTrack === "sd_explore_game") {
-          return pId === "g1" || pId === "explore" || ["p6", "p7"].includes(pId);
+          return pId === "g1" || pId.startsWith("g1-") || pId === "explore" || ["p6", "p7"].includes(pId);
         }
         if (myTrack === "sd_explore_3d") {
-          return pId === "g2" || pId === "explore" || pId === "p8";
+          return pId === "g2" || pId.startsWith("g2-") || pId === "explore" || pId === "p8";
         }
         if (myTrack === "sd_explore_web") {
-          return pId === "g3" || pId === "explore" || pId === "p9";
+          return pId === "g3" || pId.startsWith("g3-") || pId === "explore" || pId === "p9";
         }
 
         // 🎮 Jenjang SMP
