@@ -364,6 +364,48 @@ const B = `http://localhost:${PORT}`;
     eq(r.status, 200, "status");
   });
 
+  // ---------------- regresi bypass path (mount /users + encoding) ----------------
+  await t("konten: bypass /users/kurikulum tanpa sesi -> 401", async () => {
+    const r = await fetch(`${B}/users/kurikulum/data/jalur-data-smp.js`);
+    eq(r.status, 401, "status");
+  });
+  await t("konten: bypass /users/SMP/materi tanpa sesi -> 401", async () => {
+    const r = await fetch(`${B}/users/SMP/materi/3D/d1-t1.html`);
+    eq(r.status, 401, "status");
+  });
+  await t("konten: bypass ter-encode /users/%6burikulum -> 401", async () => {
+    const r = await fetch(`${B}/users/%6burikulum/data/jalur-data-smp.js`);
+    eq(r.status, 401, "status");
+  });
+  await t("konten: bypass slash ganda /users//kurikulum -> 401", async () => {
+    const r = await fetch(`${B}/users//kurikulum/data/jalur-data-smp.js`);
+    eq(r.status, 401, "status");
+  });
+  await t("konten: /users/kurikulum dengan sesi siswa free -> 200", async () => {
+    const r = await fetch(`${B}/users/kurikulum/data/jalur-data-smp.js`, { headers: cookie(gateFreeToken) });
+    eq(r.status, 200, "status");
+  });
+  await t("konten: trial smp_ai via /users/SMP/materi 3D -> 403", async () => {
+    const r = await fetch(`${B}/users/SMP/materi/3D/d1-t1.html`, { headers: cookie(gateTrialToken) });
+    eq(r.status, 403, "status");
+  });
+  await t("konten: /users/checkout.html (halaman sah) tetap tersaji -> 200", async () => {
+    const r = await fetch(`${B}/users/checkout.html`);
+    eq(r.status, 200, "status");
+  });
+  await t("blocklist: bypass ter-encode node_modules -> 404", async () => {
+    const r = await fetch(`${B}/users/%6eode_modules/.package-lock.json`);
+    eq(r.status, 404, "status");
+  });
+  await t("blocklist: bypass slash ganda package.json -> 404", async () => {
+    const r = await fetch(`${B}/users//package.json`);
+    eq(r.status, 404, "status");
+  });
+  await t("blocklist: bypass ter-encode root %6eode_modules -> 404", async () => {
+    const r = await fetch(`${B}/%6eode_modules/.package-lock.json`);
+    eq(r.status, 404, "status");
+  });
+
   // ---------------- gate API konten (cookie) ----------------
   await t("api: /api/curriculum tanpa sesi -> 401", async () => {
     const r = await fetch(`${B}/api/curriculum`);

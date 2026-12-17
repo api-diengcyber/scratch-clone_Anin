@@ -374,18 +374,42 @@ app.use((req, res, next) => {
 // FRONTEND FILE SERVER
 // ============================================================
 
+// Normalisasi path agar penilaian keamanan memakai path yang SAMA dengan
+// yang nanti di-resolve express.static: decode percent-encoding (termasuk
+// encoding ganda), samakan backslash, rapikan "." / ".." / slash ganda,
+// lowercase (Windows case-insensitive), lalu buang prefix mount "/users"
+// (karena "/users" menyajikan PROJECT_ROOT yang sama dengan root).
+// Mengembalikan null untuk null-byte (request ditolak).
+function canonicalStaticPath(rawPath) {
+    let p = String(rawPath || "/");
+    for (let i = 0; i < 3; i++) {
+        let next;
+        try { next = decodeURIComponent(p); } catch (_) { break; }
+        if (next === p) break;
+        p = next;
+    }
+    if (p.includes("\0")) return null;
+    p = p.replace(/\\/g, "/");
+    const segs = [];
+    for (const seg of p.split("/")) {
+        if (!seg || seg === ".") continue;
+        if (seg === "..") { segs.pop(); continue; }
+        segs.push(seg);
+    }
+    let out = "/" + segs.join("/");
+    if (out.length > 1) out = out.replace(/\/+$/, "");
+    out = out.toLowerCase();
+    if (out === "/users") return "/";
+    if (out.startsWith("/users/")) return out.slice("/users".length);
+    return out;
+}
+
 app.use((req, res, next) => {
-    // Bandingkan lowercase: di Windows filesystem tidak case-sensitive,
-    // sehingga /Backend/... bisa membuka file yang sama dengan /backend/...
-    const lower = req.path.toLowerCase();
-    // Mount "/users" menyajikan folder yang sama dengan root (PROJECT_ROOT =
-    // users/), jadi buang prefix "/users" dulu. Tanpa ini, aturan blokir bisa
-    // dilewati lewat /users/node_modules/... atau /users/package.json.
-    const canon = lower === "/users"
-        ? "/"
-        : lower.startsWith("/users/")
-            ? lower.slice("/users".length)
-            : lower;
+    // canonicalStaticPath sudah lowercase (Windows case-insensitive) dan
+    // membuang prefix "/users", jadi /Backend/... maupun
+    // /users/node_modules/... tidak bisa lolos dari aturan blokir.
+    const canon = canonicalStaticPath(req.path);
+    if (canon === null) return res.status(400).send("Bad Request");
     if (
         canon === "/backend" ||
         canon.startsWith("/backend/") ||
@@ -436,7 +460,11 @@ function isLearningContentPath(p) {
 }
 
 app.use((req, res, next) => {
-    const p = req.path.toLowerCase();
+    // Pakai path kanonik (sudah di-decode, dirapikan, dan prefix "/users"
+    // dibuang) supaya alias seperti /users/kurikulum/... atau
+    // /users/%6burikulum/... tidak bisa melewati gate.
+    const p = canonicalStaticPath(req.path);
+    if (p === null) return res.status(400).send("Bad Request");
     if (!isLearningContentPath(p)) return next();
 
     const token = readSessionCookie(req);

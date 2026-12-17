@@ -86,11 +86,12 @@ function cleanText(value, field, max, required = false) {
 }
 
 function cleanGrades(value) {
-  if (value === undefined || value === null) return [];
+  if (value === undefined || value === null || value === "") return [];
   const list = Array.isArray(value) ? value : [value];
   const out = [];
   for (const raw of list) {
     const grade = String(raw || "").trim().toUpperCase();
+    if (!grade) continue;
     if (!GRADES.includes(grade)) {
       invalid("grades hanya boleh berisi SD, SMP, atau SMK.", "grades");
     }

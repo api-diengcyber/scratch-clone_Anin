@@ -79,9 +79,8 @@ html[data-theme="dark"] .warn{background:rgba(245,158,11,0.14);color:#fde68a}
 
 <script src="/shared/js/utils.js?v=202612051235"></script>
 <script>
-// MODE CONTOH: streak + absen memakai data percobaan (tanpa backend).
-// GANTI ke false (atau hapus baris ini) kalau /api/streak & /api/attendance sudah siap.
-window.DC_STREAK_DEMO = false;
+// MODE CONTOH: streak + absen memakai data percobaan hanya jika ?demo=1 di URL.
+window.DC_STREAK_DEMO = /[?&]demo=1(&|$)/.test(location.search);
 </script>
 <script src="/shared/js/streak-absen.js?v=202612161000"></script>
 <script>
