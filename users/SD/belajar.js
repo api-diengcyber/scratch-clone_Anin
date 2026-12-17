@@ -910,7 +910,7 @@
   // ---------- MULAI & SINKRONISASI BACA MATERI ----------
   // Ketika materi selesai dibaca di tab/halaman lain dan siswa kembali ke sini,
   // daftar task otomatis disegarkan sehingga gerbang materi langsung terbuka.
-  const segarkan = () => { if (curPemb) showPemb(curPemb); };
+  const segarkan = () => { if (curPemb) showPath(curPemb, true); };
   window.addEventListener("storage", (e) => {
     if (e.key && e.key.indexOf("materiRead_") === 0) segarkan();
     if (e.key === "rkka_dynamic_curriculum") {
@@ -943,7 +943,10 @@
   const params = new URLSearchParams(window.location.search);
   const startTask = params.get("task"), startP = params.get("p"), startT = params.get("t");
   if (startTask && LP.find(startTask)) showTask(startTask);
-  else if (startP && findPemb(startP)) showPemb(startP);
+  else if (startP && findPemb(startP)) {
+    if (params.get("sub") === "1") showPath(startP, true);
+    else showPemb(startP);
+  }
   else if (startT && LP.tahap.some((th) => th.id === startT)) {
     tahap = LP.tahap.find((th) => th.id === startT);
     const ch = tahap.mode === "pilih-jalur" ? LP.chosen(tahap.id) : null;      // sudah punya jalur → langsung ke Learning Path
