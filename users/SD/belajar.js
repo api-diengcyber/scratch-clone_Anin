@@ -398,8 +398,8 @@
     if (tahap.mode === "pilih-jalur") LP.choose(tahap.id, pb.id);   // ingat jalur yang dipilih
     const items = pb.isFinal && pb.project
       ? [Object.assign({}, pb.project, { _materiDeleted: true })]
-      : (pb.tasks || []).filter((t) => t.type !== "project");
-    const p = { done: items.filter((t) => LP.isDone(t.id)).length, total: items.length };
+      : LP.items(pb);
+    const p = LP.progressOf(pb);
     const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
 
     const extraCurriculumMaterials = Array.isArray(pb.extraMaterials) ? pb.extraMaterials : [];
@@ -463,18 +463,20 @@
         '<div class="bar-text">' + p.done + " dari " + p.total + " selesai</div></div>" +
         (tahap.mode === "pilih-jalur" ? '<button class="btn ghost swap" id="swapBtn" type="button">' + fa("fa-arrows-rotate") + ' Ganti jalur</button>' : "") + "</div>" +
       '<div id="pathExtraTasks"></div>' +
-      '<div class="path">' + nodes + '<div id="ujianPathNodes"></div></div></div>';
+      '<div class="path no-tail">' + nodes + (pb.isFinal ? '' : '<div id="ujianPathNodes"></div>') + '</div></div>';
 
     bindCrumbs(pbId);
     const swap = document.getElementById("swapBtn");
     if (swap) swap.addEventListener("click", showTahap);
-    if (window.DCUjian && typeof window.DCUjian.forPath === "function") {
+    if (!pb.isFinal && window.DCUjian && typeof window.DCUjian.forPath === "function") {
       const regTasks = items.filter((t) => t.type !== "project");
       const regDone = regTasks.filter((t) => LP.isDone(t.id)).length;
       const ujianSlot = document.getElementById("ujianPathNodes");
       if (ujianSlot) {
         window.DCUjian.forPath({ grade: "SD", pathId: pb.id, selesai: regDone, total: regTasks.length }).then((uList) => {
           if (!ujianSlot.isConnected || !uList.length) return;
+          const pathEl = ujianSlot.closest(".path");
+          if (pathEl) pathEl.classList.remove("no-tail");
           const paintUjian = () => {
             ujianSlot.innerHTML = window.DCUjian.nodesHtml(uList);
             if (window.DCUjian.startCountdowns) window.DCUjian.startCountdowns(ujianSlot, uList);
