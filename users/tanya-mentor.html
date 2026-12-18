@@ -446,7 +446,7 @@
                 ${esc(x.grade || 'SD')}${tahapTxt ? ' · ' + esc(tahapTxt) : ''}${x.learningPathName ? ' · ' + esc(x.learningPathName) : ''} · ${fmtTime(x.createdAt)}
               </div>
               ${isOpen ? `
-                <div class="thread" onclick="event.stopPropagation()">
+                <div class="thread">
                   <div class="bubble b-me">
                     <div class="b-who">Kamu · ${fmtTime(x.createdAt)}</div>
                     <div>${esc(x.isi)}</div>
@@ -474,23 +474,21 @@
         }).join('');
       }
 
-      qList.addEventListener('click', async (e) => {
-        const sendBtn = e.target.closest('[data-send-reply]');
-        if (sendBtn) {
-          const id = sendBtn.getAttribute('data-send-reply');
-          const input = qList.querySelector(`[data-reply-input="${CSS.escape(id)}"]`);
-          const teks = input ? input.value.trim() : '';
-          if (!teks) return;
-          const item = items.find((i) => String(i.id) === String(id));
-          if (!item) return;
-          const nextBalasan = [...(item.balasan || []), { by: 'siswa', teks, at: new Date().toISOString() }];
+      async function sendReply(id) {
+        const input = qList.querySelector(`[data-reply-input="${CSS.escape(id)}"]`);
+        const btn = qList.querySelector(`[data-send-reply="${CSS.escape(id)}"]`);
+        const teks = input ? input.value.trim() : '';
+        if (!teks) return;
+        const item = items.find((i) => String(i.id) === String(id));
+        if (!item) return;
+        const nextBalasan = [...(item.balasan || []), { by: 'siswa', teks, at: new Date().toISOString() }];
+        if (btn) btn.disabled = true;
+        try {
           if (!useLocal) {
-            try {
-              await apiReq(`/api/pertanyaan/${encodeURIComponent(id)}`, {
-                method: 'PATCH',
-                body: JSON.stringify({ status: 'belum', balasan: nextBalasan })
-              });
-            } catch (_) {}
+            await apiReq(`/api/pertanyaan/${encodeURIComponent(id)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ status: 'belum', teks })
+            });
           } else {
             const store = readLocalStore();
             const idx = store.items.findIndex((i) => String(i.id) === String(id));
@@ -501,31 +499,58 @@
             }
           }
           await loadQuestions();
+        } catch (err) {
+          alert(err.message || 'Gagal mengirim balasan.');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      qList.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const input = e.target.closest('[data-reply-input]');
+        if (!input) return;
+        e.preventDefault();
+        sendReply(input.getAttribute('data-reply-input'));
+      });
+
+      qList.addEventListener('click', async (e) => {
+        const sendBtn = e.target.closest('[data-send-reply]');
+        if (sendBtn) {
+          await sendReply(sendBtn.getAttribute('data-send-reply'));
           return;
         }
 
         const doneBtn = e.target.closest('[data-mark-done]');
         if (doneBtn) {
           const id = doneBtn.getAttribute('data-mark-done');
-          if (!useLocal) {
-            try {
+          doneBtn.disabled = true;
+          const doneText = '[Sesi selesai] Siswa sudah paham dan mengakhiri sesi pertanyaan ini.';
+          try {
+            if (!useLocal) {
               await apiReq(`/api/pertanyaan/${encodeURIComponent(id)}`, {
                 method: 'PATCH',
-                body: JSON.stringify({ status: 'selesai' })
+                body: JSON.stringify({ status: 'selesai', teks: doneText })
               });
-            } catch (_) {}
-          } else {
-            const store = readLocalStore();
-            const idx = store.items.findIndex((i) => String(i.id) === String(id));
-            if (idx >= 0) {
-              store.items[idx].status = 'selesai';
-              writeLocalStore(store);
+            } else {
+              const store = readLocalStore();
+              const idx = store.items.findIndex((i) => String(i.id) === String(id));
+              if (idx >= 0) {
+                store.items[idx].status = 'selesai';
+                store.items[idx].balasan = [...(store.items[idx].balasan || []), { by: 'siswa', teks: doneText, at: new Date().toISOString() }];
+                writeLocalStore(store);
+              }
             }
+            await loadQuestions();
+          } catch (err) {
+            alert(err.message || 'Gagal menandai selesai.');
+          } finally {
+            doneBtn.disabled = false;
           }
-          await loadQuestions();
           return;
         }
 
+        if (e.target.closest('.thread')) return;
         const card = e.target.closest('[data-open-id]');
         if (card) {
           const id = card.getAttribute('data-open-id');

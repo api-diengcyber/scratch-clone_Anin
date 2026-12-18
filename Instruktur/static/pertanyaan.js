@@ -105,11 +105,12 @@
         <div class="flex items-center gap-2.5 mt-2.5">${avatar(x.siswaNama)}<div class="min-w-0"><p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${esc(x.siswaNama || 'Siswa')}</p><p class="text-xs text-slate-500 dark:text-slate-400">${esc(GR[x.grade] || 'Jenjang belum diisi')}</p></div></div></div>
       <div class="grid sm:grid-cols-3 gap-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 p-3.5">${fact('Learning Path', x.learningPathName)}${fact('Tahap', x.tahap)}${fact('Task terkait', x.taskName)}</div>
       <div class="space-y-3">${bubble({ by: 'siswa', teks: x.isi, at: x.createdAt }, true)}${lamp ? `<div class="flex flex-wrap gap-3 px-1">${lamp}</div>` : ''}${(x.balasan || []).map((b) => bubble(b)).join('')}</div>
+      ${k === 'selesai' ? '<div class="rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 px-4 py-2.5 text-xs font-medium text-emerald-800 dark:text-emerald-200 flex items-center gap-2"><i class="fa-solid fa-circle-check"></i><span>Sesi pertanyaan ini sudah ditandai selesai. Klik <strong>Buka kembali</strong> jika diskusi masih perlu dilanjutkan.</span></div>' : ''}
       <form data-pq-form class="space-y-2.5 pt-1 border-t border-slate-100 dark:border-slate-800" novalidate>
-        <label for="pqReply" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 pt-3">${k === 'belum' ? 'Balasanmu' : 'Tambah balasan'}</label>
+        ${k === 'selesai' ? '' : `<label for="pqReply" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 pt-3">${k === 'belum' ? 'Balasanmu' : 'Tambah balasan'}</label>
         <textarea id="pqReply" rows="4" maxlength="1500" placeholder="Tulis jawaban yang mudah dipahami siswa..." class="${INPUT} w-full resize-y">${esc(S.drafts[x.id] || '')}</textarea>
-        <p data-pq-err class="hidden text-xs font-medium text-rose-600 dark:text-rose-400" role="alert"></p>
-        <div class="flex flex-wrap items-center gap-2"><button type="submit" class="dc-btn dc-btn-pri"><i class="fa-solid fa-paper-plane text-xs"></i><span>Kirim balasan</span></button>
+        <p data-pq-err class="hidden text-xs font-medium text-rose-600 dark:text-rose-400" role="alert"></p>`}
+        <div class="flex flex-wrap items-center gap-2 ${k === 'selesai' ? 'pt-2' : ''}">${k === 'selesai' ? '' : '<button type="submit" class="dc-btn dc-btn-pri"><i class="fa-solid fa-paper-plane text-xs"></i><span>Kirim balasan</span></button>'}
           ${k === 'selesai' ? '<button type="button" data-pq="reopen" class="dc-btn dc-btn-sec"><i class="fa-solid fa-rotate-left text-xs"></i><span>Buka kembali</span></button>' : '<button type="button" data-pq="done" class="dc-btn dc-btn-sec"><i class="fa-solid fa-circle-check text-xs"></i><span>Tandai selesai</span></button>'}</div></form></div>`;
   }
 

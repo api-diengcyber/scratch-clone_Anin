@@ -266,3 +266,13 @@ html[data-theme="dark"] .chip { background: var(--d-accent-bg); color: #b4bfff; 
 @media print {
   html[data-theme="dark"] body { background: #fff; color: #000; }
 }
+
+html[data-theme="dark"] .sj-card { background: var(--d-surface); color: var(--d-text); box-shadow: 0 8px 20px rgba(0, 0, 0, .34); }
+html[data-theme="dark"] .sj-card:hover { box-shadow: 0 14px 26px rgba(0, 0, 0, .5); }
+html[data-theme="dark"] .sj-card p, html[data-theme="dark"] .sj-card.soon .sj-status, html[data-theme="dark"] .sj-card.soon p { color: var(--d-text-2); }
+html[data-theme="dark"] .sj-status { color: color-mix(in srgb, var(--c) 60%, #fff); }
+html[data-theme="dark"] .sj-card.soon { background: var(--d-surface-2, var(--d-surface)); }
+html[data-theme="dark"] .sj-dots i { background: var(--d-surface-3); }
+html[data-theme="dark"] .sj-dots i.on { background: #3ed17f; }
+html[data-theme="dark"] .sj-dots i.trophy { background: none; }
+html[data-theme="dark"] .sj-icon { box-shadow: 0 5px 0 rgba(0, 0, 0, .35); }

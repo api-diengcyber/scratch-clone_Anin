@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Olah Data dengan Array</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-light: #eef2ff;
+      --secondary: #3f37c9;
+      --accent: #f72585;
+      --warning: #ffb703;
+      --dark: #0f172a;
+      --gray-bg: #f8fafc;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f5f9;
+      color: var(--dark);
+      line-height: 1.7;
+      padding: 30px 15px;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .header {
+      background: linear-gradient(135deg, #4361ee, #3a0ca3);
+      color: #ffffff;
+      padding: 40px 35px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(5px);
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+    .header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+    .header p { font-size: 1.05rem; opacity: 0.9; }
+    .content { padding: 35px; }
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin: 32px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title:first-child { margin-top: 0; }
+    .card {
+      background: var(--gray-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .highlight-box {
+      background: var(--primary-light);
+      border-left: 5px solid var(--primary);
+      padding: 16px 20px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 18px 0;
+      font-weight: 500;
+    }
+    .alert-box {
+      background: #fff0f5;
+      border-left: 5px solid var(--accent);
+      padding: 16px 20px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 18px 0;
+    }
+    .code-block {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.92rem;
+      overflow-x: auto;
+      margin: 14px 0;
+      border: 1px solid #334155;
+    }
+    .code-comment { color: #94a3b8; }
+    .code-keyword { color: #f472b6; font-weight: 600; }
+    .code-func { color: #38bdf8; }
+    .code-str { color: #4ade80; }
+    .code-num { color: #fbbf24; }
+    .table-container { overflow-x: auto; margin: 18px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #ffffff;
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+    th { background: #e2e8f0; color: var(--dark); font-weight: 700; }
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 15px;
+    }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .step-num {
+      width: 40px;
+      height: 40px;
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+      font-size: 1.1rem;
+    }
+    .step-content h4 { font-size: 1.05rem; margin-bottom: 6px; color: var(--dark); }
+  </style>
+</head>
+<body>
+<a id="btnKembali" href="/belajar-smk.html?p=wb4" style="position:fixed;top:12px;left:12px;z-index:50;text-decoration:none;background:#fff;color:#4361ee;padding:8px 14px;border-radius:12px;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.12);border:1px solid #e2e8f0">← Kembali ke Modul</a>
+<div class="container">
+  <div class="header">
+    <span class="badge">MODUL SMK • PENGOLAHAN DATA ARRAY</span>
+    <h1>Olah Data dengan Array</h1>
+    <p>Menghitung total, mengurutkan data, dan memformat tampilan menggunakan metode array modern</p>
+  </div>
+  <div class="content"><h2 class="section-title">Materi Lengkap: Logika Javascript Di Browser</h2>
+<div class="card">
+<p><strong>Konsep dasar.</strong> Pengembangan web menggabungkan struktur halaman, tampilan, dan perilaku interaktif. HTML mendefinisikan makna dan struktur, CSS mengatur presentasi, sedangkan JavaScript mengatur logika di browser. Pada materi <strong>Olah Data dengan Array</strong>, fokus utama kita adalah <strong>logika JavaScript di browser</strong>. Tujuannya bukan menghafal langkah, tetapi memahami alasan di balik setiap keputusan sehingga kamu dapat menerapkannya pada masalah yang berbeda.</p>
+<p><strong>Cara kerja.</strong> JavaScript membaca atau mengubah DOM, menangani event, mengolah data, dan memperbarui tampilan. Array methods seperti map dan filter membantu memproses kumpulan data.</p>
+</div>
+<h2 class="section-title">Contoh Sederhana</h2>
+<div class="card"><p>data.filter(item =&gt; item.harga &lt; 100000) memilih produk yang memenuhi kondisi.</p><div class="highlight-box"><strong>Coba pikirkan:</strong> jika input, ukuran data, kondisi, atau lingkungan diubah, bagian mana dari proses yang ikut berubah? Sebelum menjalankan task, buat prediksi terlebih dahulu.</div></div>
+<h2 class="section-title">Istilah Penting</h2>
+<div class="card"><p><strong>DOM, event, function, array, map, filter, callback, state</strong></p><p>Pahami istilah tersebut sebagai konsep yang saling berhubungan, bukan daftar hafalan. Saat membaca task, coba tunjukkan istilah mana yang sedang digunakan dan apa buktinya dari hasil program/scene.</p></div>
+<h2 class="section-title">Kapan Konsep Ini Digunakan?</h2>
+<div class="card"><p>Gunakan untuk membuat halaman merespons tindakan pengguna dan mengolah data secara dinamis.</p><p>Pemilihan teknik selalu bergantung pada masalah. Tidak ada satu metode yang paling benar untuk semua situasi; bandingkan kebutuhan, batasan, data, dan hasil yang diinginkan.</p></div>
+<h2 class="section-title">Hal yang Perlu Diperhatikan</h2>
+<div class="card"><ul style="margin:8px 0 0 20px;line-height:1.7;"><li>Perhatikan struktur HTML, ukuran layar, aksesibilitas, validasi input, dan jangan mengandalkan tampilan sebagai satu-satunya sumber kebenaran.</li><li>Uji lebih dari satu kondisi, termasuk kasus normal dan kasus batas.</li><li>Amati hasil sebelum mengubah kode/scene agar perubahanmu memiliki alasan.</li><li>Bedakan masalah pada konsep, data/input, dan implementasi.</li></ul></div>
+<h2 class="section-title">Kesalahan Umum</h2>
+<div class="card"><p>Kesalahan umum: terlalu banyak inline style/script, struktur HTML tidak semantik, layout hanya cocok di satu ukuran layar, tidak memberi label input, dan tidak menguji keyboard/mobile.</p><p>Jika hasil task berbeda dari prediksi, jangan langsung mengganti kode secara acak. Cari langkah pertama ketika perilaku mulai berbeda, lalu jelaskan penyebabnya.</p></div>
+<h2 class="section-title">Cara Belajar Sebelum Task</h2>
+<div class="card"><ol style="margin:8px 0 0 20px;line-height:1.7;"><li>Jelaskan konsep dengan kata-katamu sendiri.</li><li>Perhatikan contoh dan prediksi hasilnya sebelum dijalankan.</li><li>Kerjakan task tanpa menyalin jawaban langkah demi langkah.</li><li>Ubah satu bagian dan amati dampaknya.</li><li>Catat alasan solusi yang kamu pilih.</li></ol></div>
+<h2 class="section-title">1. Operasi Pengolahan Array Modern</h2>
+    <div class="card">
+      <p>Data yang tersimpan di web sering kali perlu diolah kembali—misalnya diurutkan berdasarkan abjad/kuota, atau dijumlahkan seluruh total pesertanya untuk laporan statistik.</p>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Method Array</th>
+              <th>Operasi yang Dilakukan</th>
+              <th>Hasil</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>map()</code></td>
+              <td>Mengubah format setiap elemen array menjadi format baru</td>
+              <td>Array baru dengan format yang telah diubah</td>
+            </tr>
+            <tr>
+              <td><code>reduce()</code></td>
+              <td>Mengakumulasi/menjumlahkan seluruh nilai angka dalam array</td>
+              <td>Satu nilai total (misal total kuota)</td>
+            </tr>
+            <tr>
+              <td><code>sort()</code></td>
+              <td>Mengurutkan urutan elemen (berdasarkan angka atau huruf)</td>
+              <td>Array yang tersusun urut dari kecil ke besar/sebaliknya</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="highlight-box">
+        Method <code>map()</code> dan <code>filter()</code> menghasilkan array baru tanpa merusak data asli, sedangkan <code>sort()</code> mengubah susunan urutan langsung pada array aslinya.
+      </div>
+    </div>
+
+    <h2 class="section-title">2. Contoh Kode Mengolah Data Array</h2>
+    <div class="card">
+      <div class="code-block"><span class="code-keyword">const</span> dataEvent = [
+  { nama: <span class="code-str">"Lomba Robotik"</span>, kuota: <span class="code-num">20</span> },
+  { nama: <span class="code-str">"Web Desain"</span>, kuota: <span class="code-num">35</span> },
+  { nama: <span class="code-str">"Desain Poster"</span>, kuota: <span class="code-num">15</span> }
+];
+
+<span class="code-comment">// 1. Menghitung Total Kuota menggunakan reduce()</span>
+<span class="code-keyword">const</span> totalKuota = dataEvent.<span class="code-func">reduce</span>((total, item) =&gt; total + item.kuota, <span class="code-num">0</span>);
+console.<span class="code-func">log</span>(<span class="code-str">"Total Kursi:"</span>, totalKuota); <span class="code-comment">// Hasil: 70</span>
+
+<span class="code-comment">// 2. Mengurutkan berdasarkan kuota terbanyak (sort)</span>
+<span class="code-keyword">const</span> urutKuota = [...dataEvent].<span class="code-func">sort</span>((a, b) =&gt; b.kuota - a.kuota);
+
+<span class="code-comment">// 3. Mengambil daftar nama saja menggunakan map()</span>
+<span class="code-keyword">const</span> daftarNama = dataEvent.<span class="code-func">map</span>((item) =&gt; item.nama);
+console.<span class="code-func">log</span>(daftarNama); <span class="code-comment">// ["Lomba Robotik", "Web Desain", "Desain Poster"]</span></div>
+    </div>
+
+    <h2 class="section-title">3. Eksplorasi Praktik</h2>
+    <div class="card">
+      <div class="steps-container">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Hitung total ringkasan data</h4>
+            <p>Gunakan <code>reduce()</code> untuk menghitung total kuota peserta dari semua kegiatan dan tampilkan hasilnya di elemen statistik.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Buat tombol pengurutan (Sort)</h4>
+            <p>Sediakan tombol "Urutkan Abjad (A-Z)" dan "Urutkan Kuota Terbanyak" di atas daftar kartu.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Gunakan fungsi sort()</h4>
+            <p>Saat tombol ditekan, jalankan fungsi <code>sort()</code> pada salinan array data lalu render ulang kartumu.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Tampilkan ringkasan statistik</h4>
+            <p>Gunakan <code>map()</code> atau properti <code>length</code> untuk mencetak jumlah kegiatan aktif yang tersedia.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">4. Kesalahan yang Sering Terjadi</h2>
+    <div class="card">
+      <ul style="margin: 8px 0 0 20px;">
+        <li>Menggunakan <code>sort()</code> angka tanpa fungsi pembanding (misal: hanya <code>array.sort()</code>), yang menghasilkan urutan keliru seperti <code>[10, 100, 25]</code> karena diurutkan layaknya teks.</li>
+        <li>Lupa memberikan nilai awal <code>0</code> pada parameter kedua method <code>reduce()</code> saat menjumlahkan nilai properti objek.</li>
+        <li>Mengira <code>map()</code> berfungsi sama persis dengan <code>forEach()</code>; gunakan <code>map()</code> bila ingin menghasilkan kumpulan data baru.</li>
+      </ul>
+      <div class="alert-box">
+        Untuk mengurutkan angka dari kecil ke besar gunakan <code>(a, b) =&gt; a - b</code>, dan untuk mengurutkan dari besar ke kecil gunakan <code>(a, b) =&gt; b - a</code>.
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/shared/js/materi-back.js?v=1"></script>
+</body>
+</html>
