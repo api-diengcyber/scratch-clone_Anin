@@ -1251,10 +1251,7 @@ function registerInstrukturApi(app, deps) {
 
   function sesiGrades(req) {
     if (canSeeAll(req)) return [];
-    const row = db.prepare("SELECT allowed_grades FROM users WHERE id = ?").get(req.userId);
-    return parseJsonArray(row && row.allowed_grades)
-      .map((grade) => String(grade).toUpperCase())
-      .filter((grade) => GRADES.includes(grade));
+    return attendanceService.readUserGrades(db, req.userId);
   }
 
   app.get("/api/instruktur/sesi", sesiGuard, (req, res) => guard(res, () => {

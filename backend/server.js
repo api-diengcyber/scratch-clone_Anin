@@ -763,10 +763,18 @@ app.get("/api/curriculum", requireSessionOrAuth, (req, res) => {
         try { parsed = JSON.parse(row.payload_json); } catch { parsed = null; }
         const tahap = parsed && Array.isArray(parsed.tahap) ? parsed.tahap : [];
         const rawJalur = parsed && Array.isArray(parsed.jalur) ? parsed.jalur : [];
-        const jalur = rawJalur.map((j) => ({
+        let jalur = rawJalur.map((j) => ({
             ...j,
             materi: Array.isArray(j.materi) ? j.materi.filter((m) => m && m.status !== "draft") : []
         }));
+        const session = req.sessionUser;
+        if (session && session.role === "student" && session.accountType === "trial" && session.trialTrackId) {
+            jalur = jalur.filter((j) => trialGate.isTaskAllowedForTrial(
+                session.trialTrackId,
+                j.grade || j.jenjang || "",
+                j.id || j.moduleId || ""
+            ));
+        }
 
         setCurriculumCacheHeaders(req, res, `W/"curriculum-${row.version}"`);
         return sendApiSuccess(res, {
@@ -975,8 +983,9 @@ app.post("/api/auth/login", rateLimitMiddleware(LOGIN_RATE_LIMIT), (req, res) =>
 
     const loginByEmail = Boolean(emailInput);
     const attemptKey = req.ip + "|" + (loginByEmail ? "email:" : "user:") + identifier.toLowerCase();
+    const accountKey = "acct|" + (loginByEmail ? "email:" : "user:") + identifier.toLowerCase();
 
-    if (auth.isBlocked(attemptKey)) {
+    if (auth.isBlocked(attemptKey) || auth.isBlocked(accountKey)) {
         return sendApiError(res, 429, "Terlalu banyak percobaan. Coba lagi 15 menit lagi.", "RATE_LIMITED");
     }
 
@@ -996,6 +1005,7 @@ app.post("/api/auth/login", rateLimitMiddleware(LOGIN_RATE_LIMIT), (req, res) =>
 
     if (!user) {
         auth.recordFail(attemptKey);
+        auth.recordFail(accountKey);
         return sendApiError(res, 401, "Email/username atau password salah", "INVALID_CREDENTIALS");
     }
 
@@ -1012,6 +1022,7 @@ app.post("/api/auth/login", rateLimitMiddleware(LOGIN_RATE_LIMIT), (req, res) =>
         // lalu mengatur password lewat POST /api/auth/change-password.
         if (user.email || user.firebase_uid) {
             auth.recordFail(attemptKey);
+            auth.recordFail(accountKey);
             return sendApiError(
                 res,
                 401,
@@ -1028,10 +1039,12 @@ app.post("/api/auth/login", rateLimitMiddleware(LOGIN_RATE_LIMIT), (req, res) =>
         status = "claimed";
     } else if (!auth.verifyPassword(password, user.password_salt, user.password_hash)) {
         auth.recordFail(attemptKey);
+        auth.recordFail(accountKey);
         return sendApiError(res, 401, "Email/username atau password salah", "INVALID_CREDENTIALS");
     }
 
     auth.clearFails(attemptKey);
+    auth.clearFails(accountKey);
     db.prepare("UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?").run(user.id);
 
     const token = auth.createSession(user.id, {
@@ -1056,7 +1069,7 @@ app.post("/api/auth/login", rateLimitMiddleware(LOGIN_RATE_LIMIT), (req, res) =>
 // AUTH - FIREBASE LOGIN (Existing user)
 // ============================================================
 
-app.post("/api/auth/firebase-login", async (req, res) => {
+app.post("/api/auth/firebase-login", rateLimitMiddleware(LOGIN_RATE_LIMIT), async (req, res) => {
     try {
         const rawToken = req.body ? req.body.idToken : undefined;
         const validation = validateRequired(req.body, ["idToken"]);
@@ -1104,7 +1117,7 @@ app.post("/api/auth/firebase-login", async (req, res) => {
         }, "Login Firebase berhasil");
     } catch (error) {
         console.error("Firebase login error:", error);
-        sendApiError(res, 401, "Login Firebase gagal: " + error.message, "FIREBASE_AUTH_ERROR");
+        sendApiError(res, 401, "Login Firebase gagal. Silakan coba lagi.", "FIREBASE_AUTH_ERROR");
     }
 });
 
@@ -1202,7 +1215,7 @@ app.post("/api/auth/register", rateLimitMiddleware(5), (req, res) => {
 // AUTH - REGISTER FIREBASE (New user via Firebase)
 // ============================================================
 
-app.post("/api/auth/firebase-register", async (req, res) => {
+app.post("/api/auth/firebase-register", rateLimitMiddleware(5), async (req, res) => {
     try {
         const rawToken = req.body ? req.body.idToken : undefined;
         const validation = validateRequired(req.body, ["idToken"]);
@@ -1246,7 +1259,7 @@ app.post("/api/auth/firebase-register", async (req, res) => {
         }, "Registrasi Firebase berhasil", 201);
     } catch (error) {
         console.error("Firebase register error:", error);
-        sendApiError(res, 401, "Registrasi Firebase gagal: " + error.message, "FIREBASE_AUTH_ERROR");
+        sendApiError(res, 401, "Registrasi Firebase gagal. Silakan coba lagi.", "FIREBASE_AUTH_ERROR");
     }
 });
 

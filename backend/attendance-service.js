@@ -543,8 +543,15 @@ function buildSessionSummary(db, options = {}) {
   };
 }
 
+function readUserGrades(db, userId) {
+  const row = db.prepare("SELECT allowed_grades FROM users WHERE id = ?").get(userId);
+  return allowedGrades(row);
+}
+
 module.exports = {
   GRADES,
+  allowedGrades,
+  readUserGrades,
   ATTENDANCE_OPEN_MIN,
   DEFAULT_DURATION_MIN,
   REPORT_MONTHS,
