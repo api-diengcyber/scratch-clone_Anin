@@ -230,10 +230,40 @@ function render() {
     items.forEach((x) => wrap.appendChild(el("div", "b" + (x.ok ? "" : " lock"), x.ok ? '<span><i class="fa-solid fa-medal" aria-hidden="true"></i> ' + esc(x.nama) + '</span>' : '<span><i class="fa-solid fa-lock" aria-hidden="true"></i> ' + esc(x.judul) + '</span><small>' + esc(x.hint) + "</small>")));
     $("badges").appendChild(h); $("badges").appendChild(wrap);
   });
-  const k = "mentorNote_" + user, show = () => { $("note").textContent = localStorage.getItem(k) || "Belum ada pesan. Kak Mentor akan menulis pesan semangat di sini."; };
+  const k = "mentorNote_" + user;
+  const authHdr = () => {
+    const t = localStorage.getItem("authToken");
+    return t ? { Authorization: "Bearer " + t } : {};
+  };
+  const show = (val) => {
+    const text = val !== undefined ? val : localStorage.getItem(k);
+    $("note").textContent = text || "Belum ada pesan. Kak Mentor akan menulis pesan semangat di sini.";
+  };
   show();
+  fetch("/api/mentor-note", { credentials: "include", headers: authHdr() })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d) return;
+      const note = (d.item && typeof d.item.text === "string") ? d.item.text : (typeof d.note === "string" ? d.note : typeof d.mentorNote === "string" ? d.mentorNote : "");
+      localStorage.setItem(k, note);
+      show(note);
+    })
+    .catch(() => {});
   $("noteBtn").onclick = () => { $("noteEdit").hidden = !$("noteEdit").hidden; $("noteTa").value = localStorage.getItem(k) || ""; };
-  $("noteSave").onclick = () => { localStorage.setItem(k, $("noteTa").value.trim()); $("noteEdit").hidden = true; show(); };
+  $("noteSave").onclick = async () => {
+    const val = $("noteTa").value.trim();
+    localStorage.setItem(k, val);
+    $("noteEdit").hidden = true;
+    show(val);
+    try {
+      await fetch("/api/mentor-note", {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", ...authHdr() },
+        body: JSON.stringify({ note: val })
+      });
+    } catch (_) {}
+  };
 }
 // ambil koin & progres terbaru dari server dulu (seperti dashboard), baru tampilkan
 Promise.all([
