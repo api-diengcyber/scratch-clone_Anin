@@ -1,13 +1,13 @@
 /*
  * Pertanyaan Siswa (inbox sederhana, bukan live chat). Dipasang lewat DCPertanyaan.mount(elemen, ctx) dari instruktur.js (view "pertanyaan").
  *
- * Data: /api/instruktur/pertanyaan (GET, PATCH /:id). Belum ada -> Mode contoh (disimpan di browser ini saja).
+ * Data: /api/instruktur/pertanyaan (GET, PATCH /:id). Jika endpoint tidak tersedia -> Mode contoh (disimpan di browser ini saja).
  *   item: { id, judul, isi, siswaNama, grade, learningPathName, tahap, taskName, createdAt,
  *           lampiran?: [{ nama, url }], status: "belum"|"dijawab"|"selesai",
  *           balasan: [{ by: "siswa"|"instruktur", teks, at }] }
  * Membalas = PATCH { status: "dijawab", balasan: [...semua balasan] }. Tandai selesai / buka kembali = PATCH { status }.
  * Backend bisa menyediakan endpoint balasan sendiri; cukup ganti pemanggilan save() di bawah.
- * Pertanyaan masuk dari form "Tanya Mentor" di sisi siswa (belum dibuat). Instruktur hanya melihat pertanyaan siswa yang ditugaskan padanya (diatur backend).
+ * Pertanyaan masuk dari form "Tanya Mentor" di sisi siswa (users/tanya-mentor.html). Instruktur hanya melihat pertanyaan siswa yang ditugaskan padanya (diatur backend).
  */
 (function () {
   'use strict';

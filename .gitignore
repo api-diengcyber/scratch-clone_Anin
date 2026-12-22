@@ -35,3 +35,13 @@ users/jadwal/backup-*.zip
 .DS_Store
 Thumbs.db
 /Admin.zip
+
+# Konfigurasi agen AI & backup lokal (tidak ikut repo)
+/.agents/
+/.claude/
+/.gemini/
+/.opencode/
+/CLAUDE.md
+/GEMINI.md
+/QWEN.md
+/Admin/backup/

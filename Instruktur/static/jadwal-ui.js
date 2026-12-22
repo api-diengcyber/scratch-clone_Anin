@@ -11,7 +11,7 @@
 //                            kalender mingguan (klik tanggal untuk menyaring) dan kartu Ruang Zoom Utama
 //   Atur Ketersediaan Rutin  jam mengajar rutin per hari (disimpan; endpoint di bawah)
 //
-// ENDPOINT (belum ada di backend -> otomatis memakai data lokal browser):
+// ENDPOINT (jika tidak tersedia, otomatis memakai data lokal browser):
 //   GET /api/instruktur/ketersediaan   -> { items: [{ hari: 1..7, aktif, mulai, selesai }] }   (1 = Senin ... 7 = Minggu)
 //   PUT /api/instruktur/ketersediaan   { items: [...] }
 // Ruang Zoom Utama membaca link & passcode dari Pengaturan Profil (DCProfil.peek()).
