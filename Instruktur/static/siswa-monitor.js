@@ -222,26 +222,11 @@
 
   const pendOf = (d) => (Array.isArray(d.tugas) ? d.tugas.filter((t) => tugasKey(t.status) === 'menunggu').length : d.item.pendingReview);
 
-  function emailReportLink(d, s) {
-    const k = d.kehadiran || {};
-    const total = (k.hadir || 0) + (k.izin || 0) + (k.alpa || 0);
-    const tok = s.reportToken || d.reportToken || '';
-    const email = (s.parentEmail || s.emailOrangtua || s.ortuEmail || d.parentEmail || '').trim();
-    const subject = `Laporan Belajar ${s.nama}`;
-    const lines = [
-      `Halo Bapak/Ibu, berikut laporan belajar ananda ${s.nama} (${s.pathName}${s.grade ? ' · ' + GRADES[s.grade] : ''}):`,
-      `- Progres belajar: ${s.progress ?? 0}%`,
-      total ? `- Kehadiran: ${k.hadir || 0} dari ${total} pertemuan` : null,
-      tok ? `- Lihat laporan lengkap: ${location.origin}/users/orangtua/laporan.html#${tok}` : null
-    ].filter(Boolean);
-    return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
-  }
-
   function drawDetail() {
     const d = S.detail, s = d.item, pend = pendOf(d);
     const tabs = TABS.map(([k, l]) => `<button type="button" role="tab" id="smTab-${k}" aria-selected="${S.tab === k}" aria-controls="smPanel" tabindex="${S.tab === k ? 0 : -1}" data-sm="tab" data-tab="${k}" class="px-4 py-3 text-sm whitespace-nowrap border-b-2 -mb-px transition-colors focus:outline-none focus-visible:bg-slate-50 dark:focus-visible:bg-slate-800/50 ${S.tab === k ? 'border-sky-500 text-sky-700 dark:text-sky-300 font-semibold' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">${l}${k === 'tugas' && pend ? ` <span class="ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">${pend}</span>` : ''}</button>`).join('');
     $('#smDetail').innerHTML = `${isMock ? '<div class="mb-4">' + banner() + '</div>' : ''}
-      <section class="pb-6 flex flex-col sm:flex-row sm:items-center gap-5">${avatar(s, 'w-16 h-16 text-lg')}<div class="min-w-0 flex-1"><h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white truncate">${esc(s.nama)}</h1><p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">${esc(s.pathName)}${s.grade ? ' · ' + esc(GRADES[s.grade]) : ''}</p><div class="mt-2.5 flex flex-wrap items-center gap-2.5">${dotStatus(s.status)}<a href="${emailReportLink(d, s)}" data-sm="emailReport" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25 transition-colors"><i class="fa-solid fa-envelope text-xs" aria-hidden="true"></i>Kirim Laporan Email</a><span id="smEmailNotif" class="hidden text-xs font-medium text-emerald-700 dark:text-emerald-300"></span></div></div>${ring(s.progress)}</section>
+      <section class="pb-6 flex flex-col sm:flex-row sm:items-center gap-5">${avatar(s, 'w-16 h-16 text-lg')}<div class="min-w-0 flex-1"><h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white truncate">${esc(s.nama)}</h1><p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">${esc(s.pathName)}${s.grade ? ' · ' + esc(GRADES[s.grade]) : ''}</p><div class="mt-2.5 flex flex-wrap items-center gap-2.5">${dotStatus(s.status)}<button type="button" data-sm="emailReport" data-id="${esc(s.id)}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25 transition-colors disabled:opacity-60"><i class="fa-solid fa-envelope text-xs" aria-hidden="true"></i>Kirim Laporan Email</button><span id="smEmailNotif" class="hidden text-xs font-medium" role="status" aria-live="polite"></span></div></div>${ring(s.progress)}</section>
       <div role="tablist" aria-label="Detail siswa" class="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800">${tabs}</div>
       <div id="smPanel" role="tabpanel" aria-labelledby="smTab-${S.tab}" class="mt-5">${panel()}</div>`;
   }
@@ -293,7 +278,7 @@
       const i = TABS.findIndex((x) => x[0] === S.tab), n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length][0];
       S.tab = n; drawDetail(); root.querySelector('#smTab-' + n).focus();
     });
-    root.addEventListener('click', (e) => {
+    root.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-sm]'); if (!b) return;
       const a = b.dataset.sm;
       if (a === 'open') openDetail(b.dataset.id);
@@ -309,9 +294,25 @@
       else if (a === 'reset') { Object.assign(S, { q: '', grade: '', path: '', status: '', quick: '', sort: 'aktivitas' }); drawFilters(); drawKpi(); drawResults(); }
       else if (a === 'emailReport') {
         const n = $('#smEmailNotif');
-        if (n) {
-          n.textContent = '✓ Draft email laporan dibuka di aplikasi email.';
-          n.classList.remove('hidden');
+        if (b.disabled) return;
+        b.disabled = true;
+        if (n) { n.textContent = ''; n.classList.add('hidden'); }
+        try {
+          const sid = b.dataset.id || (S.detail && S.detail.item && S.detail.item.id) || '';
+          const r = await window.DCAdminApi.request('/api/instruktur/siswa/' + encodeURIComponent(sid) + '/send-report-email', { method: 'POST' });
+          if (n) {
+            n.textContent = '✓ ' + (r.message || 'Laporan dikirim ke email orangtua.');
+            n.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-300';
+            n.classList.remove('hidden');
+          }
+        } catch (err) {
+          if (n) {
+            n.textContent = (err && err.message) || 'Gagal mengirim laporan.';
+            n.className = 'text-xs font-medium text-rose-600 dark:text-rose-400';
+            n.classList.remove('hidden');
+          }
+        } finally {
+          b.disabled = false;
         }
       }
     });

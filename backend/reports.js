@@ -167,23 +167,94 @@ function queueGuardianDeliveries(db, studentId, startedAt, months = reportDelive
   return { queued: guardians.length * count, created, revived, months: count };
 }
 
-function createReportLink(db, studentId, { guardianId = null, expiresInDays = DEFAULT_EXPIRY_DAYS, createdBy = null } = {}) {
+function createReportLink(db, studentId, { guardianId = null, expiresInDays = DEFAULT_EXPIRY_DAYS, createdBy = null, purpose = "manual" } = {}) {
   const token = crypto.randomBytes(32).toString("base64url");
   const expires = new Date(Date.now() + Number(expiresInDays) * 86400000);
+  const cleanPurpose = purpose === "detail" || purpose === "email" ? purpose : "manual";
   const info = db.prepare(`
     INSERT INTO report_links
-      (token_hash, student_user_id, guardian_id, created_by, expires_at)
-    VALUES (?, ?, ?, ?, ?)
-  `).run(hashToken(token), studentId, guardianId, createdBy, sqliteTimestamp(expires));
+      (token_hash, student_user_id, guardian_id, created_by, expires_at, purpose)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(hashToken(token), studentId, guardianId, createdBy, sqliteTimestamp(expires), cleanPurpose);
 
   return {
     id: Number(info.lastInsertRowid),
     token,
     studentId: Number(studentId),
     guardianId: guardianId === null ? null : Number(guardianId),
+    purpose: cleanPurpose,
     expiresAt: expires.toISOString(),
     createdAt: new Date().toISOString()
   };
+}
+
+// Tautan otomatis untuk halaman detail siswa: satu baris per (siswa, pembuat)
+// yang diputar ulang agar tidak menumpuk tautan aktif setiap halaman dibuka.
+function issueDetailReportToken(db, studentId, createdBy) {
+  const token = crypto.randomBytes(32).toString("base64url");
+  const expires = new Date(Date.now() + DEFAULT_EXPIRY_DAYS * 86400000);
+  const run = db.transaction(() => {
+    const rows = db.prepare(`
+      SELECT id FROM report_links
+      WHERE student_user_id = ? AND created_by = ? AND purpose = 'detail' AND revoked_at IS NULL
+      ORDER BY id DESC
+    `).all(studentId, createdBy);
+    if (rows.length) {
+      const keepId = rows[0].id;
+      db.prepare(`
+        UPDATE report_links
+        SET token_hash = ?, expires_at = ?, access_count = 0, last_accessed_at = NULL
+        WHERE id = ?
+      `).run(hashToken(token), sqliteTimestamp(expires), keepId);
+      for (const row of rows.slice(1)) {
+        db.prepare("UPDATE report_links SET revoked_at = CURRENT_TIMESTAMP WHERE id = ?").run(row.id);
+      }
+      return keepId;
+    }
+    const info = db.prepare(`
+      INSERT INTO report_links
+        (token_hash, student_user_id, guardian_id, created_by, expires_at, purpose)
+      VALUES (?, ?, NULL, ?, ?, 'detail')
+    `).run(hashToken(token), studentId, createdBy, sqliteTimestamp(expires));
+    return Number(info.lastInsertRowid);
+  });
+  const id = run();
+  return {
+    id: Number(id),
+    token,
+    studentId: Number(studentId),
+    guardianId: null,
+    purpose: "detail",
+    expiresAt: expires.toISOString(),
+    createdAt: new Date().toISOString()
+  };
+}
+
+// Email orangtua: utamakan kolom users.parent_email (diisi dari halaman profil),
+// lalu fallback ke wali pertama di student_guardians (data Admin/data lama).
+function resolveStudentParent(db, studentId) {
+  const user = db.prepare("SELECT parent_email FROM users WHERE id = ?").get(studentId);
+  const guardians = listGuardians(db, studentId);
+  const direct = String((user && user.parent_email) || "").trim();
+  if (direct) {
+    const match = guardians.find((g) => String(g.email).toLowerCase() === direct.toLowerCase());
+    return {
+      email: direct,
+      guardianId: match ? match.id : null,
+      guardianName: match ? match.name : null,
+      source: "profile"
+    };
+  }
+  const first = guardians[0];
+  if (first) {
+    return {
+      email: first.email,
+      guardianId: first.id,
+      guardianName: first.name || null,
+      source: "guardian"
+    };
+  }
+  return { email: "", guardianId: null, guardianName: null, source: null };
 }
 
 function listReportLinks(db, studentId) {
@@ -440,6 +511,8 @@ module.exports = {
   replaceGuardians,
   queueGuardianDeliveries,
   createReportLink,
+  issueDetailReportToken,
+  resolveStudentParent,
   listReportLinks,
   revokeReportLink,
   buildStudentReport,

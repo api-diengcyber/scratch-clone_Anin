@@ -47,6 +47,40 @@ function registerLearningApi(app, deps) {
       return sendApiError(res, 500, "Gagal mengambil pesan mentor.", "INTERNAL_ERROR");
     }
   });
+
+  // Halaman "Laporan Saya" memakai endpoint ini untuk menyimpan pesan dari
+  // mentor ke siswa yang sedang login. Aturan validasi sama dengan endpoint
+  // admin: teks wajib, maksimal 400 karakter, string kosong menghapus pesan.
+  app.put("/api/mentor-note", auth.requireAuth, requireStudent, (req, res) => {
+    const raw = req.body && req.body.note;
+    if (typeof raw !== "string") {
+      return sendApiError(res, 400, "note wajib berupa teks.", "VALIDATION_ERROR");
+    }
+    const note = raw.replace(/\r\n?/g, "\n").trim();
+    const length = Array.from(note).length;
+    if (length > 400) {
+      return sendApiError(res, 400, "Pesan mentor maksimal 400 karakter.", "VALIDATION_ERROR", { maxLength: 400 });
+    }
+
+    try {
+      if (!note) {
+        db.prepare("DELETE FROM student_mentor_notes WHERE student_user_id = ?").run(req.userId);
+        return sendApiSuccess(res, { item: null }, "Pesan mentor dihapus.");
+      }
+      db.prepare(`
+        INSERT INTO student_mentor_notes (student_user_id, note, author_user_id)
+        VALUES (?, ?, ?)
+        ON CONFLICT(student_user_id) DO UPDATE SET
+          note = excluded.note,
+          author_user_id = excluded.author_user_id,
+          updated_at = CURRENT_TIMESTAMP
+      `).run(req.userId, note, req.userId);
+      return sendApiSuccess(res, { item: learning.getMentorNote(db, req.userId) }, "Pesan mentor tersimpan.");
+    } catch (error) {
+      console.error("Gagal menyimpan pesan mentor:", error);
+      return sendApiError(res, 500, "Gagal menyimpan pesan mentor.", "INTERNAL_ERROR");
+    }
+  });
 }
 
 module.exports = { registerLearningApi };

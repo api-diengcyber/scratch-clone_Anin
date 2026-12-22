@@ -208,6 +208,7 @@ Sumber data portal `/instruktur` (tugas tambahan, ujian kelulusan, jadwal Zoom).
 | GET | `/api/learning/analytics` | `{ analytics }` untuk siswa yang sedang login |
 | GET | `/api/achievements` | `{ achievements, total, earned }` untuk siswa yang sedang login |
 | GET | `/api/mentor-note` | `{ item }` pesan mentor milik siswa yang sedang login |
+| PUT | `/api/mentor-note` | `{ note }` (maks. 400 karakter, string kosong menghapus) untuk siswa yang sedang login |
 | GET | `/api/admin/users/:id/learning/analytics` | `{ analytics }`; admin/instruktur dengan permission `siswa.kelola` |
 | GET | `/api/admin/users/:id/achievements` | `{ achievements, total, earned }`; admin/instruktur dengan permission `siswa.kelola` |
 | GET | `/api/admin/users/:id/mentor-note` | `{ item }`; admin/instruktur dengan permission `siswa.kelola` |

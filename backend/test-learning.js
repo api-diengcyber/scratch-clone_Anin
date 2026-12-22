@@ -198,6 +198,38 @@ async function waitReady() {
       assert(response.status === 200 && data.item === null, "pesan awal harus kosong");
     });
 
+    await test("siswa dapat menyimpan dan menghapus pesan mentor miliknya", async () => {
+      const anon = await request("/api/mentor-note", { method: "PUT", body: { note: "Halo" } });
+      assert(anon.response.status === 401, "tanpa token harus 401");
+
+      const staff = await request("/api/mentor-note", { method: "PUT", token: adminToken, body: { note: "Halo" } });
+      assert(staff.response.status === 403 && staff.data.code === "STUDENT_REQUIRED", "non-siswa harus 403");
+
+      const badType = await request("/api/mentor-note", { method: "PUT", token: studentToken, body: { note: 123 } });
+      assert(badType.response.status === 400 && badType.data.code === "VALIDATION_ERROR", "note non-string harus 400");
+
+      const tooLong = await request("/api/mentor-note", { method: "PUT", token: studentToken, body: { note: "a".repeat(401) } });
+      assert(tooLong.response.status === 400 && tooLong.data.code === "VALIDATION_ERROR", "note > 400 harus 400");
+
+      const saved = await request("/api/mentor-note", {
+        method: "PUT", token: studentToken, body: { note: "  Tetap semangat belajar!\r\n  " }
+      });
+      assert(saved.response.status === 200 && saved.data.item.text === "Tetap semangat belajar!", "pesan baru tidak tersimpan");
+      assert(saved.data.item.authorName === "learner", "penulis pesan bukan siswa sendiri");
+
+      const read = await request("/api/mentor-note", { token: studentToken });
+      assert(read.response.status === 200 && read.data.item.text === "Tetap semangat belajar!", "pesan tidak terbaca ulang");
+
+      const other = await request("/api/mentor-note", { token: otherStudentToken });
+      assert(other.response.status === 200 && other.data.item === null, "siswa lain tidak boleh melihat pesan");
+
+      const cleared = await request("/api/mentor-note", { method: "PUT", token: studentToken, body: { note: "   " } });
+      assert(cleared.response.status === 200 && cleared.data.item === null, "pesan kosong harus menghapus");
+
+      const after = await request("/api/mentor-note", { token: studentToken });
+      assert(after.response.status === 200 && after.data.item === null, "pesan masih ada setelah dihapus");
+    });
+
     await test("siswa tidak bisa mengakses endpoint admin", async () => {
       const { response } = await request(`/api/admin/users/${studentId}/learning/analytics`, { token: studentToken });
       assert(response.status === 403, `akses siswa seharusnya 403, aktual ${response.status}`);

@@ -1139,6 +1139,170 @@ async function main() {
     eq(d.code, "DEADLINE_PASSED", "kode error");
   });
 
+  // ---------------- profil & laporan email ----------------
+  await t("profil: parentEmail tersimpan dan terbaca", async () => {
+    const put = await api("PUT", "/api/profile", { token: studentSmpToken, body: { parentEmail: "wali.smp@example.com" } });
+    eq(put.r.status, 200, "status simpan");
+    eq(put.d.profile.parentEmail, "wali.smp@example.com", "parentEmail response");
+    const get = await api("GET", "/api/profile", { token: studentSmpToken });
+    eq(get.d.profile.parentEmail, "wali.smp@example.com", "parentEmail GET");
+  });
+
+  await t("siswa: detail mengembalikan parentEmail, reportToken, dan link valid", async () => {
+    db.prepare("UPDATE users SET parent_email = ? WHERE id = ?").run("wali.smp@example.com", siswaSmp);
+    const { r, d } = await api("GET", `/api/instruktur/siswa/${siswaSmp}`, { token: tokenA });
+    eq(r.status, 200, "status");
+    eq(d.item.parentEmail, "wali.smp@example.com", "parentEmail");
+    ok(/^[A-Za-z0-9_-]{43}$/.test(d.item.reportToken || ""), "reportToken format");
+    const report = await api("GET", `/api/reports/${d.item.reportToken}`);
+    eq(report.r.status, 200, "token laporan valid");
+    ok(report.d.report && report.d.report.student, "isi laporan");
+
+    // GET ulang memutar token: token lama tidak berlaku, hanya satu tautan detail aktif.
+    const second = await api("GET", `/api/instruktur/siswa/${siswaSmp}`, { token: tokenA });
+    ok(second.d.item.reportToken && second.d.item.reportToken !== d.item.reportToken, "token diputar");
+    const oldReport = await api("GET", `/api/reports/${d.item.reportToken}`);
+    eq(oldReport.r.status, 404, "token lama dicabut");
+    const active = db.prepare("SELECT COUNT(*) AS n FROM report_links WHERE student_user_id = ? AND created_by = ? AND purpose = 'detail' AND revoked_at IS NULL").get(siswaSmp, guruA);
+    eq(Number(active.n), 1, "satu tautan detail aktif");
+  });
+
+  await t("siswa: parentEmail fallback ke wali pertama bila profil kosong", async () => {
+    db.prepare("UPDATE users SET parent_email = '' WHERE id = ?").run(siswaSmp);
+    db.prepare("DELETE FROM student_guardians WHERE student_user_id = ?").run(siswaSmp);
+    db.prepare("INSERT INTO student_guardians (student_user_id, name, email, relation) VALUES (?, ?, ?, 'ibu')").run(siswaSmp, "Ibu Wali", "ibu.wali@example.com");
+    const { r, d } = await api("GET", `/api/instruktur/siswa/${siswaSmp}`, { token: tokenA });
+    eq(r.status, 200, "status");
+    eq(d.item.parentEmail, "ibu.wali@example.com", "fallback wali");
+    db.prepare("DELETE FROM student_guardians WHERE student_user_id = ?").run(siswaSmp);
+    db.prepare("UPDATE users SET parent_email = ? WHERE id = ?").run("wali.smp@example.com", siswaSmp);
+  });
+
+  await t("admin: detail user mengembalikan parentEmail dan reportToken", async () => {
+    const { r, d } = await api("GET", `/api/admin/users/${siswaSmp}`, { token: adminToken });
+    eq(r.status, 200, "status");
+    eq(d.user.parentEmail, "wali.smp@example.com", "parentEmail");
+    ok(/^[A-Za-z0-9_-]{43}$/.test(d.user.reportToken || ""), "reportToken format");
+  });
+
+  // Akun baru untuk bagian laporan email & bank tugas agar tidak terkena
+  // batas laju 60 tulisan/menit yang sudah terpakai tes-tes sebelumnya.
+  const mailGuru = addUser("inst-guru-mail", "instruktur", { fullName: "Kak Mail", grades: ["SMP"] });
+  const mailSiswa = addUser("inst-siswa-mail", "student", { fullName: "Siswa Mail", grades: ["SMP"] });
+  const mailGuruToken = auth.createSession(mailGuru);
+  const mailSiswaToken = auth.createSession(mailSiswa);
+  db.prepare("INSERT INTO instructor_students (instructor_user_id, student_user_id, grade, tahap) VALUES (?, ?, 'SMP', 2)").run(mailGuru, mailSiswa);
+
+  await t("laporan email: kirim ke email orangtua", async () => {
+    const put = await api("PUT", "/api/profile", { token: mailSiswaToken, body: { parentEmail: "wali.mail@example.com" } });
+    eq(put.r.status, 200, "status simpan email orangtua");
+    const { r, d } = await api("POST", `/api/instruktur/siswa/${mailSiswa}/send-report-email`, { token: mailGuruToken });
+    eq(r.status, 200, "status");
+    eq(d.sent, true, "sent");
+    eq(d.to, "wali.mail@example.com", "to");
+    const link = db.prepare("SELECT id FROM report_links WHERE student_user_id = ? AND purpose = 'email' ORDER BY id DESC LIMIT 1").get(mailSiswa);
+    ok(link && link.id, "tautan email dibuat");
+    const auditRow = db.prepare("SELECT action, details FROM admin_audit WHERE action = 'instruktur_siswa.send_report_email' AND target_id = ? ORDER BY id DESC LIMIT 1").get(String(mailSiswa));
+    ok(auditRow, "audit tercatat");
+  });
+
+  await t("laporan email: email kosong 400 dan bukan binaan 404", async () => {
+    const notAssigned = await api("POST", `/api/instruktur/siswa/${siswaSmp}/send-report-email`, { token: mailGuruToken });
+    eq(notAssigned.r.status, 404, "bukan binaan");
+    db.prepare("UPDATE users SET parent_email = '' WHERE id = ?").run(mailSiswa);
+    db.prepare("DELETE FROM student_guardians WHERE student_user_id = ?").run(mailSiswa);
+    const missing = await api("POST", `/api/instruktur/siswa/${mailSiswa}/send-report-email`, { token: mailGuruToken });
+    eq(missing.r.status, 400, "tanpa email");
+    eq(missing.d.code, "PARENT_EMAIL_MISSING", "kode");
+    db.prepare("UPDATE users SET parent_email = ? WHERE id = ?").run("wali.mail@example.com", mailSiswa);
+  });
+
+  await t("laporan email: fallback ke wali pertama bila profil kosong", async () => {
+    db.prepare("UPDATE users SET parent_email = '' WHERE id = ?").run(mailSiswa);
+    db.prepare("DELETE FROM student_guardians WHERE student_user_id = ?").run(mailSiswa);
+    db.prepare("INSERT INTO student_guardians (student_user_id, name, email, relation) VALUES (?, ?, ?, 'ayah')").run(mailSiswa, "Ayah Wali", "ayah.mail@example.com");
+    const { r, d } = await api("POST", `/api/instruktur/siswa/${mailSiswa}/send-report-email`, { token: mailGuruToken });
+    eq(r.status, 200, "status");
+    eq(d.to, "ayah.mail@example.com", "fallback wali");
+    db.prepare("DELETE FROM student_guardians WHERE student_user_id = ?").run(mailSiswa);
+    db.prepare("UPDATE users SET parent_email = ? WHERE id = ?").run("wali.mail@example.com", mailSiswa);
+  });
+
+    const bankGuru = addUser("inst-guru-bank", "instruktur", { fullName: "Kak Bank", grades: ["SMP"] });
+  const bankGuruToken = auth.createSession(bankGuru);
+
+// ---------------- bank tugas ----------------
+  let bankItem = null;
+  await t("bank tugas: murid ditolak, instruktur membuat template", async () => {
+    const anon = await api("GET", "/api/instruktur/bank-tugas");
+    eq(anon.r.status, 401, "tanpa token");
+    const murid = await api("GET", "/api/instruktur/bank-tugas", { token: mailSiswaToken });
+    eq(murid.r.status, 403, "murid");
+    const { r, d } = await api("POST", "/api/instruktur/bank-tugas", {
+      token: mailGuruToken,
+      body: {
+        title: "Pola Bintang dengan Perulangan",
+        category: "Dasar Pemrograman",
+        difficulty: "mudah",
+        grade: "",
+        type: "kode",
+        points: 30,
+        description: "Cetak pola bintang bertingkat.",
+        instructions: "Gunakan for dan range()."
+      }
+    });
+    eq(r.status, 201, "status");
+    eq(d.item.title, "Pola Bintang dengan Perulangan", "title");
+    eq(d.item.grade, "", "grade semua jenjang");
+    eq(d.item.difficulty, "mudah", "difficulty");
+    eq(d.item.points, 30, "points");
+    bankItem = d.item;
+  });
+
+  await t("bank tugas: daftar hanya miliknya, admin melihat semua", async () => {
+    const a = await api("GET", "/api/instruktur/bank-tugas", { token: mailGuruToken });
+    ok(a.d.items.some((x) => x.id === bankItem.id), "pemilik");
+    const b = await api("GET", "/api/instruktur/bank-tugas", { token: bankGuruToken });
+    ok(!b.d.items.some((x) => x.id === bankItem.id), "instruktur lain");
+    const admin = await api("GET", "/api/instruktur/bank-tugas", { token: adminToken });
+    ok(admin.d.items.some((x) => x.id === bankItem.id), "admin");
+  });
+
+  await t("bank tugas: PATCH pemilik, instruktur lain 404, validasi", async () => {
+    const patch = await api("PATCH", `/api/instruktur/bank-tugas/${bankItem.id}`, {
+      token: mailGuruToken, body: { difficulty: "sulit", grade: "SMP", points: 50 }
+    });
+    eq(patch.r.status, 200, "status patch");
+    eq(patch.d.item.difficulty, "sulit", "difficulty");
+    eq(patch.d.item.grade, "SMP", "grade");
+    eq(patch.d.item.title, "Pola Bintang dengan Perulangan", "field lain tetap");
+    const other = await api("PATCH", `/api/instruktur/bank-tugas/${bankItem.id}`, { token: bankGuruToken, body: { title: "Ambil" } });
+    eq(other.r.status, 404, "instruktur lain");
+    const cases = [
+      [{ title: "" }, "title"],
+      [{ title: "X", grade: "SMA" }, "grade"],
+      [{ title: "X", difficulty: "susah" }, "difficulty"],
+      [{ title: "X", points: 1001 }, "points"],
+      [{ title: "X", type: "video" }, "type"],
+      [{ title: "X", description: "a".repeat(201) }, "description"]
+    ];
+    for (const [body, field] of cases) {
+      const res = await api("POST", "/api/instruktur/bank-tugas", { token: mailGuruToken, body });
+      eq(res.r.status, 400, `status ${field}`);
+      eq(res.d.details && res.d.details.field, field, `field ${field}`);
+    }
+  });
+
+  await t("bank tugas: instruktur lain tidak bisa hapus, pemilik bisa", async () => {
+    const other = await api("DELETE", `/api/instruktur/bank-tugas/${bankItem.id}`, { token: bankGuruToken });
+    eq(other.r.status, 404, "instruktur lain");
+    const del = await api("DELETE", `/api/instruktur/bank-tugas/${bankItem.id}`, { token: mailGuruToken });
+    eq(del.r.status, 200, "pemilik");
+    eq(del.d.id, bankItem.id, "id");
+    const after = await api("GET", "/api/instruktur/bank-tugas", { token: mailGuruToken });
+    ok(!after.d.items.some((x) => x.id === bankItem.id), "terhapus");
+  });
+
   const failed = results.filter(([status]) => status === "FAIL");
   for (const [status, name] of results) console.log(`${status}  ${name}`);
   console.log(`\n${results.length - failed.length}/${results.length} lolos`);

@@ -36,10 +36,14 @@ const graduationService = require("./graduation-service");
 const { notifyAdmins } = require("./notifications");
 const { notifyStudent } = require("./student-notifications");
 const learningService = require("./learning-service");
+const reports = require("./reports");
+const reportEmail = require("./report-email");
+const { createMailer } = require("./mailer");
 const crypto = require("crypto");
 
 const GRADES = ["SD", "SMP", "SMK"];
 const TASK_TYPES = ["kode", "blok", "kuis", "proyek"];
+const BANK_DIFFICULTIES = ["mudah", "sedang", "sulit"];
 const EXAM_FORMATS = ["proyek", "tes"];
 const STATUSES = ["draft", "terbit", "ditutup"];
 const ZONA_WAKTU = ["WIB", "WITA", "WIT"];
@@ -347,6 +351,42 @@ function taskDto(row) {
   };
 }
 
+function bankDto(row) {
+  return {
+    id: Number(row.id),
+    title: row.title,
+    category: row.category || "",
+    difficulty: row.difficulty || "sedang",
+    grade: row.grade || "",
+    type: row.type || "kode",
+    points: Number(row.points) || 0,
+    description: row.description || "",
+    instructions: row.instructions || "",
+    createdAt: sqliteIso(row.created_at),
+    updatedAt: sqliteIso(row.updated_at)
+  };
+}
+
+function normalizeBankTemplate(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    invalid("Body template harus berupa objek.", "body");
+  }
+  const gradeRaw = String(body.grade == null ? "" : body.grade).trim().toUpperCase();
+  if (gradeRaw && !GRADES.includes(gradeRaw)) {
+    invalid("grade harus SD, SMP, SMK, atau kosong untuk semua jenjang.", "grade");
+  }
+  return {
+    title: text(body.title, "title", 200, true),
+    category: text(body.category, "category", 100),
+    difficulty: oneOf(body.difficulty, "difficulty", BANK_DIFFICULTIES, "sedang"),
+    grade: gradeRaw,
+    type: oneOf(body.type, "type", TASK_TYPES, "kode"),
+    points: integer(body.points, "points", 0, 1000, 0),
+    description: text(body.description, "description", 200),
+    instructions: text(body.instructions, "instructions", 400)
+  };
+}
+
 function examDto(row, results) {
   return {
     id: Number(row.id),
@@ -597,6 +637,12 @@ function registerInstrukturApi(app, deps) {
     );
   }
 
+  function publicBaseUrl(req) {
+    const configured = String(process.env.APP_PUBLIC_ORIGIN || process.env.PUBLIC_BASE_URL || "").trim().replace(/\/+$/, "");
+    if (configured) return configured;
+    return `${req.protocol}://${req.get("host")}`;
+  }
+
   // Batas sederhana untuk endpoint tulis: 60 permintaan/menit per akun.
   const hits = new Map();
   function writeLimit(req, res, next) {
@@ -640,6 +686,15 @@ function registerInstrukturApi(app, deps) {
     const rowId = parseRowId(id);
     if (!rowId) return null;
     const row = db.prepare("SELECT * FROM instruktur_tasks WHERE id = ?").get(rowId);
+    if (!row) return null;
+    if (!canSeeAll(req) && Number(row.owner_user_id) !== Number(req.userId)) return null;
+    return row;
+  }
+
+  function findBank(req, id) {
+    const rowId = parseRowId(id);
+    if (!rowId) return null;
+    const row = db.prepare("SELECT * FROM instruktur_bank_tugas WHERE id = ?").get(rowId);
     if (!row) return null;
     if (!canSeeAll(req) && Number(row.owner_user_id) !== Number(req.userId)) return null;
     return row;
@@ -887,8 +942,8 @@ function registerInstrukturApi(app, deps) {
     `).get(studentUserId);
     const pendingReview = pendingRow ? Number(pendingRow.n) : 0;
 
-    // Avatar & nama dari users table
-    const userRow = db.prepare("SELECT full_name, username, avatar_url FROM users WHERE id = ?").get(studentUserId);
+    // Avatar, nama, dan email orangtua dari users table
+    const userRow = db.prepare("SELECT full_name, username, avatar_url, parent_email FROM users WHERE id = ?").get(studentUserId);
 
     // Nama learning path = module terakhir yang dikerjakan (jika ada)
     let pathName = "-";
@@ -932,7 +987,8 @@ function registerInstrukturApi(app, deps) {
       pathKey,
       status,
       lastActive,
-      avatarUrl: userRow ? userRow.avatar_url : ""
+      avatarUrl: userRow ? userRow.avatar_url : "",
+      parentEmail: (userRow && userRow.parent_email) || ""
     };
   }
 
@@ -1072,9 +1128,17 @@ function registerInstrukturApi(app, deps) {
     const totalSesi = hadir + alpa + izin;
     const pct = totalSesi ? Math.round((hadir * 100) / totalSesi) : null;
 
+    // Email orangtua (profil siswa -> fallback wali pertama) dan tautan laporan
+    // yang diputar ulang agar tombol "Kirim Laporan Email" selalu punya token.
+    const parent = reports.resolveStudentParent(db, Number(studentUserId));
+    const reportLink = reports.issueDetailReportToken(db, Number(studentUserId), req.userId);
+
     return sendApiSuccess(res, {
       item: {
         ...base,
+        parentEmail: parent.email || base.parentEmail || null,
+        reportToken: reportLink.token,
+        reportTokenExpiresAt: reportLink.expiresAt,
         tugas,
         aktivitas,
         kehadiran: {
@@ -1087,6 +1151,67 @@ function registerInstrukturApi(app, deps) {
         }
       }
     });
+  });
+
+  // Kirim laporan belajar siswa ke email orangtua yang tersimpan.
+  app.post("/api/instruktur/siswa/:id/send-report-email", siswaGuard, writeLimit, async (req, res) => {
+    const studentUserId = parseRowId(req.params.id);
+    if (!studentUserId) return sendApiError(res, 400, "ID siswa tidak valid.", "VALIDATION_ERROR");
+
+    const assigned = db.prepare(
+      "SELECT 1 FROM instructor_students WHERE instructor_user_id = ? AND student_user_id = ?"
+    ).get(req.userId, studentUserId);
+    if (!assigned) return sendApiError(res, 404, "Siswa tidak terdaftar pada instruktur ini.", "NOT_FOUND");
+
+    const parent = reports.resolveStudentParent(db, studentUserId);
+    if (!parent.email) {
+      return sendApiError(res, 400, "Email orangtua belum diisi untuk siswa ini.", "PARENT_EMAIL_MISSING");
+    }
+
+    const report = reports.buildStudentReport(db, studentUserId);
+    if (!report) return sendApiError(res, 404, "Laporan siswa tidak tersedia.", "REPORT_NOT_FOUND");
+
+    const link = reports.createReportLink(db, studentUserId, {
+      guardianId: parent.guardianId,
+      createdBy: req.userId,
+      purpose: "email"
+    });
+
+    try {
+      const mailer = createMailer();
+      const email = reportEmail.buildReportEmail({
+        report,
+        studentName: report.student.name,
+        guardianName: parent.guardianName,
+        institutionName: report.institution.name,
+        pageUrl: reports.reportPageUrl(publicBaseUrl(req), link.token),
+        expiresAt: link.expiresAt
+      });
+      const sent = await mailer.send({
+        to: parent.email,
+        subject: email.subject,
+        text: email.text,
+        html: email.html
+      });
+      audit(req, "instruktur_siswa.send_report_email", "user", studentUserId, {
+        to: parent.email, linkId: link.id, provider: sent && sent.provider
+      });
+      return sendApiSuccess(res, {
+        sent: true,
+        to: parent.email,
+        provider: sent && sent.provider,
+        sentAt: new Date().toISOString()
+      }, "Laporan belajar berhasil dikirim ke email orangtua.");
+    } catch (error) {
+      try {
+        db.prepare("UPDATE report_links SET revoked_at = CURRENT_TIMESTAMP WHERE id = ? AND revoked_at IS NULL").run(link.id);
+      } catch (_) { /* tautan mungkin sudah tidak ada */ }
+      const message = String(error && error.message ? error.message : error).slice(0, 300);
+      audit(req, "instruktur_siswa.send_report_email_failed", "user", studentUserId, {
+        to: parent.email, linkId: link.id, error: message
+      });
+      return sendApiError(res, 502, "Gagal mengirim email laporan. Periksa konfigurasi email server.", "EMAIL_SEND_FAILED");
+    }
   });
 
   // ----------------------------------------------------------
@@ -1444,6 +1569,74 @@ function registerInstrukturApi(app, deps) {
     db.prepare("DELETE FROM instruktur_tasks WHERE id = ?").run(current.id);
     audit(req, "instruktur_tugas.delete", "instruktur_task", current.id, { title: current.title });
     return sendApiSuccess(res, { id: current.id }, "Tugas tambahan dihapus.");
+  });
+
+  // ----------------------------------------------------------
+  // Bank Tugas (template tugas yang bisa dipakai ulang)
+  // ----------------------------------------------------------
+  app.get("/api/instruktur/bank-tugas", taskGuard, (req, res) => {
+    const limit = Math.max(1, Math.min(500, Number.parseInt(req.query.limit, 10) || 200));
+    const where = [];
+    const params = [];
+    if (!canSeeAll(req)) {
+      where.push("owner_user_id = ?");
+      params.push(req.userId);
+    }
+    const rows = db.prepare(`SELECT * FROM instruktur_bank_tugas${where.length ? " WHERE " + where.join(" AND ") : ""}
+      ORDER BY id DESC LIMIT ?`).all(...params, limit);
+    return sendApiSuccess(res, { items: rows.map(bankDto), total: rows.length });
+  });
+
+  app.post("/api/instruktur/bank-tugas", taskGuard, writeLimit, (req, res) => guard(res, () => {
+    const item = normalizeBankTemplate(req.body || {});
+    const info = db.prepare(`INSERT INTO instruktur_bank_tugas
+      (owner_user_id, title, category, difficulty, grade, type, points, description, instructions)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+      req.userId,
+      item.title,
+      item.category,
+      item.difficulty,
+      item.grade,
+      item.type,
+      item.points,
+      item.description,
+      item.instructions
+    );
+    const id = Number(info.lastInsertRowid);
+    audit(req, "instruktur_bank_tugas.create", "instruktur_bank_tugas", id, {
+      title: item.title, category: item.category, difficulty: item.difficulty, grade: item.grade
+    });
+    const row = db.prepare("SELECT * FROM instruktur_bank_tugas WHERE id = ?").get(id);
+    return sendApiSuccess(res, { item: bankDto(row) }, "Template tugas disimpan ke Bank Tugas.", 201);
+  }));
+
+  app.patch("/api/instruktur/bank-tugas/:id", taskGuard, writeLimit, (req, res) => {
+    const current = findBank(req, req.params.id);
+    if (!current) return sendApiError(res, 404, "Template tugas tidak ditemukan.", "NOT_FOUND");
+    return guard(res, () => {
+      const next = normalizeBankTemplate({ ...bankDto(current), ...(req.body || {}) });
+      db.prepare(`UPDATE instruktur_bank_tugas
+        SET title = ?, category = ?, difficulty = ?, grade = ?, type = ?, points = ?,
+            description = ?, instructions = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?`).run(
+        next.title, next.category, next.difficulty, next.grade, next.type, next.points,
+        next.description, next.instructions, current.id
+      );
+      audit(req, "instruktur_bank_tugas.update", "instruktur_bank_tugas", current.id, {
+        title: next.title, fields: Object.keys(req.body || {})
+      });
+      return sendApiSuccess(res, {
+        item: bankDto(db.prepare("SELECT * FROM instruktur_bank_tugas WHERE id = ?").get(current.id))
+      }, "Template tugas diperbarui.");
+    });
+  });
+
+  app.delete("/api/instruktur/bank-tugas/:id", taskGuard, writeLimit, (req, res) => {
+    const current = findBank(req, req.params.id);
+    if (!current) return sendApiError(res, 404, "Template tugas tidak ditemukan.", "NOT_FOUND");
+    db.prepare("DELETE FROM instruktur_bank_tugas WHERE id = ?").run(current.id);
+    audit(req, "instruktur_bank_tugas.delete", "instruktur_bank_tugas", current.id, { title: current.title });
+    return sendApiSuccess(res, { id: current.id }, "Template tugas dihapus.");
   });
 
   // Daftar & penilaian jawaban siswa untuk satu tugas tambahan.

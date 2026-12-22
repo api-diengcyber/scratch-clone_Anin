@@ -1179,6 +1179,10 @@ app.post("/api/auth/register", rateLimitMiddleware(5), (req, res) => {
     const fullName = sanitizeString(req.body && req.body.fullName, 100);
     const phone = sanitizeString(req.body && req.body.phone, 30);
     const parentName = sanitizeString(req.body && req.body.parentName, 100);
+    const parentEmailRaw = sanitizeString(req.body && req.body.parentEmail, 160);
+    const parentEmail = parentEmailRaw && isValidEmail(normalizeEmail(parentEmailRaw))
+        ? normalizeEmail(parentEmailRaw)
+        : (finalEmail || null);
     const trialTrackId = sanitizeString(req.body && (req.body.trialTrackId || req.body.trackId), 50);
     const trialCourse = sanitizeString(req.body && req.body.course, 100);
     const accountType = trialTrackId ? "trial" : "free";
@@ -1188,9 +1192,9 @@ app.post("/api/auth/register", rateLimitMiddleware(5), (req, res) => {
     let userId;
     try {
         const info = db.prepare(`
-            INSERT INTO users (username, email, password_hash, password_salt, full_name, phone, parent_name, trial_track_id, trial_course, trial_registered_at, account_type)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ${trialTrackId ? "CURRENT_TIMESTAMP" : "NULL"}, ?)
-        `).run(username, finalEmail, hash, salt, fullName || null, phone || null, parentName || null, trialTrackId || null, trialCourse || null, accountType);
+            INSERT INTO users (username, email, parent_email, password_hash, password_salt, full_name, phone, parent_name, trial_track_id, trial_course, trial_registered_at, account_type)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${trialTrackId ? "CURRENT_TIMESTAMP" : "NULL"}, ?)
+        `).run(username, finalEmail, parentEmail, hash, salt, fullName || null, phone || null, parentName || null, trialTrackId || null, trialCourse || null, accountType);
         userId = Number(info.lastInsertRowid);
     } catch (error) {
         // Jaga-jaga kalau ada request bersamaan yang lolos cek duplikat.
@@ -1410,7 +1414,7 @@ app.post("/api/auth/change-password", auth.requireAuth, rateLimitMiddleware(10),
 app.get("/api/profile", auth.requireAuth, (req, res) => {
     try {
         const user = db.prepare(`
-            SELECT username, email, full_name, bio, avatar_url, equipped_frame, equipped_title, firebase_uid, created_at
+            SELECT username, email, parent_email, full_name, bio, avatar_url, equipped_frame, equipped_title, firebase_uid, created_at
             FROM users WHERE id = ?
         `).get(req.userId);
         if (!user) return sendApiError(res, 404, "User tidak ditemukan", "NOT_FOUND");
@@ -1418,6 +1422,7 @@ app.get("/api/profile", auth.requireAuth, (req, res) => {
             profile: {
                 username: user.username,
                 email: user.email,
+                parentEmail: user.parent_email || null,
                 fullName: user.full_name,
                 bio: user.bio,
                 avatarUrl: user.avatar_url,
@@ -1442,12 +1447,16 @@ app.put("/api/profile", auth.requireAuth, (req, res) => {
         const fullName = typeof body.fullName === "string" ? body.fullName.slice(0, 100).trim() : undefined;
         // Email kosong diabaikan (tidak menghapus email lama).
         const email = typeof body.email === "string" && body.email.trim() ? normalizeEmail(body.email) : undefined;
+        const parentEmail = typeof body.parentEmail === "string" && body.parentEmail.trim() ? normalizeEmail(body.parentEmail) : undefined;
         const bio = typeof body.bio === "string" ? body.bio.slice(0, 1000).trim() : undefined;
         const avatarUrl = typeof body.avatarUrl === "string" ? body.avatarUrl.slice(0, 500000) : undefined;
         const avatar = typeof body.avatar === "string" ? body.avatar.slice(0, 500000) : undefined;
 
         if (email !== undefined && !isValidEmail(email)) {
             return sendApiError(res, 400, "Email tidak valid", "VALIDATION_ERROR");
+        }
+        if (parentEmail !== undefined && !isValidEmail(parentEmail)) {
+            return sendApiError(res, 400, "Email orangtua tidak valid", "VALIDATION_ERROR");
         }
 
         if (email !== undefined) {
@@ -1466,13 +1475,14 @@ app.put("/api/profile", auth.requireAuth, (req, res) => {
             UPDATE users
             SET full_name = COALESCE(?, full_name),
                 email = COALESCE(?, email),
+                parent_email = COALESCE(?, parent_email),
                 bio = COALESCE(?, bio),
                 avatar_url = COALESCE(?, avatar_url, ?)
             WHERE id = ?
-        `).run(fullName, email, bio, avatarUrl, avatar, req.userId);
+        `).run(fullName, email, parentEmail, bio, avatarUrl, avatar, req.userId);
 
         const updated = db.prepare(`
-            SELECT username, email, full_name, bio, avatar_url, equipped_frame, equipped_title, firebase_uid, created_at
+            SELECT username, email, parent_email, full_name, bio, avatar_url, equipped_frame, equipped_title, firebase_uid, created_at
             FROM users WHERE id = ?
         `).get(req.userId);
 
@@ -1480,6 +1490,7 @@ app.put("/api/profile", auth.requireAuth, (req, res) => {
             profile: {
                 username: updated.username,
                 email: updated.email,
+                parentEmail: updated.parent_email || null,
                 fullName: updated.full_name,
                 bio: updated.bio,
                 avatarUrl: updated.avatar_url,
