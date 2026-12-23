@@ -165,7 +165,7 @@
       if (existingNode) {
         matchedNodeIds.add(existingNode.id);
         existingNode._curriculumJalurId = jal.id || existingNode._curriculumJalurId || "";
-        if (Array.isArray(jal.tasks) && jal.tasks.length) {
+        if (Array.isArray(jal.tasks) && jal.tasks.length >= (matchedPb.tasks || []).length) {
           const prevTasks = Array.isArray(existingNode.tasks) ? existingNode.tasks : [];
           const prevProject = prevTasks.find((x) => x && (x.project || x.kumpul));
           const hasProjInAdmin = jal.tasks.some((tk) => tk && (tk.project || tk.kumpul || tk.type === "project"));
@@ -355,7 +355,7 @@
         if (jal.lencana && matchedPb.project) matchedPb.project.lencana = jal.lencana;
         matchedPb._curriculumJalurId = jal.id;
 
-        if (Array.isArray(jal.tasks) && jal.tasks.length) {
+        if (Array.isArray(jal.tasks) && jal.tasks.length >= (matchedPb.tasks || []).length) {
           const oldTasksById = new Map((matchedPb.tasks || []).map((t, i) => [t.id || (matchedPb.id + "-t" + (i + 1)), t]));
           const templateTask = (matchedPb.tasks || [])[0] || {};
           const nonProj = jal.tasks.filter((t) => t && t.type !== "project");

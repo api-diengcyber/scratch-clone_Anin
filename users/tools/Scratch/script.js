@@ -9968,7 +9968,7 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
   // ?task=p1-t1        → task dari Jalur Belajar (baru)
   // ?grade=sd&level=1  → level lama (tetap berfungsi)
   const params = new URLSearchParams(window.location.search);
-  const taskId = params.get("task");
+  const taskId = params.get("task") || params.get("project");
   const hasLP = typeof LP !== "undefined";
   const grade = params.get("grade");
   const level = parseInt(params.get("level"), 10);
@@ -9977,17 +9977,23 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
 
   if (taskId && hasLP) {
     const info = LP.find(taskId);
-    if (!info || !EDITOR_GOALS[taskId]) return;
+    const isProj = info && info.task && info.task.type === "project";
+    if (!info || (!EDITOR_GOALS[taskId] && !isProj)) return;
     if (!LP.isUnlocked(taskId)) {               // task belum terbuka → balik ke jalur belajar
       window.location.replace("/SD/belajar.html?task=" + taskId);   // halaman belajar menampilkan info "Masih terkunci"
       return;
     }
     const nxt = LP.next(taskId);
-    mission = { title: info.task.title, challenge: info.task.desc, hint: info.task.hint, goals: EDITOR_GOALS[taskId] };
+    const resolvedGoals = isProj
+      ? (Array.isArray(info.task.steps) && info.task.steps.length
+          ? info.task.steps.map(s => ({ text: s, check: () => false }))
+          : [{ text: info.task.desc || "Kerjakan projek sesuai panduan.", check: () => false }])
+      : EDITOR_GOALS[taskId];
+    mission = { isProject: isProj, title: info.task.title, challenge: info.task.desc, hint: isProj ? "Setelah selesai, export/simpan ke HTML lalu unggah di halaman Projek Akhir." : info.task.hint, goals: resolvedGoals };
     levelKey = taskId;
     if (LP.mulaiTask) LP.mulaiTask(taskId);   // mulai hitung waktu pengerjaan
-    tag = "🎯 TASK " + info.task.no + " • " + info.task.label;
-    nameLine = "Task " + info.task.no + " — " + info.task.title;
+    tag = isProj ? "🏆 PROJEK AKHIR" : ("🎯 TASK " + info.task.no + " • " + info.task.label);
+    nameLine = isProj ? info.task.title : ("Task " + info.task.no + " — " + info.task.title);
     doneTitle = "Hore, berhasil!";
     hasNext = !!nxt;
     nextLabel = nxt && nxt.type === "project" ? "Lanjut ke Project Akhir 🏆" : "Task berikutnya →";
@@ -10050,11 +10056,17 @@ const ASSET_LIBRARY = {"sprites":[{"id":"bear","name":"Beruang","tags":["Hewan"]
     q(".mission-toggle").textContent = card.classList.contains("collapsed") ? "+" : "−";
   });
 
-  const goals = (mission.goals || []).concat([{ text: "Klik bendera hijau 🚩 untuk menjalankan", test: () => ranOk }]);
+  const goals = mission.isProject
+    ? (mission.goals || [])
+    : (mission.goals || []).concat([{ text: "Klik bendera hijau 🚩 untuk menjalankan", test: () => ranOk }]);
   const goalsEl = q(".mission-goals");
-  const goalLis = goals.map(g => {
+  const goalLis = goals.map((g, idx) => {
     const li = document.createElement("li");
-    li.innerHTML = '<span class="mission-check">☐</span><span></span>';
+    if (mission.isProject) {
+      li.innerHTML = '<span style="font-weight:700;margin-right:6px">' + (idx + 1) + '.</span><span></span>';
+    } else {
+      li.innerHTML = '<span class="mission-check">☐</span><span></span>';
+    }
     li.lastChild.textContent = g.text;
     goalsEl.appendChild(li);
     return li;

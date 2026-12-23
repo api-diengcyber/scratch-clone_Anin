@@ -1122,6 +1122,54 @@
   <script src="/shared/js/profil-gate.js?v=202612051235"></script>
   <script src="/shared/js/task-celebration.js?v=202612051235"></script>
   <script src="script.bundle.js?v=202612111155"></script>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search).get("project");
+      if (!p || typeof LP === "undefined" || !LP.find) return;
+      var info = LP.find(p);
+      if (!info || !info.task || info.task.type !== "project") return;
+      var t = info.task;
+      var panel = document.getElementById("missionPanel") || (function () {
+        var el = document.createElement("div");
+        el.id = "missionPanel";
+        el.className = "mission-panel";
+        el.style.position = "fixed";
+        el.style.top = "128px";
+        el.style.right = "510px";
+        document.body.appendChild(el);
+        return el;
+      })();
+      if (panel.querySelector(".mission-card")) return;
+      var steps = Array.isArray(t.langkah) && t.langkah.length
+        ? t.langkah
+        : (Array.isArray(t.steps) && t.steps.length ? t.steps : [t.desc || "Kerjakan projek sesuai panduan."]);
+      var card = document.createElement("div");
+      card.className = "mission-card";
+      card.innerHTML =
+        '<div class="mission-head"><span class="mission-tag">🏆 PROJEK AKHIR</span><button type="button" class="mission-toggle" title="Perkecil/perbesar">−</button></div>' +
+        '<div class="mission-body">' +
+          '<div class="mission-title"></div>' +
+          '<div class="mission-challenge"></div>' +
+          '<ol class="mission-goals" style="padding-left:18px;margin:8px 0"></ol>' +
+          '<div class="mission-hint">💡 Setelah selesai, export/simpan ke HTML lalu unggah di halaman Projek Akhir.</div>' +
+          '<div class="mission-foot"><span class="mission-points">⭐ ' + (LP.poinOf ? LP.poinOf(t) : 50) + ' koin</span><a href="/SD/belajar.html?task=' + encodeURIComponent(t.id) + '" style="color:#0f766e;font-weight:700;text-decoration:none">← Kembali</a></div>' +
+        '</div>';
+      card.querySelector(".mission-title").textContent = t.title || "Projek Akhir";
+      card.querySelector(".mission-challenge").textContent = t.desc || "";
+      var ol = card.querySelector(".mission-goals");
+      steps.forEach(function (s) {
+        var li = document.createElement("li");
+        li.style.marginBottom = "4px";
+        li.textContent = s;
+        ol.appendChild(li);
+      });
+      card.querySelector(".mission-toggle").addEventListener("click", function () {
+        card.classList.toggle("collapsed");
+        this.textContent = card.classList.contains("collapsed") ? "+" : "−";
+      });
+      panel.appendChild(card);
+    })();
+  </script>
   <script src="/assets/js/scratch-gallery-preload.js?v=202612101800"></script>
   <script src="/assets/js/scratch-delete-tools.js?v=202612100930"></script>
   <script src="/shared/js/utils.js?v=202612051235"></script>

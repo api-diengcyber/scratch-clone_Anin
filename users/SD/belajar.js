@@ -439,12 +439,12 @@
       // Tombol pengerjaan task: Mulai, Ulangi, atau Terkunci
       const btn = !open ? '<button class="btn grey" data-id="' + t.id + '">' + fa("fa-lock") + ' Terkunci</button>'
         : done ? '<button class="btn ghost" data-id="' + t.id + '">' + (isProject ? "Lihat Project" : "Ulangi") + "</button>"
-        : mKunci ? '<button class="btn grey" data-id="' + t.id + '" title="Baca materi terlebih dahulu">' + fa("fa-lock") + ' Tugas Terkunci</button>'
+        : mKunci ? '<a class="btn green mlink" href="' + esc(LP.materiHref(t, materiBack(t))) + '" title="Baca materi terlebih dahulu">' + fa("fa-book-open") + ' Baca materi dulu</a>'
         : '<button class="btn ' + (isProject ? "gold" : "green") + '" data-id="' + t.id + '">' + (isProject ? (LP.projectStatus(t.id) === "dikerjakan" ? "Lanjutkan Project " + fa("fa-trophy") : "Mulai Project " + fa("fa-trophy")) : "Mulai →") + "</button>";
 
       // Tombol materi: selalu bisa diakses siswa di sebelah tombol Mulai untuk task yang terbuka
-      const hasMateri = !!t.halamanMateri && !isProject;
-      const materiBtn = (hasMateri && open) ? '<a class="btn ' + (mKunci ? "green" : "ghost") + ' mlink" href="' + esc(LP.materiHref(t, materiBack(t))) + '">' + fa("fa-book-open") + " " + (mKunci ? "Baca Materi" : "Materi") + '</a>' : "";
+      const hasMateri = !isProject && (!!t.halamanMateri || (Array.isArray(t.materi) && t.materi.length > 0));
+      const materiBtn = (hasMateri && open) ? '<a class="btn ghost mlink" href="' + esc(LP.materiHref(t, materiBack(t))) + '">' + fa("fa-book-open") + ' Materi</a>' : "";
 
       return '<div class="' + cls + '"' + (isProject ? ' data-legacy-project="1"' : '') + '><div class="circle">' + circle + "</div>" +
         '<div class="ncard"><div><div class="nlabel">' + labelTag + "</div>" +
@@ -671,13 +671,11 @@
       '<div class="box mulai"><h4>' + fa("fa-rocket") + ' Mulai mengerjakan</h4><p class="mp-info" style="text-align:left;margin-top:0">' + petunjuk + "</p>" +
         '<button type="button" class="btn green" id="startBtn">' + startLabel + "</button></div>" +
       '<div class="box"><h4>' + fa("fa-list-check") + ' Langkah-langkah</h4><ol>' + t.steps.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ol></div>" +
-      '<div class="box"><h4>' + fa("fa-circle-check") + ' Checklist Project</h4>' +
-        t.checklist.map((c, i) => '<label class="check"><input type="checkbox"' + (cek[i] ? " checked" : "") + "> " + esc(c) + "</label>").join("") + "</div>" +
       '<div class="box tip">' + fa("fa-lightbulb") + ' Ingat: kamu boleh memakai lagi semua yang sudah dipelajari di <b>Task 1–' + pb.tasks.length + "</b>!</div>" +
       listBox(fa("fa-inbox") + " Cara mengumpulkan hasil", LP.kumpul(t), "kumpul", "ol") +
       '<div class="box upload"><h4>' + fa("fa-paper-plane") + ' Kumpulkan hasilmu</h4>' +
         '<p class="mp-info" style="text-align:left;margin-top:0">Isi minimal salah satu: <b>' + perlu + "</b>.</p>" +
-        (adaFile ? '<div>' + (fisik ? fa("fa-camera") + " " + fa("fa-video") + " Foto atau video karyamu" : fa("fa-camera") + " Foto atau screenshot hasilmu") + '</div><input type="file" accept="' + J.file + '" id="fileInput">' +
+        (adaFile ? '<div>' + (fisik ? fa("fa-camera") + " " + fa("fa-video") + " Foto atau video karyamu" : fa("fa-file-code") + " File HTML hasil projectmu") + '</div><input type="file" accept="' + (fisik ? J.file : ".html,.htm") + '" id="fileInput">' +
           '<img class="preview" id="preview" ' + (u.img ? 'src="' + u.img + '"' : 'style="display:none"') + ' alt="">' +
           '<div class="file-info" id="fileInfo">' + videoInfo(u) + "</div>" : "") +
         (J.link ? '<div style="margin-top:10px">' + fa("fa-link") + ' Link project (jika ada)</div><input type="text" id="linkInput" placeholder="https://..." value="' + esc(u.link || "") + '">' : "") +
@@ -803,6 +801,21 @@
       return fail(f, "Kamu belum menambahkan hasil karyamu. Isi minimal salah satu: " + J.bukti.map((b) => LP.BUKTI_NAMA[b]).join(", ") + ".", []);
     }
     LP.saveUpload(id, { tgl: Date.now() });
+
+    try {
+      fetch("/api/student/project-submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pathId: f.pemb && f.pemb.id ? f.pemb.id : "",
+          title: t.title || "Projek Akhir",
+          note: note || "",
+          link: link || "",
+          fileName: u.video ? u.video.nama : (u.img ? "project.html" : ""),
+          fileData: u.img || ""
+        })
+      }).catch(() => {});
+    } catch (_) {}
 
     if (LP.isDone(id)) {                        // sudah pernah dikumpulkan → hanya memperbarui, tanpa koin tambahan
       refreshStatus(id);

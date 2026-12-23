@@ -367,6 +367,7 @@
             '<span class="badge">' + metaParts.join(" · ") + '</span>' +
           '</div></div><div class="nacts">' + tesBtn + '</div></div></div>';
       }
+      if (document.querySelector(".node.trophy")) return "";
       var st = state(u), isDone = st === "lulus", isLocked = st === "locked" || st === "soon" || st === "closed", isCur = st === "belum" || st === "revisi";
       var nCls = ["node", isDone ? "done" : "", isLocked ? "locked" : "", isCur ? "current" : "", "trophy"].join(" ");
       var circ = isLocked ? "🔒" : isDone ? "✓" : "🏆";
@@ -375,7 +376,7 @@
         ? '<span class="badge" data-uj-cd-proyek="' + esc(u.id) + '" style="background:#fff4d6;color:#8a5a00">⏳ Menghitung sisa waktu…</span>'
         : '';
       return '<div class="' + nCls + '"><div class="circle">' + circ + '</div><div class="ncard"><div>' +
-        '<div class="nlabel">🏆 UJIAN KELULUSAN • PROJEK AKHIR' + (isCur ? " • 👉 AYO MULAI!" : "") + '</div>' +
+        '<div class="nlabel">🏆 PROJEK AKHIR' + (isCur ? " • 👉 AYO MULAI!" : "") + '</div>' +
         '<h3>' + esc(u.title) + '</h3>' +
         (u.description ? '<p>' + esc(u.description) + '</p>' : '') +
         '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">' +

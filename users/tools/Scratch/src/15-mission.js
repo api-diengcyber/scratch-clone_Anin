@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // MISI LEVEL, CEK OTOMATIS, DAN KOIN
 // ============================================================
 
@@ -341,12 +341,17 @@
     const nxt = LP.next(taskId);
     const rawG = Array.isArray(info.task.goals) ? info.task.goals : [];
     const useCustom = rawG.length > 1 || (rawG.length === 1 && rawG[0] && rawG[0].rule !== "flag") || !EDITOR_GOALS[taskId];
-    const resolvedGoals = (useCustom ? compileDeclarativeGoals(rawG) : null) || EDITOR_GOALS[taskId] || compileDeclarativeGoals(rawG) || null;
-    mission = { title: info.task.title, challenge: info.task.desc, hint: info.task.hint, goals: resolvedGoals };
+    const isProj = info.task.type === "project";
+    const resolvedGoals = isProj
+      ? (Array.isArray(info.task.steps) && info.task.steps.length
+          ? info.task.steps.map(s => ({ text: s, check: () => false }))
+          : [{ text: info.task.desc || "Kerjakan projek sesuai panduan.", check: () => false }])
+      : ((useCustom ? compileDeclarativeGoals(rawG) : null) || EDITOR_GOALS[taskId] || compileDeclarativeGoals(rawG) || null);
+    mission = { title: info.task.title, challenge: info.task.desc, hint: isProj ? "Setelah selesai, export/simpan ke HTML lalu unggah di halaman Projek Akhir." : info.task.hint, goals: resolvedGoals };
     levelKey = taskId;
     if (LP.mulaiTask) LP.mulaiTask(taskId);   // mulai hitung waktu pengerjaan
-    tag = "🎯 TASK " + info.task.no + " • " + info.task.label;
-    nameLine = "Task " + info.task.no + " — " + info.task.title;
+    tag = isProj ? "🏆 PROJEK AKHIR" : ("🎯 TASK " + info.task.no + " • " + info.task.label);
+    nameLine = isProj ? info.task.title : ("Task " + info.task.no + " — " + info.task.title);
     doneTitle = "Hore, berhasil!";
     hasNext = !!nxt;
     nextLabel = nxt && nxt.type === "project" ? "Lanjut ke Project Akhir 🏆" : "Task berikutnya →";
