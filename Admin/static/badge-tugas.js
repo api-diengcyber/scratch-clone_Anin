@@ -166,9 +166,9 @@
       return `<div class="space-y-2.5"><p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${esc(GRADES[jn])} · ${jn === 'SD' ? 'per jalur' : 'per tahap'}</p>
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">${rows.map((x) => {
           const m = x.text.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u);
-          const face = m ? m[1] : '', label = m ? (m[2] || x.title) : x.text;
+          const label = m ? (m[2] || x.title) : x.text;
           return `<div class="${CARD} p-5 flex items-center gap-4">
-            <div class="w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center text-white text-2xl shadow-md" style="background:${x.color}">${face ? esc(face) : `<i class="${esc(x.icon)} text-xl"></i>`}</div>
+            <div class="w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center text-white text-2xl shadow-md" style="background:${x.color}"><i class="${esc(x.icon)} text-xl"></i></div>
             <div class="min-w-0 flex-1"><p class="font-bold text-slate-900 dark:text-white truncate">${esc(label)}</p>
               <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${esc(x.title)}</p>
               <p class="text-[11px] text-slate-400 mt-0.5 truncate">${esc(x.sub)} · ${esc(x.syarat)}</p></div></div>`;
@@ -247,22 +247,41 @@
       <button type="button" data-b="redit" data-id="${esc(r.id)}" class="${BTN_GHOST}" title="Ubah"><i class="fa-solid fa-pen"></i></button>
       <button type="button" data-b="rdel" data-id="${esc(r.id)}" class="dc-ib dc-ib-danger" title="Hapus"><i class="fa-solid fa-trash-can"></i></button></div>`;
 
+  const REWARD_ICONS = {
+    bg_gold: ['fa-solid fa-crown', '#fbbf24'],
+    bg_neon: ['fa-solid fa-bolt', '#38bdf8'],
+    bg_matrix: ['fa-solid fa-robot', '#4ade80'],
+    bg_fire: ['fa-solid fa-fire-flame-curved', '#fb923c'],
+    bg_cat: ['fa-solid fa-cat', '#f472b6'],
+    bg_sea: ['fa-solid fa-fish-fins', '#2dd4bf'],
+    bg_rainbow: ['fa-solid fa-candy-cane', '#fb7185'],
+    bg_space: ['fa-solid fa-rocket', '#60a5fa'],
+    bg_galaxy: ['fa-solid fa-star', '#c084fc'],
+    gl_star: ['fa-solid fa-star', '#f59e0b'],
+    gl_python: ['fa-brands fa-python', '#3b82f6'],
+    gl_bug: ['fa-solid fa-bug', '#ef4444'],
+    gl_web: ['fa-solid fa-globe', '#0ea5e9'],
+    gl_robot: ['fa-solid fa-robot', '#10b981'],
+    gl_master: ['fa-solid fa-wand-magic-sparkles', '#8b5cf6']
+  };
+  const rewardIcon = (r) => REWARD_ICONS[r.id] || [r.jenis === 'bingkai' ? 'fa-solid fa-face-smile' : 'fa-solid fa-award', '#f59e0b'];
+
   function frameCardsHtml() {
     const list = frames();
     const cards = list.map((r) => {
       const cs = frameColors(r.frameClass), ring = cs.length > 1 ? `conic-gradient(${cs.concat(cs[0]).join(',')})` : cs[0];
-      const orn = (r.orn || []).filter((o) => o && o.e && !o.code).slice(0, 3).map((o) => esc(o.e)).join(' ');
+      const [ic, col] = rewardIcon(r);
+      const iconHtml = `<i class="${ic}" style="color:${col};filter:drop-shadow(0 2px 6px rgba(0,0,0,0.45))"></i>`;
       return `<div class="${CARD} p-5 flex flex-col gap-3">
         <div class="flex items-start gap-4">
           ${window.AvatarFrame
-            ? `<div class="w-20 h-20 shrink-0 flex items-center justify-center">${window.AvatarFrame.markup(esc(r.emoji), r, { size: 56, fs: '1.5rem' })}</div>`
-            : `<div class="w-16 h-16 shrink-0 rounded-full p-[3px] shadow-md" style="background:${ring}"><div class="w-full h-full rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-2xl">${esc(r.emoji)}</div></div>`}
+            ? `<div class="w-20 h-20 shrink-0 flex items-center justify-center">${window.AvatarFrame.markup(iconHtml, r, { size: 56, fs: '1.35rem' })}</div>`
+            : `<div class="w-16 h-16 shrink-0 rounded-full p-[3px] shadow-md" style="background:${ring}"><div class="w-full h-full rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-xl text-slate-700 dark:text-slate-200">${iconHtml}</div></div>`}
           <div class="min-w-0 flex-1">
             <p class="font-bold text-slate-900 dark:text-white truncate">${esc(r.nama)}</p>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">${esc(r.desc) || 'Tanpa deskripsi'}</p></div></div>
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">${hargaChip(r.harga)}
-          <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Gaya ${esc(frameName(r.frameClass))}</span>
-          ${orn ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" title="Hiasan">${orn}</span>` : ''}</div>
+          <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Gaya ${esc(frameName(r.frameClass))}</span></div>
         ${rewardActions(r)}</div>`;
     }).join('');
     return `<section class="space-y-4">
@@ -274,14 +293,17 @@
   }
   function titleCardsHtml() {
     const list = titles();
-    const cards = list.map((r) => `<div class="${CARD} p-5 flex flex-col gap-3">
+    const cards = list.map((r) => {
+      const [ic, col] = rewardIcon(r);
+      return `<div class="${CARD} p-5 flex flex-col gap-3">
         <div class="flex items-start gap-4">
-          <div class="w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center text-2xl shadow-md bg-slate-100 dark:bg-slate-800">${esc(r.emoji)}</div>
+          <div class="w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center text-2xl shadow-md text-white" style="background:${col}"><i class="${ic}"></i></div>
           <div class="min-w-0 flex-1">
             <p class="font-bold text-slate-900 dark:text-white truncate">${esc(r.nama)}</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">Tampil di bawah nama: <b>${esc(r.emoji)} ${esc(r.nama)}</b></p></div></div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">Tampil di bawah nama: <b>${esc(r.nama)}</b></p></div></div>
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">${hargaChip(r.harga)}</div>
-        ${rewardActions(r)}</div>`).join('');
+        ${rewardActions(r)}</div>`;
+    }).join('');
     return `<section class="space-y-4">
       <div><h2 class="text-base font-extrabold text-slate-900 dark:text-white">Gelar Julukan</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">Julukan di bawah nama siswa, ditukar dengan Koin Belajar di Toko Hadiah.</p></div>

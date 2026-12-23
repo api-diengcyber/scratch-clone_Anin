@@ -922,6 +922,22 @@ const LP = Object.assign({}, window.LP_DATA, {
     { id: "gl_robot",   jenis: "gelar",   emoji: "🤖", nama: "Sahabat Robot",    harga: 250 },
     { id: "gl_master",  jenis: "gelar",   emoji: "⚡", nama: "Master Algoritma", harga: 300 }
   ],
+  syncHadiah() {
+    if (this._hadiahSynced || typeof fetch !== "function") return this._hadiahSyncPromise || Promise.resolve(this.HADIAH);
+    this._hadiahSynced = true;
+    this._hadiahSyncPromise = fetch("/api/rewards")
+      .then(r => (r.ok ? r.json() : null))
+      .then(json => {
+        const items = json && (json.data ? json.data.items : json.items);
+        if (Array.isArray(items) && items.length) {
+          this.HADIAH = items;
+          window.dispatchEvent(new CustomEvent("lp:hadiah-synced", { detail: items }));
+        }
+        return this.HADIAH;
+      })
+      .catch(() => this.HADIAH);
+    return this._hadiahSyncPromise;
+  },
   hadiahMilik() { return this._get("hadiahMilik", []); },
   hadiahPakai() { return this._get("hadiahPakai", {}); },
   // saldo = total koin − harga semua hadiah yang sudah dibeli
@@ -994,6 +1010,7 @@ const LP = Object.assign({}, window.LP_DATA, {
     return masalah;
   }
 });
+LP.syncHadiah();
 
 // ---------- jalur di dalam pembelajaran ----------
 // `jalur: [...]` di jalur-data.js. Jalur yang punya `tasks` dijadikan pembelajaran biasa (ditandai `induk`) supaya

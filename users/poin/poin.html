@@ -332,8 +332,14 @@
       return;
     }
 
-    const EXTRA_FRAMES = (LP.HADIAH || []).filter(item => item.jenis === "bingkai");
-    const EXTRA_TITLES = (LP.HADIAH || []).filter(item => item.jenis === "gelar");
+    let EXTRA_FRAMES = (LP.HADIAH || []).filter(item => item.jenis === "bingkai");
+    let EXTRA_TITLES = (LP.HADIAH || []).filter(item => item.jenis === "gelar");
+
+    window.addEventListener("lp:hadiah-synced", () => {
+      EXTRA_FRAMES = (LP.HADIAH || []).filter(item => item.jenis === "bingkai");
+      EXTRA_TITLES = (LP.HADIAH || []).filter(item => item.jenis === "gelar");
+      if (typeof render === "function") render();
+    });
 
     let currentTab = "tukar";
     let pendingItem = null;
@@ -694,9 +700,18 @@
               </span>` : ""}
 
             <div class="my-3">
-              <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-3xl mx-auto mb-3 shadow-inner">
-                ${esc(title.emoji || "🏷️")}
-              </div>
+              ${(() => {
+                const TITLE_ICONS = {
+                  gl_star: ['fa-solid fa-star', '#f59e0b'],
+                  gl_python: ['fa-brands fa-python', '#3b82f6'],
+                  gl_bug: ['fa-solid fa-bug', '#ef4444'],
+                  gl_web: ['fa-solid fa-globe', '#0ea5e9'],
+                  gl_robot: ['fa-solid fa-robot', '#10b981'],
+                  gl_master: ['fa-solid fa-wand-magic-sparkles', '#8b5cf6']
+                };
+                const [ic, col] = TITLE_ICONS[title.id] || ['fa-solid fa-award', '#f59e0b'];
+                return `<div class="w-14 h-14 rounded-2xl text-white flex items-center justify-center text-2xl mx-auto mb-3 shadow-md" style="background:${col}"><i class="${ic}"></i></div>`;
+              })()}
 
               <h5 class="font-extrabold text-slate-800 text-sm mb-2">
                 ${esc(title.nama)}

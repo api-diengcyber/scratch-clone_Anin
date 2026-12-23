@@ -204,6 +204,11 @@ function registerRewardsApi(app, deps) {
     );
   }
 
+  app.get("/api/rewards", (req, res) => {
+    const items = shop.listItems(db);
+    return sendApiSuccess(res, { items, total: items.length });
+  });
+
   app.get("/api/admin/rewards", guard, (req, res) => {
     const items = shop.listItems(db);
     return sendApiSuccess(res, { items, total: items.length });
