@@ -997,18 +997,102 @@ function registerInstrukturApi(app, deps) {
 
     // Ambil daftar siswa yang dipandu instruktur dari instructor_students JOIN users
     const siswaRows = db.prepare(`
-      SELECT s.student_user_id, s.grade, s.tahap, u.full_name, u.username, u.avatar_url
+      SELECT s.student_user_id, s.grade, s.tahap, u.full_name, u.username, u.avatar_url, u.parent_email
       FROM instructor_students s
       JOIN users u ON u.id = s.student_user_id
       WHERE s.instructor_user_id = ?
       ORDER BY s.grade, s.tahap, s.student_user_id
     `).all(instructorId);
 
-    // Bangun data untuk setiap siswa
+    if (!siswaRows.length) return sendApiSuccess(res, { items: [] });
+
+    const studentIds = [...new Set(siswaRows.map((s) => Number(s.student_user_id)))];
+    const ph = studentIds.map(() => "?").join(",");
+
+    const lastActiveMap = new Map();
+    for (const r of db.prepare(`
+      SELECT user_id, MAX(completed_at) AS last_at
+      FROM progress
+      WHERE user_id IN (${ph})
+      GROUP BY user_id
+    `).all(...studentIds)) {
+      if (r.last_at) lastActiveMap.set(Number(r.user_id), sqliteIso(r.last_at));
+    }
+
+    const tasksDoneMap = new Map();
+    for (const r of db.prepare(`
+      SELECT p.user_id, t.grade, COUNT(*) AS n
+      FROM progress p
+      JOIN tasks t ON t.task_id = p.task_id
+      WHERE p.user_id IN (${ph}) AND p.completed = 1
+      GROUP BY p.user_id, t.grade
+    `).all(...studentIds)) {
+      tasksDoneMap.set(`${r.user_id}:${r.grade}`, Number(r.n) || 0);
+    }
+
+    const tasksTotalMap = new Map();
+    for (const r of db.prepare("SELECT grade, COUNT(*) AS n FROM tasks GROUP BY grade").all()) {
+      tasksTotalMap.set(String(r.grade), Number(r.n) || 0);
+    }
+
+    const pendingMap = new Map();
+    for (const r of db.prepare(`
+      SELECT student_user_id, COUNT(*) AS n
+      FROM instruktur_task_submissions
+      WHERE student_user_id IN (${ph}) AND status = 'dikumpulkan'
+      GROUP BY student_user_id
+    `).all(...studentIds)) {
+      pendingMap.set(Number(r.student_user_id), Number(r.n) || 0);
+    }
+
+    const lastModuleMap = new Map();
+    for (const r of db.prepare(`
+      SELECT p.user_id, t.grade, t.module_id
+      FROM progress p
+      JOIN tasks t ON t.task_id = p.task_id
+      WHERE p.user_id IN (${ph}) AND p.completed = 1
+      ORDER BY p.completed_at DESC
+    `).all(...studentIds)) {
+      const key = `${r.user_id}:${r.grade}`;
+      if (!lastModuleMap.has(key) && r.module_id) {
+        lastModuleMap.set(key, String(r.module_id));
+      }
+    }
+
+    const nowMs = Date.now();
     const items = siswaRows.map((s) => {
-      const base = buildStudentSiswa(db, s.student_user_id, s.grade);
-      base.tahap = Number(s.tahap);
-      return base;
+      const sid = Number(s.student_user_id);
+      const grade = s.grade || "";
+      const lastActive = lastActiveMap.get(sid) || null;
+      const tasksDone = grade ? (tasksDoneMap.get(`${sid}:${grade}`) || 0) : 0;
+      const tasksTotal = grade ? (tasksTotalMap.get(grade) || 0) : 0;
+      const pendingReview = pendingMap.get(sid) || 0;
+      const modId = grade ? (lastModuleMap.get(`${sid}:${grade}`) || "") : "";
+      let status = "tidak_aktif";
+      if (lastActive) {
+        const diffDays = Math.floor((nowMs - new Date(lastActive).getTime()) / 86400000);
+        status = diffDays <= 7 ? "aktif" : diffDays <= 14 ? "perlu_perhatian" : "tidak_aktif";
+      }
+      const progress = tasksTotal > 0
+        ? Math.min(100, Math.round((tasksDone / tasksTotal) * 100))
+        : 0;
+      return {
+        id: String(sid),
+        nama: String(s.full_name || "").trim() || s.username || "Tanpa nama",
+        username: s.username || "",
+        grade,
+        tahap: Number(s.tahap),
+        progress,
+        tasksDone,
+        tasksTotal,
+        pendingReview,
+        pathName: modId || "-",
+        pathKey: modId,
+        status,
+        lastActive,
+        avatarUrl: s.avatar_url || "",
+        parentEmail: s.parent_email || ""
+      };
     });
 
     return sendApiSuccess(res, { items });
@@ -1725,8 +1809,18 @@ function registerInstrukturApi(app, deps) {
       FROM instruktur_exams e${where.length ? " WHERE " + where.join(" AND ") : ""}
       ORDER BY e.id DESC LIMIT ?`;
     const rows = db.prepare(sql).all(...params, limit);
+    const resultsMap = new Map();
+    if (rows.length) {
+      const examIds = rows.map((r) => r.id);
+      const ph = examIds.map(() => "?").join(",");
+      for (const resRow of db.prepare(`SELECT * FROM instruktur_exam_results WHERE exam_id IN (${ph}) ORDER BY exam_id, id ASC`).all(...examIds)) {
+        const eid = Number(resRow.exam_id);
+        if (!resultsMap.has(eid)) resultsMap.set(eid, []);
+        resultsMap.get(eid).push(resRow);
+      }
+    }
     return sendApiSuccess(res, {
-      items: rows.map((row) => examDto(row, resultsFor(row.id))),
+      items: rows.map((row) => examDto(row, resultsMap.get(Number(row.id)) || [])),
       total: rows.length
     });
   });
