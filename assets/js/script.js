@@ -90,7 +90,6 @@
       monthlyPrice: 550000,
       desc: 'Fondasi pemrograman teks nyata dengan Python, sintaks modern, percabangan, perulangan, dan pemecahan masalah algoritma.',
       features: [
-        '8x Sesi Live Mentoring / bulan',
         'In-Browser Python Runner (Pyodide Web Worker)',
         'Modul Algoritma & Problem Solving Terstruktur',
         'AI Tutor Asisten Pintar 24 Jam',
@@ -110,7 +109,6 @@
       monthlyPrice: 600000,
       desc: 'Eksplorasi kecerdasan buatan, prompt engineering, integrasi model AI visual, dan perancangan bot interaktif.',
       features: [
-        '8x Sesi Live Mentoring / bulan',
         'Praktik Nyata Generative AI & Model Terapan',
         'Pembuatan Aplikasi Chatbot & Asisten Cerdas',
         'AI Tutor Asisten Pintar 24 Jam',
@@ -130,7 +128,6 @@
       monthlyPrice: 650000,
       desc: 'Merancang game 3D interaktif, mekanik fisika objek, logika rintangan, level design, dan audio game dinamis.',
       features: [
-        '8x Sesi Live Mentoring Bersama Mentor Game',
         'Akses 3D Studio & WebGL Game Environment',
         'Logika Fisika Game & Scripting Interaktif',
         'AI Tutor Asisten Pintar 24 Jam',
@@ -172,7 +169,6 @@
       monthlyPrice: 750000,
       desc: 'Struktur data (Stack, Queue, Tree), algoritma pencarian & sorting, Object-Oriented Programming (OOP), dan otomasi.',
       features: [
-        '8x Sesi Live Code Review Mendalam / bulan',
         'Struktur Data Kompleks & Efisiensi Algoritma',
         'Object-Oriented Programming (OOP) Terapan',
         'AI Tutor Asisten Pintar 24 Jam',
@@ -1058,7 +1054,7 @@
           desc: item.desc || `Program belajar ${pathName} untuk jenjang ${grade}.`,
           features: Array.isArray(item.features) && item.features.length
             ? item.features
-            : ['Sesi Live Mentoring Interaktif', 'Akses Penuh Platform Belajar', 'E-Sertifikat Kelulusan Resmi'],
+            : ['Akses Penuh Editor Koding di Browser', 'AI Tutor Asisten Pintar 24 Jam', 'E-Sertifikat Kelulusan'],
           notIncluded: []
         });
         if (!GRADE_OVERVIEWS.some(g => g.grade === grade)) {

@@ -2340,7 +2340,7 @@
               <circle cx="54" cy="48" r="24" fill="#F59E0B" opacity="0.22"/>
               <circle cx="44" cy="42" r="5.5" fill="#EF4444"/>
               <circle cx="58" cy="36" r="5.5" fill="#057A55"/>
-              <circle cx="66" cy="50" r="5.5" fill="#0F766E"/>
+              <circle cx="66" cy="50" r="5.5" fill="#0f766e"/>
               <circle cx="46" cy="56" r="5.5" fill="#F59E0B"/>
               <rect x="20" y="88" width="68" height="7" rx="3.5" fill="#92400E"/>
               <rect x="30" y="102" width="48" height="5" rx="2.5" fill="#B45309" opacity="0.65"/>
@@ -2348,12 +2348,12 @@
             <!-- Back Card Right: Music Equalizer -->
             <g transform="translate(136, 26) rotate(7 54 62)">
               <rect width="108" height="124" rx="16" fill="#CCFBF1" stroke="#5EEAD4" stroke-width="2"/>
-              <rect x="26" y="54" width="10" height="24" rx="5" fill="#0F766E"/>
+              <rect x="26" y="54" width="10" height="24" rx="5" fill="#0f766e"/>
               <rect x="42" y="34" width="10" height="44" rx="5" fill="#057A55"/>
               <rect x="58" y="42" width="10" height="36" rx="5" fill="#14B8A6"/>
               <rect x="74" y="28" width="10" height="50" rx="5" fill="#F59E0B"/>
               <rect x="20" y="92" width="68" height="7" rx="3.5" fill="#0F172A"/>
-              <rect x="28" y="105" width="52" height="5" rx="2.5" fill="#0F766E" opacity="0.75"/>
+              <rect x="28" y="105" width="52" height="5" rx="2.5" fill="#0f766e" opacity="0.75"/>
             </g>
             <!-- Front Center Card: Interactive Game Stage -->
             <g transform="translate(66, 14)">
@@ -2865,7 +2865,7 @@
         <div class="age-level-card" onclick="openPricingGrade('SMP')">
           <div>
             <div class="age-level-header">
-              <div class="age-level-icon" style="background: #f0fdfa; color: #0f766e;">
+              <div class="age-level-icon" style="background: #ecfdf5; color: #0f766e;">
                 <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
               </div>
               <div>
@@ -3013,7 +3013,7 @@
         likes: 1250,
         stars: 890,
         views: 19800,
-        avatarBg: '#3b82f6',
+        avatarBg: '#10b981',
         instructions: 'Tekan bendera hijau. Tekan tombol Panah Kanan / Kiri di keyboard untuk mengganti gerakan tarian mengikuti ketukan ritme musik!',
         credits: 'Kombinasi modul pemrograman blok waktu tunggu (delay loop) dan perpindahan kostum karakter penari.',
         type: 'dance'
@@ -3284,7 +3284,7 @@
       const toast = document.createElement('div');
       toast.id = 'dcGalleryToast';
       toast.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:10050;max-width:360px;background:#0f172a;color:#f8fafc;padding:14px 18px;border-radius:14px;box-shadow:0 16px 36px rgba(15,23,42,0.28);display:flex;align-items:flex-start;gap:12px;font-family:inherit;font-size:0.85rem;line-height:1.45;border:1px solid rgba(52,211,153,0.3);';
-      toast.innerHTML = `<div style="width:34px;height:34px;border-radius:10px;background:rgba(16,185,129,0.18);color:#34d399;display:grid;place-items:center;flex-shrink:0;font-size:1rem;"><i class="fa-solid ${iconClass}"></i></div><div style="flex:1;"><strong style="display:block;margin-bottom:2px;color:#34d399;">${title}</strong><span>${message}</span></div><button type="button" style="background:none;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;line-height:1;" aria-label="Tutup">&times;</button>`;
+      toast.innerHTML = `<div style="width:34px;height:34px;border-radius:10px;background:rgba(16, 185, 129,0.18);color:#34d399;display:grid;place-items:center;flex-shrink:0;font-size:1rem;"><i class="fa-solid ${iconClass}"></i></div><div style="flex:1;"><strong style="display:block;margin-bottom:2px;color:#34d399;">${title}</strong><span>${message}</span></div><button type="button" style="background:none;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;line-height:1;" aria-label="Tutup">&times;</button>`;
       toast.querySelector('button').addEventListener('click', () => toast.remove());
       document.body.appendChild(toast);
       setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4500);
@@ -4383,7 +4383,7 @@ const TUTORIAL_GROUPS = [
               bg: "#60a5fa",
               svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
                 <rect width="159" height="180" fill="#60a5fa"/>
-                <rect x="161" width="159" height="180" fill="#3b82f6"/>
+                <rect x="161" width="159" height="180" fill="#10b981"/>
                 <rect y="128" width="320" height="52" fill="#16a34a"/>
                 <circle cx="70" cy="68" r="14" fill="#fbbf24"/>
                 <rect x="60" y="82" width="22" height="32" rx="6" fill="#14b8a6"/>
@@ -4513,9 +4513,9 @@ const TUTORIAL_GROUPS = [
                 <rect width="320" height="180" fill="#93c5fd"/>
                 <ellipse cx="95" cy="115" rx="42" ry="38" fill="#ffffff"/>
                 <polygon points="88,75 102,42 114,75" fill="#fbbf24"/>
-                <ellipse cx="220" cy="105" rx="34" ry="30" fill="#3b82f6" opacity="0.55"/>
-                <circle cx="210" cy="52" r="4" fill="#1d4ed8"/>
-                <circle cx="235" cy="42" r="3" fill="#1d4ed8"/>
+                <ellipse cx="220" cy="105" rx="34" ry="30" fill="#10b981" opacity="0.55"/>
+                <circle cx="210" cy="52" r="4" fill="#0d9488"/>
+                <circle cx="235" cy="42" r="3" fill="#0d9488"/>
               </svg>`,
               steps: [
                 { title: "1. Sembunyikan Sprite", desc: 'Gunakan blok Tampilan <strong>"hide"</strong> agar sprite menghilang sejenak.', block: "hide", cat: "looks" },
@@ -4594,7 +4594,7 @@ const TUTORIAL_GROUPS = [
                 <path d="M90 120 Q135 55 175 85 Q205 105 185 135 Z" fill="#84cc16"/>
                 <polygon points="105,82 145,35 160,72" fill="#a3e635"/>
                 <polygon points="195,88 235,80 218,98" fill="#f97316"/>
-                <circle cx="222" cy="118" r="24" fill="#3b82f6"/>
+                <circle cx="222" cy="118" r="24" fill="#10b981"/>
               </svg>`,
               steps: [
                 { title: "1. Tambah Ekstensi Video Sensing", desc: 'Buka menu <strong>Ekstensi (+)</strong> di kiri bawah lalu pilih <strong>Video Sensing</strong>.', block: "turn video [on]", cat: "pen" },
@@ -4654,7 +4654,7 @@ const TUTORIAL_GROUPS = [
               svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
                 <rect width="320" height="180" fill="#10b981"/>
                 <text x="58" y="115" fill="#7c3aed" stroke="#fff" stroke-width="3" font-size="62" font-weight="900">A</text>
-                <text x="115" y="112" fill="#3b82f6" stroke="#fff" stroke-width="3" font-size="62" font-weight="900">N</text>
+                <text x="115" y="112" fill="#10b981" stroke="#fff" stroke-width="3" font-size="62" font-weight="900">N</text>
                 <text x="172" y="118" fill="#f59e0b" stroke="#fff" stroke-width="3" font-size="68" font-weight="900">Y</text>
                 <text x="228" y="115" fill="#14b8a6" stroke="#fff" stroke-width="3" font-size="62" font-weight="900">A</text>
               </svg>`,
@@ -4687,7 +4687,7 @@ const TUTORIAL_GROUPS = [
               bg: "#7c3aed",
               svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
                 <rect width="320" height="180" fill="#8b5cf6"/>
-                <polygon points="55,75 82,12 108,75" fill="#1d4ed8"/>
+                <polygon points="55,75 82,12 108,75" fill="#0d9488"/>
                 <circle cx="82" cy="88" r="22" fill="#fde68a"/>
                 <polygon points="225,75 245,25 265,75" fill="#1e293b"/>
                 <circle cx="245" cy="88" r="18" fill="#fde68a"/>
@@ -4721,7 +4721,7 @@ const TUTORIAL_GROUPS = [
               bg: "#6366f1",
               svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
                 <rect width="320" height="180" fill="#6366f1"/>
-                <circle cx="165" cy="88" r="54" fill="#3b82f6"/>
+                <circle cx="165" cy="88" r="54" fill="#10b981"/>
                 <path d="M135 60 Q165 45 185 80 Q155 110 130 95 Z" fill="#22c55e"/>
                 <ellipse cx="245" cy="128" rx="16" ry="22" fill="#facc15" transform="rotate(-25 245 128)"/>
                 <ellipse cx="268" cy="128" rx="16" ry="22" fill="#2dd4bf" transform="rotate(25 268 128)"/>
@@ -4735,7 +4735,7 @@ const TUTORIAL_GROUPS = [
               id: "pong-game",
               title: "Pong Game",
               cats: ["games"],
-              bg: "#3b82f6",
+              bg: "#10b981",
               svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
                 <rect width="320" height="180" fill="#2563eb"/>
                 <rect x="40" y="30" width="240" height="110" fill="none" stroke="#60a5fa" stroke-width="2"/>
