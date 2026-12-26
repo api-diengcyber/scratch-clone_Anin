@@ -22,7 +22,6 @@
       monthlyPrice: 350000,
       desc: 'Pengenalan fondasi logika komputasi visual, Scratch block coding, dan animasi dongeng digital yang menyenangkan.',
       features: [
-        '4x Sesi Live Zoom Interaktif / bulan',
         'Akses Penuh Scratch Visual Editor di Browser',
         'Modul Animasi Sederhana & Game 2D',
         'Bonus 500 Koin Reward Awal Siswa',
@@ -49,7 +48,6 @@
       monthlyPrice: 450000,
       desc: 'Bebas memilih 1 fokus peminatan favorit: Game Dev, 3D & Roblox, atau Website Development sesuai bakat anak.',
       features: [
-        '8x Sesi Live Zoom Bersama Mentor / bulan',
         'Pilihan Peminatan: Game Dev / 3D Roblox / Web Dev',
         'Akses Scratch, 3D Editor & Web Builder Pro',
         'AI Tutor Asisten Pintar 24 Jam',
@@ -70,7 +68,6 @@
       monthlyPrice: 600000,
       desc: 'Paket terlengkap untuk anak SD. Menguasai seluruh materi: Basic, Game Dev, 3D & Roblox, dan Website Development.',
       features: [
-        '12x Sesi Live Zoom Intensif / bulan',
         'Akses Semua Materi SD (Basic, Game, 3D, Web)',
         'AI Tutor Asisten Pintar 24 Jam',
         'Review Proyek & Mentoring Portofolio Komprehensif',
@@ -249,10 +246,23 @@
   // Diskon per siklus durasi
   const BILLING_CYCLES = {
     1: { label: '1 Bulan', months: 1, discount: 0, tag: '' },
-    3: { label: '3 Bulan', months: 3, discount: 0.10, tag: 'Hemat 10%' },
-    6: { label: '6 Bulan', months: 6, discount: 0.20, tag: 'Hemat 20%' },
-    12: { label: '1 Tahun', months: 12, discount: 0.25, tag: 'Hemat 25%' }
+    3: { label: '3 Bulan', months: 3, discount: 1 / 3, tag: 'Hemat 33%' },
+    6: { label: '6 Bulan', months: 6, discount: 1 / 6, tag: 'Hemat 17%' },
+    12: { label: '1 Tahun', months: 12, discount: 1 / 6, tag: 'Hemat 17%' }
   };
+
+  try {
+    const savedCycles = JSON.parse(localStorage.getItem('dc-finance-billing-cycles') || '{}');
+    [1, 3, 6, 12].forEach(m => {
+      if (savedCycles[m] != null) {
+        const pct = Math.max(0, Math.min(80, Number(savedCycles[m]) || 0));
+        BILLING_CYCLES[m].discount = pct / 100;
+        BILLING_CYCLES[m].tag = pct > 0 ? `Hemat ${Math.round(pct)}%` : '';
+        const btn = document.querySelector(`[data-cycle="${m}"] .discount-pill, [data-billing="${m}"] .discount-pill`);
+        if (btn) btn.textContent = BILLING_CYCLES[m].tag;
+      }
+    });
+  } catch (_) {}
 
   // Kode promo terverifikasi
   const PROMO_CODES = {
@@ -537,12 +547,6 @@
               <div class="pricing-feature-item">
                 <i class="fa-solid fa-circle-check"></i>
                 <span>${feat}</span>
-              </div>
-            `).join('')}
-            ${pkg.notIncluded.map(feat => `
-              <div class="pricing-feature-item" style="color: var(--text-subtle); opacity: 0.7;">
-                <i class="fa-regular fa-circle-xmark" style="color: var(--text-subtle);"></i>
-                <span style="text-decoration: line-through;">${feat}</span>
               </div>
             `).join('')}
           </div>

@@ -1899,7 +1899,7 @@ function registerInstrukturApi(app, deps) {
   });
 
   // Endpoint siswa untuk mengumpulkan Projek Akhir agar langsung masuk ke menu Ujian Kelulusan Instruktur.
-  app.post("/api/student/project-submissions", requireSessionOrAuth, (req, res) => guard(res, () => {
+  app.post("/api/student/project-submissions", auth.requireAuth, (req, res) => guard(res, () => {
     const userId = req.authUser ? Number(req.authUser.id) : null;
     if (!userId) return sendApiError(res, 401, "Sesi siswa tidak valid.", "UNAUTHORIZED");
     const body = req.body && typeof req.body === "object" ? req.body : {};
