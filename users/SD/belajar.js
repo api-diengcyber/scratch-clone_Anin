@@ -803,9 +803,13 @@
     LP.saveUpload(id, { tgl: Date.now() });
 
     try {
+      const token = localStorage.getItem("authToken") || "";
       fetch("/api/student/project-submissions", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: "Bearer " + token } : {})
+        },
         body: JSON.stringify({
           pathId: f.pemb && f.pemb.id ? f.pemb.id : "",
           title: t.title || "Projek Akhir",
