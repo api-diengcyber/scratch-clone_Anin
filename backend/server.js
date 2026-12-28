@@ -232,7 +232,7 @@ app.use((req, res, next) => {
         "Content-Security-Policy",
         "default-src 'self'; " +
         "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com" +
-        (isAdminPage ? " https://cdn.tailwindcss.com https://unpkg.com" : "") + "; " +
+        (req.path.startsWith("/admin") ? " https://cdn.tailwindcss.com https://unpkg.com" : "") + "; " +
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; " +
         "img-src 'self' data: blob: https://cdn.jsdelivr.net; " +
         "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; " +
@@ -281,10 +281,10 @@ app.use(
 );
 
 // Halaman admin: http://localhost:3000/admin/
-app.use("/admin", express.static(ADMIN_ROOT, { index: "index.html", setHeaders: staticAssetHeaders }));
+app.use("/admin", express.static(path.join(__dirname, "..", "Admin"), { index: "index.html", setHeaders: (res) => res.setHeader("Cache-Control", "public, max-age=0, must-revalidate") }));
 
 // Halaman instruktur: http://localhost:3000/instruktur/
-app.use("/instruktur", express.static(INSTRUKTUR_ROOT, { index: "index.html", setHeaders: staticAssetHeaders }));
+app.use("/instruktur", express.static(path.join(__dirname, "..", "Instruktur"), { index: "index.html", setHeaders: (res) => res.setHeader("Cache-Control", "public, max-age=0, must-revalidate") }));
 
 // URL bersih antar-halaman admin (mis. /admin/finance-invoice) tetap membuka
 // SPA Admin, termasuk saat halaman di-refresh. Hanya nama view yang dikenal;
@@ -301,8 +301,9 @@ app.get("/admin/:view", (req, res, next) => {
 // ============================================================
 
 app.get("/", (req, res) => {
-    res.sendFile(path.join(PROJECT_ROOT, "index.html"));
+    res.sendFile(path.join(__dirname, "..", "index.html"));
 });
+app.use("/users", express.static(path.join(__dirname, "..", "users"), { index: "index.html" }));
 
 // ============================================================
 // HALAMAN FRONTEND
