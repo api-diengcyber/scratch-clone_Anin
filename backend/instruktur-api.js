@@ -1899,16 +1899,20 @@ function registerInstrukturApi(app, deps) {
   });
 
   // Endpoint siswa untuk mengumpulkan Projek Akhir agar langsung masuk ke menu Ujian Kelulusan Instruktur.
-  app.post("/api/student/project-submissions", auth.requireAuth, (req, res) => guard(res, () => {
-    const userId = req.authUser ? Number(req.authUser.id) : null;
-    if (!userId) return sendApiError(res, 401, "Sesi siswa tidak valid.", "UNAUTHORIZED");
-    const body = req.body && typeof req.body === "object" ? req.body : {};
-    const pathId = String(body.pathId || "").trim();
-    const title = String(body.title || "Projek Akhir").trim();
-    const note = String(body.note || "").trim();
-    const fileName = String(body.fileName || "").trim();
-    const link = String(body.link || "").trim();
-    const fileData = typeof body.fileData === "string" ? body.fileData : "";
+  app.post("/api/student/project-submissions", auth.requireAuth, writeLimit, (req, res) => guard(res, () => {
+    if (req.role !== "student") {
+      return sendApiError(res, 403, "Hanya akun siswa yang bisa mengumpulkan projek.", "FORBIDDEN");
+    }
+    const userId = req.userId;
+    const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
+    const pathId = idText(body.pathId, "pathId", 120);
+    const title = text(body.title, "title", 200) || "Projek Akhir";
+    const note = text(body.note, "note", 3000);
+    const fileName = text(body.fileName, "fileName", 200);
+    const link = text(body.link, "link", 500);
+    if (link && !/^https?:\/\/\S+$/i.test(link)) {
+      invalid("Link harus diawali http:// atau https://.", "link");
+    }
 
     let exam = pathId
       ? db.prepare("SELECT * FROM instruktur_exams WHERE format = 'proyek' AND learning_path_id = ? LIMIT 1").get(pathId)
@@ -1917,34 +1921,45 @@ function registerInstrukturApi(app, deps) {
       exam = db.prepare("SELECT * FROM instruktur_exams WHERE format = 'proyek' AND title = ? LIMIT 1").get(title);
     }
     if (!exam) {
+      const userRow = db.prepare("SELECT allowed_grades FROM users WHERE id = ?").get(userId);
+      const userGrades = parseJsonArray(userRow && userRow.allowed_grades)
+        .map((g) => String(g).toUpperCase())
+        .filter((g) => GRADES.includes(g));
+      const rawGrade = String(body.grade || "").trim().toUpperCase();
+      const grade = GRADES.includes(rawGrade) ? rawGrade : (userGrades[0] || "SD");
       const info = db.prepare(`
-        INSERT INTO instruktur_exams (title, format, learning_path_id, kkm, status, created_by)
-        VALUES (?, 'proyek', ?, 75, 'terbit', ?)
-      `).run(title, pathId || null, userId);
+        INSERT INTO instruktur_exams (owner_user_id, title, grade, format, learning_path_id, kkm, status)
+        VALUES (NULL, ?, ?, 'proyek', ?, 75, 'terbit')
+      `).run(title, grade, pathId);
       exam = db.prepare("SELECT * FROM instruktur_exams WHERE id = ?").get(info.lastInsertRowid);
     }
 
     const answerText = [note, fileName ? `File: ${fileName}` : ""].filter(Boolean).join("\n");
     const existing = db.prepare(`
-      SELECT id, attempt FROM instruktur_exam_submissions
+      SELECT id, status, attempt FROM instruktur_exam_submissions
       WHERE exam_id = ? AND student_user_id = ?
       ORDER BY id DESC LIMIT 1
     `).get(exam.id, userId);
 
+    if (existing && existing.status === "lulus") {
+      return sendApiError(res, 409, "Projek sudah lulus dan tidak perlu dikumpulkan lagi.", "ALREADY_PASSED");
+    }
+
     if (existing) {
+      const nextAttempt = existing.status === "revisi" ? Number(existing.attempt || 1) + 1 : Number(existing.attempt || 1);
       db.prepare(`
         UPDATE instruktur_exam_submissions
-        SET text_answer = ?, link_url = ?, file_url = ?, status = 'menunggu',
-            attempt = COALESCE(attempt, 1) + 1, submitted_at = CURRENT_TIMESTAMP
+        SET text = ?, link = ?, status = 'menunggu',
+            attempt = ?, submitted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
-      `).run(answerText, link || null, fileData || null, existing.id);
+      `).run(answerText, link, Math.min(99, nextAttempt), existing.id);
     } else {
       db.prepare(`
-        INSERT INTO instruktur_exam_submissions (exam_id, student_user_id, text_answer, link_url, file_url, status, attempt)
-        VALUES (?, ?, ?, ?, ?, 'menunggu', 1)
-      `).run(exam.id, userId, answerText, link || null, fileData || null);
+        INSERT INTO instruktur_exam_submissions (exam_id, student_user_id, text, link, status, attempt)
+        VALUES (?, ?, ?, ?, 'menunggu', 1)
+      `).run(exam.id, userId, answerText, link);
     }
-    return sendApiSuccess(res, { examId: exam.id, status: "menunggu" });
+    return sendApiSuccess(res, { examId: Number(exam.id), status: "menunggu" });
   }));
 
   // Pengumpulan & penilaian rubrik untuk ujian format "proyek".

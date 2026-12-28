@@ -1303,6 +1303,42 @@ async function main() {
     ok(!after.d.items.some((x) => x.id === bankItem.id), "terhapus");
   });
 
+  await t("project-submissions: murid mengumpulkan projek akhir dan membuat ujian bila belum ada", async () => {
+    const anon = await api("POST", "/api/student/project-submissions", { body: { pathId: "sd-p1", title: "Projek" } });
+    eq(anon.r.status, 401, "tanpa token");
+    const staff = await api("POST", "/api/student/project-submissions", { token: mailGuruToken, body: { pathId: "sd-p1", title: "Projek" } });
+    eq(staff.r.status, 403, "non-siswa");
+    const badLink = await api("POST", "/api/student/project-submissions", {
+      token: mailSiswaToken,
+      body: { pathId: "sd-p1", title: "Projek", link: "javascript:alert(1)" }
+    });
+    eq(badLink.r.status, 400, "link tidak valid");
+
+    const { r, d } = await api("POST", "/api/student/project-submissions", {
+      token: mailSiswaToken,
+      body: {
+        pathId: "smp-proj-baru",
+        title: "Projek Akhir SMP",
+        note: "Catatan projek",
+        fileName: "projek.sb3",
+        link: "https://example.com/karya"
+      }
+    });
+    eq(r.status, 200, "status");
+    ok(d.examId > 0, "examId");
+    eq(d.status, "menunggu", "status submission");
+
+    const exam = db.prepare("SELECT grade, format, learning_path_id FROM instruktur_exams WHERE id = ?").get(d.examId);
+    eq(exam.grade, "SMP", "grade dari siswa");
+    eq(exam.format, "proyek", "format proyek");
+    eq(exam.learning_path_id, "smp-proj-baru", "learning_path_id");
+
+    const sub = db.prepare("SELECT text, link, status FROM instruktur_exam_submissions WHERE exam_id = ? AND student_user_id = ?").get(d.examId, mailSiswa);
+    eq(sub.text, "Catatan projek\nFile: projek.sb3", "text submission");
+    eq(sub.link, "https://example.com/karya", "link submission");
+    eq(sub.status, "menunggu", "status");
+  });
+
   const failed = results.filter(([status]) => status === "FAIL");
   for (const [status, name] of results) console.log(`${status}  ${name}`);
   console.log(`\n${results.length - failed.length}/${results.length} lolos`);
