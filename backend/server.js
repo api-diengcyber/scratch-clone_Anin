@@ -554,7 +554,7 @@ function staticAssetHeaders(res, filePath) {
     if (STATIC_CACHE_EXT.test(filePath)) {
         res.setHeader("Cache-Control", "public, max-age=3600");
     } else if (SCRIPT_CACHE_EXT.test(filePath)) {
-        res.setHeader("Cache-Control", "public, max-age=300, must-revalidate");
+        res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
     }
 }
 app.use(express.static(PROJECT_ROOT, { index: false, setHeaders: staticAssetHeaders }));
