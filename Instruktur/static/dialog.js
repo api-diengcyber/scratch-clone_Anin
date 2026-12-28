@@ -11,7 +11,7 @@
     danger:  { icon: 'fa-solid fa-trash-can',            badge: 'bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400',     btn: 'dc-btn-danger-solid' },
     warning: { icon: 'fa-solid fa-triangle-exclamation', badge: 'bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400', btn: 'dc-btn-warn-solid' },
     info:    { icon: 'fa-solid fa-circle-question',      badge: 'bg-sky-100 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400',         btn: 'dc-btn-pri' },
-    success: { icon: 'fa-solid fa-circle-check',         badge: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400', btn: 'dc-btn-pri' },
+    success: { icon: 'fa-solid fa-circle-check',         badge: 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400', btn: 'dc-btn-pri' },
   };
 
   let host = null;
@@ -77,7 +77,7 @@
         const okc = await copyText(String(cfg.detail));
         const tx = copyBtn.querySelector('[data-dcd-copy-tx]'), ic = copyBtn.querySelector('[data-dcd-copy-ic]');
         tx.textContent = okc ? 'Tersalin' : 'Gagal, salin manual';
-        ic.className = okc ? 'fa-solid fa-check text-emerald-500' : 'fa-solid fa-xmark text-rose-500';
+        ic.className = okc ? 'fa-solid fa-check text-blue-500' : 'fa-solid fa-xmark text-rose-500';
         clearTimeout(copyTimer);
         copyTimer = setTimeout(() => { tx.textContent = 'Salin'; ic.className = 'fa-regular fa-copy'; }, 2000);
       });

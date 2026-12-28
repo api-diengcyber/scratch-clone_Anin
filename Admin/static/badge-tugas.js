@@ -26,7 +26,7 @@
   const TYPES = { kode: 'Kode (Python/teks)', blok: 'Block Coding', kuis: 'Kuis', proyek: 'Proyek' };
   const STATUS = {
     draft: ['Draft', 'bg-slate-100 text-slate-600 border-slate-300/70 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'],
-    terbit: ['Terbit', 'bg-emerald-50 text-emerald-700 border-emerald-300/70 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30'],
+    terbit: ['Terbit', 'bg-blue-50 text-blue-700 border-blue-300/70 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30'],
     ditutup: ['Ditutup', 'bg-rose-50 text-rose-700 border-rose-300/70 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30']
   };
 
@@ -211,9 +211,9 @@
   // ---------- HADIAH: BINGKAI AVATAR & GELAR JULUKAN ----------
   // Sama dengan LP.HADIAH di portal siswa (Toko Hadiah). Dikelola di halaman yang sama dengan lencana.
   const FRAME_STYLES = [
-    ['frame-gold', 'Emas', '#f59e0b,#fde68a'], ['frame-neon', 'Neon', '#0ea5e9,#67e8f9'], ['frame-matrix', 'Matrix', '#16a34a,#4ade80'],
-    ['frame-fire', 'Api', '#ea580c,#fbbf24'], ['frame-cat', 'Kucing', '#ec4899,#f9a8d4'], ['frame-sea', 'Laut', '#0d9488,#5eead4'],
-    ['frame-rainbow', 'Pelangi', '#f43f5e,#f59e0b,#22c55e,#3b82f6,#a855f7'], ['frame-space', 'Antariksa', '#4f46e5,#a5b4fc'],
+    ['frame-gold', 'Emas', '#f59e0b,#fde68a'], ['frame-neon', 'Neon', '#0ea5e9,#67e8f9'], ['frame-matrix', 'Matrix', '#0052FF,#6B9BFF'],
+    ['frame-fire', 'Api', '#ea580c,#fbbf24'], ['frame-cat', 'Kucing', '#ec4899,#f9a8d4'], ['frame-sea', 'Laut', '#0052FF,#5eead4'],
+    ['frame-rainbow', 'Pelangi', '#f43f5e,#f59e0b,#0052FF,#3b82f6,#a855f7'], ['frame-space', 'Antariksa', '#4f46e5,#a5b4fc'],
     ['frame-galaxy', 'Galaksi', '#7c3aed,#c084fc'], ['frame-nature', 'Alam', '#65a30d,#bef264']
   ];
   const ORN_POS = [['top', 'Atas'], ['tl', 'Kiri atas'], ['tr', 'Kanan atas'], ['bl', 'Kiri bawah'], ['br', 'Kanan bawah'], ['orbit', 'Mengitari']];
@@ -250,7 +250,7 @@
   const REWARD_ICONS = {
     bg_gold: ['fa-solid fa-crown', '#fbbf24'],
     bg_neon: ['fa-solid fa-bolt', '#38bdf8'],
-    bg_matrix: ['fa-solid fa-robot', '#4ade80'],
+    bg_matrix: ['fa-solid fa-robot', '#6B9BFF'],
     bg_fire: ['fa-solid fa-fire-flame-curved', '#fb923c'],
     bg_cat: ['fa-solid fa-cat', '#f472b6'],
     bg_sea: ['fa-solid fa-fish-fins', '#2dd4bf'],
@@ -261,7 +261,7 @@
     gl_python: ['fa-brands fa-python', '#3b82f6'],
     gl_bug: ['fa-solid fa-bug', '#ef4444'],
     gl_web: ['fa-solid fa-globe', '#0ea5e9'],
-    gl_robot: ['fa-solid fa-robot', '#10b981'],
+    gl_robot: ['fa-solid fa-robot', '#0052FF'],
     gl_master: ['fa-solid fa-wand-magic-sparkles', '#8b5cf6']
   };
   const rewardIcon = (r) => REWARD_ICONS[r.id] || [r.jenis === 'bingkai' ? 'fa-solid fa-face-smile' : 'fa-solid fa-award', '#f59e0b'];
@@ -553,9 +553,9 @@
     const pages = Math.max(1, Math.ceil(rows.length / filt.size));
     filt.page = Math.min(Math.max(1, filt.page), pages);
     const slice = rows.slice((filt.page - 1) * filt.size, filt.page * filt.size);
-    const GRADE_DOT = { SD: 'bg-emerald-500', SMP: 'bg-sky-500', SMK: 'bg-indigo-500' };
+    const GRADE_DOT = { SD: 'bg-blue-500', SMP: 'bg-sky-500', SMK: 'bg-indigo-500' };
     const STATUS_UI = {
-      terbit: ['Terbit', 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30', 'bg-emerald-500'],
+      terbit: ['Terbit', 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30', 'bg-blue-500'],
       draft: ['Draft', 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700', 'bg-slate-400'],
       ditutup: ['Ditutup', 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30', 'bg-rose-500']
     };

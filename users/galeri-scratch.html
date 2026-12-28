@@ -16,11 +16,11 @@
 
   <style>
     :root {
-      --primary: #057a55;
-      --primary-hover: #046345;
-      --primary-subtle: #ecfdf5;
-      --primary-glow: rgba(5, 122, 85, 0.25);
-      --secondary: #0f766e;
+      --primary: #0052FF;
+      --primary-hover: #0042CC;
+      --primary-subtle: #E5EDFF;
+      --primary-glow: rgba(0, 82, 255, 0.25);
+      --secondary: #0042CC;
       --accent: #f59e0b;
       --accent-dark: #92400e;
       --accent-subtle: #fef3c7;
@@ -43,7 +43,7 @@
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 6px 18px -2px rgba(15, 23, 42, 0.08);
       --shadow-lg: 0 16px 32px -4px rgba(15, 23, 42, 0.12);
-      --shadow-primary: 0 8px 20px -2px rgba(5, 122, 85, 0.28);
+      --shadow-primary: 0 8px 20px -2px rgba(0, 82, 255, 0.28);
     }
 
     * {
@@ -80,7 +80,7 @@
        1. TOPBAR RUANG KKA (NAVIGASI RESMI EMERALD & MODERN)
        ============================================================ */
     .ruang-nav {
-      background: linear-gradient(90deg, #047857 0%, #059669 60%, #0d9488 100%);
+      background: linear-gradient(90deg, #0042CC 0%, #0052FF 60%, #0052FF 100%);
       height: 64px;
       display: flex;
       align-items: center;
@@ -304,7 +304,7 @@
     }
 
     .home-hero {
-      background: linear-gradient(135deg, #046345 0%, #057a55 58%, #0f766e 100%);
+      background: linear-gradient(135deg, #0042CC 0%, #0052FF 58%, #0042CC 100%);
       padding: clamp(28px, 4vw, 42px) 20px;
       color: #ffffff;
       position: relative;
@@ -610,7 +610,7 @@
       opacity: 1;
       transform: translateY(-4px) scale(1.06);
       border-color: var(--primary);
-      box-shadow: 0 14px 28px rgba(16, 185, 129, 0.18), 0 6px 14px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 14px 28px rgba(0, 82, 255, 0.18), 0 6px 14px rgba(15, 23, 42, 0.12);
       z-index: 4;
     }
     .side-scroll-track:not(.is-dragging):has(.feed-item-card:hover) .feed-item-card.is-center:not(:hover) {
@@ -624,7 +624,7 @@
       opacity: 1;
       transform: translateY(-4px) scale(1.06);
       border-color: var(--primary);
-      box-shadow: 0 14px 28px rgba(16, 185, 129, 0.18), 0 6px 14px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 14px 28px rgba(0, 82, 255, 0.18), 0 6px 14px rgba(15, 23, 42, 0.12);
       z-index: 6;
     }
     @media (max-width: 600px) {
@@ -739,7 +739,7 @@
     }
 
     .explore-banner {
-      background: linear-gradient(135deg, #065f46 0%, #059669 50%, #0d9488 100%);
+      background: linear-gradient(135deg, #0C1330 0%, #0052FF 50%, #0052FF 100%);
       padding: 34px 24px;
       color: #ffffff;
       position: relative;
@@ -829,7 +829,7 @@
       background-color: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
-      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+      box-shadow: 0 4px 12px rgba(0, 82, 255, 0.28);
     }
 
     /* Grid Karya */
@@ -931,7 +931,7 @@
     }
 
     .ideas-hero-banner {
-      background: linear-gradient(135deg, #065f46 0%, #059669 60%, #0d9488 100%);
+      background: linear-gradient(135deg, #0C1330 0%, #0052FF 60%, #0052FF 100%);
       padding: 50px 24px 60px;
       color: #ffffff;
     }
@@ -992,10 +992,10 @@
       display: grid;
       place-items: center;
       font-size: 2rem;
-      color: #10b981;
+      color: #0052FF;
       box-shadow: 0 6px 18px rgba(0,0,0,0.25);
       cursor: pointer;
-      border: 3px solid #10b981;
+      border: 3px solid #0052FF;
       transition: transform 0.2s ease;
     }
     .generator-flag-badge:hover {
@@ -1174,7 +1174,7 @@
       place-items: center;
       font-size: 1.35rem;
       font-weight: 800;
-      border: 1px solid rgba(5, 150, 105, 0.2);
+      border: 1px solid rgba(0, 82, 255, 0.2);
     }
     .detail-title {
       font-size: 1.5rem;
@@ -1206,7 +1206,7 @@
       gap: 8px;
       text-decoration: none;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+      box-shadow: 0 4px 12px rgba(0, 82, 255, 0.28);
       transition: all 0.2s ease;
     }
     .btn-see-inside:hover {
@@ -1258,7 +1258,7 @@
       cursor: pointer;
       padding: 4px;
       font-size: 1.3rem;
-      color: #10b981;
+      color: #0052FF;
       transition: transform 0.15s ease;
       display: flex;
       align-items: center;
@@ -1363,12 +1363,12 @@
       width: 86px;
       height: 86px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      background: linear-gradient(135deg, #0052FF 0%, #0052FF 100%);
       color: #ffffff;
       display: grid;
       place-items: center;
       font-size: 2.2rem;
-      box-shadow: 0 8px 24px rgba(5, 150, 105, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 82, 255, 0.45);
       border: 3.5px solid #ffffff;
       transition: transform 0.15s ease;
     }
@@ -1407,20 +1407,20 @@
 
     /* Promo Ruang KKA Banner di Halaman Detail */
     .promo-ruang-box {
-      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      background: linear-gradient(135deg, #E5EDFF 0%, #E5EDFF 100%);
       border: 1.5px solid #6ee7b7;
       border-radius: var(--radius-md);
       padding: 18px;
     }
     .promo-ruang-title {
       font-weight: 800;
-      color: #065f46;
+      color: #0C1330;
       font-size: 0.95rem;
       margin-bottom: 4px;
     }
     .promo-ruang-desc {
       font-size: 0.84rem;
-      color: #047857;
+      color: #0042CC;
       line-height: 1.45;
       margin-bottom: 12px;
     }
@@ -1428,17 +1428,17 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: #059669;
+      background: #0052FF;
       color: #ffffff;
       padding: 8px 16px;
       border-radius: var(--radius-pill);
       font-size: 0.82rem;
       font-weight: 700;
       text-decoration: none;
-      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
+      box-shadow: 0 4px 10px rgba(0, 82, 255, 0.25);
     }
     .btn-register-cta:hover {
-      background: #047857;
+      background: #0042CC;
     }
 
     /* Stats Bar (Likes, Favorites, Views) */
@@ -1588,8 +1588,8 @@
     }
     .badge-investasi {
       display: inline-block;
-      background: #d1fae5;
-      color: #047857;
+      background: #E5EDFF;
+      color: #0042CC;
       font-size: 0.8rem;
       font-weight: 700;
       padding: 5px 14px;
@@ -1640,7 +1640,7 @@
     .age-level-card:hover {
       transform: translateY(-6px);
       border-color: var(--primary) !important;
-      box-shadow: 0 16px 36px -4px rgba(5, 150, 105, 0.22);
+      box-shadow: 0 16px 36px -4px rgba(0, 82, 255, 0.22);
     }
     .age-level-header {
       display: flex;
@@ -1724,7 +1724,7 @@
       border-color: var(--primary);
       color: #ffffff;
       transform: translateY(-2px);
-      box-shadow: 0 4px 0 #04593e, 0 8px 16px rgba(5, 122, 85, 0.24);
+      box-shadow: 0 4px 0 #0C1330, 0 8px 16px rgba(0, 82, 255, 0.24);
     }
 
     /* Detail View Per Jenjang Paket */
@@ -1790,12 +1790,12 @@
       transition: all 0.2s ease;
     }
     .billing-cycle-btn.active {
-      background: #059669;
+      background: #0052FF;
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+      box-shadow: 0 4px 12px rgba(0, 82, 255, 0.3);
     }
     .discount-pill {
-      background: #10b981;
+      background: #0052FF;
       color: #ffffff;
       font-size: 0.7rem;
       font-weight: 800;
@@ -1898,7 +1898,7 @@
       color: var(--text-body);
     }
     .package-feature-item i {
-      color: #10b981;
+      color: #0052FF;
       font-size: 0.9rem;
     }
     .btn-select-package {
@@ -1926,7 +1926,7 @@
       border-color: var(--primary);
       color: #ffffff;
       transform: translateY(-2px);
-      box-shadow: 0 4px 0 #04593e, 0 8px 16px rgba(5, 122, 85, 0.24);
+      box-shadow: 0 4px 0 #0C1330, 0 8px 16px rgba(0, 82, 255, 0.24);
     }
 
     /* ============================================================
@@ -2339,8 +2339,8 @@
               <rect width="108" height="124" rx="16" fill="#FEF3C7" stroke="#FCD34D" stroke-width="2"/>
               <circle cx="54" cy="48" r="24" fill="#F59E0B" opacity="0.22"/>
               <circle cx="44" cy="42" r="5.5" fill="#EF4444"/>
-              <circle cx="58" cy="36" r="5.5" fill="#057A55"/>
-              <circle cx="66" cy="50" r="5.5" fill="#0f766e"/>
+              <circle cx="58" cy="36" r="5.5" fill="#0052FF"/>
+              <circle cx="66" cy="50" r="5.5" fill="#0042CC"/>
               <circle cx="46" cy="56" r="5.5" fill="#F59E0B"/>
               <rect x="20" y="88" width="68" height="7" rx="3.5" fill="#92400E"/>
               <rect x="30" y="102" width="48" height="5" rx="2.5" fill="#B45309" opacity="0.65"/>
@@ -2348,12 +2348,12 @@
             <!-- Back Card Right: Music Equalizer -->
             <g transform="translate(136, 26) rotate(7 54 62)">
               <rect width="108" height="124" rx="16" fill="#CCFBF1" stroke="#5EEAD4" stroke-width="2"/>
-              <rect x="26" y="54" width="10" height="24" rx="5" fill="#0f766e"/>
-              <rect x="42" y="34" width="10" height="44" rx="5" fill="#057A55"/>
+              <rect x="26" y="54" width="10" height="24" rx="5" fill="#0042CC"/>
+              <rect x="42" y="34" width="10" height="44" rx="5" fill="#0052FF"/>
               <rect x="58" y="42" width="10" height="36" rx="5" fill="#14B8A6"/>
               <rect x="74" y="28" width="10" height="50" rx="5" fill="#F59E0B"/>
               <rect x="20" y="92" width="68" height="7" rx="3.5" fill="#0F172A"/>
-              <rect x="28" y="105" width="52" height="5" rx="2.5" fill="#0f766e" opacity="0.75"/>
+              <rect x="28" y="105" width="52" height="5" rx="2.5" fill="#0042CC" opacity="0.75"/>
             </g>
             <!-- Front Center Card: Interactive Game Stage -->
             <g transform="translate(66, 14)">
@@ -2368,7 +2368,7 @@
               <!-- Play Bar -->
               <rect x="12" y="102" width="70" height="8" rx="4" fill="#0F172A"/>
               <rect x="12" y="116" width="48" height="6" rx="3" fill="#64748B"/>
-              <circle cx="102" cy="112" r="14" fill="#057A55"/>
+              <circle cx="102" cy="112" r="14" fill="#0052FF"/>
               <polygon points="98,106 109,112 98,118" fill="#FFFFFF"/>
             </g>
           </svg>
@@ -2531,7 +2531,7 @@
                 <button type="button" class="btn-stop" id="btnRedStop" title="Klik tombol merah untuk jeda (pause) / lanjut">
                   <i class="fa-solid fa-circle"></i>
                 </button>
-                <span id="playerRunningIndicator" style="font-size:0.75rem; color:#10b981; font-weight:700; display:none;">
+                <span id="playerRunningIndicator" style="font-size:0.75rem; color:#0052FF; font-weight:700; display:none;">
                   ● Berjalan
                 </span>
                 <span id="playerPausedIndicator" style="font-size:0.75rem; color:#ef4444; font-weight:700; display:none;">
@@ -2657,7 +2657,7 @@
           <div class="window-header-bar">
             <div class="window-dot" style="background: #ef4444;"></div>
             <div class="window-dot" style="background: #f59e0b;"></div>
-            <div class="window-dot" style="background: #10b981;"></div>
+            <div class="window-dot" style="background: #0052FF;"></div>
             <span style="font-size: 0.72rem; color: #94a3b8; font-weight: 700; margin-left: 6px;">RUANG KKA IDEAS</span>
           </div>
           <div class="generator-canvas-box">
@@ -2709,7 +2709,7 @@
       <div class="ideas-tut-groups" id="ideasTutGrid"></div>
 
       <div class="ideas-scratch-credit" style="margin: 18px 0 32px; padding: 12px 16px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; color: #475569; font-size: 0.85rem; line-height: 1.55;">
-        <strong>Atribusi &amp; Hak Cipta:</strong> Materi tutorial, video panduan, dan aset pustaka diadaptasi dari <a href="https://scratch.mit.edu" target="_blank" rel="noopener noreferrer" style="color: #057a55; font-weight: 600; text-decoration: underline;">Scratch</a> (dikembangkan oleh <em>Scratch Foundation</em> bersama <em>Lifelong Kindergarten Group</em>, MIT Media Lab) di bawah lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" style="color: #057a55; font-weight: 600; text-decoration: underline;">Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)</a>. Karakter Cartoon Network pada tutorial <em>Prompts</em> merupakan hak cipta Cartoon Network.
+        <strong>Atribusi &amp; Hak Cipta:</strong> Materi tutorial, video panduan, dan aset pustaka diadaptasi dari <a href="https://scratch.mit.edu" target="_blank" rel="noopener noreferrer" style="color: #0052FF; font-weight: 600; text-decoration: underline;">Scratch</a> (dikembangkan oleh <em>Scratch Foundation</em> bersama <em>Lifelong Kindergarten Group</em>, MIT Media Lab) di bawah lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" style="color: #0052FF; font-weight: 600; text-decoration: underline;">Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)</a>. Karakter Cartoon Network pada tutorial <em>Prompts</em> merupakan hak cipta Cartoon Network.
       </div>
 
       <!-- Section 2: Sprites & Vector Drawing -->
@@ -2740,7 +2740,7 @@
         </div>
 
         <div class="ideas-tut-card" onclick="openIdeaModal('Upload Gambar dari Komputer')" tabindex="0" role="button">
-          <div class="ideas-tut-banner" style="background:#0d9488;">
+          <div class="ideas-tut-banner" style="background:#0052FF;">
             <img src="/assets/img/ideas/upload-sketch.svg" alt="Masukkan Sketsa Kertas ke Koding" style="width:100%;height:100%;object-fit:cover;display:block;">
             <span class="ideas-tut-cat-tag">IMPOR ASET</span>
           </div>
@@ -2779,7 +2779,7 @@
         </div>
 
         <div class="ideas-tut-card" onclick="openIdeaModal('Arah & Rotasi Kostum')" tabindex="0" role="button">
-          <div class="ideas-tut-banner" style="background:#0d9488;">
+          <div class="ideas-tut-banner" style="background:#0052FF;">
             <img src="/assets/img/ideas/rotation-dir.svg" alt="Arah Hadap Sprite & Rotasi Objek" style="width:100%;height:100%;object-fit:cover;display:block;">
             <span class="ideas-tut-cat-tag">TIPS #02</span>
           </div>
@@ -2801,7 +2801,7 @@
         </div>
 
         <div class="ideas-tut-card" onclick="openIdeaModal('Koordinat Sumbu X dan Y')" tabindex="0" role="button">
-          <div class="ideas-tut-banner" style="background:#065f46;">
+          <div class="ideas-tut-banner" style="background:#0C1330;">
             <img src="/assets/img/ideas/xy-coords.svg" alt="Memahami Koordinat Layar X & Y" style="width:100%;height:100%;object-fit:cover;display:block;">
             <span class="ideas-tut-cat-tag">TIPS #04</span>
           </div>
@@ -2834,7 +2834,7 @@
         <div class="age-level-card" onclick="openPricingGrade('SD')">
           <div>
             <div class="age-level-header">
-              <div class="age-level-icon" style="background: #ecfdf5; color: #057a55;">
+              <div class="age-level-icon" style="background: #E5EDFF; color: #0052FF;">
                 <i class="fa-solid fa-shapes" aria-hidden="true"></i>
               </div>
               <div>
@@ -2865,7 +2865,7 @@
         <div class="age-level-card" onclick="openPricingGrade('SMP')">
           <div>
             <div class="age-level-header">
-              <div class="age-level-icon" style="background: #ecfdf5; color: #0f766e;">
+              <div class="age-level-icon" style="background: #E5EDFF; color: #0042CC;">
                 <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
               </div>
               <div>
@@ -2985,7 +2985,7 @@
         likes: 437,
         stars: 296,
         views: 7577,
-        avatarBg: '#059669',
+        avatarBg: '#0052FF',
         instructions: 'Klik bendera hijau untuk melihat animasi roti dan keju! Tekan Spasi pada keyboard untuk memainkan efek partikel kilau.',
         credits: 'Dibuat dalam modul Pembuatan Aset Visual & Animasi Koding Ruang KKA. Seluruh gambar vektor dibuat menggunakan editor grafis internal.',
         type: 'bread_cheese'
@@ -2999,7 +2999,7 @@
         likes: 820,
         stars: 540,
         views: 12400,
-        avatarBg: '#0d9488',
+        avatarBg: '#0052FF',
         instructions: 'Klik bendera hijau untuk memulai. Gerakkan kursor mouse kamu melintasi kanvas untuk menggeser kabut dan pohon cemara!',
         credits: 'Simulasi suasana pagi di Dieng Wonosobo. Menggunakan teknik stamping dan pergeseran koordinat X/Y bertingkat.',
         type: 'forest'
@@ -3013,7 +3013,7 @@
         likes: 1250,
         stars: 890,
         views: 19800,
-        avatarBg: '#10b981',
+        avatarBg: '#0052FF',
         instructions: 'Tekan bendera hijau. Tekan tombol Panah Kanan / Kiri di keyboard untuk mengganti gerakan tarian mengikuti ketukan ritme musik!',
         credits: 'Kombinasi modul pemrograman blok waktu tunggu (delay loop) dan perpindahan kostum karakter penari.',
         type: 'dance'
@@ -3069,7 +3069,7 @@
         likes: 340,
         stars: 210,
         views: 4500,
-        avatarBg: '#10b981',
+        avatarBg: '#0052FF',
         instructions: 'Ketik angka pertama, pilih operasi hitung matematika (+, -, *, /), dan angka kedua. Karakter akan menjawab hasilnya seketika!',
         credits: 'Mengasah logika pemecahan masalah aritmatika dasar siswa tingkat sekolah dasar.',
         type: 'calc'
@@ -3145,7 +3145,7 @@
         title: 'Cats!',
         creator: 'cat_lovers_club',
         thumbEmoji: '🐱 🐾',
-        bgColor: '#059669',
+        bgColor: '#0052FF',
         count: '89 projek'
       },
       {
@@ -3185,7 +3185,7 @@
         title: 'Scratch Programming Playground',
         creator: 'mentor_ruangka',
         thumbEmoji: '📘 💻',
-        bgColor: '#0f766e',
+        bgColor: '#0042CC',
         count: '95 projek'
       }
     ];
@@ -3284,7 +3284,7 @@
       const toast = document.createElement('div');
       toast.id = 'dcGalleryToast';
       toast.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:10050;max-width:360px;background:#0f172a;color:#f8fafc;padding:14px 18px;border-radius:14px;box-shadow:0 16px 36px rgba(15,23,42,0.28);display:flex;align-items:flex-start;gap:12px;font-family:inherit;font-size:0.85rem;line-height:1.45;border:1px solid rgba(52,211,153,0.3);';
-      toast.innerHTML = `<div style="width:34px;height:34px;border-radius:10px;background:rgba(16, 185, 129,0.18);color:#34d399;display:grid;place-items:center;flex-shrink:0;font-size:1rem;"><i class="fa-solid ${iconClass}"></i></div><div style="flex:1;"><strong style="display:block;margin-bottom:2px;color:#34d399;">${title}</strong><span>${message}</span></div><button type="button" style="background:none;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;line-height:1;" aria-label="Tutup">&times;</button>`;
+      toast.innerHTML = `<div style="width:34px;height:34px;border-radius:10px;background:rgba(0, 82, 255,0.18);color:#34d399;display:grid;place-items:center;flex-shrink:0;font-size:1rem;"><i class="fa-solid ${iconClass}"></i></div><div style="flex:1;"><strong style="display:block;margin-bottom:2px;color:#34d399;">${title}</strong><span>${message}</span></div><button type="button" style="background:none;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;line-height:1;" aria-label="Tutup">&times;</button>`;
       toast.querySelector('button').addEventListener('click', () => toast.remove());
       document.body.appendChild(toast);
       setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4500);
@@ -4096,11 +4096,11 @@
         ctx.fillStyle = '#fef3c7';
         ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = '#065f46';
+        ctx.fillStyle = '#0C1330';
         ctx.font = 'bold 24px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Bread & Cheese Animation', w / 2, 55);
-        ctx.fillStyle = '#059669';
+        ctx.fillStyle = '#0052FF';
         ctx.font = '14px sans-serif';
         ctx.fillText('Karya Desain Vektor Siswa Ruang KKA', w / 2, 78);
 
@@ -4148,7 +4148,7 @@
         ctx.restore();
 
         if (isRunning) {
-          ctx.fillStyle = '#059669';
+          ctx.fillStyle = '#0052FF';
           ctx.font = '22px sans-serif';
           ctx.fillText('✨', w * 0.5 + Math.sin(tick * 4) * 60, h * 0.45 + Math.cos(tick * 3) * 20);
           ctx.fillText('⭐', w * 0.2 + Math.cos(tick * 2) * 30, h * 0.5 + Math.sin(tick * 2) * 20);
@@ -4180,7 +4180,7 @@
         ctx.fillStyle = '#f8fafc';
         ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = '#059669';
+        ctx.fillStyle = '#0052FF';
         ctx.font = 'bold 22px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('DANCE TOUR! STREET BEATS', w / 2, 50);
@@ -4195,7 +4195,7 @@
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = '#10b981';
+        ctx.fillStyle = '#0052FF';
         ctx.font = 'bold 22px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('MINI BATTLE 2 PLAYERS', w / 2, 50);
@@ -4314,7 +4314,7 @@ const TUTORIAL_GROUPS = [
                 <polygon points="48,95 65,65 82,95 72,88 65,96 58,88" fill="#ffffff"/>
                 <polygon points="150,180 230,50 320,180" fill="#0ea5e9"/>
                 <polygon points="207,88 230,50 253,88 240,80 230,90 220,80" fill="#ffffff"/>
-                <path d="M0 155 Q90 120 185 155 T320 140 L320 180 L0 180 Z" fill="#10b981"/>
+                <path d="M0 155 Q90 120 185 155 T320 140 L320 180 L0 180 Z" fill="#0052FF"/>
                 <circle cx="65" cy="52" r="8" fill="#fbbf24"/>
                 <line x1="80" y1="62" x2="80" y2="42" stroke="#0f172a" stroke-width="2"/>
                 <polygon points="80,42 96,47 80,52" fill="#22c55e"/>
@@ -4361,7 +4361,7 @@ const TUTORIAL_GROUPS = [
               bg: "#34d399",
               svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
                 <rect width="320" height="180" fill="#5eead4"/>
-                <rect y="120" width="320" height="60" fill="#10b981"/>
+                <rect y="120" width="320" height="60" fill="#0052FF"/>
                 <polygon points="205,130 235,68 265,68 295,130" fill="#ca8a04"/>
                 <polygon points="235,68 245,82 255,70 265,68" fill="#f97316"/>
                 <ellipse cx="120" cy="112" rx="34" ry="26" fill="#ef4444"/>
@@ -4383,7 +4383,7 @@ const TUTORIAL_GROUPS = [
               bg: "#60a5fa",
               svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
                 <rect width="159" height="180" fill="#60a5fa"/>
-                <rect x="161" width="159" height="180" fill="#10b981"/>
+                <rect x="161" width="159" height="180" fill="#0052FF"/>
                 <rect y="128" width="320" height="52" fill="#16a34a"/>
                 <circle cx="70" cy="68" r="14" fill="#fbbf24"/>
                 <rect x="60" y="82" width="22" height="32" rx="6" fill="#14b8a6"/>
@@ -4513,9 +4513,9 @@ const TUTORIAL_GROUPS = [
                 <rect width="320" height="180" fill="#93c5fd"/>
                 <ellipse cx="95" cy="115" rx="42" ry="38" fill="#ffffff"/>
                 <polygon points="88,75 102,42 114,75" fill="#fbbf24"/>
-                <ellipse cx="220" cy="105" rx="34" ry="30" fill="#10b981" opacity="0.55"/>
-                <circle cx="210" cy="52" r="4" fill="#0d9488"/>
-                <circle cx="235" cy="42" r="3" fill="#0d9488"/>
+                <ellipse cx="220" cy="105" rx="34" ry="30" fill="#0052FF" opacity="0.55"/>
+                <circle cx="210" cy="52" r="4" fill="#0052FF"/>
+                <circle cx="235" cy="42" r="3" fill="#0052FF"/>
               </svg>`,
               steps: [
                 { title: "1. Sembunyikan Sprite", desc: 'Gunakan blok Tampilan <strong>"hide"</strong> agar sprite menghilang sejenak.', block: "hide", cat: "looks" },
@@ -4594,7 +4594,7 @@ const TUTORIAL_GROUPS = [
                 <path d="M90 120 Q135 55 175 85 Q205 105 185 135 Z" fill="#84cc16"/>
                 <polygon points="105,82 145,35 160,72" fill="#a3e635"/>
                 <polygon points="195,88 235,80 218,98" fill="#f97316"/>
-                <circle cx="222" cy="118" r="24" fill="#10b981"/>
+                <circle cx="222" cy="118" r="24" fill="#0052FF"/>
               </svg>`,
               steps: [
                 { title: "1. Tambah Ekstensi Video Sensing", desc: 'Buka menu <strong>Ekstensi (+)</strong> di kiri bawah lalu pilih <strong>Video Sensing</strong>.', block: "turn video [on]", cat: "pen" },
@@ -4605,9 +4605,9 @@ const TUTORIAL_GROUPS = [
               id: "face-sensing",
               title: "Face Sensing",
               cats: ["games", "animation"],
-              bg: "#10b981",
+              bg: "#0052FF",
               svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
-                <rect width="320" height="180" fill="#10b981"/>
+                <rect width="320" height="180" fill="#0052FF"/>
                 <circle cx="200" cy="110" r="45" fill="#fb923c"/>
                 <path d="M165 65 Q200 25 245 65 Z" fill="#facc15"/>
                 <rect x="160" y="95" width="32" height="22" rx="4" fill="none" stroke="#f43f5e" stroke-width="4"/>
@@ -4650,11 +4650,11 @@ const TUTORIAL_GROUPS = [
               id: "animate-a-name",
               title: "Animate a Name",
               cats: ["animation", "art"],
-              bg: "#10b981",
+              bg: "#0052FF",
               svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
-                <rect width="320" height="180" fill="#10b981"/>
+                <rect width="320" height="180" fill="#0052FF"/>
                 <text x="58" y="115" fill="#7c3aed" stroke="#fff" stroke-width="3" font-size="62" font-weight="900">A</text>
-                <text x="115" y="112" fill="#10b981" stroke="#fff" stroke-width="3" font-size="62" font-weight="900">N</text>
+                <text x="115" y="112" fill="#0052FF" stroke="#fff" stroke-width="3" font-size="62" font-weight="900">N</text>
                 <text x="172" y="118" fill="#f59e0b" stroke="#fff" stroke-width="3" font-size="68" font-weight="900">Y</text>
                 <text x="228" y="115" fill="#14b8a6" stroke="#fff" stroke-width="3" font-size="62" font-weight="900">A</text>
               </svg>`,
@@ -4687,7 +4687,7 @@ const TUTORIAL_GROUPS = [
               bg: "#7c3aed",
               svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
                 <rect width="320" height="180" fill="#8b5cf6"/>
-                <polygon points="55,75 82,12 108,75" fill="#0d9488"/>
+                <polygon points="55,75 82,12 108,75" fill="#0052FF"/>
                 <circle cx="82" cy="88" r="22" fill="#fde68a"/>
                 <polygon points="225,75 245,25 265,75" fill="#1e293b"/>
                 <circle cx="245" cy="88" r="18" fill="#fde68a"/>
@@ -4721,7 +4721,7 @@ const TUTORIAL_GROUPS = [
               bg: "#6366f1",
               svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
                 <rect width="320" height="180" fill="#6366f1"/>
-                <circle cx="165" cy="88" r="54" fill="#10b981"/>
+                <circle cx="165" cy="88" r="54" fill="#0052FF"/>
                 <path d="M135 60 Q165 45 185 80 Q155 110 130 95 Z" fill="#22c55e"/>
                 <ellipse cx="245" cy="128" rx="16" ry="22" fill="#facc15" transform="rotate(-25 245 128)"/>
                 <ellipse cx="268" cy="128" rx="16" ry="22" fill="#2dd4bf" transform="rotate(25 268 128)"/>
@@ -4735,7 +4735,7 @@ const TUTORIAL_GROUPS = [
               id: "pong-game",
               title: "Pong Game",
               cats: ["games"],
-              bg: "#10b981",
+              bg: "#0052FF",
               svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
                 <rect width="320" height="180" fill="#2563eb"/>
                 <rect x="40" y="30" width="240" height="110" fill="none" stroke="#60a5fa" stroke-width="2"/>
@@ -4887,7 +4887,7 @@ const TUTORIAL_GROUPS = [
         mHead.textContent = st.title;
         mDesc.innerHTML = st.desc;
         mChip.textContent = st.block;
-        mChip.style.background = CAT_COLOR[st.cat] || '#057a55';
+        mChip.style.background = CAT_COLOR[st.cat] || '#0052FF';
         mLink.href = `/tools/Scratch/index.html?tutorial=${encodeURIComponent(activeTut.id)}`;
         mPrev.disabled = stepIdx === 0;
         mNext.textContent = stepIdx >= total - 1 ? 'Selesai' : 'Lanjut';
@@ -4944,7 +4944,7 @@ const TUTORIAL_GROUPS = [
         const thumbUrl = TUTORIAL_THUMBS[t.id] || t.img;
         return `
           <div class="ideas-tut-card" data-tut-id="${t.id}" tabindex="0" role="button">
-            <div class="ideas-tut-banner" style="background:${t.bg || '#057a55'};">
+            <div class="ideas-tut-banner" style="background:${t.bg || '#0052FF'};">
               ${thumbUrl ? `<img src="${thumbUrl}" alt="${t.title}" style="width:100%;height:100%;object-fit:cover;display:block;">` : t.svg}
               <span class="ideas-tut-cat-tag">${CAT_LABEL[t.cats[0]] || 'Tutorial'}</span>
             </div>

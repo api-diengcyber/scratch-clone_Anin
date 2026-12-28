@@ -71,15 +71,15 @@
     <style>
       .student-promo-banner {
         display: none; margin: 16px 0 4px; padding: 14px 18px; border-radius: 16px;
-        background: linear-gradient(135deg, #ecfdf5 0%, #ecfdf5 100%);
+        background: linear-gradient(135deg, #E5EDFF 0%, #E5EDFF 100%);
         border: 1.5px solid #a7f3d0; align-items: center; justify-content: space-between;
         gap: 12px; flex-wrap: wrap;
       }
-      .student-promo-title { font-weight: 800; font-size: 0.95rem; color: #065f46; }
-      .student-promo-desc { font-size: 0.82rem; color: #047857; margin-top: 2px; }
-      .student-promo-close { background: transparent; border: none; color: #047857; cursor: pointer; font-size: 1.1rem; padding: 4px 6px; }
+      .student-promo-title { font-weight: 800; font-size: 0.95rem; color: #0C1330; }
+      .student-promo-desc { font-size: 0.82rem; color: #0042CC; margin-top: 2px; }
+      .student-promo-close { background: transparent; border: none; color: #0042CC; cursor: pointer; font-size: 1.1rem; padding: 4px 6px; }
       html[data-theme="dark"] .student-promo-banner {
-        background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.14) 100%);
+        background: linear-gradient(135deg, rgba(0, 82, 255, 0.16) 0%, rgba(0, 82, 255, 0.14) 100%);
         border-color: rgba(52, 211, 153, 0.35);
       }
       html[data-theme="dark"] .student-promo-title { color: #6ee7b7; }
@@ -88,14 +88,14 @@
     </style>
     <section id="studentPromoBanner" class="student-promo-banner">
       <div style="display:flex; align-items:center; gap:12px; min-width:0;">
-        <div style="width:40px; height:40px; border-radius:12px; background:#10b981; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;"><i class="fa-solid fa-gift" aria-hidden="true"></i></div>
+        <div style="width:40px; height:40px; border-radius:12px; background:#0052FF; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;"><i class="fa-solid fa-gift" aria-hidden="true"></i></div>
         <div style="min-width:0;">
           <div id="studentPromoTitle" class="student-promo-title"></div>
           <div id="studentPromoDesc" class="student-promo-desc"></div>
         </div>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
-        <a id="studentPromoCta" href="/users/checkout.html" style="padding:8px 14px; border-radius:10px; background:#059669; color:#fff; font-weight:700; font-size:0.82rem; text-decoration:none; white-space:nowrap;">Pakai Promo &rarr;</a>
+        <a id="studentPromoCta" href="/users/checkout.html" style="padding:8px 14px; border-radius:10px; background:#0052FF; color:#fff; font-weight:700; font-size:0.82rem; text-decoration:none; white-space:nowrap;">Pakai Promo &rarr;</a>
         <button type="button" id="studentPromoClose" class="student-promo-close" aria-label="Tutup banner promo">&times;</button>
       </div>
     </section>

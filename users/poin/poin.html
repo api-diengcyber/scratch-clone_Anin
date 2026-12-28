@@ -270,7 +270,7 @@
         </button>
 
         <button id="modalBtnConfirm" type="button"
-          class="flex-1 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-md">
+          class="flex-1 py-3 rounded-2xl bg-blue-500 hover:bg-blue-600 text-white font-extrabold text-sm shadow-md">
           Tukar Sekarang! ✨
         </button>
       </div>
@@ -393,7 +393,7 @@
       toast.className =
         "pointer-events-auto rounded-2xl p-4 text-sm font-semibold flex items-center justify-between shadow-xl border " +
         (type === "success"
-          ? "bg-emerald-50 text-emerald-900 border-emerald-200"
+          ? "bg-blue-50 text-blue-900 border-blue-200"
           : type === "error"
           ? "bg-rose-50 text-rose-900 border-rose-200"
           : "bg-sky-50 text-sky-900 border-sky-200");
@@ -579,7 +579,7 @@
         } else if (isActive) {
           button = `
             <button type="button" data-act="lepas" data-jenis="bingkai"
-              class="w-full py-2.5 px-3 rounded-xl font-bold text-xs bg-emerald-100 hover:bg-rose-100 text-emerald-700 hover:text-rose-700 border border-emerald-300">
+              class="w-full py-2.5 px-3 rounded-xl font-bold text-xs bg-blue-100 hover:bg-rose-100 text-blue-700 hover:text-rose-700 border border-blue-300">
               ✔ Sedang Dipakai · Lepas
             </button>`;
         } else {
@@ -593,12 +593,12 @@
         return `
           <div class="p-5 rounded-3xl border-2 transition-all flex flex-col justify-between items-center text-center relative ${
             isActive
-              ? "bg-emerald-50/50 border-emerald-400 shadow-md"
+              ? "bg-blue-50/50 border-blue-400 shadow-md"
               : "bg-white border-slate-200 hover:border-sky-300 shadow-sm"
           }">
 
             ${isActive ? `
-              <span class="absolute top-3 right-3 text-[10px] font-black bg-emerald-500 text-white px-2 py-1 rounded-full">
+              <span class="absolute top-3 right-3 text-[10px] font-black bg-blue-500 text-white px-2 py-1 rounded-full">
                 DIPAKAI
               </span>` : ""}
 
@@ -615,7 +615,7 @@
                 ${esc(frame.desc || "Bingkai avatar untuk profilmu.")}
               </p>
 
-              <div class="text-xs font-bold ${isOwned ? "text-emerald-600" : "text-amber-600"} mb-3">
+              <div class="text-xs font-bold ${isOwned ? "text-blue-600" : "text-amber-600"} mb-3">
                 ${isOwned
                   ? "✅ Sudah Dimiliki"
                   : `💰 ${Number(frame.harga || 0)} Koin Belajar`}
@@ -676,7 +676,7 @@
         } else if (isActive) {
           button = `
             <button type="button" data-act="lepas" data-jenis="gelar"
-              class="w-full py-2.5 px-3 rounded-xl font-bold text-xs bg-emerald-100 hover:bg-rose-100 text-emerald-700 hover:text-rose-700 border border-emerald-300">
+              class="w-full py-2.5 px-3 rounded-xl font-bold text-xs bg-blue-100 hover:bg-rose-100 text-blue-700 hover:text-rose-700 border border-blue-300">
               ✔ Sedang Dipakai · Lepas
             </button>`;
         } else {
@@ -690,12 +690,12 @@
         return `
           <div class="p-5 rounded-3xl border-2 transition-all flex flex-col justify-between items-center text-center relative ${
             isActive
-              ? "bg-emerald-50/50 border-emerald-400 shadow-md"
+              ? "bg-blue-50/50 border-blue-400 shadow-md"
               : "bg-white border-slate-200 hover:border-sky-300 shadow-sm"
           }">
 
             ${isActive ? `
-              <span class="absolute top-3 right-3 text-[10px] font-black bg-emerald-500 text-white px-2 py-1 rounded-full">
+              <span class="absolute top-3 right-3 text-[10px] font-black bg-blue-500 text-white px-2 py-1 rounded-full">
                 DIPAKAI
               </span>` : ""}
 
@@ -703,10 +703,10 @@
               ${(() => {
                 const TITLE_ICONS = {
                   gl_star: ['fa-solid fa-star', '#f59e0b'],
-                  gl_python: ['fa-brands fa-python', '#10b981'],
+                  gl_python: ['fa-brands fa-python', '#0052FF'],
                   gl_bug: ['fa-solid fa-bug', '#ef4444'],
                   gl_web: ['fa-solid fa-globe', '#0ea5e9'],
-                  gl_robot: ['fa-solid fa-robot', '#10b981'],
+                  gl_robot: ['fa-solid fa-robot', '#0052FF'],
                   gl_master: ['fa-solid fa-wand-magic-sparkles', '#8b5cf6']
                 };
                 const [ic, col] = TITLE_ICONS[title.id] || ['fa-solid fa-award', '#f59e0b'];
@@ -717,7 +717,7 @@
                 ${esc(title.nama)}
               </h5>
 
-              <div class="text-xs font-bold ${isOwned ? "text-emerald-600" : "text-amber-600"} mb-3">
+              <div class="text-xs font-bold ${isOwned ? "text-blue-600" : "text-amber-600"} mb-3">
                 ${isOwned
                   ? "✅ Sudah Dimiliki"
                   : `💰 ${Number(title.harga || 0)} Koin Belajar`}

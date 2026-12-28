@@ -131,7 +131,7 @@ const GRADE_META = {
 };
 
 const STATUS_META = {
-  active: { text: 'Aktif', icon: 'fa-solid fa-circle-check', className: 'text-emerald-600 dark:text-emerald-400' },
+  active: { text: 'Aktif', icon: 'fa-solid fa-circle-check', className: 'text-blue-600 dark:text-blue-400' },
   suspended: { text: 'Suspend', icon: 'fa-solid fa-circle-pause', className: 'text-amber-600 dark:text-amber-400' },
   deleted: { text: 'Dihapus', icon: 'fa-solid fa-circle-xmark', className: 'text-rose-600 dark:text-rose-400' }
 };
@@ -375,7 +375,7 @@ function renderActivity(entries) {
       <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 hover:border-slate-300 transition">
         <div class="flex justify-between items-center mb-1">
           <span class="font-bold text-slate-800 dark:text-slate-200 font-sans">${escHtml(name)}</span>
-          <span class="text-[10px] text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full font-semibold border border-emerald-200/80 dark:border-emerald-500/20">Selesai</span>
+          <span class="text-[10px] text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 px-2 py-0.5 rounded-full font-semibold border border-blue-200/80 dark:border-blue-500/20">Selesai</span>
         </div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 font-sans">Task: ${escHtml(entry.title || entry.task_id || '-')}</p>
         <div class="flex justify-between text-[10px] text-slate-400 mt-2 font-mono">
@@ -575,7 +575,7 @@ document.getElementById('globalSearch')?.addEventListener('input', (e) => {
 // --- 10. Toast Notification Engine ---
 let toastTimer = null;
 const TOAST_TONE = {
-  success: { badge: 'bg-emerald-100 text-emerald-600', icon: 'fa-solid fa-check' },
+  success: { badge: 'bg-blue-100 text-blue-600', icon: 'fa-solid fa-check' },
   warning: { badge: 'bg-amber-100 text-amber-600', icon: 'fa-solid fa-triangle-exclamation' },
   error:   { badge: 'bg-rose-100 text-rose-600', icon: 'fa-solid fa-circle-xmark' },
 };
@@ -608,7 +608,7 @@ function showToast(message, type) {
 const NOTIF_TONE = {
   sky:     'bg-sky-100 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400',
   rose:    'bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400',
-  emerald: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400',
+  emerald: 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400',
   amber:   'bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
 };
 const notifState = { items: [], unread: 0, loading: false };

@@ -14,7 +14,7 @@
       --primary-light: #eef2ff;
       --accent: #f72585;
       --warning: #ffb703;
-      --success: #10b981;
+      --success: #0052FF;
       --dark: #0f172a;
       --gray-bg: #f8fafc;
       --border: #e2e8f0;
@@ -23,7 +23,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: var(--dark); line-height: 1.7; padding: 30px 15px; }
     .container { max-width: 860px; margin: 0 auto; background: #ffffff; border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); overflow: hidden; border: 1px solid var(--border); }
-    .header { background: linear-gradient(135deg, #059669, #10b981); color: #ffffff; padding: 35px; text-align: center; }
+    .header { background: linear-gradient(135deg, #0052FF, #0052FF); color: #ffffff; padding: 35px; text-align: center; }
     .badge { display: inline-block; background: rgba(255, 255, 255, 0.2); padding: 6px 16px; border-radius: 30px; font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; }
     .header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 6px; }
     .content { padding: 35px; }
@@ -40,12 +40,12 @@
     .code-num { color: #fbbf24; }
     .steps-container { display: flex; flex-direction: column; gap: 14px; margin-top: 15px; }
     .step-item { display: flex; align-items: flex-start; gap: 14px; background: #ffffff; border: 2px solid var(--border); border-radius: var(--radius); padding: 18px; }
-    .step-num { width: 36px; height: 36px; background: #059669; color: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
-    .playground { background: #064e3b; color: #ecfdf5; border-radius: var(--radius); padding: 22px; margin-top: 25px; }
+    .step-num { width: 36px; height: 36px; background: #0052FF; color: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+    .playground { background: #0C1330; color: #E5EDFF; border-radius: var(--radius); padding: 22px; margin-top: 25px; }
     .playground h3 { color: #ffffff; margin-bottom: 12px; }
     .input-group label { display: block; font-size: 0.85rem; margin-bottom: 4px; color: #a7f3d0; }
-    .input-group input { width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #047857; background: #065f46; color: #ffffff; font-family: inherit; margin-bottom: 12px; }
-    .btn-run { background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .input-group input { width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #0042CC; background: #0C1330; color: #ffffff; font-family: inherit; margin-bottom: 12px; }
+    .btn-run { background: linear-gradient(135deg, #0052FF, #0052FF); color: #ffffff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
     .output-screen { margin-top: 15px; background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 14px; font-family: 'Fira Code', monospace; color: #38bdf8; font-size: 0.9rem; }
   </style>
   <script src="/shared/js/auth-guard.js?v=202612051235"></script>
@@ -137,7 +137,7 @@
 
       <div class="playground">
         <h3>Simulasi Langsung: Kantin Python</h3>
-        <p style="font-size:0.9rem; margin-bottom:12px; color:#d1fae5;">Pilih menu: 1. Nasi Goreng | 2. Mie Ayam | 3. Es Teh</p>
+        <p style="font-size:0.9rem; margin-bottom:12px; color:#E5EDFF;">Pilih menu: 1. Nasi Goreng | 2. Mie Ayam | 3. Es Teh</p>
         <div class="input-group">
           <label for="menu_input">Ketik Nomor Menu:</label>
           <input type="text" id="menu_input" placeholder="Masukkan 1, 2, atau 3" value="1">

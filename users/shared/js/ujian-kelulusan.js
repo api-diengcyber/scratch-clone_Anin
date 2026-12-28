@@ -459,7 +459,7 @@
           '<span data-tes-viol style="font-size:12px;color:#64748b">Pelanggaran pindah tab/layar: <b>' + esc(saved.violations || 0) + '</b> / 3</span>' +
           '<div style="display:flex;gap:8px">' +
             '<button type="button" data-tes-exit style="background:#f1f5f9;color:#334155">Keluar</button>' +
-            (saved.finished ? '' : '<button type="button" data-tes-done style="background:#059669;color:#fff">Selesai Ujian</button>') +
+            (saved.finished ? '' : '<button type="button" data-tes-done style="background:#0052FF;color:#fff">Selesai Ujian</button>') +
           '</div>' +
         '</div>' +
       '</div>';

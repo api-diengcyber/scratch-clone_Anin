@@ -19,17 +19,17 @@
        THEME & COLOR TOKENS (EMERALD & INDIGO ACCENT)
        ============================================================ */
     :root {
-      --primary: #059669;
-      --primary-hover: #047857;
-      --primary-light: #10b981;
-      --primary-subtle: #ecfdf5;
+      --primary: #0052FF;
+      --primary-hover: #0042CC;
+      --primary-light: #0052FF;
+      --primary-subtle: #E5EDFF;
       --indigo: #4f46e5;
       --indigo-hover: #4338ca;
       --text-main: #0f172a;
       --text-body: #334155;
       --text-muted: #64748b;
       --border-color: #e2e8f0;
-      --border-focus: #059669;
+      --border-focus: #0052FF;
       --bg-page: #f8fafc;
       --card-bg: #ffffff;
       --radius-lg: 20px;
@@ -105,7 +105,7 @@
       background: var(--primary-subtle);
       padding: 6px 14px;
       border-radius: 9999px;
-      border: 1px solid rgba(5, 150, 105, 0.2);
+      border: 1px solid rgba(0, 82, 255, 0.2);
     }
 
     /* Container Grid */
@@ -174,7 +174,7 @@
     }
     .form-input:focus, .form-select:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+      box-shadow: 0 0 0 3px rgba(0, 82, 255, 0.15);
     }
 
     /* Logged In Status Banner */
@@ -493,7 +493,7 @@
       height: 52px;
       border: none;
       border-radius: var(--radius-md);
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      background: linear-gradient(135deg, #0052FF 0%, #0042CC 100%);
       color: #ffffff;
       font-family: inherit;
       font-size: 1rem;
@@ -504,12 +504,12 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.28);
+      box-shadow: 0 8px 20px rgba(0, 82, 255, 0.28);
       transition: all 0.2s ease;
     }
     .btn-pay-now:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 24px rgba(5, 150, 105, 0.35);
+      box-shadow: 0 12px 24px rgba(0, 82, 255, 0.35);
     }
     .btn-pay-now:disabled {
       background: #94a3b8;
@@ -525,7 +525,7 @@
       transform: none !important;
     }
     .btn-switch-pkg {
-      background: #059669;
+      background: #0052FF;
       color: #ffffff;
       border: none;
       border-radius: 6px;
@@ -540,7 +540,7 @@
       transition: background 0.15s ease;
     }
     .btn-switch-pkg:hover {
-      background: #047857;
+      background: #0042CC;
     }
 
     /* Alert Message */
@@ -584,9 +584,9 @@
     /* Cancel Order Button & Locked Order Banner */
     .pending-lock-banner {
       display: none;
-      background: #ecfdf5;
+      background: #E5EDFF;
       border: 1.5px solid #bfdbfe;
-      color: #0f766e;
+      color: #0042CC;
       border-radius: 12px;
       padding: 10px 14px;
       margin: 14px auto 0;
@@ -763,8 +763,8 @@
       width: 68px;
       height: 68px;
       border-radius: 50%;
-      background: #ecfdf5;
-      color: #059669;
+      background: #E5EDFF;
+      color: #0052FF;
       display: grid;
       place-items: center;
       font-size: 2rem;
@@ -1196,7 +1196,7 @@
             <div style="font-weight: 700; color: #0f172a;" id="cancelModalPkgName">Paket Belajar</div>
             <div style="font-size: 0.76rem; color: #64748b;" id="cancelModalInvCode">Invoice #</div>
           </div>
-          <div style="font-weight: 800; color: #059669; white-space: nowrap;" id="cancelModalTotal">Rp 0</div>
+          <div style="font-weight: 800; color: #0052FF; white-space: nowrap;" id="cancelModalTotal">Rp 0</div>
         </div>
         <div class="dc-modal-actions">
           <button type="button" id="btnKeepOrder" class="dc-btn-keep">Kembali Bayar</button>
@@ -1579,7 +1579,7 @@
             feedbackEl.style.background = '#f8fafc';
             feedbackEl.style.border = '1px solid #cbd5e1';
             feedbackEl.style.color = '#64748b';
-            feedbackEl.innerHTML = '<i class="fa-solid fa-circle-info" style="color: #059669;"></i> Masukkan usia anak untuk memastikan kesesuaian materi paket.';
+            feedbackEl.innerHTML = '<i class="fa-solid fa-circle-info" style="color: #0052FF;"></i> Masukkan usia anak untuk memastikan kesesuaian materi paket.';
           }
           if (summaryAgeWarning) {
             summaryAgeWarning.style.display = 'none';
@@ -1626,9 +1626,9 @@
         } else {
           if (feedbackEl) {
             feedbackEl.style.display = 'block';
-            feedbackEl.style.background = '#ecfdf5';
+            feedbackEl.style.background = '#E5EDFF';
             feedbackEl.style.border = '1.5px solid #a7f3d0';
-            feedbackEl.style.color = '#065f46';
+            feedbackEl.style.color = '#0C1330';
             feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${res.message}`;
           }
 
@@ -1778,9 +1778,9 @@
         const curGrade = (selectedPackage?.grade || 'SD').toUpperCase();
         gradeSwitchBtns.forEach(btn => {
           const on = btn.dataset.grade === curGrade;
-          btn.style.background = on ? '#ecfdf5' : '#ffffff';
-          btn.style.borderColor = on ? '#059669' : 'var(--border-color)';
-          btn.style.color = on ? '#047857' : 'var(--text-main)';
+          btn.style.background = on ? '#E5EDFF' : '#ffffff';
+          btn.style.borderColor = on ? '#0052FF' : 'var(--border-color)';
+          btn.style.color = on ? '#0042CC' : 'var(--text-main)';
         });
         if (packageSelectEl) {
           const list = PACKAGES.filter(p => p.grade.toUpperCase() === curGrade);
@@ -1969,7 +1969,7 @@
         if (!matching.length) { box.style.display = 'none'; return; }
         box.innerHTML = '<span style="color:#64748b;font-weight:600;">Promo tersedia:</span>' + matching.map((p) => {
           const valLabel = p.tipe === 'persen' ? `${p.nilai}%` : formatRupiah(p.nilai);
-          return `<button type="button" data-use-promo="${p.kode}" style="padding:3px 9px;border-radius:999px;border:1px dashed #10b981;background:#ecfdf5;color:#047857;font-weight:700;cursor:pointer;font-size:0.75rem;">${p.kode} (-${valLabel})</button>`;
+          return `<button type="button" data-use-promo="${p.kode}" style="padding:3px 9px;border-radius:999px;border:1px dashed #0052FF;background:#E5EDFF;color:#0042CC;font-weight:700;cursor:pointer;font-size:0.75rem;">${p.kode} (-${valLabel})</button>`;
         }).join('');
         box.style.display = 'flex';
         box.querySelectorAll('[data-use-promo]').forEach((btn) => {
@@ -2011,7 +2011,7 @@
                 val: isPct ? (Number(d.nilai) / 100) : Number(d.nilai),
                 label: d.name || (isPct ? `Diskon ${d.nilai}%` : `Potongan ${formatRupiah(d.nilai)}`)
               };
-              promoMessage.style.color = '#059669';
+              promoMessage.style.color = '#0052FF';
               promoMessage.textContent = `✓ Kupon ${activePromo.code} berhasil dipasang: ${activePromo.label}`;
               promoMessage.style.display = 'block';
               updateCalculations();
@@ -2056,7 +2056,7 @@
             val: isPct ? (Number(srvPromo.nilai) / 100) : Number(srvPromo.nilai),
             label: srvPromo.nama || (isPct ? `Diskon ${srvPromo.nilai}%` : `Potongan ${formatRupiah(srvPromo.nilai)}`)
           };
-          promoMessage.style.color = '#059669';
+          promoMessage.style.color = '#0052FF';
           promoMessage.textContent = `✓ Kupon ${activePromo.code} berhasil dipasang: ${activePromo.label}`;
           promoMessage.style.display = 'block';
           updateCalculations();
@@ -2065,7 +2065,7 @@
 
         if (PROMO_CODES[code]) {
           activePromo = { code, ...PROMO_CODES[code] };
-          promoMessage.style.color = '#059669';
+          promoMessage.style.color = '#0052FF';
           promoMessage.textContent = `✓ Kupon ${code} berhasil dipasang: ${activePromo.label}`;
           promoMessage.style.display = 'block';
           updateCalculations();
@@ -2218,7 +2218,7 @@
 
             if (!regRes.ok) {
               if (regRes.status === 409 || regData.code === 'EMAIL_EXISTS') {
-                showAlert('error', 'Email sudah terdaftar. Silakan <a href="index.html" style="color: #059669; font-weight: 700; text-decoration: underline;">Login di sini</a> atau gunakan email lain.');
+                showAlert('error', 'Email sudah terdaftar. Silakan <a href="index.html" style="color: #0052FF; font-weight: 700; text-decoration: underline;">Login di sini</a> atau gunakan email lain.');
               } else {
                 showAlert('error', regData.error || regData.message || 'Gagal membuat akun. Silakan periksa kembali data Anda.');
               }

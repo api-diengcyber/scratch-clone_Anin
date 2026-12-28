@@ -76,7 +76,7 @@
       stage = {
         id,
         _no: Number(tahapNo),
-        c: (tahapInfo && tahapInfo.warna) || "#0f766e",
+        c: (tahapInfo && tahapInfo.warna) || "#0042CC",
         nama: (tahapInfo && tahapInfo.nama) || ("Tahap " + tahapNo),
         lencana: (tahapInfo && tahapInfo.lencana) || ("🏆 Lencana Tahap " + tahapNo),
         meta: (tahapInfo && tahapInfo.meta) || "Kurikulum terbaru",
@@ -547,7 +547,7 @@
         id: jal.id,
         judul: jal.nama || "Jalur Baru",
         desc: jal.ringkas || "Jalur pembelajaran baru dari kurikulum.",
-        warna: jal.warna || "#10b981",
+        warna: jal.warna || "#0052FF",
         ikon: jal.ikon || "fa-solid fa-book",
         tagline: jal.ringkas || jal.nama || "Belajar hal baru!",
         topik: Array.isArray(jal.tags) && jal.tags.length ? jal.tags : ["Kurikulum Baru"],

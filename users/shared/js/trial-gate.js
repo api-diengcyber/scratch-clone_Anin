@@ -34,7 +34,7 @@
       width: 46px;
       height: 46px;
       border-radius: 12px;
-      background: #059669;
+      background: #0052FF;
       color: #ffffff;
       display: flex;
       align-items: center;
@@ -51,11 +51,11 @@
     }
     .tdb-desc {
       font-size: 0.84rem;
-      color: #047857;
+      color: #0042CC;
       margin-top: 3px;
     }
     .tdb-btn {
-      background: #059669;
+      background: #0052FF;
       color: #ffffff !important;
       padding: 9px 20px;
       border-radius: 9999px;
@@ -70,7 +70,7 @@
       box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
     }
     .tdb-btn:hover {
-      background: #047857;
+      background: #0042CC;
       transform: translateY(-1px);
       box-shadow: 0 6px 18px rgba(5, 150, 105, 0.3);
     }
@@ -80,7 +80,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: #059669;
+      background: #0052FF;
       color: #ffffff;
       font-size: 0.68rem;
       font-weight: 800;
@@ -110,7 +110,7 @@
     .jcard.trial-locked:hover,
     .pcard.trial-locked:hover {
       opacity: 0.88 !important;
-      border-color: #059669 !important;
+      border-color: #0052FF !important;
       transform: translateY(-2px) !important;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
     }
@@ -194,7 +194,7 @@
       height: 68px;
       border-radius: 50%;
       background: #ecfdf5;
-      color: #059669;
+      color: #0052FF;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -230,7 +230,7 @@
       gap: 10px;
     }
     .tmb-btn-upgrade {
-      background: #059669;
+      background: #0052FF;
       color: #ffffff !important;
       padding: 13px 20px;
       border-radius: 10px;
@@ -245,7 +245,7 @@
       box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28);
     }
     .tmb-btn-upgrade:hover {
-      background: #047857;
+      background: #0042CC;
       transform: translateY(-1px);
     }
     .tmb-btn-wa {
@@ -733,7 +733,7 @@
 
         const isAllowed = this.isPathAllowed(normalizedPageGrade, queryId);
         if (!isAllowed) {
-          this.renderBlockedScreen(`Jalur Belajar di Luar Paket`, `Materi ini berada di luar paket belajar aktif Anda: <br><strong style="color: #059669; font-size: 1rem;">${this.getCourse()}</strong>`);
+          this.renderBlockedScreen(`Jalur Belajar di Luar Paket`, `Materi ini berada di luar paket belajar aktif Anda: <br><strong style="color: #0052FF; font-size: 1rem;">${this.getCourse()}</strong>`);
           return false;
         }
       } else {
@@ -787,7 +787,7 @@
               ${reasonHtml}
             </p>
             <div style="display: flex; flex-direction: column; gap: 10px;">
-              <a href="/dashboard.html" style="background: #059669; color: #ffffff; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 0.92rem;">
+              <a href="/dashboard.html" style="background: #0052FF; color: #ffffff; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 0.92rem;">
                 ← Kembali ke Ruang Belajar Saya
               </a>
               <a href="/users/checkout.html" style="background: #f1f5f9; color: #334155; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 0.92rem;">

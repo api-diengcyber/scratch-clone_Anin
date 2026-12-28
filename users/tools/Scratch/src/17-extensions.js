@@ -344,13 +344,13 @@
       name: "Physics",
       desc: "Gravity, jump, bounce & platformer game physics.",
       cat: "physics",
-      color: "#059669",
+      color: "#0052FF",
       icon: "fa-solid fa-apple-whole",
       badge: "Game Engine",
       badgeIcon: "fa-solid fa-bolt",
-      bannerBg: "linear-gradient(135deg, #059669 0%, #047857 100%)",
+      bannerBg: "linear-gradient(135deg, #0052FF 0%, #0042CC 100%)",
       bannerSvg: `<svg viewBox="0 0 300 140" width="100%" height="100%">
-        <rect width="300" height="140" fill="#059669"/>
+        <rect width="300" height="140" fill="#0052FF"/>
         <rect x="35" y="102" width="230" height="18" rx="6" fill="#34d399"/>
         <circle cx="110" cy="52" r="24" fill="#ef4444"/>
         <path d="M110 28 Q116 14 128 18" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
@@ -364,13 +364,13 @@
       name: "AI Vision & Voice",
       desc: "Control sprites with hand gestures & voice commands.",
       cat: "aivision",
-      color: "#059669",
+      color: "#0052FF",
       icon: "fa-solid fa-hand-sparkles",
       badge: "AI / KKA",
       badgeIcon: "fa-solid fa-wand-magic-sparkles",
-      bannerBg: "linear-gradient(135deg, #047857 0%, #10b981 100%)",
+      bannerBg: "linear-gradient(135deg, #0042CC 0%, #0052FF 100%)",
       bannerSvg: `<svg viewBox="0 0 300 140" width="100%" height="100%">
-        <rect width="300" height="140" fill="#047857"/>
+        <rect width="300" height="140" fill="#0042CC"/>
         <circle cx="95" cy="72" r="36" fill="rgba(255,255,255,0.16)" stroke="#a7f3d0" stroke-width="3" stroke-dasharray="6,4"/>
         <path d="M84 82 L84 52 M94 80 L94 44 M104 82 L104 48 M113 86 L113 58" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
         <rect x="76" y="74" width="42" height="26" rx="10" fill="#ffffff"/>
@@ -453,14 +453,14 @@
       icon: "fa-solid fa-face-smile",
       badge: "AI / Camera",
       badgeIcon: "fa-solid fa-camera",
-      bannerBg: "linear-gradient(135deg, #059669 0%, #10b981 100%)",
+      bannerBg: "linear-gradient(135deg, #0052FF 0%, #0052FF 100%)",
       bannerSvg: `<svg viewBox="0 0 300 140" width="100%" height="100%">
-        <rect width="300" height="140" fill="#059669"/>
+        <rect width="300" height="140" fill="#0052FF"/>
         <ellipse cx="150" cy="70" rx="42" ry="50" fill="#ffffff" stroke="#a7f3d0" stroke-width="3"/>
-        <circle cx="132" cy="62" r="6" fill="#059669"/>
-        <circle cx="168" cy="62" r="6" fill="#059669"/>
-        <circle cx="150" cy="74" r="3.5" fill="#10b981"/>
-        <path d="M136 86 Q150 98 164 86" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="132" cy="62" r="6" fill="#0052FF"/>
+        <circle cx="168" cy="62" r="6" fill="#0052FF"/>
+        <circle cx="150" cy="74" r="3.5" fill="#0052FF"/>
+        <path d="M136 86 Q150 98 164 86" fill="none" stroke="#0052FF" stroke-width="3.5" stroke-linecap="round"/>
         <circle cx="132" cy="52" r="2.5" fill="#34d399"/>
         <circle cx="168" cy="52" r="2.5" fill="#34d399"/>
         <circle cx="118" cy="70" r="2.5" fill="#34d399"/>
@@ -500,16 +500,16 @@
       icon: "fa-solid fa-language",
       badge: "Google",
       badgeIcon: "fa-brands fa-google",
-      bannerBg: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+      bannerBg: "linear-gradient(135deg, #0052FF 0%, #0052FF 100%)",
       bannerSvg: `<svg viewBox="0 0 300 140" width="100%" height="100%">
-        <rect width="300" height="140" fill="#059669"/>
+        <rect width="300" height="140" fill="#0052FF"/>
         <circle cx="150" cy="70" r="44" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="3"/>
         <ellipse cx="150" cy="70" rx="20" ry="44" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="3"/>
         <line x1="106" y1="70" x2="194" y2="70" stroke="rgba(255,255,255,0.4)" stroke-width="3"/>
         <rect x="75" y="45" width="55" height="50" rx="8" fill="#ffffff" box-shadow="0 4px 10px rgba(0,0,0,0.1)"/>
-        <text x="102" y="80" text-anchor="middle" font-size="28" font-weight="bold" fill="#059669" font-family="sans-serif">A</text>
+        <text x="102" y="80" text-anchor="middle" font-size="28" font-weight="bold" fill="#0052FF" font-family="sans-serif">A</text>
         <rect x="170" y="45" width="55" height="50" rx="8" fill="#ffffff"/>
-        <text x="197" y="80" text-anchor="middle" font-size="26" font-weight="bold" fill="#059669" font-family="sans-serif">文</text>
+        <text x="197" y="80" text-anchor="middle" font-size="26" font-weight="bold" fill="#0052FF" font-family="sans-serif">文</text>
       </svg>`
     },
     {

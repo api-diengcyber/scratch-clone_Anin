@@ -45,7 +45,7 @@
       <span class="w-px h-5 bg-slate-300 dark:bg-slate-700 mx-1"></span>
       <span class="w-px h-5 bg-slate-300 dark:bg-slate-700 mx-1"></span>
       <select id="dceCard" class="${IN}" aria-label="Warna header" title="Ubah warna header biru di atas materi">
-        <option value="" selected disabled>Warna header</option><option value="reset">Bawaan</option><option value="#dbeafe|#60a5fa">Biru</option><option value="#dcfce7|#4ade80">Hijau</option>
+        <option value="" selected disabled>Warna header</option><option value="reset">Bawaan</option><option value="#dbeafe|#60a5fa">Biru</option><option value="#E5EDFF|#6B9BFF">Hijau</option>
         <option value="#fef08a|#facc15">Kuning</option><option value="#ffe4e6|#fb7185">Merah muda</option><option value="#ede9fe|#a78bfa">Ungu</option><option value="#e2e8f0|#64748b">Abu-abu</option>
       </select>
       <label class="${B} flex items-center gap-1.5 cursor-pointer" title="Pilih warna header sendiri">Kustom <input type="color" id="dceCardColor" value="#dbeafe" class="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer"></label>
@@ -114,7 +114,7 @@
   let pvUrls = [];
   const statusChip = (el, terbit) => {
     el.textContent = terbit ? 'TERSEDIA · terlihat siswa' : 'DRAFT · belum terlihat siswa';
-    el.className = 'text-[10px] font-mono font-bold px-2 py-1 rounded-md ' + (terbit ? 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-950/40' : 'text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40');
+    el.className = 'text-[10px] font-mono font-bold px-2 py-1 rounded-md ' + (terbit ? 'text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-950/40' : 'text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40');
   };
   function openPreview(d, terbit) {
     const f = $('#dcpFrame');

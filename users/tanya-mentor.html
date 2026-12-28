@@ -112,11 +112,11 @@
   .btn-pri:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
   .msg-ok {
     margin-top: 10px; padding: 10px 12px; border-radius: 12px;
-    background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13.5px; font-weight: 600;
+    background: #E5EDFF; border: 1px solid #a7f3d0; color: #0C1330; font-size: 13.5px; font-weight: 600;
     display: flex; align-items: center; gap: 8px;
   }
   html.dark .msg-ok, html[data-theme="dark"] .msg-ok {
-    background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7;
+    background: rgba(0, 82, 255, 0.14); border-color: rgba(0, 82, 255, 0.35); color: #6ee7b7;
   }
   .msg-err {
     margin-top: 10px; padding: 10px 12px; border-radius: 12px;
@@ -139,10 +139,10 @@
   }
   .b-belum { background: #fef3c7; color: #92400e; }
   .b-dijawab { background: var(--primary-soft); color: var(--primary); }
-  .b-selesai { background: #d1fae5; color: #065f46; }
+  .b-selesai { background: #E5EDFF; color: #0C1330; }
   html.dark .b-belum, html[data-theme="dark"] .b-belum { background: rgba(245,158,11,0.18); color: #fcd34d; }
   html.dark .b-dijawab, html[data-theme="dark"] .b-dijawab { background: rgba(99,102,241,0.22); color: #c7d2fe; }
-  html.dark .b-selesai, html[data-theme="dark"] .b-selesai { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  html.dark .b-selesai, html[data-theme="dark"] .b-selesai { background: rgba(0, 82, 255,0.2); color: #6ee7b7; }
   .thread {
     margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border);
     display: grid; gap: 10px;
@@ -151,9 +151,9 @@
     padding: 10px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.5; word-break: break-word;
   }
   .b-me { background: #ffffff; border: 1px solid var(--border); }
-  .b-mentor { background: #ecfdf5; border: 1px solid #a7f3d0; }
-  html.dark .b-me, html[data-theme="dark"] .b-me { background: rgba(16, 185, 129,0.12); border-color: rgba(16, 185, 129,0.3); }
-  html.dark .b-mentor, html[data-theme="dark"] .b-mentor { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3); }
+  .b-mentor { background: #E5EDFF; border: 1px solid #a7f3d0; }
+  html.dark .b-me, html[data-theme="dark"] .b-me { background: rgba(0, 82, 255,0.12); border-color: rgba(0, 82, 255,0.3); }
+  html.dark .b-mentor, html[data-theme="dark"] .b-mentor { background: rgba(0, 82, 255,0.12); border-color: rgba(0, 82, 255,0.3); }
   .b-who { font-size: 12px; font-weight: 600; margin-bottom: 3px; color: var(--text-muted); }
   .reply-box { display: flex; gap: 8px; margin-top: 6px; }
   .reply-box input {
@@ -167,8 +167,8 @@
   }
   .btn-sm:hover { background: var(--primary-dark); }
   .btn-done {
-    padding: 8px 14px; min-height: 38px; border-radius: 9999px; border: 1.5px solid #059669;
-    background: transparent; color: #059669; font: inherit; font-weight: 600;
+    padding: 8px 14px; min-height: 38px; border-radius: 9999px; border: 1.5px solid #0052FF;
+    background: transparent; color: #0052FF; font: inherit; font-weight: 600;
     font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
   }
   html.dark .btn-done, html[data-theme="dark"] .btn-done { border-color: #34d399; color: #6ee7b7; }
@@ -194,7 +194,7 @@
       <form id="askForm">
         <div class="row2">
           <div class="fg">
-            <label for="fGrade">Jenjang <span id="gradeLockBadge" style="font-size:11px;font-weight:600;color:#059669;background:#ecfdf5;border:1px solid #a7f3d0;padding:1px 7px;border-radius:999px;margin-left:6px;display:none;">Sesuai Akun</span></label>
+            <label for="fGrade">Jenjang <span id="gradeLockBadge" style="font-size:11px;font-weight:600;color:#0052FF;background:#E5EDFF;border:1px solid #a7f3d0;padding:1px 7px;border-radius:999px;margin-left:6px;display:none;">Sesuai Akun</span></label>
             <select id="fGrade" required>
               <option value="SD">SD</option>
               <option value="SMP">SMP</option>

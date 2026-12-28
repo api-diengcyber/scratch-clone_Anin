@@ -18,7 +18,7 @@
   const STATUS = {
     needs_review: { label: 'Perlu review', cls: 'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30' },
     approved:     { label: 'Disetujui',    cls: 'bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-500/10 dark:text-sky-300 dark:border-sky-500/30' },
-    published:    { label: 'Terbit',       cls: 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30' },
+    published:    { label: 'Terbit',       cls: 'bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30' },
     disabled:     { label: 'Nonaktif',     cls: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' },
     rolled_back:  { label: 'Digantikan',   cls: 'bg-violet-50 text-violet-700 border-violet-200/80 dark:bg-violet-500/10 dark:text-violet-300 dark:border-violet-500/30' },
     rejected:     { label: 'Ditolak',      cls: 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30' },
@@ -149,7 +149,7 @@
     $('#plStats').innerHTML =
       box('Total Versi', 'fa-solid fa-puzzle-piece', 'bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400', state.items.length, `${new Set(state.items.map((v) => v.plugin_id)).size} plugin`) +
       box('Perlu Review', 'fa-solid fa-hourglass-half', 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400', n('needs_review'), 'Menunggu keputusan') +
-      box('Terbit', 'fa-solid fa-rocket', 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400', n('published'), 'Terlihat siswa') +
+      box('Terbit', 'fa-solid fa-rocket', 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400', n('published'), 'Terlihat siswa') +
       box('Ditolak', 'fa-solid fa-ban', 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400', n('rejected'), 'Tetap di karantina');
   }
 
@@ -178,7 +178,7 @@
       c.critical ? chip(`${c.critical} kritis`, 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300') : '',
       c.warnings ? chip(`${c.warnings} peringatan`, 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300') : '',
       c.other ? chip(`${c.other} temuan`, 'bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300') : '',
-      !(c.critical || c.warnings || c.other) ? chip('Tidak ada temuan', 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300') : '',
+      !(c.critical || c.warnings || c.other) ? chip('Tidak ada temuan', 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300') : '',
     ].join('');
     const buttons = (BY_STATUS[v.status] || ['report']).map((k) => {
       const a = ACTIONS[k];
@@ -258,7 +258,7 @@
     $('#plrTitle', modal).textContent = title || 'Laporan pemindaian';
     $('#plrSub', modal).textContent = sub || '';
     $('#plrBody', modal).innerHTML = `
-      ${sections || '<p class="px-3 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">Tidak ada temuan dari pemindaian otomatis. Tetap periksa isi plugin sebelum menyetujui.</p>'}
+      ${sections || '<p class="px-3 py-2.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-200">Tidak ada temuan dari pemindaian otomatis. Tetap periksa isi plugin sebelum menyetujui.</p>'}
       ${manual ? `<section><h4 class="font-bold text-slate-800 dark:text-slate-100 mb-1.5">Review manual</h4>
         <p class="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">${esc(manual.status || '')}${manual.reason ? `: ${esc(manual.reason)}` : ''}${manual.reviewedAt ? ` <span class="font-mono text-slate-400">(${esc(fmtDate(manual.reviewedAt))})</span>` : ''}</p></section>` : ''}
       ${facts.length ? `<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">${facts.map(([k, v]) => `<dt class="text-slate-400 font-mono">${esc(k)}</dt><dd class="text-slate-700 dark:text-slate-200 font-mono break-all">${esc(v)}</dd>`).join('')}</dl>` : ''}

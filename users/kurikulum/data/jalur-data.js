@@ -367,7 +367,7 @@ window.LP_DATA = {
             { id: "g1", warna: "#7c3aed", judul: "Dasar Membuat Game", desc: "Karakter berjalan, kontrol tombol, skor, dan waktu sampai game sederhana." },
             { id: "g1-j2", warna: "#0ea5e9", judul: "Kontrol & Aksi Pemain", desc: "Gerak lincah, lompat, suara aksi, sentuhan sprite, dan menghindar." },
             { id: "g1-j3", warna: "#f97316", judul: "Skor, Nyawa & Level", desc: "Menghitung poin, nyawa pemain, pindah level, dan kondisi menang/kalah." },
-            { id: "g1-j4", warna: "#10b981", judul: "Animasi & Efek Game", desc: "Kostum bergerak, efek klon, latar berganti, dan item bonus." },
+            { id: "g1-j4", warna: "#0052FF", judul: "Animasi & Efek Game", desc: "Kostum bergerak, efek klon, latar berganti, dan item bonus." },
             { id: "g1-j5", warna: "#ec4899", judul: "Game Arcade Lengkap", desc: "Layar mulai, tantangan beruntun, skor tertinggi, dan layar selesai." },
             { id: "g1-final", warna: "#eab308", judul: "Final Project Game Dev", desc: "Ujian akhir: buat game 2D lengkap karyamu sendiri tanpa materi." }
           ],
@@ -400,7 +400,7 @@ window.LP_DATA = {
             { id: "g2", warna: "#c026d3", judul: "Dasar Dunia 3D", desc: "Mengenal bentuk 3D, warna, ukuran, menyusun benda, dan SpawnLocation." },
             { id: "g2-j2", warna: "#0ea5e9", judul: "Arsitektur & Bangunan 3D", desc: "Merancang rumah, menara, jembatan, taman kota, dan skala presisi." },
             { id: "g2-j3", warna: "#f97316", judul: "Fisika & Obby 3D", desc: "Anchored vs jatuh, rintangan lompat, platform bertingkat, dan uji main." },
-            { id: "g2-j4", warna: "#10b981", judul: "Arena & Lingkungan 3D", desc: "Pulau mini, pepohonan, jalur jalan, dan arena petualangan 3D." },
+            { id: "g2-j4", warna: "#0052FF", judul: "Arena & Lingkungan 3D", desc: "Pulau mini, pepohonan, jalur jalan, dan arena petualangan 3D." },
             { id: "g2-j5", warna: "#7c3aed", judul: "Dunia Interaktif 3D", desc: "Rintangan menantang, zona rahasia, dekorasi detail, dan playtest." },
             { id: "g2-final", warna: "#eab308", judul: "Final Project 3D & Roblox", desc: "Ujian akhir: bangun dunia 3D utuh karyamu sendiri tanpa materi." }
           ],
@@ -613,7 +613,7 @@ window.LP_DATA = {
             ["Ada skor dan nyawa", "Ada minimal 2 level (backdrop)", "Ada kondisi menang dan kalah", "Aku memakai ide dari Task 1–5"])
         },
         {
-          id: "g1-j4", induk: "g1", emoji: "🎮", warna: "#10b981", judul: "Animasi & Efek Game",
+          id: "g1-j4", induk: "g1", emoji: "🎮", warna: "#0052FF", judul: "Animasi & Efek Game",
           tagline: "Buat gamemu terasa hidup!",
           desc: "Kostum bergerak, efek klon, latar berganti, dan item bonus.",
           topik: ["Animasi kostum", "Efek ukuran", "Latar dinamis", "Item bonus", "Efek gerak", "Project Animasi"],
@@ -689,7 +689,7 @@ window.LP_DATA = {
             ["Ada SpawnLocation dan garis finis", "Minimal 6 pijakan/rintangan", "Lintasan bisa dilewati saat ▶ Main", "Aku memakai ide dari Task 1–5"])
         },
         {
-          id: "g2-j4", induk: "g2", emoji: "🧊", warna: "#10b981", judul: "Arena & Lingkungan 3D",
+          id: "g2-j4", induk: "g2", emoji: "🧊", warna: "#0052FF", judul: "Arena & Lingkungan 3D",
           tagline: "Ciptakan dunia bertema alam & kota!",
           desc: "Pulau mini, pepohonan, jalur jalan, dan arena petualangan 3D.",
           topik: ["Pulau dasar", "Jalan & lampu", "Hutan mini", "Gerbang arena", "Dekorasi", "Project Arena"],

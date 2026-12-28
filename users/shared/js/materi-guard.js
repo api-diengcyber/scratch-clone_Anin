@@ -73,7 +73,7 @@
         '<div style="font-size:56px;line-height:1">📖</div>' +
         '<h2 style="margin:10px 0 6px;font-size:22px">Baca materinya dulu ya!</h2>' +
         '<p style="margin:0 0 18px;line-height:1.55;color:#475569">Task <b>' + esc(judul) + '</b> baru bisa dikerjakan setelah kamu membaca materinya <b>sampai selesai</b>.</p>' +
-        '<a href="' + esc(LP.materiHref(task, kembali)) + '" style="display:block;background:#10b981;color:#fff;text-decoration:none;font-weight:800;padding:13px;border-radius:14px;margin-bottom:10px">Baca Materi 📖</a>' +
+        '<a href="' + esc(LP.materiHref(task, kembali)) + '" style="display:block;background:#0052FF;color:#fff;text-decoration:none;font-weight:800;padding:13px;border-radius:14px;margin-bottom:10px">Baca Materi 📖</a>' +
         '<a href="' + esc(keJalur) + '" style="display:block;color:#4361ee;text-decoration:none;font-weight:700;padding:8px">← Kembali ke jalur belajar</a>' +
       '</div>';
     document.body.appendChild(ov);

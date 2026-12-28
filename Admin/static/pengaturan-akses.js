@@ -118,11 +118,11 @@
       ${badge ? `<span class="shrink-0 font-mono text-[10px] font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">${badge}</span>` : ''}</div>
     <div class="space-y-5">${inner}</div></section>`;
   const GRADE_UI = {
-    SD:  ['Visual Blocks', 'peer-checked:border-emerald-500 peer-checked:bg-emerald-50 peer-checked:text-emerald-800 dark:peer-checked:bg-emerald-500/10 dark:peer-checked:text-emerald-300', 'text-emerald-600 dark:text-emerald-400'],
+    SD:  ['Visual Blocks', 'peer-checked:border-blue-500 peer-checked:bg-blue-50 peer-checked:text-blue-800 dark:peer-checked:bg-blue-500/10 dark:peer-checked:text-blue-300', 'text-blue-600 dark:text-blue-400'],
     SMP: ['HTML/CSS/JS', 'peer-checked:border-sky-500 peer-checked:bg-sky-50 peer-checked:text-sky-800 dark:peer-checked:bg-sky-500/10 dark:peer-checked:text-sky-300', 'text-sky-600 dark:text-sky-400'],
     SMK: ['Fullstack Dev', 'peer-checked:border-purple-500 peer-checked:bg-purple-50 peer-checked:text-purple-800 dark:peer-checked:bg-purple-500/10 dark:peer-checked:text-purple-300', 'text-purple-600 dark:text-purple-400']
   };
-  const GRADE_UI_DEFAULT = ['Jenjang Tambahan', 'peer-checked:border-teal-500 peer-checked:bg-teal-50 peer-checked:text-teal-800 dark:peer-checked:bg-teal-500/10 dark:peer-checked:text-teal-300', 'text-teal-600 dark:text-teal-400'];
+  const GRADE_UI_DEFAULT = ['Jenjang Tambahan', 'peer-checked:border-blue-500 peer-checked:bg-blue-50 peer-checked:text-blue-800 dark:peer-checked:bg-blue-500/10 dark:peer-checked:text-blue-300', 'text-blue-600 dark:text-blue-400'];
   const gradeCards = (sel) => `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${Object.entries(getDynamicGrades()).map(([k, l]) => { const ui = GRADE_UI[k] || GRADE_UI_DEFAULT; return `<label class="relative cursor-pointer"><input type="checkbox" name="grades" value="${esc(k)}" ${sel.includes(k) ? 'checked' : ''} class="peer sr-only">
     <span class="flex flex-col items-center justify-center text-center p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 ${ui[1]} peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500/50 hover:shadow-sm transition"><span class="text-xs font-bold uppercase tracking-wider">${esc(l)}</span><span class="text-[10px] mt-0.5 opacity-80">${ui[0]}</span></span>
     <i class="fa-solid fa-circle-check absolute top-1.5 right-1.5 text-[11px] opacity-0 peer-checked:opacity-100 transition ${ui[2]}"></i></label>`; }).join('')}</div>`;
@@ -182,7 +182,7 @@
         <div class="flex items-center gap-3 self-start md:self-auto">
           <button type="button" id="stReset" class="dc-btn dc-btn-ghost" disabled>Reset</button>
           <button type="button" id="stSave" class="${BTN}${BTN_OFF}" disabled><i class="fa-solid fa-floppy-disk"></i>Simpan Perubahan</button></div></div>
-      <nav id="stTabs" class="sticky top-16 z-20 -mx-1 px-1 flex items-center gap-1 sm:gap-2 overflow-x-auto whitespace-nowrap bg-[#eef4f0]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <nav id="stTabs" class="sticky top-16 z-20 -mx-1 px-1 flex items-center gap-1 sm:gap-2 overflow-x-auto whitespace-nowrap bg-[#ECEFF6]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
         ${TABS.map(([id, ic, t]) => `<button type="button" data-tabbtn="${id}" class="flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-[13px] font-semibold border-b-2 -mb-px transition hover:text-slate-800 dark:hover:text-slate-200 ${id === 'profil' ? TAB_ON.join(' ') : TAB_OFF.join(' ')}"><i class="fa-solid ${ic}"></i>${t}</button>`).join('')}</nav>
       ${demoNote(settings, '/api/admin/settings')}
       <p id="stErr" class="hidden text-xs font-medium rounded-xl px-4 py-3 bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30" role="alert"></p>
@@ -280,7 +280,7 @@
     admin: ['Admin', 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/10 dark:text-indigo-300 dark:border-indigo-500/30'],
     instruktur: ['Instruktur', 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/10 dark:text-sky-300 dark:border-sky-500/30'],
     siswa: ['Siswa', 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-500/10 dark:text-violet-300 dark:border-violet-500/30'],
-    ortu: ['Orang Tua', 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30']
+    ortu: ['Orang Tua', 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30']
   };
   const roleStore = objStore('/api/admin/roles', 'roles', 'dc-roles', () => ({
     admin: PERMS.map((p) => p[0]),
@@ -324,7 +324,7 @@
           <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${esc(p.email)}</p></div></div></td>
         <td class="py-3.5 px-4"><span class="text-xs font-medium px-2.5 py-1 rounded-full border whitespace-nowrap ${role[1]}">${role[0]}</span></td>
         <td class="py-3.5 px-4"><div class="flex flex-wrap gap-1">${(p.grades || []).length ? p.grades.map((g) => `<span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${esc(GRADES[g] || g)}</span>`).join('') : '<span class="text-xs text-slate-300 dark:text-slate-600">—</span>'}</div></td>
-        <td class="py-3.5 px-4"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${p.active ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}"><span class="w-1.5 h-1.5 rounded-full ${p.active ? 'bg-emerald-500' : 'bg-slate-400'}"></span>${p.active ? 'Aktif' : 'Nonaktif'}</span></td>
+        <td class="py-3.5 px-4"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${p.active ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30' : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}"><span class="w-1.5 h-1.5 rounded-full ${p.active ? 'bg-blue-500' : 'bg-slate-400'}"></span>${p.active ? 'Aktif' : 'Nonaktif'}</span></td>
         <td class="py-3.5 px-6 text-right"><div class="inline-flex items-center gap-1">
           <button type="button" data-a="edit" data-id="${p.id}" class="dc-ib dc-ib-edit" title="Ubah"><i class="fa-solid fa-pen"></i></button>
           <button type="button" data-a="toggle" data-id="${p.id}" ${self ? 'disabled' : ''} class="dc-ib dc-ib-warn" title="${self ? 'Akun Anda sendiri tidak bisa dinonaktifkan' : p.active ? 'Nonaktifkan' : 'Aktifkan'}"><i class="fa-solid ${p.active ? 'fa-user-slash' : 'fa-user-check'}"></i></button>

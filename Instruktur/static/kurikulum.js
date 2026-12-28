@@ -1,4 +1,4 @@
-Ôªø/* Modul & Kurikulum: CRUD Jalur Belajar + Materi, tampilan kartu bergaya baru.
+/* Modul & Kurikulum: CRUD Jalur Belajar + Materi, tampilan kartu bergaya baru.
    Data disimpan di backend lewat /api/admin/curriculum. Seed awal hanya dipakai
    saat server belum punya dokumen kurikulum. */
 (function () {
@@ -15,18 +15,18 @@
     SMP: { urut: 2, label: 'SMP (Python & Web)', dot: '#0ea5e9' },
     SMK: { urut: 3, label: 'SMA / SMK (Fullstack)', dot: '#6366f1' },
   };
-  const TAHAP_PALET = ['#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#ef4444', '#84cc16'];
+  const TAHAP_PALET = ['#0ea5e9', '#0052FF', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#ef4444', '#84cc16'];
   const TAHAP_WARNA = new Proxy({}, { get: (_, t) => TAHAP_PALET[(((Number(t) || 1) - 1) % TAHAP_PALET.length + TAHAP_PALET.length) % TAHAP_PALET.length] });
-  // Judul & ikon tiap tahap (header grup: "SMP ‚Ä¢ TAHAP 1  Python Start")
+  // Judul & ikon tiap tahap (header grup: "SMP ï TAHAP 1  Python Start")
   const TAHAP_INFO = {
     'SD|1': { nama: 'Basic', ikon: 'fa-solid fa-seedling', warna: '#f59e0b' },
     'SD|2': { nama: 'Explore', ikon: 'fa-solid fa-compass', warna: '#0ea5e9' },
     'SMP|1': { nama: 'Python Start', ikon: 'fa-brands fa-python', warna: '#2563eb' },
     'SMP|2': { nama: 'AI & Creative Tech', ikon: 'fa-solid fa-robot', warna: '#8f6bff' },
     'SMP|3': { nama: 'Game Dev 3D Lanjutan', ikon: 'fa-solid fa-cube', warna: '#f97316' },
-    'SMK|1': { nama: 'Python Lanjutan & Algoritma', ikon: 'fa-brands fa-python', warna: '#0f9b8e', meta: 'Usia 15‚Äì18 tahun ¬∑ 36 Pertemuan ¬∑ 90 Menit/Sesi' },
-    'SMK|2': { nama: 'Web Development Advanced', ikon: 'fa-brands fa-html5', warna: '#e11d48', meta: 'Usia 15‚Äì18 tahun ¬∑ 36 Pertemuan ¬∑ 90 Menit/Sesi' },
-    'SMK|3': { nama: 'Data & AI Terapan', ikon: 'fa-solid fa-brain', warna: '#7c3aed', meta: 'Usia 15‚Äì18 tahun ¬∑ 36 Pertemuan ¬∑ 90 Menit/Sesi' },
+    'SMK|1': { nama: 'Python Lanjutan & Algoritma', ikon: 'fa-brands fa-python', warna: '#0f9b8e', meta: 'Usia 15ñ18 tahun ∑ 36 Pertemuan ∑ 90 Menit/Sesi' },
+    'SMK|2': { nama: 'Web Development Advanced', ikon: 'fa-brands fa-html5', warna: '#e11d48', meta: 'Usia 15ñ18 tahun ∑ 36 Pertemuan ∑ 90 Menit/Sesi' },
+    'SMK|3': { nama: 'Data & AI Terapan', ikon: 'fa-solid fa-brain', warna: '#7c3aed', meta: 'Usia 15ñ18 tahun ∑ 36 Pertemuan ∑ 90 Menit/Sesi' },
   };
   const IKON_DEFAULT = 'fa-solid fa-cube';
 
@@ -35,22 +35,22 @@
   // Lencana didapat kalau SEMUA task selesai DAN Project Akhir / Capstone selesai (lihat laporan/laporan.html).
   const LENCANA_USER = {
     jalur: {
-      'SD|Animasi Sederhana': 'üé¨ Lencana Animator', 'SD|Seni dari Komputer': 'üé® Lencana Seniman Digital',
-      'SD|Memahat Tanah Liat': 'üè∫ Lencana Pemahat Cilik', 'SD|Mendesain Rumah': 'üè† Lencana Arsitek Cilik',
-      'SD|Animasi ala Peppa Pig': 'üê∑ Lencana Sutradara Cilik', 'SD|Game Development': 'üéÆ Lencana Game Developer',
-      'SD|3D & Roblox': 'üßä Lencana Pembangun 3D', 'SD|Website Development': 'üåê Lencana Web Developer',
+      'SD|Animasi Sederhana': '?? Lencana Animator', 'SD|Seni dari Komputer': '?? Lencana Seniman Digital',
+      'SD|Memahat Tanah Liat': '?? Lencana Pemahat Cilik', 'SD|Mendesain Rumah': '?? Lencana Arsitek Cilik',
+      'SD|Animasi ala Peppa Pig': '?? Lencana Sutradara Cilik', 'SD|Game Development': '?? Lencana Game Developer',
+      'SD|3D & Roblox': '?? Lencana Pembangun 3D', 'SD|Website Development': '?? Lencana Web Developer',
     },
     tahap: {
-      'SMP|Python Start': 'üêç Lencana Programmer Python', 'SMP|AI & Creative Tech': 'ü§ñ Lencana Kreator AI',
-      'SMP|Game Dev 3D Lanjutan': 'üéÆ Lencana Game Developer 3D',
-      'SMK|Python Lanjutan & Algoritma': 'üßÆ Lencana Master Algoritma', 'SMK|Web Development Advanced': 'üåê Lencana Web Developer Pro',
-      'SMK|Data & AI Terapan': 'üìä Lencana Data & AI Explorer',
+      'SMP|Python Start': '?? Lencana Programmer Python', 'SMP|AI & Creative Tech': '?? Lencana Kreator AI',
+      'SMP|Game Dev 3D Lanjutan': '?? Lencana Game Developer 3D',
+      'SMK|Python Lanjutan & Algoritma': '?? Lencana Master Algoritma', 'SMK|Web Development Advanced': '?? Lencana Web Developer Pro',
+      'SMK|Data & AI Terapan': '?? Lencana Data & AI Explorer',
     },
   };
   // Cadangan menurut nomor tahap (portal siswa): dipakai kalau nama tahap di server berbeda/belum diganti.
   const LENCANA_NO = {
-    'SMP|1': 'üêç Lencana Programmer Python', 'SMP|2': 'ü§ñ Lencana Kreator AI', 'SMP|3': 'üéÆ Lencana Game Developer 3D',
-    'SMK|1': 'üßÆ Lencana Master Algoritma', 'SMK|2': 'üåê Lencana Web Developer Pro', 'SMK|3': 'üìä Lencana Data & AI Explorer',
+    'SMP|1': '?? Lencana Programmer Python', 'SMP|2': '?? Lencana Kreator AI', 'SMP|3': '?? Lencana Game Developer 3D',
+    'SMK|1': '?? Lencana Master Algoritma', 'SMK|2': '?? Lencana Web Developer Pro', 'SMK|3': '?? Lencana Data & AI Explorer',
   };
   // Isi lencana yang masih kosong dengan data portal siswa (hanya di memori, baru tersimpan bila admin menyimpan).
   function fillLencana(d) {
@@ -79,39 +79,39 @@
     mk('SD', 2, 'Game Development', '#7c3aed', 'fa-solid fa-gamepad',
       'Jalur 2D Game Development: dari karakter berjalan, kontrol, skor, animasi, arcade sampai Final Project.',
       { lab: 6, proyek: 'Game 2D Lengkap', materi: [
-        lab('Dasar Membuat Game', 'Block Editor ¬∑ 5 Task + Project', '60 Mnt'),
-        lab('Kontrol & Aksi Pemain', 'Block Editor ¬∑ 5 Task + Project', '60 Mnt'),
-        lab('Skor, Nyawa & Level', 'Block Editor ¬∑ 5 Task + Project', '60 Mnt'),
-        lab('Animasi & Efek Game', 'Block Editor ¬∑ 5 Task + Project', '60 Mnt'),
-        lab('Game Arcade Lengkap', 'Block Editor ¬∑ 5 Task + Project', '60 Mnt'),
+        lab('Dasar Membuat Game', 'Block Editor ∑ 5 Task + Project', '60 Mnt'),
+        lab('Kontrol & Aksi Pemain', 'Block Editor ∑ 5 Task + Project', '60 Mnt'),
+        lab('Skor, Nyawa & Level', 'Block Editor ∑ 5 Task + Project', '60 Mnt'),
+        lab('Animasi & Efek Game', 'Block Editor ∑ 5 Task + Project', '60 Mnt'),
+        lab('Game Arcade Lengkap', 'Block Editor ∑ 5 Task + Project', '60 Mnt'),
         lab('Final Project Game Dev', 'Ujian Final Project', '90 Mnt', true),
       ] }),
     mk('SD', 2, '3D & Roblox', '#c026d3', 'fa-solid fa-cube',
       'Jalur 3D: membangun benda, arsitektur, obby, arena, dan dunia interaktif sampai Final Project.',
       { lab: 6, proyek: 'Dunia 3D Utuh', materi: [
-        lab('Dasar Dunia 3D', 'Editor 3D ¬∑ 8 Task + Project', '60 Mnt'),
-        lab('Arsitektur & Bangunan 3D', 'Editor 3D ¬∑ 5 Task + Project', '60 Mnt'),
-        lab('Fisika & Obby 3D', 'Editor 3D ¬∑ 5 Task + Project', '60 Mnt'),
-        lab('Arena & Lingkungan 3D', 'Editor 3D ¬∑ 5 Task + Project', '60 Mnt'),
-        lab('Dunia Interaktif 3D', 'Editor 3D ¬∑ 5 Task + Project', '60 Mnt'),
+        lab('Dasar Dunia 3D', 'Editor 3D ∑ 8 Task + Project', '60 Mnt'),
+        lab('Arsitektur & Bangunan 3D', 'Editor 3D ∑ 5 Task + Project', '60 Mnt'),
+        lab('Fisika & Obby 3D', 'Editor 3D ∑ 5 Task + Project', '60 Mnt'),
+        lab('Arena & Lingkungan 3D', 'Editor 3D ∑ 5 Task + Project', '60 Mnt'),
+        lab('Dunia Interaktif 3D', 'Editor 3D ∑ 5 Task + Project', '60 Mnt'),
         lab('Final Project 3D & Roblox', 'Ujian Final Project', '90 Mnt', true),
       ] }),
     mk('SD', 2, 'Website Development', '#437f08', 'fa-solid fa-globe',
       'Jalur Website Development: HTML, CSS, layout, komponen, portofolio mini sampai Final Project.',
       { lab: 6, proyek: 'Website Lengkap', materi: [
-        lab('Dasar HTML & Halaman Web', 'Text Editor ¬∑ 5 Task + Project', '60 Mnt'),
-        lab('Styling dengan CSS', 'Text Editor ¬∑ 5 Task + Project', '60 Mnt'),
-        lab('Layout & Navigasi Web', 'Text Editor ¬∑ 5 Task + Project', '60 Mnt'),
-        lab('Komponen & Konten Web', 'Text Editor ¬∑ 5 Task + Project', '60 Mnt'),
-        lab('Website Portofolio Mini', 'Text Editor ¬∑ 5 Task + Project', '60 Mnt'),
+        lab('Dasar HTML & Halaman Web', 'Text Editor ∑ 5 Task + Project', '60 Mnt'),
+        lab('Styling dengan CSS', 'Text Editor ∑ 5 Task + Project', '60 Mnt'),
+        lab('Layout & Navigasi Web', 'Text Editor ∑ 5 Task + Project', '60 Mnt'),
+        lab('Komponen & Konten Web', 'Text Editor ∑ 5 Task + Project', '60 Mnt'),
+        lab('Website Portofolio Mini', 'Text Editor ∑ 5 Task + Project', '60 Mnt'),
         lab('Final Project Website', 'Ujian Final Project', '90 Mnt', true),
       ] }),
 
-    // ===== SMP ¬∑ Tahap 1 ‚Äî Python Start =====
+    // ===== SMP ∑ Tahap 1 ó Python Start =====
     mk('SMP', 1, 'Dasar Python & Variabel', '#2563eb', 'fa-brands fa-python',
       'Sintaks `print()` pertama, manajemen variabel memori, tipe data primitif, dan interaktivitas `input()`.',
       { tags: ['Syntax', 'Variables', 'Data Types'], lab: 8, durasi: '3.5 Jam', siswa: 420,
-        meta: '36 Pertemuan ¬∑ 90 Menit/Sesi',
+        meta: '36 Pertemuan ∑ 90 Menit/Sesi',
         materi: [
           lab('Pengenalan Lingkungan Coding', 'Hands-on', '15 Mnt'),
           lab('Variabel & Penamaan Identifier', 'Live Compiler', '25 Mnt'),
@@ -134,7 +134,7 @@
       'Proyek tim penutup Tahap 1: tantangan coding nyata secara kolaboratif dengan Git dan presentasi kode.',
       { tags: ['Teamwork', 'Portfolio', 'Review'], capstone: true, durasi: '6.0 Jam', siswa: 260, proyek: 'Karya tim' }),
 
-    // ===== SMP ¬∑ Tahap 2 ‚Äî AI & Creative Tech (sama dengan portal siswa) =====
+    // ===== SMP ∑ Tahap 2 ó AI & Creative Tech (sama dengan portal siswa) =====
     mk('SMP', 2, 'Prompt Engineering', '#8f6bff', 'fa-solid fa-comments', 'Menulis prompt yang jelas dan terarah.'),
     mk('SMP', 2, 'Web HTML/CSS via AI', '#8f6bff', 'fa-brands fa-html5', 'Dasar HTML/CSS dan memeriksa kode AI.'),
     mk('SMP', 2, '14 Tools AI', '#8f6bff', 'fa-solid fa-toolbox', 'Audio, video, dan gambar dengan AI.'),
@@ -142,7 +142,7 @@
     mk('SMP', 2, 'Game & Storytelling', '#8f6bff', 'fa-solid fa-book-open', 'Board game dan cerita bercabang.'),
     mk('SMP', 2, 'Portofolio Web', '#8f6bff', 'fa-solid fa-globe', 'Website portofolio online.', { capstone: true, proyek: 'Portofolio website online' }),
 
-    // ===== SMP ¬∑ Tahap 3 ‚Äî Game Dev 3D Lanjutan =====
+    // ===== SMP ∑ Tahap 3 ó Game Dev 3D Lanjutan =====
     mk('SMP', 3, 'World Building & Transformasi', '#f97316', 'fa-solid fa-earth-asia', 'Membangun dunia 3D dan memindah/memutar objek.'),
     mk('SMP', 3, 'Kontrol Karakter', '#f97316', 'fa-solid fa-person-running', 'Menggerakkan karakter dengan keyboard dan mouse.'),
     mk('SMP', 3, 'Fisika & Raycast', '#f97316', 'fa-solid fa-atom', 'Gravitasi, tabrakan, dan raycast.'),
@@ -150,21 +150,21 @@
     mk('SMP', 3, 'Optimasi Performa', '#f97316', 'fa-solid fa-gauge-high', 'Membuat game 3D tetap lancar.'),
     mk('SMP', 3, '3D Game Showcase', '#f97316', 'fa-solid fa-trophy', 'Pameran game 3D akhir tahap.', { capstone: true, proyek: 'Game 3D showcase' }),
 
-    // ===== SMA/SMK (usia 15-18) ¬∑ Tahap 1 ‚Äî Python Lanjutan & Algoritma =====
+    // ===== SMA/SMK (usia 15-18) ∑ Tahap 1 ó Python Lanjutan & Algoritma =====
     mk('SMK', 1, 'Struktur Data: List, Dict & Set', '#0f9b8e', 'fa-solid fa-box', 'List, tuple, dict, set, dan kapan memakainya.'),
     mk('SMK', 1, 'Algoritma Pencarian & Pengurutan', '#0f9b8e', 'fa-solid fa-magnifying-glass', 'Linear search, binary search, bubble sort.'),
     mk('SMK', 1, 'Fungsi Lanjut & Rekursi', '#0f9b8e', 'fa-solid fa-repeat', 'Parameter default, lambda, comprehension, rekursi.'),
     mk('SMK', 1, 'File, JSON & Penanganan Error', '#0f9b8e', 'fa-solid fa-floppy-disk', 'Membaca dan menulis file, JSON, try/except.'),
     mk('SMK', 1, 'OOP Lanjutan', '#0f9b8e', 'fa-solid fa-cubes', 'Enkapsulasi, polimorfisme, method khusus.'),
     mk('SMK', 1, 'Capstone: Aplikasi Python', '#0f9b8e', 'fa-solid fa-trophy', 'Aplikasi lengkap dari rencana sampai presentasi.', { capstone: true }),
-    // ===== SMA/SMK ¬∑ Tahap 2 ‚Äî Web Development Advanced =====
+    // ===== SMA/SMK ∑ Tahap 2 ó Web Development Advanced =====
     mk('SMK', 2, 'HTML Semantik & Layout CSS', '#e11d48', 'fa-solid fa-compass', 'Header, main, section, flexbox, grid.'),
     mk('SMK', 2, 'Responsif & Aksesibilitas', '#e11d48', 'fa-solid fa-mobile-screen-button', 'Media query, ukuran relatif, web untuk semua orang.'),
     mk('SMK', 2, 'JavaScript Dasar & DOM', '#e11d48', 'fa-solid fa-bolt', 'Variabel, fungsi, mengubah halaman lewat kode.'),
     mk('SMK', 2, 'JavaScript Interaktif & Data', '#e11d48', 'fa-solid fa-note-sticky', 'Event, array, localStorage, dan data JSON.'),
     mk('SMK', 2, 'Web App Mini & Kerapian Kode', '#e11d48', 'fa-solid fa-puzzle-piece', 'Menyatukan HTML, CSS, JS jadi aplikasi yang rapi.'),
     mk('SMK', 2, 'Capstone: Aplikasi Web', '#e11d48', 'fa-solid fa-rocket', 'Aplikasi web interaktif dari rancangan sampai demo.', { capstone: true }),
-    // ===== SMA/SMK ¬∑ Tahap 3 ‚Äî Data & AI Terapan =====
+    // ===== SMA/SMK ∑ Tahap 3 ó Data & AI Terapan =====
     mk('SMK', 3, 'Berpikir dengan Data', '#7c3aed', 'fa-solid fa-magnifying-glass-chart', 'Mengumpulkan, merapikan, dan membaca data.'),
     mk('SMK', 3, 'Statistik Dasar dengan Python', '#7c3aed', 'fa-solid fa-chart-line', 'Rata-rata, median, modus, dan sebaran.'),
     mk('SMK', 3, 'Visualisasi & Bercerita dengan Data', '#7c3aed', 'fa-solid fa-chart-pie', 'Memilih grafik yang tepat dan menceritakannya.'),
@@ -209,7 +209,7 @@
             label: sub.induk ? sub.judul : (t.label || labels[idx] || 'Berkreasi'),
             desc: t.desc || '', poin: Number(t.poin) || Number(window.LP_DATA.POIN_TASK) || 10,
             hint: t.hint || '', type: t.type || 'interactive',
-            goals: Array.isArray(t.goals) ? t.goals : (Array.isArray(t.steps) && t.steps.length && (sub.id === 'r1' || sub.id === 'w1' || sub.induk === 'g2' || sub.induk === 'g3') ? t.steps.map((text) => ({ text })) : [{ rule: 'flag', text: 'Pakai blok "when üö© clicked"' }])
+            goals: Array.isArray(t.goals) ? t.goals : (Array.isArray(t.steps) && t.steps.length && (sub.id === 'r1' || sub.id === 'w1' || sub.induk === 'g2' || sub.induk === 'g3') ? t.steps.map((text) => ({ text })) : [{ rule: 'flag', text: 'Pakai blok "when ?? clicked"' }])
           });
           materi.push({
             id: `${sub.id}-m${idx + 1}`, judul: t.title || `Materi ${idx + 1}`,
@@ -380,13 +380,13 @@
         <p class="text-2xl font-extrabold text-slate-900 dark:text-white ${m.text} transition-colors"><span data-key="${m.key}" data-count="${m.value}">${m.value.toLocaleString('id-ID')}</span> <span class="text-xs font-normal text-slate-400">${m.unit}</span></p>
         <div class="mt-1 flex items-center justify-between text-[11px] font-mono">
           <span class="text-slate-500 dark:text-slate-400">${m.note}</span>
-          <span class="${m.active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} text-sky-600 dark:text-sky-400 font-bold transition-opacity">${m.active ? 'Aktif ‚úï' : m.hint + ' ‚Üí'}</span>
+          <span class="${m.active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} text-sky-600 dark:text-sky-400 font-bold transition-opacity">${m.active ? 'Aktif ?' : m.hint + ' ?'}</span>
         </div>
       </div>`;
     (document.getElementById('kurStats') || document.createElement('div')).innerHTML =
       box({ key: 'modul', label: 'Total Modul', icon: 'fa-solid fa-cube', tone: 'bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400', hover: 'hover:border-sky-300 dark:hover:border-sky-500/50', text: 'group-hover:text-sky-600 dark:group-hover:text-sky-400', value: jalur.length, unit: 'Modul', note: `${Object.keys(JENJANG).filter((k) => jalur.some((j) => j.jenjang === k)).length} jenjang`, hint: 'Reset filter', active: false }) +
       box({ key: 'lab', label: 'Total Materi', icon: 'fa-solid fa-code', tone: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400', hover: 'hover:border-indigo-300 dark:hover:border-indigo-500/50', text: 'group-hover:text-indigo-600 dark:group-hover:text-indigo-400', value: totalLab, unit: 'Materi', note: 'Materi & praktik', hint: 'Urutkan', active: sortBy === 'lab' }) +
-      box({ key: 'siswa', label: 'Siswa Aktif', icon: 'fa-solid fa-users', tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400', hover: 'hover:border-emerald-300 dark:hover:border-emerald-500/50', text: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400', value: totalSiswa, unit: 'Siswa', note: 'Jumlah per modul', hint: 'Urutkan', active: sortBy === 'siswa' });
+      box({ key: 'siswa', label: 'Siswa Aktif', icon: 'fa-solid fa-users', tone: 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400', hover: 'hover:border-blue-300 dark:hover:border-blue-500/50', text: 'group-hover:text-blue-600 dark:group-hover:text-blue-400', value: totalSiswa, unit: 'Siswa', note: 'Jumlah per modul', hint: 'Urutkan', active: sortBy === 'siswa' });
     $('#kurCount').textContent = `${jalur.length} Modul Aktif`;
     animateStats();
   }
@@ -407,9 +407,9 @@
       ? `<div class="flex flex-wrap gap-1.5 pt-1">${j.tags.map((t) => `<span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${esc(t)}</span>`).join('')}</div>` : '';
     const n = labCount(j);
     const metrics = [
-      j.capstone ? ['PROYEK', '1 Akhir', ''] : ['MATERI', n ? `${n} Lab` : '‚Äî', ''],
-      ['DURASI', j.durasi || '‚Äî', ''],
-      [j.capstone ? 'TIM' : 'SISWA', j.siswa ? `${j.siswa.toLocaleString('id-ID')} ${j.capstone ? 'Tim' : 'Aktif'}` : '‚Äî', `style="color:${c}"`],
+      j.capstone ? ['PROYEK', '1 Akhir', ''] : ['MATERI', n ? `${n} Lab` : 'ó', ''],
+      ['DURASI', j.durasi || 'ó', ''],
+      [j.capstone ? 'TIM' : 'SISWA', j.siswa ? `${j.siswa.toLocaleString('id-ID')} ${j.capstone ? 'Tim' : 'Aktif'}` : 'ó', `style="color:${c}"`],
     ];
     return `
     <div class="module-card group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between overflow-hidden" style="--c:${c}">
@@ -418,11 +418,11 @@
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-lg shadow-xs" style="${tint}"><i class="${esc(j.ikon || IKON_DEFAULT)}"></i></div>
             <div class="min-w-0">
-              <span class="inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded-md" style="${tint}">${esc(j.jenjang)} ‚Ä¢ ${j.capstone ? 'Capstone' : 'Tahap ' + tahapOf(j)}</span>
+              <span class="inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded-md" style="${tint}">${esc(j.jenjang)} ï ${j.capstone ? 'Capstone' : 'Tahap ' + tahapOf(j)}</span>
               <h3 class="mc-title font-bold text-slate-900 dark:text-white text-base mt-0.5 leading-snug transition-colors">${esc(j.nama)}</h3>
             </div>
           </div>
-          <span class="w-2.5 h-2.5 shrink-0 mt-1 rounded-full bg-emerald-500 ring-4 ring-emerald-50 dark:ring-emerald-950/50" title="Aktif di portal siswa"></span>
+          <span class="w-2.5 h-2.5 shrink-0 mt-1 rounded-full bg-blue-500 ring-4 ring-blue-50 dark:ring-blue-950/50" title="Aktif di portal siswa"></span>
         </div>
         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${j.ringkas ? fmt(j.ringkas) : '<em>Belum ada ringkasan.</em>'}</p>
         ${tags}
@@ -454,10 +454,10 @@
     return `
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
         <div class="flex items-center gap-2.5">
-          <span class="px-2.5 py-1 rounded-md font-mono text-[11px] font-bold uppercase tracking-wider" style="background:${c}1f;color:${c}">${esc(label)} ‚Ä¢ TAHAP ${tahap}</span>
+          <span class="px-2.5 py-1 rounded-md font-mono text-[11px] font-bold uppercase tracking-wider" style="background:${c}1f;color:${c}">${esc(label)} ï TAHAP ${tahap}</span>
           ${info ? `<h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider font-mono flex items-center gap-2"><i class="${esc(info.ikon || IKON_DEFAULT)}" style="color:${c}"></i>${esc(info.nama)}</h2>` : ''}
         </div>
-        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${rows.length} Modul${totalLab ? ` ‚Ä¢ ${totalLab} Materi` : ''}${info && info.meta ? ` ‚Ä¢ ${esc(info.meta)}` : ''}</span>
+        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${rows.length} Modul${totalLab ? ` ï ${totalLab} Materi` : ''}${info && info.meta ? ` ï ${esc(info.meta)}` : ''}</span>
       </div>`;
   }
 
@@ -527,10 +527,10 @@
     if (!j) return;
     const c = hex(j.warna);
     const badge = $('#prevBadge');
-    badge.textContent = `${j.jenjang === 'SMK' ? 'SMA/SMK' : j.jenjang} ‚Ä¢ ${j.capstone ? 'Capstone' : 'Tahap ' + tahapOf(j)}`;
+    badge.textContent = `${j.jenjang === 'SMK' ? 'SMA/SMK' : j.jenjang} ï ${j.capstone ? 'Capstone' : 'Tahap ' + tahapOf(j)}`;
     badge.style.cssText = `background:${c}1f;color:${c}`;
     $('#prevTitle').textContent = j.nama;
-    $('#prevSub').textContent = [j.lencana, j.meta, j.proyek && 'Proyek: ' + j.proyek].filter(Boolean).join(' ‚Ä¢ ') || 'Ruang KKA Runner Test Aktif';
+    $('#prevSub').textContent = [j.lencana, j.meta, j.proyek && 'Proyek: ' + j.proyek].filter(Boolean).join(' ï ') || 'Ruang KKA Runner Test Aktif';
     const list = j.materi || [];
     const tasks = j.tasks || [];
     if ($('#prevTaskCount')) $('#prevTaskCount').textContent = tasks.length;
@@ -540,19 +540,19 @@
           <span class="w-6 h-6 shrink-0 rounded-lg font-mono font-bold text-xs flex items-center justify-center" style="background:${c}1f;color:${c}">${i + 1}</span>
           <div class="min-w-0">
             <p class="font-bold text-slate-900 dark:text-white truncate">${esc(m.judul)}</p>
-            <span class="text-[11px] text-slate-400 font-mono">${esc([m.tipe, m.durasi].filter(Boolean).join(' ‚Ä¢ '))}</span>
+            <span class="text-[11px] text-slate-400 font-mono">${esc([m.tipe, m.durasi].filter(Boolean).join(' ï '))}</span>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
           ${m.tes ? '<span class="text-[10px] font-mono px-2 py-0.5 rounded font-semibold text-amber-600 bg-amber-50 dark:bg-amber-950/40">Mini Test</span>' : ''}
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded font-semibold ${isTerbit(m) ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40' : 'text-slate-500 bg-slate-200/70 dark:text-slate-300 dark:bg-slate-700/60'}">${isTerbit(m) ? 'Tersedia' : 'Draft'}</span>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded font-semibold ${isTerbit(m) ? 'text-blue-600 bg-blue-50 dark:bg-blue-950/40' : 'text-slate-500 bg-slate-200/70 dark:text-slate-300 dark:bg-slate-700/60'}">${isTerbit(m) ? 'Tersedia' : 'Draft'}</span>
           <button data-vmat="${esc(j.id)}|${esc(m.id)}" class="dc-ib dc-ib-view" aria-label="Lihat materi ${esc(m.judul)} sebagai siswa" title="Pratinjau tampilan siswa"><i class="fa-solid fa-eye"></i></button>
           <button data-pubmat="${esc(j.id)}|${esc(m.id)}" class="${isTerbit(m) ? 'dc-ib dc-ib-mute' : 'dc-btn dc-btn-ok dc-btn-sm'}" aria-label="${isTerbit(m) ? 'Tarik ke draft' : 'Unggah'} ${esc(m.judul)}" title="${isTerbit(m) ? 'Tarik ke draft (sembunyikan dari siswa)' : 'Unggah agar tersedia untuk siswa'}">${isTerbit(m) ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-cloud-arrow-up mr-1"></i>Unggah'}</button>
           <button data-emat="${esc(j.id)}|${esc(m.id)}" class="dc-ib dc-ib-edit" aria-label="Edit materi ${esc(m.judul)}" title="Edit materi"><i class="fa-solid fa-pen"></i></button>
           <button data-delmat="${esc(j.id)}|${esc(m.id)}" class="dc-ib dc-ib-danger" title="Hapus materi" aria-label="Hapus materi ${esc(m.judul)}"><i class="fa-solid fa-trash-can"></i></button>
         </div>
       </div>`).join('')
-      : '<div class="text-center text-slate-400 py-8">Belum ada materi di modul ini.<br>Klik ‚ÄúTambah Materi‚Äù untuk menambahkan.</div>';
+      : '<div class="text-center text-slate-400 py-8">Belum ada materi di modul ini.<br>Klik ìTambah Materiî untuk menambahkan.</div>';
 
     const mode = detectModuleEditorMode(j);
     const modeLabel = mode === 'python' ? 'Task Python' : mode === '3d' ? 'Task 3D' : mode === 'web' ? 'Task Web / Kode' : 'Task Scratch';
@@ -566,10 +566,10 @@
         return `
         <div class="group p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 h-6 shrink-0 rounded-lg font-mono font-bold text-xs flex items-center justify-center bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">T${i + 1}</span>
+            <span class="w-6 h-6 shrink-0 rounded-lg font-mono font-bold text-xs flex items-center justify-center bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">T${i + 1}</span>
             <div class="min-w-0">
               <p class="font-bold text-slate-900 dark:text-white truncate">${esc(t.title)}</p>
-              <span class="text-[11px] text-slate-400 font-mono">${esc(t.label || 'Berkreasi')} ‚Ä¢ ‚≠ê ${Number(t.poin) || 0} koin ‚Ä¢ ${effGoals.length} ${mode === 'scratch' ? 'syarat' : 'langkah'}</span>
+              <span class="text-[11px] text-slate-400 font-mono">${esc(t.label || 'Berkreasi')} ï ? ${Number(t.poin) || 0} koin ï ${effGoals.length} ${mode === 'scratch' ? 'syarat' : 'langkah'}</span>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -584,7 +584,7 @@
     const nTerbit = list.filter(isTerbit).length;
     $('#prevFoot').textContent = prevTab === 'tasks'
       ? `${tasks.length} ${modeLabel.toLowerCase()}`
-      : `${list.length} materi ¬∑ ${nTerbit} tersedia ¬∑ ${list.length - nTerbit} draft${j.lab && j.lab > list.length ? ` (target ${j.lab} materi)` : ''}`;
+      : `${list.length} materi ∑ ${nTerbit} tersedia ∑ ${list.length - nTerbit} draft${j.lab && j.lab > list.length ? ` (target ${j.lab} materi)` : ''}`;
   }
 
   function openPreview(id) {
@@ -732,7 +732,7 @@
     if (selected) nos.add(Number(selected));
     const arr = [...nos].sort((a, b) => a - b);
     f.tahap.innerHTML = arr.length
-      ? arr.map((n) => { const t = tahapInfo(jn, n); return `<option value="${n}">${n}${t ? ' ¬∑ ' + esc(t.nama) : ''}</option>`; }).join('')
+      ? arr.map((n) => { const t = tahapInfo(jn, n); return `<option value="${n}">${n}${t ? ' ∑ ' + esc(t.nama) : ''}</option>`; }).join('')
       : '<option value="">Belum ada tahap (buat di Kelola Tahap)</option>';
     if (selected) f.tahap.value = String(selected);
   }
@@ -796,7 +796,7 @@
             <div class="min-w-0">
               <div class="text-[11px] font-mono font-bold uppercase tracking-wider" style="color:${c}">Tahap ${t.no}</div>
               <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${esc(t.nama)}</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">${n} jalur${t.meta ? ' ‚Ä¢ ' + esc(t.meta) : ''}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${n} jalur${t.meta ? ' ï ' + esc(t.meta) : ''}</div>
               ${t.lencana ? `<div class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 truncate">${esc(t.lencana)}</div>` : ''}
             </div>
           </div>
@@ -877,7 +877,7 @@
     const t = tahapList.find((x) => tahapKey(x) === key); if (!t) return;
     const n = jalur.filter((j) => j.jenjang === t.jenjang && tahapOf(j) === t.no).length;
     if (n) return showToast(`Tahap ${t.no} masih dipakai ${n} jalur. Pindahkan atau hapus jalurnya dulu.`);
-    if (!(await dcConfirm({ title: 'Hapus tahap ini?', message: 'Tahap akan dihapus permanen dan tidak bisa dikembalikan.', detail: `Tahap ${t.no} ¬∑ ${t.nama}`, confirmText: 'Ya, hapus', tone: 'danger' }))) return;
+    if (!(await dcConfirm({ title: 'Hapus tahap ini?', message: 'Tahap akan dihapus permanen dan tidak bisa dikembalikan.', detail: `Tahap ${t.no} ∑ ${t.nama}`, confirmText: 'Ya, hapus', tone: 'danger' }))) return;
     tahapList = tahapList.filter((x) => tahapKey(x) !== key);
     if (!(await api.saveTahap(tahapList))) return;
     render();
@@ -912,7 +912,7 @@
     const wrap = $('#taskGoalsBuilder');
     if (!wrap) return;
     const row = document.createElement('div');
-    row.className = 'task-goal-row p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-slate-700 space-y-2';
+    row.className = 'task-goal-row p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-700 space-y-2';
     const rule = g?.requireLoop ? 'loop' : (typeof g?.minBlocks === 'number' ? 'min' : 'blocks');
     const blocksVal = rule === 'loop'
       ? (Array.isArray(g?.insideLoopBlocks) ? g.insideLoopBlocks.join(',') : '')
@@ -970,17 +970,17 @@
     ['minColors', 'Minimal jumlah warna berbeda', 'num', 3],
     ['sizeChanged', 'Ada benda yang ukurannya diubah', 'none'],
     ['orbited', 'Sudah memutar pandangan (orbit)', 'none'],
-    ['played', 'Sudah klik tombol ‚ñ∂ Main', 'none'],
+    ['played', 'Sudah klik tombol ? Main', 'none'],
     ['walked', 'Sudah berjalan di mode Main (WASD)', 'none'],
     ['jumped', 'Sudah melompat di mode Main (Spasi)', 'none'],
     ['unanchored', 'Ada benda tidak Anchored (jatuh)', 'none']
   ];
   const SHAPES_3D = [
-    ['box', 'üü¶ Balok (Box)'],
-    ['sphere', '‚ö™ Bola (Sphere)'],
-    ['cyl', 'ü•´ Tabung (Cylinder)'],
-    ['cone', 'üî∫ Kerucut (Cone)'],
-    ['spawn', '‚≠ê Tempat Muncul (SpawnLocation)']
+    ['box', '?? Balok (Box)'],
+    ['sphere', '? Bola (Sphere)'],
+    ['cyl', '?? Tabung (Cylinder)'],
+    ['cone', '?? Kerucut (Cone)'],
+    ['spawn', '? Tempat Muncul (SpawnLocation)']
   ];
 
   function addTask3dGoalRow(g) {
@@ -1018,7 +1018,7 @@
       else if (r === 'minColors') tInp.value = `Ada minimal ${n} warna berbeda`;
       else if (r === 'sizeChanged') tInp.value = 'Ada benda yang ukurannya sudah diubah';
       else if (r === 'orbited') tInp.value = 'Kamu sudah memutar pandangan';
-      else if (r === 'played') tInp.value = 'Kamu sudah klik ‚ñ∂ Main';
+      else if (r === 'played') tInp.value = 'Kamu sudah klik ? Main';
       else if (r === 'walked') tInp.value = 'Kamu sudah berjalan';
       else if (r === 'jumped') tInp.value = 'Kamu sudah melompat';
       else if (r === 'unanchored') tInp.value = 'Ada benda yang tidak Anchored';
@@ -1082,17 +1082,17 @@
     'g2-t3': [{ rule: 'minColors', min: 3, text: 'Ada minimal 3 warna berbeda' }, { rule: 'sizeChanged', text: 'Ada benda yang ukurannya sudah diubah' }],
     'g2-t4': [{ rule: 'minParts', min: 3, text: 'Ada minimal 3 benda' }, { rule: 'hasShape', shape: 'box', text: 'Ada balok untuk dinding' }, { rule: 'hasShape', shape: 'cone', text: 'Ada atap kerucut' }],
     'g2-t5': [{ rule: 'minParts', min: 4, text: 'Menara punya minimal 4 tingkat' }, { rule: 'minColors', min: 3, text: 'Ada minimal 3 warna' }],
-    'g2-t6': [{ rule: 'hasShape', shape: 'spawn', text: 'Ada Tempat Muncul' }, { rule: 'played', text: 'Kamu sudah klik ‚ñ∂ Main' }],
-    'g2-t7': [{ rule: 'minParts', min: 2, text: 'Minimal 2 benda' }, { rule: 'unanchored', text: 'Ada benda tidak Anchored yang jatuh' }, { rule: 'played', text: 'Kamu sudah klik ‚ñ∂ Main' }],
+    'g2-t6': [{ rule: 'hasShape', shape: 'spawn', text: 'Ada Tempat Muncul' }, { rule: 'played', text: 'Kamu sudah klik ? Main' }],
+    'g2-t7': [{ rule: 'minParts', min: 2, text: 'Minimal 2 benda' }, { rule: 'unanchored', text: 'Ada benda tidak Anchored yang jatuh' }, { rule: 'played', text: 'Kamu sudah klik ? Main' }],
     'g2-t8': [{ rule: 'hasShape', shape: 'spawn', text: 'Ada Tempat Muncul' }, { rule: 'minParts', min: 3, text: 'Ada minimal 3 benda' }, { rule: 'walked', text: 'Kamu sudah berjalan' }, { rule: 'jumped', text: 'Kamu sudah melompat' }]
   };
 
   const BUILTIN_TASK_GOALS = {
-    'p1-t1': [{ rule: 'flag', text: 'Pakai blok "when üö© clicked"' }, { text: 'Sambungkan blok "move 10 steps" di bawahnya', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }],
-    'p1-t2': [{ rule: 'flag', text: 'Pakai blok "when üö© clicked"' }, { text: 'Pakai blok "switch backdrop" atau "next backdrop"', requireBlocks: ['switch_backdrop', 'next_backdrop'] }],
-    'p1-t3': [{ rule: 'flag', text: 'Pakai blok "when üö© clicked"' }, { text: 'Pakai 2 blok bicara atau lebih (say / think)', requireBlocks: ['say', 'say_for_secs', 'think', 'think_for_secs'] }],
-    'p1-t4': [{ rule: 'flag', text: 'Pakai blok "when üö© clicked"' }, { text: 'Ada blok aksi (Motion / Looks)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada blok Sound di rangkaian yang sama', requireBlocks: ['start_sound', 'play_sound_until_done'] }],
-    'p1-t5': [{ rule: 'flag', text: 'Pakai blok "when üö© clicked"' }, { text: 'Ada blok gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada blok bicara (say / think)', requireBlocks: ['say', 'say_for_secs', 'think', 'think_for_secs'] }, { text: 'Ada blok suara (Sound)', requireBlocks: ['start_sound', 'play_sound_until_done'] }],
+    'p1-t1': [{ rule: 'flag', text: 'Pakai blok "when ?? clicked"' }, { text: 'Sambungkan blok "move 10 steps" di bawahnya', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }],
+    'p1-t2': [{ rule: 'flag', text: 'Pakai blok "when ?? clicked"' }, { text: 'Pakai blok "switch backdrop" atau "next backdrop"', requireBlocks: ['switch_backdrop', 'next_backdrop'] }],
+    'p1-t3': [{ rule: 'flag', text: 'Pakai blok "when ?? clicked"' }, { text: 'Pakai 2 blok bicara atau lebih (say / think)', requireBlocks: ['say', 'say_for_secs', 'think', 'think_for_secs'] }],
+    'p1-t4': [{ rule: 'flag', text: 'Pakai blok "when ?? clicked"' }, { text: 'Ada blok aksi (Motion / Looks)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada blok Sound di rangkaian yang sama', requireBlocks: ['start_sound', 'play_sound_until_done'] }],
+    'p1-t5': [{ rule: 'flag', text: 'Pakai blok "when ?? clicked"' }, { text: 'Ada blok gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada blok bicara (say / think)', requireBlocks: ['say', 'say_for_secs', 'think', 'think_for_secs'] }, { text: 'Ada blok suara (Sound)', requireBlocks: ['start_sound', 'play_sound_until_done'] }],
 
     // --- Goals baru untuk 3 Learning Path Editor3D ---
     '3d-t1': [{ rule: 'minParts', min: 1, text: 'Ada minimal 1 benda di dunia 3D' }, { rule: 'orbited', text: 'Kamu sudah memutar pandangan' }],
@@ -1100,11 +1100,11 @@
     '3d-t3': [{ rule: 'minColors', min: 3, text: 'Ada minimal 3 warna berbeda' }, { rule: 'sizeChanged', text: 'Ada benda yang ukurannya sudah diubah' }],
     '3d-t4': [{ rule: 'minParts', min: 3, text: 'Ada minimal 3 benda' }, { rule: 'hasShape', shape: 'box', text: 'Ada balok untuk dinding' }, { rule: 'hasShape', shape: 'cone', text: 'Ada atap kerucut' }],
     '3d-t5': [{ rule: 'minParts', min: 4, text: 'Menara punya minimal 4 tingkat' }, { rule: 'minColors', min: 3, text: 'Ada minimal 3 warna' }],
-    'game-t1': [{ rule: 'flag', text: 'Pakai blok "when üö© clicked"' }, { text: 'Ada blok gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada blok variabel skor', requireBlocks: ['set_var', 'change_var', 'show_var'] }],
-    'game-t2': [{ rule: 'flag', text: 'Pakai blok "when üö© clicked"' }, { text: 'Ada repeat berisi next costume', requireLoop: true, insideLoopBlocks: ['next_costume', 'switch_costume'] }, { text: 'Ada blok gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }],
-    'game-t3': [{ rule: 'flag', text: 'Pakai blok "when üö© clicked"' }, { text: 'Ada blok variabel skor', requireBlocks: ['set_var', 'change_var', 'show_var'] }],
-    'game-t4': [{ rule: 'flag', text: 'Pakai blok "when üö© clicked"' }, { text: 'Ada repeat berisi change variable', requireLoop: true, insideLoopBlocks: ['set_var', 'change_var', 'show_var'] }],
-    'game-t5': [{ rule: 'flag', text: 'Pakai blok "when üö© clicked"' }, { text: 'Ada bloc gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada bloc suara (Sound)', requireBlocks: ['start_sound', 'play_sound_until_done'] }]
+    'game-t1': [{ rule: 'flag', text: 'Pakai blok "when ?? clicked"' }, { text: 'Ada blok gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada blok variabel skor', requireBlocks: ['set_var', 'change_var', 'show_var'] }],
+    'game-t2': [{ rule: 'flag', text: 'Pakai blok "when ?? clicked"' }, { text: 'Ada repeat berisi next costume', requireLoop: true, insideLoopBlocks: ['next_costume', 'switch_costume'] }, { text: 'Ada blok gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }],
+    'game-t3': [{ rule: 'flag', text: 'Pakai blok "when ?? clicked"' }, { text: 'Ada blok variabel skor', requireBlocks: ['set_var', 'change_var', 'show_var'] }],
+    'game-t4': [{ rule: 'flag', text: 'Pakai blok "when ?? clicked"' }, { text: 'Ada repeat berisi change variable', requireLoop: true, insideLoopBlocks: ['set_var', 'change_var', 'show_var'] }],
+    'game-t5': [{ rule: 'flag', text: 'Pakai blok "when ?? clicked"' }, { text: 'Ada bloc gerak (Motion)', requireBlocks: ['move_steps', 'turn_right', 'turn_left', 'goto_xy', 'glide_xy', 'change_x', 'change_y'] }, { text: 'Ada bloc suara (Sound)', requireBlocks: ['start_sound', 'play_sound_until_done'] }]
   };
 
   function openTaskModal(jalurId, taskId) {
@@ -1125,10 +1125,10 @@
     const modeName = mode === 'python' ? 'Task Python' : mode === '3d' ? 'Task 3D Editor' : mode === 'web' ? 'Task Web / Kode' : 'Task Scratch';
     $('#modalTaskTitle').textContent = (t ? 'Edit ' : 'Tambah ') + modeName;
     $('#modalTaskSub').textContent = mode === '3d'
-      ? `Modul: ${j.nama} ¬∑ Atur langkah & syarat cek otomatis di 3D Editor.`
+      ? `Modul: ${j.nama} ∑ Atur langkah & syarat cek otomatis di 3D Editor.`
       : mode === 'scratch'
-        ? `Modul: ${j.nama} ¬∑ Atur tantangan & syarat cek otomatis di editor Scratch.`
-        : `Modul: ${j.nama} ¬∑ Atur langkah praktik di editor.`;
+        ? `Modul: ${j.nama} ∑ Atur tantangan & syarat cek otomatis di editor Scratch.`
+        : `Modul: ${j.nama} ∑ Atur langkah praktik di editor.`;
 
     const scratchSec = $('#taskScratchSection');
     const sec3d = $('#task3dSection');
@@ -1170,7 +1170,7 @@
         goals3d.forEach((g) => addTask3dGoalRow(g));
       }
     } else {
-      const rawGoals = Array.isArray(t?.goals) ? t.goals : [{ rule: 'flag', text: 'Pakai blok "when üö© clicked"' }];
+      const rawGoals = Array.isArray(t?.goals) ? t.goals : [{ rule: 'flag', text: 'Pakai blok "when ?? clicked"' }];
       const goals = (t && rawGoals.length <= 1 && rawGoals[0]?.rule === 'flag' && BUILTIN_TASK_GOALS[t.id])
         ? BUILTIN_TASK_GOALS[t.id]
         : rawGoals;
@@ -1194,7 +1194,7 @@
     const goals = [];
     let langkah = [];
     if (mode === 'scratch') {
-      if ($('#taskGoalFlag')?.checked) goals.push({ rule: 'flag', text: 'Pakai blok "when üö© clicked"' });
+      if ($('#taskGoalFlag')?.checked) goals.push({ rule: 'flag', text: 'Pakai blok "when ?? clicked"' });
       document.querySelectorAll('#taskGoalsBuilder .task-goal-row').forEach((row) => {
         const rule = row.querySelector('.tg-rule').value;
         const text = row.querySelector('.tg-text').value.trim() || 'Syarat tugas';
@@ -1262,7 +1262,7 @@
     DCEditor.open({
       jalur: first.id,
       data: cur || null,
-      jalurOptions: jalur.map((j) => ({ value: j.id, label: `${j.nama} (${jenjangLabel(j)} ¬∑ Tahap ${tahapOf(j)})` })),
+      jalurOptions: jalur.map((j) => ({ value: j.id, label: `${j.nama} (${jenjangLabel(j)} ∑ Tahap ${tahapOf(j)})` })),
       onSave: async (d) => {
         const target = jalur.find((x) => x.id === d.jalur);
         if (!target) return;

@@ -34,19 +34,19 @@
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
   /* Official Dieng Cyber Green Signature Palette */
-  --primary: #059669;
-  --primary-hover: #047857;
-  --primary-subtle: #ecfdf5;
-  --primary-glow: rgba(5, 150, 105, 0.2);
+  --primary: #0052FF;
+  --primary-hover: #0042CC;
+  --primary-subtle: #E5EDFF;
+  --primary-glow: rgba(0, 82, 255, 0.2);
 
-  --secondary: #0d9488;
-  --secondary-hover: #0f766e;
-  --secondary-subtle: #d1fae5;
+  --secondary: #0052FF;
+  --secondary-hover: #0042CC;
+  --secondary-subtle: #E5EDFF;
 
   --accent-amber: #f59e0b;
   --accent-amber-subtle: #fef3c7;
-  --accent-emerald: #10b981;
-  --accent-emerald-subtle: #d1fae5;
+  --accent-emerald: #0052FF;
+  --accent-emerald-subtle: #E5EDFF;
   --accent-rose: #f43f5e;
   --accent-blue: #0284c7;
 
@@ -67,13 +67,13 @@
   /* Borders & Dividers */
   --border-light: #e2e8f0;
   --border-card: #e2e8f0;
-  --border-focus: #059669;
+  --border-focus: #0052FF;
 
   /* Shadows */
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
   --shadow-md: 0 4px 14px -2px rgba(15, 23, 42, 0.08);
   --shadow-lg: 0 12px 30px -4px rgba(15, 23, 42, 0.1);
-  --shadow-primary: 0 8px 20px -2px rgba(5, 150, 105, 0.28);
+  --shadow-primary: 0 8px 20px -2px rgba(0, 82, 255, 0.28);
 
   /* Radii */
   --radius-sm: 6px;
@@ -104,12 +104,12 @@ body.dark-mode {
 
   --border-light: #20352c;
   --border-card: #20352c;
-  --border-focus: #10b981;
+  --border-focus: #0052FF;
 
-  --primary: #10b981;
-  --primary-hover: #059669;
-  --primary-subtle: rgba(16, 185, 129, 0.14);
-  --primary-glow: rgba(16, 185, 129, 0.25);
+  --primary: #0052FF;
+  --primary-hover: #0052FF;
+  --primary-subtle: rgba(0, 82, 255, 0.14);
+  --primary-glow: rgba(0, 82, 255, 0.25);
 
   --secondary: #14b8a6;
   --secondary-subtle: rgba(20, 184, 166, 0.15);
@@ -117,7 +117,7 @@ body.dark-mode {
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
-  --shadow-primary: 0 8px 22px rgba(16, 185, 129, 0.3);
+  --shadow-primary: 0 8px 22px rgba(0, 82, 255, 0.3);
 }
 
 /* Base Reset */
@@ -175,7 +175,7 @@ button {
 
 /* Typography Gradient */
 .text-gradient {
-  background: linear-gradient(135deg, var(--primary) 0%, #10b981 60%, #0d9488 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, #0052FF 60%, #0052FF 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -195,13 +195,13 @@ button {
 .badge-primary {
   background: var(--primary-subtle);
   color: var(--primary);
-  border: 1px solid rgba(5, 150, 105, 0.2);
+  border: 1px solid rgba(0, 82, 255, 0.2);
 }
 
 .badge-emerald {
   background: var(--accent-emerald-subtle);
-  color: #047857;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #0042CC;
+  border: 1px solid rgba(0, 82, 255, 0.25);
 }
 
 .badge-amber {
@@ -247,7 +247,7 @@ button {
 .btn-primary:hover {
   background: var(--primary-hover);
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px -2px rgba(5, 150, 105, 0.35);
+  box-shadow: 0 10px 24px -2px rgba(0, 82, 255, 0.35);
   color: #ffffff;
 }
 
@@ -297,7 +297,7 @@ button {
    TOP ANNOUNCEMENT BAR
    ============================================================ */
 .announcement-bar {
-  background: linear-gradient(90deg, #047857 0%, #059669 50%, #0d9488 100%);
+  background: linear-gradient(90deg, #0042CC 0%, #0052FF 50%, #0052FF 100%);
   color: #ffffff;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -326,7 +326,7 @@ button {
 .announcement-code {
   font-family: var(--font-mono);
   background: #ffffff;
-  color: #047857;
+  color: #0042CC;
   padding: 2px 8px;
   border-radius: var(--radius-sm);
   font-weight: 800;
@@ -519,7 +519,7 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 .hero {
   position: relative;
   padding: 72px 0 80px;
-  background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 65%, #ffffff 100%);
+  background: linear-gradient(180deg, #E5EDFF 0%, #f8fafc 65%, #ffffff 100%);
   overflow: hidden;
   scroll-margin-top: calc(var(--nav-height) + 16px);
 }
@@ -751,7 +751,7 @@ body.dark-mode .hero {
 .story-value-card:hover {
   transform: translateY(-4px);
   border-color: var(--primary);
-  box-shadow: 0 8px 24px -2px rgba(5, 150, 105, 0.16);
+  box-shadow: 0 8px 24px -2px rgba(0, 82, 255, 0.16);
 }
 
 .story-value-icon {
@@ -971,30 +971,30 @@ body.dark-mode .hero {
 }
 
 .grade-card .btn-outline {
-  background: rgba(5, 150, 105, 0.04);
-  color: #059669;
-  border: 1.5px solid #059669;
-  box-shadow: 0 2px 5px rgba(5, 150, 105, 0.06);
+  background: rgba(0, 82, 255, 0.04);
+  color: #0052FF;
+  border: 1.5px solid #0052FF;
+  box-shadow: 0 2px 5px rgba(0, 82, 255, 0.06);
 }
 
 .grade-card .btn-outline:hover {
-  background: #059669;
+  background: #0052FF;
   color: #ffffff;
-  border-color: #059669;
-  box-shadow: 0 6px 18px rgba(5, 150, 105, 0.3);
+  border-color: #0052FF;
+  box-shadow: 0 6px 18px rgba(0, 82, 255, 0.3);
   transform: translateY(-2px);
 }
 
 .grade-card .btn-primary {
-  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  background: linear-gradient(135deg, #0052FF 0%, #0052FF 100%);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28);
+  box-shadow: 0 4px 14px rgba(0, 82, 255, 0.28);
 }
 
 .grade-card .btn-primary:hover {
-  background: linear-gradient(135deg, #047857 0%, #059669 100%);
-  box-shadow: 0 8px 22px rgba(5, 150, 105, 0.4);
+  background: linear-gradient(135deg, #0042CC 0%, #0052FF 100%);
+  box-shadow: 0 8px 22px rgba(0, 82, 255, 0.4);
   transform: translateY(-2px);
 }
 
@@ -1120,7 +1120,7 @@ body.dark-mode .hero {
 }
 
 .discount-pill {
-  background: #10b981;
+  background: #0052FF;
   color: #ffffff;
   font-size: 0.7rem;
   font-weight: 800;
@@ -1192,7 +1192,7 @@ body.dark-mode .hero {
 .age-level-card:hover {
   transform: translateY(-6px);
   border-color: var(--primary) !important;
-  box-shadow: 0 16px 36px -4px rgba(5, 150, 105, 0.22);
+  box-shadow: 0 16px 36px -4px rgba(0, 82, 255, 0.22);
 }
 
 .age-level-header {
@@ -1322,7 +1322,7 @@ body.dark-mode .hero {
 /* Card yang sedang disentuh kursor (Card A) menjadi hijau bercahaya */
 .pricing-card:hover {
   transform: translateY(-8px);
-  box-shadow: 0 14px 34px -4px rgba(5, 150, 105, 0.24);
+  box-shadow: 0 14px 34px -4px rgba(0, 82, 255, 0.24);
   border-color: var(--primary) !important;
 }
 
@@ -1334,7 +1334,7 @@ body.dark-mode .hero {
 
 .pricing-card.popular:hover {
   border-color: var(--primary) !important;
-  box-shadow: 0 16px 36px -4px rgba(5, 150, 105, 0.28);
+  box-shadow: 0 16px 36px -4px rgba(0, 82, 255, 0.28);
   transform: translateY(-8px);
 }
 
@@ -1350,7 +1350,7 @@ body.dark-mode .hero {
   top: -14px;
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(135deg, var(--primary) 0%, #10b981 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, #0052FF 100%);
   color: #ffffff;
   padding: 5px 16px;
   border-radius: var(--radius-pill);
@@ -1431,7 +1431,7 @@ body.dark-mode .hero {
 }
 
 .track-option-item:hover {
-  background: rgba(5, 150, 105, 0.08);
+  background: rgba(0, 82, 255, 0.08);
 }
 
 .track-option-item input[type="radio"] {
@@ -1510,19 +1510,19 @@ body.dark-mode .hero {
 .select-package-btn.btn-primary,
 .select-package-btn.btn-outline {
   background: transparent;
-  color: #059669;
-  border: 1.5px solid #059669;
-  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.08);
+  color: #0052FF;
+  border: 1.5px solid #0052FF;
+  box-shadow: 0 2px 6px rgba(0, 82, 255, 0.08);
 }
 
 .select-package-btn.btn-primary:hover,
 .select-package-btn.btn-outline:hover,
 .pricing-card:hover .select-package-btn.btn-outline,
 .pricing-card:hover .select-package-btn.btn-primary {
-  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  background: linear-gradient(135deg, #0052FF 0%, #0052FF 100%);
   color: #ffffff;
-  border-color: #059669;
-  box-shadow: 0 8px 24px rgba(5, 150, 105, 0.35);
+  border-color: #0052FF;
+  box-shadow: 0 8px 24px rgba(0, 82, 255, 0.35);
   transform: translateY(-2px);
 }
 
@@ -1603,7 +1603,7 @@ body.dark-mode .auto-disc-badge {
 .testimonial-card:hover {
   transform: translateY(-5px);
   border-color: var(--primary);
-  box-shadow: 0 10px 24px -2px rgba(5, 150, 105, 0.16);
+  box-shadow: 0 10px 24px -2px rgba(0, 82, 255, 0.16);
 }
 
 .testi-stars {
@@ -1712,12 +1712,12 @@ body.dark-mode .auto-disc-badge {
    CTA BANNER
    ============================================================ */
 .cta-banner {
-  background: linear-gradient(135deg, #047857 0%, #059669 50%, #0d9488 100%);
+  background: linear-gradient(135deg, #0042CC 0%, #0052FF 50%, #0052FF 100%);
   color: #ffffff;
   border-radius: var(--radius-xl);
   padding: 56px 36px;
   text-align: center;
-  box-shadow: 0 16px 40px rgba(5, 150, 105, 0.25);
+  box-shadow: 0 16px 40px rgba(0, 82, 255, 0.25);
   margin-top: 48px;
   position: relative;
   overflow: hidden;
@@ -1861,7 +1861,7 @@ body.dark-mode .auto-disc-badge {
   width: 100% !important;
   min-height: 52px !important;
   padding: 14px 24px !important;
-  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  background: linear-gradient(135deg, #0052FF 0%, #0042CC 100%) !important;
   color: #ffffff !important;
   font-family: inherit !important;
   font-size: 1rem !important;
@@ -1869,16 +1869,16 @@ body.dark-mode .auto-disc-badge {
   letter-spacing: 0.2px !important;
   border-radius: 12px !important;
   text-decoration: none !important;
-  box-shadow: 0 8px 22px rgba(5, 150, 105, 0.32) !important;
+  box-shadow: 0 8px 22px rgba(0, 82, 255, 0.32) !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
   cursor: pointer !important;
 }
 
 .btn-modal-checkout:hover {
-  background: linear-gradient(135deg, #047857 0%, #065f46 100%) !important;
+  background: linear-gradient(135deg, #0042CC 0%, #0C1330 100%) !important;
   transform: translateY(-2px) !important;
-  box-shadow: 0 12px 28px rgba(5, 150, 105, 0.42) !important;
+  box-shadow: 0 12px 28px rgba(0, 82, 255, 0.42) !important;
   color: #ffffff !important;
 }
 
@@ -2360,13 +2360,9 @@ html.reveal-ready .reveal-on-scroll.is-visible {
             </p>
 
             <div class="hero-cta-group">
-              <a href="users/register.html" class="btn btn-lg btn-primary">
-                <i class="fa-solid fa-sparkles"></i>
-                <span>Coba Kelas Gratis</span>
-              </a>
-              <a href="#paket" class="btn btn-lg btn-secondary">
-                <i class="fa-solid fa-tags"></i>
-                <span>Lihat Pilihan Paket</span>
+              <a href="https://s.id/daftarruangkka" target="_blank" rel="noopener" class="btn btn-lg btn-primary">
+                <i class="fa-solid fa-rocket"></i>
+                <span>DAFTAR BOOTCAMP / BULANAN</span>
               </a>
             </div>
           </div>
@@ -2416,7 +2412,7 @@ html.reveal-ready .reveal-on-scroll.is-visible {
             </div>
 
             <div class="story-value-card">
-              <div class="story-value-icon" style="background: var(--accent-emerald-subtle); color: #047857;">
+              <div class="story-value-icon" style="background: var(--accent-emerald-subtle); color: #0042CC;">
                 <i class="fa-solid fa-heart"></i>
               </div>
               <div>
@@ -2600,7 +2596,7 @@ html.reveal-ready .reveal-on-scroll.is-visible {
                 &nbsp;&nbsp;&nbsp;&nbsp;return f"Halo {nama}, selamat datang di Dieng Cyber!"<br><br>
                 print(sapa("Siswa Baru"))
               </div>
-              <div id="demoPyOutput" style="background: #1e293b; padding: 12px; border-radius: 6px; font-size: 0.8rem; border-left: 3px solid #10b981;">
+              <div id="demoPyOutput" style="background: #1e293b; padding: 12px; border-radius: 6px; font-size: 0.8rem; border-left: 3px solid #0052FF;">
                 Klik tombol "Jalankan Kode Contoh" di samping untuk mencoba!
               </div>
             </div>
@@ -2712,21 +2708,21 @@ html.reveal-ready .reveal-on-scroll.is-visible {
               </tr>
               <tr>
                 <td><strong>Pilihan Track / Peminatan</strong></td>
-                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Game Dev, 3D Roblox, Web Dev</td>
-                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Python, AI Tech, Game 3D</td>
-                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Algo Python, Web, Data & AI</td>
+                <td><i class="fa-solid fa-check" style="color: #0052FF;"></i> Game Dev, 3D Roblox, Web Dev</td>
+                <td><i class="fa-solid fa-check" style="color: #0052FF;"></i> Python, AI Tech, Game 3D</td>
+                <td><i class="fa-solid fa-check" style="color: #0052FF;"></i> Algo Python, Web, Data & AI</td>
               </tr>
               <tr>
                 <td><strong>Bantuan AI Tutor Pintar 24/7</strong></td>
                 <td>Tersedia di Explore & All-in-One</td>
-                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Aktif di Semua Paket</td>
-                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Aktif di Semua Paket</td>
+                <td><i class="fa-solid fa-check" style="color: #0052FF;"></i> Aktif di Semua Paket</td>
+                <td><i class="fa-solid fa-check" style="color: #0052FF;"></i> Aktif di Semua Paket</td>
               </tr>
               <tr>
                 <td><strong>Laporan Otomatis ke WhatsApp Wali</strong></td>
-                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Setiap Bulan</td>
-                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Setiap Bulan</td>
-                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Setiap Bulan</td>
+                <td><i class="fa-solid fa-check" style="color: #0052FF;"></i> Setiap Bulan</td>
+                <td><i class="fa-solid fa-check" style="color: #0052FF;"></i> Setiap Bulan</td>
+                <td><i class="fa-solid fa-check" style="color: #0052FF;"></i> Setiap Bulan</td>
               </tr>
               <tr>
                 <td><strong>Review Personal Tugas & Portofolio</strong></td>
@@ -2736,9 +2732,9 @@ html.reveal-ready .reveal-on-scroll.is-visible {
               </tr>
               <tr>
                 <td><strong>E-Sertifikat Resmi Kelulusan</strong></td>
-                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Terverifikasi</td>
-                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Terverifikasi</td>
-                <td><i class="fa-solid fa-check" style="color: #10b981;"></i> Terverifikasi Industri</td>
+                <td><i class="fa-solid fa-check" style="color: #0052FF;"></i> Terverifikasi</td>
+                <td><i class="fa-solid fa-check" style="color: #0052FF;"></i> Terverifikasi</td>
+                <td><i class="fa-solid fa-check" style="color: #0052FF;"></i> Terverifikasi Industri</td>
               </tr>
             </tbody>
           </table>
@@ -2982,13 +2978,13 @@ html.reveal-ready .reveal-on-scroll.is-visible {
           href="users/checkout.html"
           class="btn btn-primary btn-block btn-modal-checkout"
           id="modalRegisterBtn"
-          style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; padding: 14px 24px; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff !important; font-size: 1rem; font-weight: 800; border-radius: 12px; text-decoration: none; box-shadow: 0 8px 20px rgba(5, 150, 105, 0.32); border: 1px solid rgba(255, 255, 255, 0.15); transition: all 0.2s ease; cursor: pointer;"
+          style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; padding: 14px 24px; background: linear-gradient(135deg, #0052FF 0%, #0042CC 100%); color: #ffffff !important; font-size: 1rem; font-weight: 800; border-radius: 12px; text-decoration: none; box-shadow: 0 8px 20px rgba(0, 82, 255, 0.32); border: 1px solid rgba(255, 255, 255, 0.15); transition: all 0.2s ease; cursor: pointer;"
         >
           <span style="color: #ffffff; font-weight: 800;">Lanjutkan ke Pembayaran & Buat Akun</span>
           <i class="fa-solid fa-arrow-right" style="color: #ffffff;"></i>
         </a>
         <div style="text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 6px;">
-          <i class="fa-solid fa-shield-halved" style="color: #059669;"></i>
+          <i class="fa-solid fa-shield-halved" style="color: #0052FF;"></i>
           <span>Transaksi aman, terverifikasi otomatis & akses langsung aktif</span>
         </div>
       </div>
@@ -3020,7 +3016,7 @@ html.reveal-ready .reveal-on-scroll.is-visible {
       const toast = document.createElement('div');
       toast.id = 'dcWaNoticeToast';
       toast.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:10050;max-width:360px;background:#0f172a;color:#f8fafc;padding:15px 18px;border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,0.28);display:flex;align-items:flex-start;gap:12px;font-family:inherit;font-size:0.86rem;line-height:1.5;border:1px solid rgba(52,211,153,0.3);';
-      toast.innerHTML = '<div style="width:36px;height:36px;border-radius:10px;background:rgba(16, 185, 129,0.18);color:#34d399;display:grid;place-items:center;flex-shrink:0;font-size:1.1rem;"><i class="fa-brands fa-whatsapp"></i></div><div style="flex:1;"><strong style="display:block;margin-bottom:3px;color:#34d399;font-size:0.9rem;">Layanan Konsultasi WhatsApp</strong><span>Sedang disiapkan. Silakan gunakan tombol <strong>Daftar Trial Gratis</strong> atau langsung pilih paket belajar di website.</span></div><button type="button" style="background:none;border:none;color:#94a3b8;font-size:1.15rem;cursor:pointer;line-height:1;padding:2px;" aria-label="Tutup">&times;</button>';
+      toast.innerHTML = '<div style="width:36px;height:36px;border-radius:10px;background:rgba(0, 82, 255,0.18);color:#34d399;display:grid;place-items:center;flex-shrink:0;font-size:1.1rem;"><i class="fa-brands fa-whatsapp"></i></div><div style="flex:1;"><strong style="display:block;margin-bottom:3px;color:#34d399;font-size:0.9rem;">Layanan Konsultasi WhatsApp</strong><span>Sedang disiapkan. Silakan gunakan tombol <strong>Daftar Trial Gratis</strong> atau langsung pilih paket belajar di website.</span></div><button type="button" style="background:none;border:none;color:#94a3b8;font-size:1.15rem;cursor:pointer;line-height:1;padding:2px;" aria-label="Tutup">&times;</button>';
       toast.querySelector('button').addEventListener('click', () => toast.remove());
       document.body.appendChild(toast);
       setTimeout(() => { if (toast.parentNode) toast.remove(); }, 5000);
@@ -3067,9 +3063,9 @@ html.reveal-ready .reveal-on-scroll.is-visible {
           title: 'Bantuan & Customer Service',
           html: '<p>Butuh bantuan terkait pendaftaran, jadwal kelas, pembayaran paket, atau kendala akun siswa?</p>' +
                 '<div style="display:grid;gap:8px;padding:12px 14px;border-radius:12px;background:rgba(15,23,42,0.04);border:1px solid rgba(148,163,184,0.25);">' +
-                '<div><strong><i class="fa-solid fa-envelope" style="color:#059669;margin-right:6px;"></i>Email:</strong> <a href="mailto:info@diengcyber.com" style="color:#059669;font-weight:600;">info@diengcyber.com</a></div>' +
+                '<div><strong><i class="fa-solid fa-envelope" style="color:#0052FF;margin-right:6px;"></i>Email:</strong> <a href="mailto:info@diengcyber.com" style="color:#0052FF;font-weight:600;">info@diengcyber.com</a></div>' +
 
-                '<div><strong><i class="fa-solid fa-location-dot" style="color:#059669;margin-right:6px;"></i>Alamat:</strong> Semagung, Jl. S. Parman, Wonosobo, Jawa Tengah</div>' +
+                '<div><strong><i class="fa-solid fa-location-dot" style="color:#0052FF;margin-right:6px;"></i>Alamat:</strong> Semagung, Jl. S. Parman, Wonosobo, Jawa Tengah</div>' +
                 '</div>' +
                 '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">' +
                 '<a href="#faq" onclick="document.getElementById(\'infoLegalModal\').classList.remove(\'open\');" class="btn btn-outline" style="padding:8px 14px;font-size:0.85rem;">Lihat FAQ</a>' +

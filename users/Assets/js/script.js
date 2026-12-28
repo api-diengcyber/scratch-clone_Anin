@@ -652,7 +652,7 @@
           runPyBtn.disabled = false;
           runPyBtn.innerHTML = '<i class="fa-solid fa-play"></i> Jalankan Kode';
           pyOutput.innerHTML = `
-            <span style="color:#10b981; font-weight: bold;">[OUTPUT BERHASIL]</span><br>
+            <span style="color:#0052FF; font-weight: bold;">[OUTPUT BERHASIL]</span><br>
             Robot Dieng Cyber menyapa: Halo Siswa Baru, selamat datang di Ruang KKA!<br>
             Skor koding siswa: 100/100 (Sempurna)<br>
             <span style="color:#0ea5e9;">Tutor AI: "Bagus sekali! Logika fungsi Python kamu sudah sangat tepat!"</span>

@@ -18,7 +18,7 @@
   'use strict';
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const TONE = {
-    ok: 'bg-emerald-50 text-emerald-700 border-emerald-300/70 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30',
+    ok: 'bg-blue-50 text-blue-700 border-blue-300/70 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30',
     warn: 'bg-amber-50 text-amber-800 border-amber-300/70 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30',
     bad: 'bg-rose-50 text-rose-700 border-rose-300/70 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30',
     proc: 'bg-indigo-50 text-indigo-700 border-indigo-200/70 dark:bg-indigo-500/10 dark:text-indigo-300 dark:border-indigo-500/30'
@@ -57,8 +57,8 @@
       let sub = 0;
       return `<ol class="relative ml-1.5 border-l border-slate-200 dark:border-slate-700 space-y-5">${h.slice().map((x, i) => {
         const isSub = x.tipe === 'pengumpulan'; if (isSub) sub++;
-        const read = i === lastFb ? ('feedbackReadAt' in s ? (s.feedbackReadAt ? `<p class="text-xs text-emerald-700 dark:text-emerald-300 mt-1"><i class="fa-solid fa-check-double mr-1"></i>Sudah dibaca siswa &middot; ${esc(fmt(s.feedbackReadAt))}</p>` : '<p class="text-xs text-amber-700 dark:text-amber-300 mt-1"><i class="fa-regular fa-eye-slash mr-1"></i>Belum dibaca siswa</p>') : '<p class="text-xs text-slate-400 mt-1">Status baca siswa belum tersedia.</p>') : '';
-        const dot = isSub ? 'border-sky-500' : (x.status === 'revisi' ? 'border-rose-500' : 'border-emerald-500');
+        const read = i === lastFb ? ('feedbackReadAt' in s ? (s.feedbackReadAt ? `<p class="text-xs text-blue-700 dark:text-blue-300 mt-1"><i class="fa-solid fa-check-double mr-1"></i>Sudah dibaca siswa &middot; ${esc(fmt(s.feedbackReadAt))}</p>` : '<p class="text-xs text-amber-700 dark:text-amber-300 mt-1"><i class="fa-regular fa-eye-slash mr-1"></i>Belum dibaca siswa</p>') : '<p class="text-xs text-slate-400 mt-1">Status baca siswa belum tersedia.</p>') : '';
+        const dot = isSub ? 'border-sky-500' : (x.status === 'revisi' ? 'border-rose-500' : 'border-blue-500');
         return `<li class="pl-5 relative"><span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-white dark:bg-slate-900 border-2 ${dot}"></span>
           <div class="flex items-center gap-2 flex-wrap"><span class="text-sm font-semibold text-slate-800 dark:text-slate-100">${isSub ? 'Pengumpulan ke-' + esc(x.ke || sub) : (x.status === 'sedang_dinilai' ? 'Draf penilaian' : 'Feedback instruktur')}</span>${!isSub && META[x.status] ? pillHtml(x.status) : ''}${hasNilai(x) && !isSub ? `<b class="text-sm text-slate-800 dark:text-slate-100">${esc(x.nilai)}/${max}</b>` : ''}</div>
           ${x.at ? `<p class="text-xs text-slate-500 dark:text-slate-400">${esc(fmt(x.at))}</p>` : ''}

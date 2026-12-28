@@ -82,7 +82,7 @@ const stripEmoji = (s) => String(s || '').replace(/[\p{Emoji_Presentation}\p{Ext
 const stage = (d, t) => !d
   ? '<i class="fa-regular fa-circle" aria-hidden="true"></i> Belum dicoba'
   : d === t
-    ? '<i class="fa-solid fa-circle-check" style="color:#059669" aria-hidden="true"></i> Selesai'
+    ? '<i class="fa-solid fa-circle-check" style="color:#0052FF" aria-hidden="true"></i> Selesai'
     : d / t < .5
       ? '<i class="fa-solid fa-seedling" style="color:#5a6bd8" aria-hidden="true"></i> Baru mulai'
       : '<i class="fa-solid fa-chart-line" style="color:#5a6bd8" aria-hidden="true"></i> Sedang berjalan';
@@ -172,7 +172,7 @@ function renderMinat(jalur) {
 function renderRincian(rows) {
   const box = $("rincian");
   if (!rows.length) { box.innerHTML = '<p style="margin:0;color:var(--text-muted);font-size:14px">Belum ada task Tahap 2 (Game, Web, atau 3D &amp; Roblox) yang selesai.</p>'; return; }
-  const tr = rows.map((r) => "<tr><td>" + esc(r.t.title) + "</td><td>" + (r.waktuSaja ? "–" : r.gagal === 0 ? '<i class="fa-solid fa-check" style="color:#059669" aria-hidden="true"></i> 1x' : (r.gagal + 1) + "x") + "</td><td>" +
+  const tr = rows.map((r) => "<tr><td>" + esc(r.t.title) + "</td><td>" + (r.waktuSaja ? "–" : r.gagal === 0 ? '<i class="fa-solid fa-check" style="color:#0052FF" aria-hidden="true"></i> 1x' : (r.gagal + 1) + "x") + "</td><td>" +
     (r.detik > 0 ? fmtWaktu(r.detik) + ' <small>(target ' + fmtWaktu(r.target) + ")</small>" : "–") + '</td><td style="font-weight:600">' + (r.nilai === null ? "–" : Math.round(r.nilai * 100) + "%") + "</td></tr>").join("");
   box.innerHTML = '<p class="table-scroll-hint">Geser ke samping untuk melihat semua kolom &rarr;</p><div class="tw"><table class="tb"><thead><tr><th>Task</th><th>Percobaan</th><th>Waktu aktif</th><th>Nilai</th></tr></thead><tbody>' + tr + "</tbody></table></div>" +
     '<p style="margin:10px 0 0;color:#6b7494;font-size:13px">Nilai = ' + Math.round(W_COBA * 100) + "% percobaan + " + Math.round(W_CEPAT * 100) + "% kecepatan. Tanda – berarti waktu belum tercatat (task selesai sebelum pencatatan waktu ada), nilainya dari percobaan saja. Task 3D dicek otomatis (tidak ada kata gagal), jadi dinilai dari waktu saja dan baru dihitung kalau waktunya tercatat.</p>";

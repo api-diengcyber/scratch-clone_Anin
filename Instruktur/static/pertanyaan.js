@@ -17,10 +17,10 @@
   const TONE = {
     warn: 'bg-amber-50 text-amber-800 border-amber-300/70 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30',
     proc: 'bg-indigo-50 text-indigo-700 border-indigo-200/70 dark:bg-indigo-500/10 dark:text-indigo-300 dark:border-indigo-500/30',
-    ok: 'bg-emerald-50 text-emerald-700 border-emerald-300/70 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30',
+    ok: 'bg-blue-50 text-blue-700 border-blue-300/70 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30',
     info: 'bg-sky-50 text-sky-700 border-sky-200/70 dark:bg-sky-500/10 dark:text-sky-300 dark:border-sky-500/30'
   };
-  const ST = { belum: ['Belum Dijawab', TONE.warn, 'bg-amber-500'], dijawab: ['Sudah Dijawab', TONE.proc, 'bg-indigo-500'], selesai: ['Selesai', TONE.ok, 'bg-emerald-500'] };
+  const ST = { belum: ['Belum Dijawab', TONE.warn, 'bg-amber-500'], dijawab: ['Sudah Dijawab', TONE.proc, 'bg-indigo-500'], selesai: ['Selesai', TONE.ok, 'bg-blue-500'] };
   const GR = { SD: 'SD', SMP: 'SMP', SMK: 'SMA/SMK' };
   const pill = (t, c) => `<span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${c}">${esc(t)}</span>`;
   const S = { el: null, ctx: null, items: null, f: 'belum', q: '', page: 1, size: 10, sel: null, drafts: {}, busy: false };
@@ -105,7 +105,7 @@
         <div class="flex items-center gap-2.5 mt-2.5">${avatar(x.siswaNama)}<div class="min-w-0"><p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">${esc(x.siswaNama || 'Siswa')}</p><p class="text-xs text-slate-500 dark:text-slate-400">${esc(GR[x.grade] || 'Jenjang belum diisi')}</p></div></div></div>
       <div class="grid sm:grid-cols-3 gap-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 p-3.5">${fact('Learning Path', x.learningPathName)}${fact('Tahap', x.tahap)}${fact('Task terkait', x.taskName)}</div>
       <div class="space-y-3">${bubble({ by: 'siswa', teks: x.isi, at: x.createdAt }, true)}${lamp ? `<div class="flex flex-wrap gap-3 px-1">${lamp}</div>` : ''}${(x.balasan || []).map((b) => bubble(b)).join('')}</div>
-      ${k === 'selesai' ? '<div class="rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 px-4 py-2.5 text-xs font-medium text-emerald-800 dark:text-emerald-200 flex items-center gap-2"><i class="fa-solid fa-circle-check"></i><span>Sesi pertanyaan ini sudah ditandai selesai. Klik <strong>Buka kembali</strong> jika diskusi masih perlu dilanjutkan.</span></div>' : ''}
+      ${k === 'selesai' ? '<div class="rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 px-4 py-2.5 text-xs font-medium text-blue-800 dark:text-blue-200 flex items-center gap-2"><i class="fa-solid fa-circle-check"></i><span>Sesi pertanyaan ini sudah ditandai selesai. Klik <strong>Buka kembali</strong> jika diskusi masih perlu dilanjutkan.</span></div>' : ''}
       <form data-pq-form class="space-y-2.5 pt-1 border-t border-slate-100 dark:border-slate-800" novalidate>
         ${k === 'selesai' ? '' : `<label for="pqReply" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 pt-3">${k === 'belum' ? 'Balasanmu' : 'Tambah balasan'}</label>
         <textarea id="pqReply" rows="4" maxlength="1500" placeholder="Tulis jawaban yang mudah dipahami siswa..." class="${INPUT} w-full resize-y">${esc(S.drafts[x.id] || '')}</textarea>

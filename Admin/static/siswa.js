@@ -143,13 +143,13 @@
   const TONE = {
     sky: 'text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-500/10',
     amber: 'text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10',
-    emerald: 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10',
+    emerald: 'text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10',
     rose: 'text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10',
     slate: 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800',
   };
   const IBTONE = { sky: 'view', slate: 'edit', amber: 'warn', emerald: 'ok', rose: 'danger' };
   const STATUS_PILL = {
-    active: 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20',
+    active: 'bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20',
     suspended: 'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20',
     deleted: 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20',
   };
@@ -336,7 +336,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
           <button type="button" data-sw="refresh" class="${BTN_SEC}" title="Muat ulang dari server"><i class="fa-solid fa-arrows-rotate text-sky-600 dark:text-sky-400"></i><span class="hidden sm:inline">Muat Ulang</span></button>
-          <button type="button" data-sw="export" class="${BTN_SEC}" title="Ekspor daftar sesuai filter ke CSV"><i class="fa-solid fa-file-arrow-down text-emerald-600 dark:text-emerald-400"></i><span class="hidden sm:inline">Ekspor CSV</span></button>
+          <button type="button" data-sw="export" class="${BTN_SEC}" title="Ekspor daftar sesuai filter ke CSV"><i class="fa-solid fa-file-arrow-down text-blue-600 dark:text-blue-400"></i><span class="hidden sm:inline">Ekspor CSV</span></button>
           <button type="button" data-sw="import" class="${BTN_SEC}"><i class="fa-solid fa-file-import text-indigo-600 dark:text-indigo-400"></i><span>Impor CSV</span></button>
           <button type="button" data-sw="new" class="${BTN_PRI}"><i class="fa-solid fa-user-plus text-xs"></i><span>Tambah Siswa</span></button>
         </div>
@@ -387,7 +387,7 @@
     const stu = st.students || {}, gr = st.grades || {};
     const cards = [
       ['', 'Total Siswa', stu.total, 'Semua akun siswa terdaftar', 'fa-solid fa-users', 'bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400'],
-      ['active', 'Siswa Aktif', stu.active, 'Dapat login dan belajar', 'fa-solid fa-user-check', 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'],
+      ['active', 'Siswa Aktif', stu.active, 'Dapat login dan belajar', 'fa-solid fa-user-check', 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400'],
       ['suspended', 'Disuspend', stu.suspended, 'Akses sementara dihentikan', 'fa-solid fa-user-lock', 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400'],
       ['', 'Belum Ada Jenjang', gr.unassigned, 'Perlu diatur jenjangnya', 'fa-solid fa-user-tag', 'bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'],
     ];
@@ -496,7 +496,7 @@
   function hadirPill(u) {
     const p = u.attendancePct != null ? u.attendancePct : (window.DCRekap ? window.DCRekap.pct(nameOf(u)) : null);
     if (p == null) return '<span class="text-xs text-slate-400">—</span>';
-    const tone = p < 60 ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
+    const tone = p < 60 ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300';
     return `<button type="button" data-sw="hadir" data-id="${Number(u.id)}" title="Lihat kehadiran mentoring" class="px-2.5 py-1 rounded-full text-[11px] font-bold font-mono ${tone} hover:opacity-80 transition">${p}%</button>`;
   }
 
@@ -515,7 +515,7 @@
       </div>
       <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-3 py-2">
         <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Poin &amp; Item</span>
-        <span class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">${fmtNum(u.points_total)} poin · ${fmtNum(u.item_count)} item</span>
+        <span class="font-mono font-semibold text-blue-600 dark:text-blue-400">${fmtNum(u.points_total)} poin · ${fmtNum(u.item_count)} item</span>
       </div>
       <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-3 py-2">
         <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Terakhir Aktif</span>
@@ -557,7 +557,7 @@
       <td class="px-3 py-3.5">${statusPill(u.status)}</td>
       <td class="px-3 py-3.5 w-44 ${dim}">${progressBar(u)}</td>
       <td class="px-3 py-3.5 text-center hidden md:table-cell ${dim}">${hadirPill(u)}</td>
-      <td class="px-3 py-3.5 hidden lg:table-cell ${dim}"><span class="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">${fmtNum(u.points_total)}</span><span class="block text-[11px] text-slate-400">${fmtNum(u.item_count)} item</span></td>
+      <td class="px-3 py-3.5 hidden lg:table-cell ${dim}"><span class="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400">${fmtNum(u.points_total)}</span><span class="block text-[11px] text-slate-400">${fmtNum(u.item_count)} item</span></td>
       <td class="px-3 py-3.5 hidden xl:table-cell text-xs text-slate-500 dark:text-slate-400 font-mono ${dim}">${seen ? esc(relativeTime(seen)) : '—'}</td>
       <td class="pl-3 pr-4 py-3.5 text-right whitespace-nowrap">${rowActions(u)}</td>
     </tr>${isExp ? `<tr class="xl:hidden bg-slate-50/70 dark:bg-slate-950/40"><td colspan="9" class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800/80">${expandDetailHtml(u)}</td></tr>` : ''}`;
@@ -630,7 +630,7 @@
           </div>
           <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-2.5 py-2">
             <span class="block text-[10px] font-mono uppercase text-slate-400">Poin &amp; Item</span>
-            <span class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">${fmtNum(u.points_total)} · ${fmtNum(u.item_count)} item</span>
+            <span class="font-mono font-semibold text-blue-600 dark:text-blue-400">${fmtNum(u.points_total)} · ${fmtNum(u.item_count)} item</span>
           </div>
           <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-2.5 py-2">
             <span class="block text-[10px] font-mono uppercase text-slate-400">Terakhir Aktif</span>
@@ -808,7 +808,7 @@
     const tones = {
       sky: 'bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400',
       amber: 'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400',
-      emerald: 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+      emerald: 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400',
       rose: 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400',
     };
     return `<button type="button" data-sw="${act}" data-id="${S.drawer.id}" class="w-full flex items-center gap-3 p-3 rounded-xl border border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50 text-left transition">
@@ -841,7 +841,7 @@
           ${infoRow('Username', esc(u.username || '-'), true)}
           ${infoRow('Email', esc(u.email || '-'), true)}
           ${infoRow('Email orangtua', parentOf(u) ? esc(parentOf(u)) : '<span class="text-amber-600 dark:text-amber-400 font-semibold">Belum diisi</span>', !!parentOf(u))}
-          ${infoRow('Data diri', profileComplete(u) ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">Lengkap</span>' : '<span class="text-amber-600 dark:text-amber-400 font-semibold">Belum lengkap (siswa belum bisa mengakses course)</span>')}
+          ${infoRow('Data diri', profileComplete(u) ? '<span class="text-blue-600 dark:text-blue-400 font-semibold">Lengkap</span>' : '<span class="text-amber-600 dark:text-amber-400 font-semibold">Belum lengkap (siswa belum bisa mengakses course)</span>')}
           ${infoRow('NIS', nisOf(u), true)}
           ${infoRow('Paket / Jalur', gradeBadges(u))}
           ${infoRow('Status', statusPill(u.status))}
@@ -858,9 +858,9 @@
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">${last ? 'Submisi terakhir: ' + esc(formatDate(last.completed_at)) : 'Belum ada task yang diselesaikan.'}</p>
         </div>
         ${rows.length ? `<ul class="space-y-2">${rows.slice(0, 100).map((r) => `<li class="flex items-center gap-3 p-3 rounded-xl border border-slate-200/90 dark:border-slate-800">
-            <span class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-xs ${r.completed_at ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}"><i class="fa-solid ${r.completed_at ? 'fa-check' : 'fa-hourglass-half'}"></i></span>
+            <span class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-xs ${r.completed_at ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}"><i class="fa-solid ${r.completed_at ? 'fa-check' : 'fa-hourglass-half'}"></i></span>
             <span class="min-w-0 flex-1"><span class="block text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${esc(r.title || r.task_id || '-')}</span><span class="block text-[11px] font-mono text-slate-400">${r.completed_at ? esc(formatDate(r.completed_at)) : 'Belum selesai'}</span></span>
-            ${r.points != null ? `<span class="text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">+${fmtNum(r.points)}</span>` : ''}</li>`).join('')}</ul>
+            ${r.points != null ? `<span class="text-[11px] font-mono font-semibold text-blue-600 dark:text-blue-400">+${fmtNum(r.points)}</span>` : ''}</li>`).join('')}</ul>
           ${rows.length > 100 ? `<p class="text-[11px] text-slate-400 mt-2 text-center">Menampilkan 100 dari ${fmtNum(rows.length)} entri.</p>` : ''}`
           : '<div class="py-10 text-center text-xs text-slate-500 dark:text-slate-400"><i class="fa-solid fa-inbox text-2xl text-slate-300 dark:text-slate-600 block mb-2"></i>Belum ada riwayat pengerjaan.</div>'}`;
     } else if (D.tab === 'kehadiran') {
@@ -888,7 +888,7 @@
           <div class="flex flex-wrap items-center gap-1.5 mt-2">${gradeBadges(u)}${statusPill(u.status)}</div></div>
         </div>
         <div class="grid grid-cols-3 gap-2.5 mt-4">
-          ${[['Ketuntasan', pct + '%', 'text-sky-600 dark:text-sky-400'], ['Total Poin', fmtNum(pts), 'text-emerald-600 dark:text-emerald-400'], ['Task Selesai', fmtNum(completed), 'text-indigo-600 dark:text-indigo-400']].map(([l, v, c]) => `<div class="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 px-3 py-2.5 text-center"><div class="text-base font-extrabold font-mono ${c}">${v}</div><div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-mono mt-0.5">${l}</div></div>`).join('')}
+          ${[['Ketuntasan', pct + '%', 'text-sky-600 dark:text-sky-400'], ['Total Poin', fmtNum(pts), 'text-blue-600 dark:text-blue-400'], ['Task Selesai', fmtNum(completed), 'text-indigo-600 dark:text-indigo-400']].map(([l, v, c]) => `<div class="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 px-3 py-2.5 text-center"><div class="text-base font-extrabold font-mono ${c}">${v}</div><div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-mono mt-0.5">${l}</div></div>`).join('')}
         </div>
       </div>
       <div class="shrink-0 flex gap-1 px-4 pt-3 border-b border-slate-200/80 dark:border-slate-800">
@@ -1060,7 +1060,7 @@
     }
     m.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg rounded-2xl p-6 shadow-2xl max-h-[92vh] flex flex-col">
       <div class="flex items-start gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
-        <div class="w-11 h-11 shrink-0 rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400 flex items-center justify-center text-lg"><i class="fa-solid fa-key"></i></div>
+        <div class="w-11 h-11 shrink-0 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400 flex items-center justify-center text-lg"><i class="fa-solid fa-key"></i></div>
         <div class="min-w-0 flex-1"><h3 class="text-base font-bold text-slate-900 dark:text-white">${esc(title)}</h3><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${esc(note)}</p></div>
         <button type="button" data-sw-close-cred class="dc-close" aria-label="Tutup"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
@@ -1068,7 +1068,7 @@
         ${entries.map((en, i) => `<div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
           <div class="min-w-0 flex-1"><p class="text-xs font-bold text-slate-900 dark:text-white truncate">${esc(en.name)}</p>
           <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">Username: ${esc(en.username || '-')}</p>
-          <p class="text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400 select-all">${esc(en.password)}</p></div>
+          <p class="text-sm font-mono font-bold text-blue-600 dark:text-blue-400 select-all">${esc(en.password)}</p></div>
           <button type="button" data-sw-copy="${i}" class="dc-btn dc-btn-sec dc-btn-sm"><i class="fa-regular fa-copy mr-1"></i>Salin</button></div>`).join('')}
       </div>
       <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-800">
@@ -1201,7 +1201,7 @@
       invalid: '<span class="text-rose-600 dark:text-rose-400"><i class="fa-solid fa-circle-xmark mr-1"></i>' + esc(r.error) + '</span>',
       ready: '<span class="text-slate-400">Siap</span>',
       run: '<span class="text-sky-600 dark:text-sky-400"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i>Memproses</span>',
-      ok: '<span class="text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>Berhasil</span>',
+      ok: '<span class="text-blue-600 dark:text-blue-400"><i class="fa-solid fa-circle-check mr-1"></i>Berhasil</span>',
       fail: '<span class="text-rose-600 dark:text-rose-400"><i class="fa-solid fa-circle-xmark mr-1"></i>' + esc(r.msg || 'Gagal') + '</span>',
     }[r.state]);
 
@@ -1226,7 +1226,7 @@
         : `
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-2.5 py-1 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${fmtNum(rows.length)} baris</span>
-            <span class="px-2.5 py-1 rounded-full font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">${fmtNum(valid.length)} valid</span>
+            <span class="px-2.5 py-1 rounded-full font-semibold bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400">${fmtNum(valid.length)} valid</span>
             ${rows.length - valid.length ? `<span class="px-2.5 py-1 rounded-full font-semibold bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400">${fmtNum(rows.length - valid.length)} bermasalah (dilewati)</span>` : ''}
             ${processed ? `<span class="px-2.5 py-1 rounded-full font-semibold bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400">${fmtNum(done)} berhasil${failed ? ' · ' + fmtNum(failed) + ' gagal' : ''}</span>` : ''}
           </div>

@@ -78,8 +78,8 @@
       <section class="lg:col-span-4 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs flex flex-col items-center text-center">
         <div class="w-full flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
           <h2 class="text-sm font-bold text-slate-800 tracking-wide uppercase">Foto & Karakter</h2>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Online
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span> Online
           </span>
         </div>
 
@@ -342,11 +342,11 @@
     function showNotification(msg, type = 'success') {
       clearTimeout(toastTimeout);
       toastMessage.textContent = msg;
-      toast.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-sky-50', 'text-sky-800', 'border-sky-200');
+      toast.classList.remove('hidden', 'bg-blue-50', 'text-blue-800', 'border-blue-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-sky-50', 'text-sky-800', 'border-sky-200');
 
       if (type === 'success') {
         toastIcon.innerHTML = '<i class="fa-solid fa-circle-check" aria-hidden="true"></i>';
-        toast.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+        toast.classList.add('bg-blue-50', 'text-blue-800', 'border', 'border-blue-200');
       } else if (type === 'error') {
         toastIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>';
         toast.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');

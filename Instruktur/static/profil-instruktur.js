@@ -124,12 +124,12 @@
     if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) n++;
     if (/\d/.test(pw)) n++;
     if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 12) n++;
-    const L = [['Lemah', 'text-rose-500'], ['Lemah', 'text-rose-500'], ['Cukup', 'text-amber-500'], ['Kuat', 'text-jade-600'], ['Sangat kuat', 'text-jade-600']];
+    const L = [['Lemah', 'text-rose-500'], ['Lemah', 'text-rose-500'], ['Cukup', 'text-amber-500'], ['Kuat', 'text-blue-600'], ['Sangat kuat', 'text-blue-600']];
     return { n, label: L[n][0], tone: L[n][1] };
   };
 
-  const CARD = 'bg-white dark:bg-slate-900 rounded-3xl shadow-card border border-jade-50 dark:border-slate-800';
-  const INPUT = 'w-full bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-jade-500/15 focus:border-jade-400 transition';
+  const CARD = 'bg-white dark:bg-slate-900 rounded-3xl shadow-card border border-blue-50 dark:border-slate-800';
+  const INPUT = 'w-full bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-400 transition';
   const LABEL = 'block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1.5';
 
   const field = (label, name, val, opt) => {
@@ -141,11 +141,11 @@
 
   const panelHead = (title, sub, icon) => `<div class="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800">
     <div><h2 class="font-bold text-[15px] text-slate-900 dark:text-white">${title}</h2><p class="text-[11.5px] text-slate-500 dark:text-slate-400 mt-0.5">${sub}</p></div>
-    <span class="w-9 h-9 shrink-0 rounded-xl bg-jade-50 dark:bg-jade-500/10 text-jade-600 dark:text-jade-300 grid place-items-center text-sm"><i class="fa-solid ${icon}"></i></span></div>`;
+    <span class="w-9 h-9 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-300 grid place-items-center text-sm"><i class="fa-solid ${icon}"></i></span></div>`;
 
   const toggleRow = (name, title, desc, on) => `<div class="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 px-4 py-3.5">
     <div class="min-w-0"><p class="text-[13px] font-bold text-slate-900 dark:text-white">${title}</p><p class="text-[11.5px] text-slate-500 dark:text-slate-400 mt-0.5">${desc}</p></div>
-    <button type="button" role="switch" aria-checked="${on}" aria-label="${esc(title)}" data-toggle="${name}" class="relative shrink-0 w-11 h-6 rounded-full transition ${on ? 'bg-jade-500' : 'bg-slate-300 dark:bg-slate-600'}">
+    <button type="button" role="switch" aria-checked="${on}" aria-label="${esc(title)}" data-toggle="${name}" class="relative shrink-0 w-11 h-6 rounded-full transition ${on ? 'bg-blue-500' : 'bg-slate-300 dark:bg-slate-600'}">
       <span class="absolute top-0.5 ${on ? 'left-[1.375rem]' : 'left-0.5'} w-5 h-5 rounded-full bg-white shadow transition-all"></span></button></div>`;
 
   // ---------- kartu kiri ----------
@@ -156,29 +156,29 @@
       : `<span class="text-3xl font-extrabold">${esc(initials(d.nama))}</span>`;
     return `<aside class="space-y-5 lg:sticky lg:top-24 self-start">
       <article class="${CARD} overflow-hidden">
-        <div class="h-20 bg-gradient-to-r from-jade-600 to-jade-400 relative"><span class="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-white/95 text-jade-700 text-[10.5px] font-bold px-2.5 py-1 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-jade-500"></span>Aktif Mengajar</span></div>
+        <div class="h-20 bg-gradient-to-r from-blue-600 to-blue-400 relative"><span class="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-white/95 text-blue-700 text-[10.5px] font-bold px-2.5 py-1 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Aktif Mengajar</span></div>
         <div class="px-5 pb-5">
           <div class="flex items-end justify-between -mt-9">
-            <div class="relative"><div class="w-20 h-20 rounded-[1.25rem] bg-gradient-to-br from-jade-500 to-jade-700 text-white grid place-items-center ring-4 ring-white dark:ring-slate-900 shadow-soft overflow-hidden">${avatar}</div>
+            <div class="relative"><div class="w-20 h-20 rounded-[1.25rem] bg-gradient-to-br from-blue-500 to-blue-700 text-white grid place-items-center ring-4 ring-white dark:ring-slate-900 shadow-soft overflow-hidden">${avatar}</div>
               <button type="button" data-act="foto" title="Ganti foto" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-slate-900 text-white grid place-items-center text-[11px] ring-2 ring-white dark:ring-slate-900"><i class="fa-solid fa-camera"></i></button></div>
-            <button type="button" data-act="foto" class="text-[11px] font-bold text-jade-700 dark:text-jade-300 bg-jade-50 dark:bg-jade-500/10 px-3 py-1.5 rounded-full hover:bg-jade-100 transition">Ganti Foto</button>
+            <button type="button" data-act="foto" class="text-[11px] font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-500/10 px-3 py-1.5 rounded-full hover:bg-blue-100 transition">Ganti Foto</button>
             <input type="file" id="pf-foto" accept="image/png,image/jpeg,image/webp" class="hidden">
           </div>
-          <h3 class="mt-4 text-[17px] font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">${esc(d.nama || 'Instruktur')}<i class="fa-regular fa-circle-check text-jade-500 text-sm" title="Terverifikasi"></i></h3>
+          <h3 class="mt-4 text-[17px] font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">${esc(d.nama || 'Instruktur')}<i class="fa-regular fa-circle-check text-blue-500 text-sm" title="Terverifikasi"></i></h3>
           <p class="text-[11.5px] text-slate-500 dark:text-slate-400 mt-0.5">${esc(d.peran)}</p>
           <p class="mt-4 text-[12px] leading-relaxed text-slate-600 dark:text-slate-300 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 p-3.5">${esc(d.bio) || '<span class="text-slate-400">Bio belum diisi.</span>'}</p>
           <p class="mt-4 text-[10px] font-bold tracking-wider uppercase text-slate-400">Track mengajar aktif</p>
-          <div class="mt-2 flex flex-wrap gap-1.5">${d.track.length ? d.track.map((t) => `<span class="text-[10.5px] font-bold text-jade-700 dark:text-jade-300 bg-jade-50 dark:bg-jade-500/10 border border-jade-100 dark:border-jade-500/20 px-2.5 py-1 rounded-lg">${esc(t)}</span>`).join('') : '<span class="text-[11px] text-slate-400">Belum ada track dipilih.</span>'}</div>
+          <div class="mt-2 flex flex-wrap gap-1.5">${d.track.length ? d.track.map((t) => `<span class="text-[10.5px] font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 px-2.5 py-1 rounded-lg">${esc(t)}</span>`).join('') : '<span class="text-[11px] text-slate-400">Belum ada track dipilih.</span>'}</div>
           <div class="mt-5 grid grid-cols-3 gap-2.5">
-            <div class="rounded-xl bg-jade-50/80 dark:bg-jade-500/10 border border-jade-100 dark:border-jade-500/20 py-3 text-center"><p class="text-lg font-extrabold text-jade-700 dark:text-jade-300">${esc(st.sesiZoom)}</p><p class="text-[10px] text-slate-500">Sesi Zoom</p></div>
+            <div class="rounded-xl bg-blue-50/80 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 py-3 text-center"><p class="text-lg font-extrabold text-blue-700 dark:text-blue-300">${esc(st.sesiZoom)}</p><p class="text-[10px] text-slate-500">Sesi Zoom</p></div>
             <div class="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 py-3 text-center"><p class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${esc(st.kelasAktif)}</p><p class="text-[10px] text-slate-500">Kelas Aktif</p></div>
             <div class="rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20 py-3 text-center"><p class="text-lg font-extrabold text-amber-600">${esc(st.rating)}<span class="text-sm">★</span></p><p class="text-[10px] text-slate-500">Rating Siswa</p></div>
           </div>
         </div>
       </article>
       <article class="${CARD} p-5">
-        <div class="flex items-center justify-between text-[12px] font-bold text-slate-900 dark:text-white"><span>Kelengkapan Profil Instruktur</span><span class="text-jade-600">${pct}%</span></div>
-        <div class="mt-2.5 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-jade-600 transition-all" style="width:${pct}%"></div></div>
+        <div class="flex items-center justify-between text-[12px] font-bold text-slate-900 dark:text-white"><span>Kelengkapan Profil Instruktur</span><span class="text-blue-600">${pct}%</span></div>
+        <div class="mt-2.5 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-blue-600 transition-all" style="width:${pct}%"></div></div>
         ${pct < 100 ? `<p class="mt-2.5 text-[11px] text-slate-500 flex items-center gap-1.5"><i class="fa-regular fa-circle-question"></i>${d.fotoUrl ? 'Lengkapi data yang masih kosong untuk mencapai 100% kelengkapan.' : 'Unggah foto profil formal untuk mencapai 100% kelengkapan.'}</p>` : ''}
       </article></aside>`;
   }
@@ -197,7 +197,7 @@
       </div></section>
       <section class="${CARD}">${panelHead('Spesialisasi &amp; Track Mengajar', 'Klik untuk memilih atau menghapus topik kurikulum yang Anda ampu.', 'fa-microchip')}
         <div class="p-6 space-y-5">
-          <div class="flex flex-wrap gap-2">${TRACKS.map((t) => { const on = d.track.includes(t); return `<button type="button" data-track="${esc(t)}" aria-pressed="${on}" class="inline-flex items-center gap-1.5 text-[12px] font-bold px-3.5 py-2 rounded-xl border transition ${on ? 'bg-jade-600 text-white border-jade-600 shadow-soft' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-jade-300'}"><i class="fa-solid ${on ? 'fa-check' : 'fa-plus'} text-[10px]"></i>${esc(t)}</button>`; }).join('')}</div>
+          <div class="flex flex-wrap gap-2">${TRACKS.map((t) => { const on = d.track.includes(t); return `<button type="button" data-track="${esc(t)}" aria-pressed="${on}" class="inline-flex items-center gap-1.5 text-[12px] font-bold px-3.5 py-2 rounded-xl border transition ${on ? 'bg-blue-600 text-white border-blue-600 shadow-soft' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-300'}"><i class="fa-solid ${on ? 'fa-check' : 'fa-plus'} text-[10px]"></i>${esc(t)}</button>`; }).join('')}</div>
           <div class="grid sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
             ${field('LinkedIn', 'linkedin', d.linkedin, { icon: 'fa-brands fa-linkedin' })}
             ${field('GitHub', 'github', d.github, { icon: 'fa-brands fa-github' })}
@@ -229,16 +229,16 @@
     const shown = !!S.show[name];
     return `<div><label class="${LABEL}" for="pw-${name}">${label}</label><div class="relative">
       <input id="pw-${name}" data-pw="${name}" type="${shown ? 'text' : 'password'}" placeholder="${ph}" autocomplete="${ac}" class="${INPUT} pr-10">
-      <button type="button" data-eye="${name}" aria-label="${shown ? 'Sembunyikan' : 'Tampilkan'} kata sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-jade-600 text-xs"><i class="fa-regular ${shown ? 'fa-eye-slash' : 'fa-eye'}"></i></button></div></div>`;
+      <button type="button" data-eye="${name}" aria-label="${shown ? 'Sembunyikan' : 'Tampilkan'} kata sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 text-xs"><i class="fa-regular ${shown ? 'fa-eye-slash' : 'fa-eye'}"></i></button></div></div>`;
   }
 
   function tabKeamanan() {
     const ss = S.sessions;
     const sessions = !ss ? '<p class="text-sm text-slate-500 py-2">Memuat sesi login…</p>' : ss.map((s) => {
       const mobile = /android|ios|iphone|mobile/i.test(s.perangkat);
-      return `<div class="flex items-center gap-3.5 rounded-2xl border ${s.saatIni ? 'border-jade-200 bg-jade-50/60 dark:bg-jade-500/10 dark:border-jade-500/30' : 'border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40'} px-4 py-3.5">
-        <span class="w-9 h-9 shrink-0 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-700 text-jade-600 grid place-items-center text-sm"><i class="fa-solid ${mobile ? 'fa-mobile-screen' : 'fa-laptop'}"></i></span>
-        <div class="min-w-0 flex-1"><p class="text-[13px] font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">${esc(s.perangkat)}${s.saatIni ? '<span class="text-[9.5px] font-bold bg-jade-600 text-white px-2 py-0.5 rounded-full">Perangkat ini</span>' : ''}</p>
+      return `<div class="flex items-center gap-3.5 rounded-2xl border ${s.saatIni ? 'border-blue-200 bg-blue-50/60 dark:bg-blue-500/10 dark:border-blue-500/30' : 'border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40'} px-4 py-3.5">
+        <span class="w-9 h-9 shrink-0 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-700 text-blue-600 grid place-items-center text-sm"><i class="fa-solid ${mobile ? 'fa-mobile-screen' : 'fa-laptop'}"></i></span>
+        <div class="min-w-0 flex-1"><p class="text-[13px] font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">${esc(s.perangkat)}${s.saatIni ? '<span class="text-[9.5px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-full">Perangkat ini</span>' : ''}</p>
           <p class="text-[11px] text-slate-500 mt-0.5">${esc(s.lokasi)} • ${esc(s.terakhir)}</p></div>
         ${s.saatIni ? '' : `<button type="button" data-kick="${esc(s.id)}" class="text-[11.5px] font-bold text-rose-600 hover:text-rose-700 px-2 py-1">Keluarkan</button>`}</div>`;
     }).join('');
@@ -260,11 +260,11 @@
   function render() {
     if (!S.host || !S.draft) return;
     const scroll = root.scrollY;
-    const tabs = TABS.map((t) => `<button type="button" role="tab" aria-selected="${S.tab === t.id}" data-tab="${t.id}" class="flex-1 inline-flex items-center justify-center gap-2 text-[12.5px] font-bold px-4 py-2.5 rounded-xl transition ${S.tab === t.id ? 'bg-jade-600 text-white shadow-soft' : 'text-slate-600 dark:text-slate-300 hover:bg-jade-50 dark:hover:bg-slate-800'}"><i class="fa-solid ${t.icon} text-xs"></i><span class="hidden sm:inline">${t.label}</span></button>`).join('');
+    const tabs = TABS.map((t) => `<button type="button" role="tab" aria-selected="${S.tab === t.id}" data-tab="${t.id}" class="flex-1 inline-flex items-center justify-center gap-2 text-[12.5px] font-bold px-4 py-2.5 rounded-xl transition ${S.tab === t.id ? 'bg-blue-600 text-white shadow-soft' : 'text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800'}"><i class="fa-solid ${t.icon} text-xs"></i><span class="hidden sm:inline">${t.label}</span></button>`).join('');
     const body = S.tab === 'mentoring' ? tabMentoring() : S.tab === 'keamanan' ? tabKeamanan() : tabProfil();
     S.host.innerHTML = `<div class="flex flex-wrap items-end justify-between gap-4">
-        <div><nav class="text-[11px] text-slate-500 flex items-center gap-1.5" aria-label="Breadcrumb"><a href="#dashboard" data-view="dashboard" class="hover:text-jade-600">Dashboard</a><i class="fa-solid fa-chevron-right text-[8px]"></i><span class="text-jade-600 font-semibold">Pengaturan Profil</span></nav>
-          <h1 class="mt-1 text-2xl md:text-[1.7rem] font-extrabold tracking-tight text-slate-900 dark:text-white">Pengaturan Profil <span class="text-jade-600 dark:text-jade-400">Instruktur</span></h1>
+        <div><nav class="text-[11px] text-slate-500 flex items-center gap-1.5" aria-label="Breadcrumb"><a href="#dashboard" data-view="dashboard" class="hover:text-blue-600">Dashboard</a><i class="fa-solid fa-chevron-right text-[8px]"></i><span class="text-blue-600 font-semibold">Pengaturan Profil</span></nav>
+          <h1 class="mt-1 text-2xl md:text-[1.7rem] font-extrabold tracking-tight text-slate-900 dark:text-white">Pengaturan Profil <span class="text-blue-600 dark:text-blue-400">Instruktur</span></h1>
           <p class="text-[12.5px] text-slate-500 dark:text-slate-400 mt-1">Kelola identitas pengajar, bidang keahlian Koding &amp; AI, tautan ruang Zoom, serta keamanan akun Anda.</p></div>
         <div class="flex items-center gap-2.5"><button type="button" data-act="batal" class="dc-btn dc-btn-sec">Batalkan</button>
           <button type="button" data-act="simpan" class="dc-btn dc-btn-pri"><i class="fa-regular fa-circle-check"></i><span>Simpan Perubahan</span></button></div></div>
@@ -334,7 +334,7 @@
 
   function updateStrength(pw) {
     const s = strength(pw), bars = document.querySelectorAll('#pwBars span'), lab = document.getElementById('pwLabel');
-    const colors = ['bg-rose-500', 'bg-rose-500', 'bg-amber-500', 'bg-jade-500', 'bg-jade-600'];
+    const colors = ['bg-rose-500', 'bg-rose-500', 'bg-amber-500', 'bg-blue-500', 'bg-blue-600'];
     bars.forEach((b, i) => {
       b.className = 'h-1 rounded-full ' + (i < s.n ? colors[s.n] : 'bg-slate-200 dark:bg-slate-700');
     });

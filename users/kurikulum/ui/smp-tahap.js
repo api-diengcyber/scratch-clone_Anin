@@ -19,7 +19,7 @@
     track(t) { return t.nodes.reduce((a, n) => { const p = S.prog(n); return { done: a.done + p.done, total: a.total + p.total }; }, { done: 0, total: 0 }); } };
   window.SMP = S; window.SMP_META = META;
   const st = document.createElement("style");
-  st.textContent = ".tahap-banner.s1{background:#057a55;border-color:#046345;box-shadow:0 6px 18px rgba(5,122,85,.18)}.tahap-banner.s2{background:#0f766e;border-color:#115e59;box-shadow:0 6px 18px rgba(15,118,110,.18)}.tahap-banner.s3{background:#1e3a5f;border-color:#172e4c;box-shadow:0 6px 18px rgba(30,58,95,.18)}";
+  st.textContent = ".tahap-banner.s1{background:#057a55;border-color:#046345;box-shadow:0 6px 18px rgba(5,122,85,.18)}.tahap-banner.s2{background:#0042CC;border-color:#115e59;box-shadow:0 6px 18px rgba(15,118,110,.18)}.tahap-banner.s3{background:#1e3a5f;border-color:#172e4c;box-shadow:0 6px 18px rgba(30,58,95,.18)}";
   document.head.appendChild(st);
   function sec(t) {
     const m = META[t.id], tp = S.track(t), pct = tp.total ? Math.round(tp.done / tp.total * 100) : 0;

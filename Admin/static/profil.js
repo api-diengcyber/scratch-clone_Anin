@@ -97,7 +97,7 @@
 
   function strength(v) {
     const s = (v.length >= 8) + /[A-Z]/.test(v) + /[0-9]/.test(v) + /[^A-Za-z0-9]/.test(v);
-    const L = [['-', 'text-slate-400', ''], ['Lemah', 'text-rose-500', 'bg-rose-500'], ['Cukup', 'text-amber-500', 'bg-amber-500'], ['Kuat', 'text-blue-600', 'bg-blue-500'], ['Sangat kuat', 'text-emerald-600', 'bg-emerald-500']][v ? Math.max(s, 1) : 0];
+    const L = [['-', 'text-slate-400', ''], ['Lemah', 'text-rose-500', 'bg-rose-500'], ['Cukup', 'text-amber-500', 'bg-amber-500'], ['Kuat', 'text-blue-600', 'bg-blue-500'], ['Sangat kuat', 'text-blue-600', 'bg-blue-500']][v ? Math.max(s, 1) : 0];
     const t = view.querySelector('#pwText'); t.textContent = L[0]; t.className = 'font-bold ' + L[1];
     view.querySelectorAll('[data-bar]').forEach((b, i) => { b.className = 'flex-1 rounded-full transition-all ' + (i < (v ? Math.max(s, 1) : 0) ? L[2] : 'bg-slate-200 dark:bg-slate-700'); });
   }

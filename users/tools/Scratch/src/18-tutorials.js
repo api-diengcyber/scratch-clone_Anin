@@ -19,7 +19,7 @@
             <polygon points="48,95 65,65 82,95 72,88 65,96 58,88" fill="#ffffff"/>
             <polygon points="150,180 230,50 320,180" fill="#0ea5e9"/>
             <polygon points="207,88 230,50 253,88 240,80 230,90 220,80" fill="#ffffff"/>
-            <path d="M0 155 Q90 120 185 155 T320 140 L320 180 L0 180 Z" fill="#10b981"/>
+            <path d="M0 155 Q90 120 185 155 T320 140 L320 180 L0 180 Z" fill="#0052FF"/>
             <circle cx="65" cy="52" r="8" fill="#fbbf24"/>
             <line x1="80" y1="62" x2="80" y2="42" stroke="#0f172a" stroke-width="2"/>
             <polygon points="80,42 96,47 80,52" fill="#22c55e"/>
@@ -66,7 +66,7 @@
           bg: "#34d399",
           svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
             <rect width="320" height="180" fill="#5eead4"/>
-            <rect y="120" width="320" height="60" fill="#10b981"/>
+            <rect y="120" width="320" height="60" fill="#0052FF"/>
             <polygon points="205,130 235,68 265,68 295,130" fill="#ca8a04"/>
             <polygon points="235,68 245,82 255,70 265,68" fill="#f97316"/>
             <ellipse cx="120" cy="112" rx="34" ry="26" fill="#ef4444"/>
@@ -310,9 +310,9 @@
           id: "face-sensing",
           title: "Face Sensing",
           cats: ["games", "animation"],
-          bg: "#10b981",
+          bg: "#0052FF",
           svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
-            <rect width="320" height="180" fill="#10b981"/>
+            <rect width="320" height="180" fill="#0052FF"/>
             <circle cx="200" cy="110" r="45" fill="#fb923c"/>
             <path d="M165 65 Q200 25 245 65 Z" fill="#facc15"/>
             <rect x="160" y="95" width="32" height="22" rx="4" fill="none" stroke="#f43f5e" stroke-width="4"/>
@@ -355,9 +355,9 @@
           id: "animate-a-name",
           title: "Animate a Name",
           cats: ["animation", "art"],
-          bg: "#10b981",
+          bg: "#0052FF",
           svg: `<svg viewBox="0 0 320 180" width="100%" height="100%">
-            <rect width="320" height="180" fill="#10b981"/>
+            <rect width="320" height="180" fill="#0052FF"/>
             <text x="58" y="115" fill="#7c3aed" stroke="#fff" stroke-width="3" font-size="62" font-weight="900">A</text>
             <text x="115" y="112" fill="#3b82f6" stroke="#fff" stroke-width="3" font-size="62" font-weight="900">N</text>
             <text x="172" y="118" fill="#f59e0b" stroke="#fff" stroke-width="3" font-size="68" font-weight="900">Y</text>

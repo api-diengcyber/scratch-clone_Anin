@@ -16,7 +16,7 @@
   const DAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
   const GR = { SD: 'SD', SMP: 'SMP', SMK: 'SMA/SMK' };
   const TYPES = {
-    zoom: { label: 'Zoom mentoring', dot: 'bg-emerald-500', bar: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200', view: 'jadwal' },
+    zoom: { label: 'Zoom mentoring', dot: 'bg-blue-500', bar: 'bg-blue-50 text-blue-800 dark:bg-blue-500/15 dark:text-blue-200', view: 'jadwal' },
     tugas: { label: 'Tenggat tugas', dot: 'bg-amber-500', bar: 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-200', view: 'tugas' },
     ujian: { label: 'Ujian', dot: 'bg-rose-500', bar: 'bg-rose-50 text-rose-800 dark:bg-rose-500/15 dark:text-rose-200', view: 'ujian' }
   };

@@ -72,7 +72,7 @@
     // halaman slide = punya elemen .scene (SD). Dicek tiap kali, karena slide sd.html dibuat sesudah halaman dimuat.
     function isSlide() { return !!document.getElementById("scenes") || document.querySelectorAll(".scene").length > 0; }
     var bar = document.createElement("div");
-    bar.setAttribute("style", "position:fixed;top:0;left:0;height:5px;width:0;background:#10b981;z-index:2147483000;transition:width .25s;pointer-events:none");
+    bar.setAttribute("style", "position:fixed;top:0;left:0;height:5px;width:0;background:#0052FF;z-index:2147483000;transition:width .25s;pointer-events:none");
     var pill = document.createElement("div");
     pill.setAttribute("role", "status");
     pill.setAttribute("aria-live", "polite");
@@ -123,10 +123,10 @@
       bar.style.width = "100%";
       var h = backHref();
       var ed = editorHref();
-      pill.style.background = "#047857";
+      pill.style.background = "#0042CC";
       pill.innerHTML = "<span>✅ Materi selesai dibaca! Task sudah terbuka.</span>" +
-        (ed ? '<a href="' + ed.replace(/"/g, "&quot;") + '" style="background:#10b981;color:#fff;font-weight:700;text-decoration:none;padding:5px 14px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2);display:inline-flex;align-items:center;gap:4px">🚀 Buka Editor & Kerjakan →</a>' : "") +
-        (h ? '<a href="' + h.replace(/"/g, "&quot;") + '" style="background:#fff;color:#047857;text-decoration:none;padding:5px 12px;border-radius:999px">' + (ed ? 'Kembali' : 'Ke task →') + '</a>' : "");
+        (ed ? '<a href="' + ed.replace(/"/g, "&quot;") + '" style="background:#0052FF;color:#fff;font-weight:700;text-decoration:none;padding:5px 14px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2);display:inline-flex;align-items:center;gap:4px">🚀 Buka Editor & Kerjakan →</a>' : "") +
+        (h ? '<a href="' + h.replace(/"/g, "&quot;") + '" style="background:#fff;color:#0042CC;text-decoration:none;padding:5px 12px;border-radius:999px">' + (ed ? 'Kembali' : 'Ke task →') + '</a>' : "");
     }
 
     if (sudahDibaca()) { selesaiUI(); pill.firstChild.textContent = "✅ Materi sudah kamu baca"; return; }

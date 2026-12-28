@@ -26,7 +26,7 @@
   window.SMAK = { isDone, prog: progNode, track: progTrack, toggle }; window.SMAK_META = META;
 
   const st = document.createElement("style");
-  st.textContent = ".tahap-banner.s4{background:#057a55;border-color:#046345;box-shadow:0 6px 18px rgba(5,122,85,.18)}.tahap-banner.s5{background:#0f766e;border-color:#115e59;box-shadow:0 6px 18px rgba(15,118,110,.18)}.tahap-banner.s6{background:#182230;border-color:#0f172a;box-shadow:0 6px 18px rgba(24,34,48,.18)}";
+  st.textContent = ".tahap-banner.s4{background:#057a55;border-color:#046345;box-shadow:0 6px 18px rgba(5,122,85,.18)}.tahap-banner.s5{background:#0042CC;border-color:#115e59;box-shadow:0 6px 18px rgba(15,118,110,.18)}.tahap-banner.s6{background:#182230;border-color:#0f172a;box-shadow:0 6px 18px rgba(24,34,48,.18)}";
   document.head.appendChild(st);
 
   function sec(t) {

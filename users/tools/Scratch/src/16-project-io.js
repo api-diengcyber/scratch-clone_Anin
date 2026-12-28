@@ -629,7 +629,7 @@
       max-width: 100%;
     }
     .player-header {
-      background: #059669;
+      background: #0052FF;
       color: #ffffff;
       padding: 12px 18px;
       display: flex;
@@ -899,7 +899,7 @@
       <div class="ctrl-left">
         <button id="flagBtn" class="btn-action" title="Jalankan (Bendera Hijau)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M4 3v18M4 4h12l-2 5 2 5H4" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="#10b981"/>
+            <path d="M4 3v18M4 4h12l-2 5 2 5H4" stroke="#0052FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="#0052FF"/>
           </svg>
         </button>
         <button id="stopBtn" class="btn-action" title="Hentikan">

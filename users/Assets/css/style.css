@@ -9,19 +9,19 @@
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
   /* Official Dieng Cyber Green Signature Palette */
-  --primary: #059669;
-  --primary-hover: #047857;
-  --primary-subtle: #ecfdf5;
-  --primary-glow: rgba(5, 150, 105, 0.2);
+  --primary: #0052FF;
+  --primary-hover: #0042CC;
+  --primary-subtle: #E5EDFF;
+  --primary-glow: rgba(0, 82, 255, 0.2);
 
-  --secondary: #0d9488;
-  --secondary-hover: #0f766e;
-  --secondary-subtle: #ecfdf5;
+  --secondary: #0052FF;
+  --secondary-hover: #0042CC;
+  --secondary-subtle: #E5EDFF;
 
   --accent-amber: #f59e0b;
   --accent-amber-subtle: #fef3c7;
-  --accent-emerald: #10b981;
-  --accent-emerald-subtle: #d1fae5;
+  --accent-emerald: #0052FF;
+  --accent-emerald-subtle: #E5EDFF;
   --accent-rose: #f43f5e;
   --accent-blue: #0284c7;
 
@@ -42,13 +42,13 @@
   /* Borders & Dividers */
   --border-light: #e2e8f0;
   --border-card: #e2e8f0;
-  --border-focus: #059669;
+  --border-focus: #0052FF;
 
   /* Shadows */
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
   --shadow-md: 0 4px 14px -2px rgba(15, 23, 42, 0.08);
   --shadow-lg: 0 12px 30px -4px rgba(15, 23, 42, 0.1);
-  --shadow-primary: 0 8px 20px -2px rgba(5, 150, 105, 0.28);
+  --shadow-primary: 0 8px 20px -2px rgba(0, 82, 255, 0.28);
 
   /* Radii */
   --radius-sm: 6px;
@@ -79,12 +79,12 @@ body.dark-mode {
 
   --border-light: #20352c;
   --border-card: #20352c;
-  --border-focus: #10b981;
+  --border-focus: #0052FF;
 
-  --primary: #10b981;
-  --primary-hover: #059669;
-  --primary-subtle: rgba(16, 185, 129, 0.14);
-  --primary-glow: rgba(16, 185, 129, 0.25);
+  --primary: #0052FF;
+  --primary-hover: #0052FF;
+  --primary-subtle: rgba(0, 82, 255, 0.14);
+  --primary-glow: rgba(0, 82, 255, 0.25);
 
   --secondary: #14b8a6;
   --secondary-subtle: rgba(20, 184, 166, 0.15);
@@ -92,7 +92,7 @@ body.dark-mode {
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
-  --shadow-primary: 0 8px 22px rgba(16, 185, 129, 0.3);
+  --shadow-primary: 0 8px 22px rgba(0, 82, 255, 0.3);
 }
 
 /* Base Reset */
@@ -150,7 +150,7 @@ button {
 
 /* Typography Gradient */
 .text-gradient {
-  background: linear-gradient(135deg, var(--primary) 0%, #10b981 60%, #0d9488 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, #0052FF 60%, #0052FF 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -170,13 +170,13 @@ button {
 .badge-primary {
   background: var(--primary-subtle);
   color: var(--primary);
-  border: 1px solid rgba(5, 150, 105, 0.2);
+  border: 1px solid rgba(0, 82, 255, 0.2);
 }
 
 .badge-emerald {
   background: var(--accent-emerald-subtle);
-  color: #047857;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #0042CC;
+  border: 1px solid rgba(0, 82, 255, 0.25);
 }
 
 .badge-amber {
@@ -222,7 +222,7 @@ button {
 .btn-primary:hover {
   background: var(--primary-hover);
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px -2px rgba(5, 150, 105, 0.35);
+  box-shadow: 0 10px 24px -2px rgba(0, 82, 255, 0.35);
   color: #ffffff;
 }
 
@@ -272,7 +272,7 @@ button {
    TOP ANNOUNCEMENT BAR
    ============================================================ */
 .announcement-bar {
-  background: linear-gradient(90deg, #047857 0%, #059669 50%, #0d9488 100%);
+  background: linear-gradient(90deg, #0042CC 0%, #0052FF 50%, #0052FF 100%);
   color: #ffffff;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -301,7 +301,7 @@ button {
 .announcement-code {
   font-family: var(--font-mono);
   background: #ffffff;
-  color: #047857;
+  color: #0042CC;
   padding: 2px 8px;
   border-radius: var(--radius-sm);
   font-weight: 800;
@@ -694,7 +694,7 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 .story-value-card:hover {
   transform: translateY(-4px);
   border-color: var(--primary);
-  box-shadow: 0 8px 24px -2px rgba(5, 150, 105, 0.16);
+  box-shadow: 0 8px 24px -2px rgba(0, 82, 255, 0.16);
 }
 
 .story-value-icon {
@@ -1004,7 +1004,7 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 }
 
 .discount-pill {
-  background: #10b981;
+  background: #0052FF;
   color: #ffffff;
   font-size: 0.7rem;
   font-weight: 800;
@@ -1065,7 +1065,7 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 /* Card yang sedang disentuh kursor (Card A) menjadi hijau bercahaya */
 .pricing-card:hover {
   transform: translateY(-8px);
-  box-shadow: 0 14px 34px -4px rgba(5, 150, 105, 0.24);
+  box-shadow: 0 14px 34px -4px rgba(0, 82, 255, 0.24);
   border-color: var(--primary) !important;
 }
 
@@ -1077,7 +1077,7 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 
 .pricing-card.popular:hover {
   border-color: var(--primary) !important;
-  box-shadow: 0 16px 36px -4px rgba(5, 150, 105, 0.28);
+  box-shadow: 0 16px 36px -4px rgba(0, 82, 255, 0.28);
   transform: translateY(-8px);
 }
 
@@ -1093,7 +1093,7 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
   top: -14px;
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(135deg, var(--primary) 0%, #10b981 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, #0052FF 100%);
   color: #ffffff;
   padding: 5px 16px;
   border-radius: var(--radius-pill);
@@ -1174,7 +1174,7 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 }
 
 .track-option-item:hover {
-  background: rgba(5, 150, 105, 0.08);
+  background: rgba(0, 82, 255, 0.08);
 }
 
 .track-option-item input[type="radio"] {
@@ -1280,7 +1280,7 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 .testimonial-card:hover {
   transform: translateY(-5px);
   border-color: var(--primary);
-  box-shadow: 0 10px 24px -2px rgba(5, 150, 105, 0.16);
+  box-shadow: 0 10px 24px -2px rgba(0, 82, 255, 0.16);
 }
 
 .testi-stars {
@@ -1389,12 +1389,12 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
    CTA BANNER
    ============================================================ */
 .cta-banner {
-  background: linear-gradient(135deg, #047857 0%, #059669 50%, #0d9488 100%);
+  background: linear-gradient(135deg, #0042CC 0%, #0052FF 50%, #0052FF 100%);
   color: #ffffff;
   border-radius: var(--radius-xl);
   padding: 56px 36px;
   text-align: center;
-  box-shadow: 0 16px 40px rgba(5, 150, 105, 0.25);
+  box-shadow: 0 16px 40px rgba(0, 82, 255, 0.25);
   margin-top: 48px;
   position: relative;
   overflow: hidden;

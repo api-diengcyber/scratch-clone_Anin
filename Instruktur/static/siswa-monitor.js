@@ -14,7 +14,7 @@
   const CARD = 'bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-card';
   const GRADES = { SD: 'SD', SMP: 'SMP', SMK: 'SMA/SMK' };
   const TONE = {
-    ok: 'bg-emerald-50 text-emerald-700 border-emerald-300/70 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30',
+    ok: 'bg-blue-50 text-blue-700 border-blue-300/70 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30',
     warn: 'bg-amber-50 text-amber-800 border-amber-300/70 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30',
     bad: 'bg-rose-50 text-rose-700 border-rose-300/70 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30',
     info: 'bg-sky-50 text-sky-700 border-sky-200/70 dark:bg-sky-500/10 dark:text-sky-300 dark:border-sky-500/30',
@@ -22,7 +22,7 @@
     mute: 'bg-slate-100 text-slate-600 border-slate-300/70 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
   };
   const STATUS = { aktif: ['Aktif', TONE.ok], perlu_perhatian: ['Perlu perhatian', TONE.warn], tidak_aktif: ['Tidak aktif', TONE.mute] };
-  const DOT = { aktif: 'bg-emerald-500', perlu_perhatian: 'bg-amber-500', tidak_aktif: 'bg-slate-400' };
+  const DOT = { aktif: 'bg-blue-500', perlu_perhatian: 'bg-amber-500', tidak_aktif: 'bg-slate-400' };
   const dotStatus = (st) => `<span class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap"><span class="w-2 h-2 rounded-full ${DOT[st]}"></span>${esc(STATUS[st][0])}</span>`;
   const TUGAS = { menunggu: ['Menunggu Penilaian', TONE.warn], sedang_dinilai: ['Sedang Dinilai', TONE.proc], revisi: ['Perlu Revisi', TONE.bad], selesai: ['Selesai', TONE.ok] };
   const TUGAS_ALIAS = { dikumpulkan: 'menunggu', dinilai: 'selesai' };   // status lama dari penilaian cepat
@@ -37,7 +37,7 @@
   const initials = (n) => { const p = String(n || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
   const safeImg = (u) => (/^(https:\/\/|data:image\/)/i.test(u || '') ? u : '');
   const avatar = (s, size) => `<span class="${size || 'w-10 h-10'} shrink-0 rounded-full overflow-hidden bg-sky-100 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold text-sm flex items-center justify-center">${safeImg(s.avatarUrl) ? `<img src="${esc(safeImg(s.avatarUrl))}" alt="" class="w-full h-full object-cover">` : esc(initials(s.nama))}</span>`;
-  const barTone = (p) => (p >= 70 ? 'bg-emerald-500' : p >= 30 ? 'bg-sky-500' : 'bg-amber-500');
+  const barTone = (p) => (p >= 70 ? 'bg-blue-500' : p >= 30 ? 'bg-sky-500' : 'bg-amber-500');
   const bar = (p) => `<div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><div class="h-full rounded-full ${barTone(p)}" style="width:${p}%"></div></div>`;
 
   // Status belajar: pakai dari server kalau ada; kalau tidak, hitung dari aktivitas terakhir (aturan sederhana di frontend).
@@ -90,7 +90,7 @@
   function drawKpi() {
     const a = S.items, n = (f) => a.filter(f).length;
     const chip = (key, label, dot, val) => { const on = S.quick === key; return `<button type="button" data-sm="quick" data-q="${key}" aria-pressed="${on}" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50 ${on ? 'bg-sky-50 border-sky-300 text-sky-800 font-semibold dark:bg-sky-500/15 dark:border-sky-500/40 dark:text-sky-200' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:text-white'}"><span class="w-2 h-2 rounded-full ${dot}"></span>${label}<b class="${on ? '' : 'text-slate-900 dark:text-white'}">${val}</b></button>`; };
-    $('#smKpi').innerHTML = `<div class="flex flex-wrap gap-2">${chip('', 'Semua', 'bg-slate-400', a.length)}${chip('aktif', 'Aktif', 'bg-emerald-500', n((x) => x.status === 'aktif'))}${chip('menunggu', 'Menunggu penilaian', 'bg-amber-500', n((x) => x.pendingReview > 0))}${chip('perhatian', 'Perlu perhatian', 'bg-rose-500', n((x) => x.status !== 'aktif'))}</div>`;
+    $('#smKpi').innerHTML = `<div class="flex flex-wrap gap-2">${chip('', 'Semua', 'bg-slate-400', a.length)}${chip('aktif', 'Aktif', 'bg-blue-500', n((x) => x.status === 'aktif'))}${chip('menunggu', 'Menunggu penilaian', 'bg-amber-500', n((x) => x.pendingReview > 0))}${chip('perhatian', 'Perlu perhatian', 'bg-rose-500', n((x) => x.status !== 'aktif'))}</div>`;
   }
 
   const filterCount = () => ['q', 'grade', 'path', 'status', 'quick'].filter((k) => S[k]).length;
@@ -170,7 +170,7 @@
             </div>
             <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 px-3 py-2">
               <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Perlu Dinilai</span>
-              <span class="font-semibold ${s.pendingReview ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}">${s.pendingReview ? s.pendingReview + ' tugas menunggu' : 'Tidak ada'}</span>
+              <span class="font-semibold ${s.pendingReview ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400'}">${s.pendingReview ? s.pendingReview + ' tugas menunggu' : 'Tidak ada'}</span>
             </div>
             <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 px-3 py-2">
               <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Aktivitas Terakhir</span>
@@ -251,8 +251,8 @@
       const seg = (n, c) => (n ? `<div class="${c}" style="width:${(n / total) * 100}%"></div>` : '');
       const leg = (l, n, c) => `<span class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300"><span class="w-2 h-2 rounded-full ${c}"></span>${l} <b>${n}</b></span>`;
       return `<div><div class="flex items-baseline justify-between mb-3"><span class="text-sm font-semibold text-slate-800 dark:text-slate-100">Kehadiran mentoring</span><span class="text-sm text-slate-500 dark:text-slate-400"><b class="text-xl text-slate-900 dark:text-white">${pct}%</b> dari ${total} pertemuan</span></div>
-        <div class="flex h-2.5 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">${seg(k.hadir, 'bg-emerald-500')}${seg(k.izin, 'bg-amber-400')}${seg(k.alpa, 'bg-rose-500')}</div>
-        <div class="flex flex-wrap gap-x-5 gap-y-1 mt-3">${leg('Hadir', k.hadir || 0, 'bg-emerald-500')}${leg('Izin', k.izin || 0, 'bg-amber-400')}${leg('Alpa', k.alpa || 0, 'bg-rose-500')}</div></div>
+        <div class="flex h-2.5 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">${seg(k.hadir, 'bg-blue-500')}${seg(k.izin, 'bg-amber-400')}${seg(k.alpa, 'bg-rose-500')}</div>
+        <div class="flex flex-wrap gap-x-5 gap-y-1 mt-3">${leg('Hadir', k.hadir || 0, 'bg-blue-500')}${leg('Izin', k.izin || 0, 'bg-amber-400')}${leg('Alpa', k.alpa || 0, 'bg-rose-500')}</div></div>
         <div class="divide-y divide-slate-100 dark:divide-slate-800 border-y border-slate-100 dark:border-slate-800 mt-5">${(k.riwayat || []).map((r) => `<div class="px-1 py-3 flex items-center gap-3 text-sm"><span class="flex-1 min-w-0 truncate text-slate-800 dark:text-slate-100">${esc(r.judul)}</span><span class="text-xs text-slate-500 dark:text-slate-400">${esc(fmt(r.tanggal))}</span>${pill(HADIR[r.status] || HADIR.hadir)}</div>`).join('')}</div>`;
     }
     const nilai = tugas.filter((t) => t.nilai != null && t.nilai !== '').map((t) => Number(t.nilai)).filter(Number.isFinite);
@@ -302,7 +302,7 @@
           const r = await window.DCAdminApi.request('/api/instruktur/siswa/' + encodeURIComponent(sid) + '/send-report-email', { method: 'POST' });
           if (n) {
             n.textContent = '✓ ' + (r.message || 'Laporan dikirim ke email orangtua.');
-            n.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-300';
+            n.className = 'text-xs font-medium text-blue-700 dark:text-blue-300';
             n.classList.remove('hidden');
           }
         } catch (err) {

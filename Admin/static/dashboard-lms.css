@@ -28,7 +28,7 @@ html.dark #view-dashboard.dc-dashboard {
 #view-dashboard .dc-welcome-art {right:6%;opacity:.82;transform:scale(.88)}
 #view-dashboard .dc-section-heading h2 {font-size:14px;font-weight:850;color:var(--lms-ink);letter-spacing:-.025em}
 #view-dashboard .dc-section-heading p {font-size:10px;color:var(--lms-muted);margin-top:3px}
-#view-dashboard .dc-live-indicator {font-size:9px;font-weight:750;color:#15966a;white-space:nowrap}
+#view-dashboard .dc-live-indicator {font-size:9px;font-weight:750;color:#004CF1;white-space:nowrap}
 #view-dashboard .dc-kpi-grid {gap:13px}
 #view-dashboard .dc-kpi-card {background:var(--lms-surface);border:1px solid var(--lms-line);border-radius:15px;padding:17px 18px;box-shadow:0 4px 18px rgba(32,42,75,.035)}
 #view-dashboard .dc-kpi-card:hover {transform:translateY(-3px);box-shadow:0 12px 26px rgba(32,42,75,.08)}
@@ -36,7 +36,7 @@ html.dark #view-dashboard.dc-dashboard {
 #view-dashboard .dc-kpi-icon {width:36px;height:36px;border-radius:12px;font-size:14px}
 #view-dashboard .dc-kpi-blue .dc-kpi-icon {color:#6474df;background:#eeefff}
 #view-dashboard .dc-kpi-violet .dc-kpi-icon {color:#8b5cf6;background:#f3edff}
-#view-dashboard .dc-kpi-green .dc-kpi-icon {color:#16a477;background:#e8f8f1}
+#view-dashboard .dc-kpi-green .dc-kpi-icon {color:#004FFA;background:#E8EDF8}
 #view-dashboard .dc-kpi-amber .dc-kpi-icon {color:#d69b2d;background:#fff6e5}
 #view-dashboard .dc-kpi-value {font-size:clamp(1.55rem,2.2vw,1.9rem);margin:14px 0 10px;color:var(--lms-ink)}
 #view-dashboard .dc-kpi-foot span:first-child {font-size:9px}

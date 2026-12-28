@@ -396,7 +396,7 @@ function drawWave(canvas, buffer) {
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = "#10b981";
+  ctx.fillStyle = "#0052FF";
   const mid = h / 2;
   if (!buffer) { ctx.fillRect(0, mid - 0.5, w, 1); return; }
   const peaks = getPeaks(buffer, w);

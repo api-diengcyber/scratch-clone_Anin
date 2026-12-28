@@ -108,7 +108,7 @@
   // Task baru boleh dikerjakan setelah halaman materinya dibaca sampai selesai (dicatat oleh shared/js/materi-gate.js).
   const materiBack = (t) => "/belajar.html?task=" + t.id;
   function popupMateri(t) {
-    popup({ type: "info", emoji: fa("fa-book-open", "color:#059669"), title: "Baca materinya dulu ya!",
+    popup({ type: "info", emoji: fa("fa-book-open", "color:#0052FF"), title: "Baca materinya dulu ya!",
       html: '<p class="mp-info">Task <b>' + esc(t.title) + '</b> baru bisa dikerjakan kalau kamu sudah membaca materinya <b>sampai selesai</b>.</p>',
       buttons: [{ label: "Baca Materi", cls: "mp-primary", fn: () => { window.location.href = LP.materiHref(t, materiBack(t)); } },
                 { label: "Nanti saja", cls: "mp-secondary" }] });
@@ -282,7 +282,7 @@
       if (pr.folder) { window.location.href = LP.praktikHref(f.task.id, false); return; }   // block / text → buka editor
       btn.innerHTML = fa("fa-circle-check") + " Praktik sudah dimulai";                      // external / physical → petunjuk + checklist
       const app = esc(LP.aplikasiOf(f.task, f.pemb));
-      popup({ type: "info", emoji: mapIcon(pr.icon, "color:#059669"), title: "Selamat berpraktik!",
+      popup({ type: "info", emoji: mapIcon(pr.icon, "color:#0052FF"), title: "Selamat berpraktik!",
         html: '<p class="mp-info">' + (pr.key === "physical"
           ? "Siapkan bahan dan kerjakan langkah-langkah di bawah. Kalau sudah, foto karyamu, lalu centang checklist."
           : "Buka <b>" + app + "</b> dan ikuti langkah-langkahnya. Kalau sudah, kembali ke halaman ini lalu centang checklist.") + "</p>",
@@ -859,7 +859,7 @@
     else buttons.push({ label: (tahap.mode === "pilih-jalur" || grupOf(pb)) ? "Pilih jalur lain" : "Pilih pembelajaran lain", cls: "mp-primary", fn: grupOf(pb) ? () => showSubJalur(grupOf(pb)) : showTahap });
     buttons.push({ label: "Kembali ke jalur", cls: "mp-secondary", fn: () => showPath(pb.id) });
 
-    popup({ type: "ok", emoji: isProject ? fa("fa-paper-plane", "color:#059669") : fa("fa-trophy", "color:#f59e0b"), title: isProject ? "Project berhasil dikirim!" : "Hore, berhasil!",
+    popup({ type: "ok", emoji: isProject ? fa("fa-paper-plane", "color:#0052FF") : fa("fa-trophy", "color:#f59e0b"), title: isProject ? "Project berhasil dikirim!" : "Hore, berhasil!",
       name: (isProject ? "Project" : "Task " + t.no) + " — " + t.title, html: html, buttons: buttons });
   }
 

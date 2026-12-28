@@ -16,11 +16,11 @@
        RESET & THEME DIENG CYBER (PLAYFUL MODERN EDTECH)
        ============================================================ */
     :root {
-      --primary: #059669;
-      --primary-hover: #047857;
-      --primary-light: #10b981;
-      --primary-subtle: #ecfdf5;
-      --primary-glow: rgba(5, 150, 105, 0.18);
+      --primary: #0052FF;
+      --primary-hover: #0042CC;
+      --primary-light: #0052FF;
+      --primary-subtle: #E5EDFF;
+      --primary-glow: rgba(0, 82, 255, 0.18);
       --accent: #f59e0b;
       --accent-subtle: #fef3c7;
       --text-main: #0f172a;
@@ -28,7 +28,7 @@
       --text-muted: #64748b;
       --border-color: #cbd5e1;
       --border-light: #e2e8f0;
-      --border-focus: #059669;
+      --border-focus: #0052FF;
       --bg-page: #fbf9f4;
       --bg-surface: #ffffff;
       --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -149,7 +149,7 @@
       font-weight: 700;
       padding: 9px 18px;
       border-radius: 12px;
-      box-shadow: 0 3px 0 #065f46;
+      box-shadow: 0 3px 0 #0C1330;
       transition: all 0.2s ease;
       white-space: nowrap;
       display: inline-flex;
@@ -160,7 +160,7 @@
     .btn-gratis-first:hover {
       background: var(--primary-hover);
       transform: translateY(-1px);
-      box-shadow: 0 4px 0 #065f46;
+      box-shadow: 0 4px 0 #0C1330;
     }
 
     .lang-wrap {
@@ -315,7 +315,7 @@
       margin-top: 28px;
       border-radius: 20px;
       overflow: hidden;
-      border: 1.5px solid #d1fae5;
+      border: 1.5px solid #E5EDFF;
       background: #ffffff;
       box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.08);
     }
@@ -360,7 +360,7 @@
       justify-content: center;
       font-size: 0.75rem;
       flex-shrink: 0;
-      border: 1px solid rgba(5, 150, 105, 0.2);
+      border: 1px solid rgba(0, 82, 255, 0.2);
     }
 
     /* Right Side: Clean Grounded Card Form */
@@ -517,7 +517,7 @@
       border-radius: 14px;
       cursor: pointer;
       transition: all 0.2s ease;
-      box-shadow: 0 4px 0 #065f46, 0 8px 18px var(--primary-glow);
+      box-shadow: 0 4px 0 #0C1330, 0 8px 18px var(--primary-glow);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -528,12 +528,12 @@
     .btn-submit-green:hover:not(:disabled) {
       background: var(--primary-hover);
       transform: translateY(-2px);
-      box-shadow: 0 6px 0 #065f46, 0 10px 22px rgba(5, 150, 105, 0.3);
+      box-shadow: 0 6px 0 #0C1330, 0 10px 22px rgba(0, 82, 255, 0.3);
     }
 
     .btn-submit-green:active:not(:disabled) {
       transform: translateY(2px);
-      box-shadow: 0 2px 0 #065f46;
+      box-shadow: 0 2px 0 #0C1330;
     }
 
     .btn-submit-green:disabled {
@@ -883,8 +883,8 @@
       <div class="right-form-col">
         <!-- Switcher to Paid Package Checkout -->
         <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; font-size: 0.86rem; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
-          <span style="color: #14532d; font-weight: 600;"><i class="fa-solid fa-graduation-cap" style="color: #059669;"></i> Ingin langsung berlangganan paket resmi?</span>
-          <a href="checkout.html" style="color: #059669; font-weight: 800; text-decoration: underline;">Beli Paket & Checkout &rarr;</a>
+          <span style="color: #14532d; font-weight: 600;"><i class="fa-solid fa-graduation-cap" style="color: #0052FF;"></i> Ingin langsung berlangganan paket resmi?</span>
+          <a href="checkout.html" style="color: #0052FF; font-weight: 800; text-decoration: underline;">Beli Paket & Checkout &rarr;</a>
         </div>
 
         <div id="formAlert" class="form-alert"></div>
@@ -925,7 +925,7 @@
             <label for="childAge" class="form-label">Usia Anak *</label>
             <input type="number" id="childAge" class="form-input" placeholder="contoh: 10 (antara 6 - 18 tahun)" min="6" max="20" required>
             <div id="ageHelper" class="form-helper" style="color: #64748b; margin-top: 4px;">
-              <i class="fa-solid fa-circle-info" style="color: #059669;"></i> Isi usia anak terlebih dahulu agar pilihan kursus terbuka sesuai jenjangnya.
+              <i class="fa-solid fa-circle-info" style="color: #0052FF;"></i> Isi usia anak terlebih dahulu agar pilihan kursus terbuka sesuai jenjangnya.
             </div>
           </div>
 
@@ -983,7 +983,7 @@
 
           <!-- Quick Password Entry (Hanya muncul jika akun sudah ada di database) -->
           <div id="existingAccountBox" class="existing-account-box">
-            <p style="font-size: 0.85rem; font-weight: 600; color: #047857; margin-bottom: 8px;">
+            <p style="font-size: 0.85rem; font-weight: 600; color: #0042CC; margin-bottom: 8px;">
               <i class="fa-solid fa-circle-check"></i> Email Anda sudah terdaftar! Masukkan password akun untuk langsung masuk:
             </p>
             <input type="password" id="existingPassword" class="form-input" placeholder="Masukkan password akun Anda" style="margin-bottom: 8px;" disabled autocomplete="new-password">
@@ -1159,7 +1159,7 @@
 
         if (courseTrackFeedback) {
           courseTrackFeedback.style.display = 'block';
-          courseTrackFeedback.style.color = '#059669';
+          courseTrackFeedback.style.color = '#0052FF';
           courseTrackFeedback.innerHTML = `<i class="fa-solid fa-circle-check"></i> Kursus disesuaikan untuk usia ${age} tahun (<strong>${group.label}</strong>).`;
         }
       }
@@ -1569,7 +1569,7 @@
           if (t.benefits[idx]) el.textContent = t.benefits[idx];
         });
         const switchSpan = document.querySelector('.right-form-col > div span');
-        if (switchSpan) switchSpan.innerHTML = `<i class="fa-solid fa-graduation-cap" style="color: #059669;"></i> ${t.switchText}`;
+        if (switchSpan) switchSpan.innerHTML = `<i class="fa-solid fa-graduation-cap" style="color: #0052FF;"></i> ${t.switchText}`;
         const switchA = document.querySelector('.right-form-col > div a');
         if (switchA) switchA.textContent = t.switchLink;
 
@@ -1580,7 +1580,7 @@
         setText('label[for="parentPhone"]', t.lblPhone);
         setText('label[for="childAge"]', t.lblAge);
         setPh('childAge', t.phAge);
-        setHtml('#ageHelper', `<i class="fa-solid fa-circle-info" style="color: #059669;"></i> ${t.ageHint}`);
+        setHtml('#ageHelper', `<i class="fa-solid fa-circle-info" style="color: #0052FF;"></i> ${t.ageHint}`);
         setText('label[for="courseTrack"]', t.lblCourse);
         setText('label[for="cityOrigin"]', t.lblCity);
         setPh('cityOrigin', t.phCity);
@@ -1620,7 +1620,7 @@
         const toast = document.createElement('div');
         toast.id = 'dcWaNoticeToast';
         toast.style.cssText = 'position:fixed;bottom:92px;right:24px;z-index:10050;max-width:340px;background:#0f172a;color:#f8fafc;padding:14px 16px;border-radius:14px;box-shadow:0 16px 36px rgba(15,23,42,0.28);display:flex;align-items:flex-start;gap:11px;font-family:inherit;font-size:0.84rem;line-height:1.45;border:1px solid rgba(52,211,153,0.3);';
-        toast.innerHTML = '<div style="width:34px;height:34px;border-radius:9px;background:rgba(16,185,129,0.18);color:#34d399;display:grid;place-items:center;flex-shrink:0;font-size:1.05rem;"><i class="fa-brands fa-whatsapp"></i></div><div style="flex:1;"><strong style="display:block;margin-bottom:2px;color:#34d399;">Chat WhatsApp Resmi</strong><span>Layanan chat WhatsApp resmi Dieng Cyber sedang dipersiapkan. Silakan lengkapi formulir pendaftaran di halaman ini.</span></div><button type="button" style="background:none;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;line-height:1;" aria-label="Tutup">&times;</button>';
+        toast.innerHTML = '<div style="width:34px;height:34px;border-radius:9px;background:rgba(0, 82, 255,0.18);color:#34d399;display:grid;place-items:center;flex-shrink:0;font-size:1.05rem;"><i class="fa-brands fa-whatsapp"></i></div><div style="flex:1;"><strong style="display:block;margin-bottom:2px;color:#34d399;">Chat WhatsApp Resmi</strong><span>Layanan chat WhatsApp resmi Dieng Cyber sedang dipersiapkan. Silakan lengkapi formulir pendaftaran di halaman ini.</span></div><button type="button" style="background:none;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;line-height:1;" aria-label="Tutup">&times;</button>';
         toast.querySelector('button').addEventListener('click', () => toast.remove());
         document.body.appendChild(toast);
         setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4500);

@@ -197,7 +197,7 @@
   const demoNote = () => store.isLocal() ? `<div class="flex items-start gap-2.5 text-xs rounded-xl px-4 py-3 bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30"><i class="fa-solid fa-flask mt-0.5"></i><span><b>Mode contoh.</b> Server belum punya <code class="font-mono">/api/admin/instructors</code>, jadi data hanya tersimpan di browser ini.</span></div>` : '';
   const errorNote = () => S.error ? `<div class="flex items-start gap-2.5 text-xs rounded-xl px-4 py-3 bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30" role="alert"><i class="fa-solid fa-circle-info mt-0.5"></i><span>${esc(S.error)}</span></div>` : '';
   const avatar = (name, size) => `<div class="${size || 'w-9 h-9 text-xs'} shrink-0 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white font-bold flex items-center justify-center">${esc(initials(name))}</div>`;
-  const statusPill = (active) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${active ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}"><span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-slate-400'}"></span>${active ? 'Aktif' : 'Nonaktif'}</span>`;
+  const statusPill = (active) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${active ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30' : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}"><span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-blue-500' : 'bg-slate-400'}"></span>${active ? 'Aktif' : 'Nonaktif'}</span>`;
 
   function assignmentChips(p) {
     const out = ORDER.map((g) => {
@@ -268,7 +268,7 @@
       <div class="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white text-[11px] font-bold flex items-center justify-center">${esc(initials(studentName(u)))}</div>
       <div class="min-w-0 flex-1"><p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${esc(studentName(u))}${suspended ? ' <span class="text-[10px] font-semibold text-amber-600 dark:text-amber-400">Suspend</span>' : ''}</p>
         <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${esc(u.username || u.email || '')}${gs.length ? ' · ' + esc(gs.map((g) => GRADES[g]).join(', ')) : ''}</p></div>
-      <div class="shrink-0 text-right"><p class="text-xs font-mono font-semibold text-slate-700 dark:text-slate-200">${Number(u.completed_tasks || 0)} task</p><p class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">${Number(u.points_total || 0)} poin</p></div></li>`;
+      <div class="shrink-0 text-right"><p class="text-xs font-mono font-semibold text-slate-700 dark:text-slate-200">${Number(u.completed_tasks || 0)} task</p><p class="text-[11px] font-mono text-blue-600 dark:text-blue-400">${Number(u.points_total || 0)} poin</p></div></li>`;
   }
 
   function drawDetail(p) {
@@ -300,7 +300,7 @@
           <button type="button" data-a="edit" data-id="${esc(p.id)}" class="${GHOST}"><i class="fa-solid fa-pen text-xs"></i>Ubah</button>
           <button type="button" data-a="del" data-id="${esc(p.id)}" class="dc-btn dc-btn-ghost text-rose-600 dark:text-rose-400"><i class="fa-regular fa-trash-can text-xs"></i>Hapus</button></div></div>
       ${demoNote()}${errorNote()}
-      <div class="grid grid-cols-3 gap-3 max-w-xl">${stat('Jenjang', gradesOf(p).length, 'text-sky-600 dark:text-sky-400')}${stat('Tahap', p.assignments.length, 'text-indigo-600 dark:text-indigo-400')}${stat('Siswa', total, 'text-emerald-600 dark:text-emerald-400')}</div>
+      <div class="grid grid-cols-3 gap-3 max-w-xl">${stat('Jenjang', gradesOf(p).length, 'text-sky-600 dark:text-sky-400')}${stat('Tahap', p.assignments.length, 'text-indigo-600 dark:text-indigo-400')}${stat('Siswa', total, 'text-blue-600 dark:text-blue-400')}</div>
       ${sections || `<div class="${PANEL} py-12 text-center text-sm text-slate-500 dark:text-slate-400"><i class="fa-solid fa-stairs text-2xl text-slate-300 dark:text-slate-600 block mb-2"></i>Instruktur ini belum diberi tahap.<br><button type="button" data-a="edit" data-id="${esc(p.id)}" class="mt-2 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">Atur jenjang &amp; tahap</button></div>`}
       ${emptyGrades.length ? `<p class="text-xs text-slate-500 dark:text-slate-400"><i class="fa-solid fa-circle-info mr-1"></i>Jenjang ${esc(emptyGrades.map((g) => GRADES[g]).join(', '))} tercatat untuk instruktur ini, tetapi belum ada tahapnya. Atur lewat tombol Ubah.</p>` : ''}
       ${orphans.length ? `<section class="space-y-3"><h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Murid binaan tanpa tahap <span class="${CHIP_MUTED}">${orphans.length}</span></h2>
