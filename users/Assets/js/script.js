@@ -285,15 +285,6 @@
   function initTheme() {
     const savedTheme = localStorage.getItem('dc-theme') || 'light';
     applyTheme(savedTheme);
-
-    const toggleBtns = document.querySelectorAll('.theme-toggle-btn');
-    toggleBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const current = document.documentElement.getAttribute('data-theme') || 'light';
-        const next = current === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
-      });
-    });
   }
 
   function applyTheme(theme) {
@@ -652,7 +643,7 @@
           runPyBtn.disabled = false;
           runPyBtn.innerHTML = '<i class="fa-solid fa-play"></i> Jalankan Kode';
           pyOutput.innerHTML = `
-            <span style="color:#0052FF; font-weight: bold;">[OUTPUT BERHASIL]</span><br>
+            <span style="color:#10b981; font-weight: bold;">[OUTPUT BERHASIL]</span><br>
             Robot Dieng Cyber menyapa: Halo Siswa Baru, selamat datang di Ruang KKA!<br>
             Skor koding siswa: 100/100 (Sempurna)<br>
             <span style="color:#0ea5e9;">Tutor AI: "Bagus sekali! Logika fungsi Python kamu sudah sangat tepat!"</span>
@@ -844,35 +835,40 @@
 
     if (sections.length === 0) return;
 
+    let isClickScrolling = false;
+    let clickScrollTimer = null;
+
+    function setActiveLink(activeLink) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      if (activeLink) {
+        activeLink.classList.add('active');
+      }
+    }
+
     function updateActiveNav() {
-      // Offset mempertimbangkan navbar height (74px) + margin pandang
-      const scrollPos = window.scrollY + 140;
+      if (isClickScrolling) return;
+
+      const scrollTop = Math.max(window.scrollY, document.documentElement.scrollTop, document.body.scrollTop);
+      const scrollHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
 
       // Jika sudah di paling bawah halaman, aktifkan item menu terakhir
-      const isBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 60);
+      const isBottom = (window.innerHeight + scrollTop) >= (scrollHeight - 60);
       if (isBottom) {
-        navLinks.forEach(l => l.classList.remove('active'));
-        sections[sections.length - 1].link.classList.add('active');
+        setActiveLink(sections[sections.length - 1].link);
         return;
       }
 
+      // Gunakan getBoundingClientRect() agar akurat terhadap viewport (tidak terpengaruh offsetParent)
+      const offset = 160;
       let currentSec = sections[0];
       for (let i = 0; i < sections.length; i++) {
-        const sec = sections[i];
-        const top = sec.element.offsetTop;
-        const height = sec.element.offsetHeight;
-        if (scrollPos >= top && scrollPos < top + height) {
-          currentSec = sec;
-          break;
-        } else if (scrollPos >= top) {
-          currentSec = sec;
+        const rect = sections[i].element.getBoundingClientRect();
+        if (rect.top <= offset) {
+          currentSec = sections[i];
         }
       }
 
-      navLinks.forEach(l => l.classList.remove('active'));
-      if (currentSec && currentSec.link) {
-        currentSec.link.classList.add('active');
-      }
+      setActiveLink(currentSec ? currentSec.link : null);
     }
 
     // Click handler untuk respons instan saat tombol menu diklik
@@ -883,8 +879,13 @@
           const target = document.querySelector(hash);
           if (target) {
             e.preventDefault();
-            navLinks.forEach(l => l.classList.remove('active'));
-            link.classList.add('active');
+            setActiveLink(link);
+
+            isClickScrolling = true;
+            clearTimeout(clickScrollTimer);
+            clickScrollTimer = setTimeout(() => {
+              isClickScrolling = false;
+            }, 800);
 
             target.scrollIntoView({ behavior: 'smooth' });
 
@@ -897,6 +898,7 @@
     });
 
     window.addEventListener('scroll', updateActiveNav, { passive: true });
+    document.body.addEventListener('scroll', updateActiveNav, { passive: true });
     // Jalankan sekali saat inisialisasi
     updateActiveNav();
   }
