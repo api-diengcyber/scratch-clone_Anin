@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar Afiliator • Ruang KKA</title>
+<link rel="icon" type="image/webp" href="../Assets/logo.webp?v=20261226">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;color:#0C1330;background:#fff}
+a{color:#0052FF;font-weight:700}
+.wrap{display:grid;grid-template-columns:42% 1fr;min-height:100vh}
+aside{background:#0052FF;color:#fff;padding:32px clamp(24px,4vw,64px);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:space-between;gap:24px;overflow:hidden}
+aside a{color:#fff;text-decoration:none}
+aside svg{position:absolute;right:-90px;top:-60px;width:340px;opacity:.14;pointer-events:none}
+h1{font-size:clamp(1.9rem,3.2vw,3rem);line-height:1.15;font-weight:800;margin-bottom:12px}
+.hitung{background:#fff;color:#0C1330;border-radius:20px;padding:24px}
+.hitung output{display:block;font-size:2.6rem;font-weight:800;color:#0052FF}
+.hitung input{width:100%;accent-color:#F59E0B;margin-top:12px}
+.hitung small,.ket{color:#5A6278}
+main{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+form,#sukses{width:100%;max-width:620px}
+h2{font-size:1.8rem;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin:24px 0 16px}
+label{font-weight:700;font-size:.85rem;display:block}
+input:not([type=range]):not([type=checkbox]),select{width:100%;height:48px;margin-top:6px;padding:0 14px;border:1px solid #DDE1EC;border-radius:12px;background:#F4F6FB;font:inherit}
+input:focus,select:focus{outline:3px solid #0052FF33;border-color:#0052FF;background:#fff}
+.full{grid-column:1/-1}
+.cek{display:flex;gap:10px;font-weight:400;align-items:flex-start}
+.cek input{margin-top:4px}
+button{font:700 1rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.kirim{width:100%;height:52px;margin:18px 0 12px;border:0;border-radius:999px;background:#0052FF;color:#fff}
+.kirim:hover{background:#0042CC}
+.kirim:disabled{opacity:.6;cursor:wait}
+button:focus-visible,a:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+.link{background:none;border:0;color:#0052FF;font-size:inherit;text-decoration:underline}
+#error{color:#B42318;font-weight:700;margin-top:10px}
+.field-err{color:#B42318;font-size:.78rem;margin-top:4px;font-weight:600;display:block}
+.is-invalid{border-color:#B42318 !important}
+dialog{margin:auto;max-width:440px;border:0;border-radius:16px;padding:24px}
+dialog::backdrop{background:#0C133099}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}aside{position:relative;height:auto}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="5"><path d="M50 4 92 27v46L50 96 8 73V27zM8 27l42 23 42-23M50 50v46"/></svg>
+    <a href="afiliasi.html">← Program Afiliasi</a>
+    <div>
+      <h1>Ajak anak belajar coding, dapat komisi.</h1>
+      <p>Rp50.000 untuk setiap siswa baru yang mendaftar lewat link kamu dan sudah membayar.</p>
+    </div>
+    <div class="hitung">
+      <label for="jumlah">Kalau kamu mengajak <span id="n">5</span> siswa</label>
+      <output id="total">Rp250.000</output>
+      <input type="range" id="jumlah" min="1" max="30" value="5">
+      <small>Hanya simulasi, bukan jaminan penghasilan.</small>
+    </div>
+  </aside>
+
+  <main>
+    <form id="form">
+      <h2>Daftar afiliator</h2>
+      <p class="ket">Akunmu aktif setelah disetujui admin.</p>
+      <div class="grid">
+        <label>Nama lengkap<input name="nama" required autocomplete="name"></label>
+        <label>Email<input name="email" type="email" required autocomplete="off"></label>
+        <label>Nomor WhatsApp
+          <div style="display:flex;align-items:center;margin-top:6px;">
+            <span style="height:48px;display:inline-flex;align-items:center;padding:0 12px;background:#E2E8F0;border:1px solid #DDE1EC;border-right:0;border-radius:12px 0 0 12px;font-weight:700;color:#0C1330;">+62</span>
+            <input name="wa" id="waInput" type="tel" required placeholder="812xxxxxxxx" style="margin-top:0;border-radius:0 12px 12px 0;">
+          </div>
+          <small class="field-err" id="errWa"></small>
+        </label>
+        <label>Kota domisili<input name="kota" required></label>
+        <label class="full">Kategori<select name="kategori" required><option value="">Pilih kategori</option><option>Umum</option><option>Pelajar / Mahasiswa</option><option>Magang</option><option>Digital Marketing</option></select></label>
+        <label class="full">Link media sosial (boleh kosong)<input name="sosmed" type="url" placeholder="https://instagram.com/..."></label>
+        <label>Password<input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter"></label>
+        <label>Ulangi password<input name="ulang" id="ulangInput" type="password" required autocomplete="new-password"><small class="field-err" id="errUlang"></small></label>
+      </div>
+      <label class="cek"><input type="checkbox" required><span>Saya setuju dengan <button type="button" class="link" onclick="syarat.showModal()">syarat dan ketentuan</button>.</span></label>
+      <p id="error" role="alert"></p>
+      <button class="kirim" id="kirim">Daftar sekarang</button>
+      <p>Sudah punya akun? <a href="../index.html">Masuk</a></p>
+    </form>
+    <div id="sukses" hidden>
+      <h2>Menunggu persetujuan admin</h2>
+      <p id="catatan" class="ket"></p>
+      <p><a href="../index.html">Ke halaman masuk</a></p>
+    </div>
+  </main>
+</div>
+
+<dialog id="syarat">
+  <h3>Syarat dan ketentuan (DRAF)</h3>
+  <p>Data yang diisi harus benar. Komisi dihitung per siswa baru yang sudah membayar. Tidak boleh memakai kode sendiri atau mempromosikan dengan klaim palsu. Data pribadi hanya dipakai untuk program afiliasi.</p>
+  <form method="dialog"><button class="kirim">Tutup</button></form>
+</dialog>
+
+<script src="../Assets/js/api-afiliasi.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+$('jumlah').oninput = (e) => {
+  $('n').textContent = e.target.value;
+  $('total').textContent = 'Rp' + (e.target.value * 50000).toLocaleString('id-ID');
+};
+
+$('waInput').addEventListener('input', () => { $('waInput').classList.remove('is-invalid'); $('errWa').textContent = ''; });
+$('ulangInput').addEventListener('input', () => { $('ulangInput').classList.remove('is-invalid'); $('errUlang').textContent = ''; });
+
+$('form').onsubmit = async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  const waDigits = (data.wa || '').replace(/\D/g, '').replace(/^0+/, '');
+  let firstInvalid = null;
+  if (!/^8[0-9]{8,12}$/.test(waDigits)) {
+    $('errWa').textContent = 'Masukkan 9–13 digit setelah +62 (contoh: 81234567890, tanpa 0 di depan).';
+    $('waInput').classList.add('is-invalid');
+    firstInvalid = firstInvalid || $('waInput');
+  }
+  if (data.password !== data.ulang) {
+    $('errUlang').textContent = 'Password tidak sama. Ketik ulang keduanya.';
+    $('ulangInput').classList.add('is-invalid');
+    firstInvalid = firstInvalid || $('ulangInput');
+  }
+  if (firstInvalid) { firstInvalid.focus(); return; }
+  data.wa = '+62' + waDigits;
+  delete data.ulang;
+  $('error').textContent = '';
+  $('kirim').disabled = true;
+  $('kirim').textContent = 'Mengirim...';
+  try {
+    if (window.RuangKkaApi) await window.RuangKkaApi.registerAffiliate({ ...data, noWa: data.wa });
+    else $('catatan').textContent = 'DATA CONTOH: pendaftaran ini belum tersimpan di server.';
+    $('form').hidden = true;
+    $('sukses').hidden = false;
+  } catch (err) {
+    $('error').textContent = 'Pendaftaran gagal terkirim. Coba lagi.';
+    $('kirim').disabled = false;
+    $('kirim').textContent = 'Daftar sekarang';
+  }
+};
+</script>
+</body>
+</html>

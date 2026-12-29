@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projek Scratch • Ruang KKA</title>
+  <link rel="icon" type="image/webp" href="Assets/logo.webp?v=20261226">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --primary: #0052FF;
+      --primary-hover: #0042CC;
+      --bg-page: #F8FAFC;
+      --border-light: #DDE1EC;
+      --text-main: #0C1330;
+      --text-muted: #5A6278;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg-page); color: var(--text-main); }
+    header.ruang-nav {
+      background: #FFFFFF; border-bottom: 1px solid #DDE1EC; height: 64px;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+      box-shadow: 0 2px 12px rgba(12,19,48,.08); position: sticky; top: 0; z-index: 100;
+    }
+    .nav-left, .nav-center, .nav-right, .nav-links { display: flex; align-items: center; gap: 10px; }
+    .brand-logo-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0C1330; font-weight: 800; }
+    .brand-logo-wrap img { width: 28px; height: 28px; border-radius: 6px; }
+    .brand-badge { font-size: 0.65rem; font-weight: 700; background: #f59e0b; color: #78350f; padding: 2px 6px; border-radius: 999px; }
+    .nav-item { color: #0C1330; text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .nav-item i { color: #0052FF; }
+    .nav-item:hover { background: #E5EDFF; color: #0042CC; }
+    .btn-buy-package { background: #F59E0B; color: #0C1330; padding: 8px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-signin { background: #FFFFFF; border: 2px solid #0052FF; color: #0052FF; padding: 6px 15px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+
+    .proj-wrap { max-width: 1200px; margin: 24px auto; padding: 0 24px; }
+    .proj-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .proj-author { display: flex; align-items: center; gap: 12px; }
+    .proj-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-light); background: #E5EDFF; }
+    .proj-title { margin: 0; font-size: 1.4rem; color: var(--text-main); }
+    .proj-by { font-size: 0.88rem; color: var(--text-muted); margin-top: 2px; }
+    .btn-see-inside { background: #0052FF; color: #fff; padding: 9px 18px; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 6px; }
+    .proj-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start; }
+    .proj-embed { width: 100%; aspect-ratio: 485 / 402; border: 1px solid var(--border-light); border-radius: var(--radius-md); background: #fff; display: block; }
+    .proj-notes { display: flex; flex-direction: column; gap: 14px; }
+    .note-box { background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 16px; }
+    .note-box h3 { margin: 0 0 8px; font-size: 0.95rem; color: var(--text-main); }
+    .note-content { max-height: 170px; overflow-y: auto; white-space: pre-line; overflow-wrap: anywhere; font-size: 0.88rem; color: var(--text-main); line-height: 1.55; }
+    .proj-bottom { margin-top: 18px; background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .stat-list { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 0.88rem; font-weight: 600; color: var(--text-muted); }
+    .btn-copy { background: #F4F6FB; border: 1px solid var(--border-light); color: var(--text-main); padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+    @media (max-width: 900px) {
+      .proj-grid { grid-template-columns: 1fr; }
+      .nav-center { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ruang-nav">
+    <div class="nav-left">
+      <a href="galeri-scratch.html" class="brand-logo-wrap">
+        <img src="Assets/logo.webp?v=20261226" alt="Logo Ruang KKA">
+        <span>RUANG KKA</span>
+        <span class="brand-badge">GALERI</span>
+      </a>
+    </div>
+    <div class="nav-center">
+      <div class="nav-links">
+        <a href="tools/Scratch/index.html" class="nav-item" target="_blank" rel="noopener"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Buat Karya</span></a>
+        <a href="galeri-scratch.html" class="nav-item"><i class="fa-solid fa-compass"></i><span>Jelajahi (Explore)</span></a>
+      </div>
+    </div>
+    <div class="nav-right">
+      <a href="index.html#paket" class="btn-buy-package"><i class="fa-solid fa-graduation-cap"></i><span>Daftar Kelas Ruang KKA</span></a>
+      <a href="index.html" class="btn-signin">Masuk Akun</a>
+    </div>
+  </header>
+
+  <main class="proj-wrap">
+    <div class="proj-top">
+      <div class="proj-author">
+        <img id="projAvatar" class="proj-avatar" alt="">
+        <div>
+          <h1 id="projTitle" class="proj-title">Memuat projek...</h1>
+          <div id="projBy" class="proj-by"></div>
+        </div>
+      </div>
+      <a id="btnSeeInside" class="btn-see-inside">
+        <i class="fa-solid fa-code"></i> Lihat Blok Koding
+      </a>
+    </div>
+
+    <div class="proj-grid">
+      <iframe id="projEmbed" class="proj-embed" allowtransparency="true" frameborder="0" scrolling="no" allowfullscreen></iframe>
+      <div class="proj-notes">
+        <div class="note-box">
+          <h3>Instruksi</h3>
+          <div id="projInstructions" class="note-content">Belum ada instruksi.</div>
+        </div>
+        <div class="note-box">
+          <h3>Catatan dan Kredit</h3>
+          <div id="projDescription" class="note-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-bottom">
+      <div class="stat-list">
+        <span><i class="fa-solid fa-heart" style="color:#e11d48;"></i> <span id="statLoves">0</span></span>
+        <span><i class="fa-solid fa-star" style="color:#f59e0b;"></i> <span id="statFavorites">0</span></span>
+        <span><i class="fa-solid fa-code-branch" style="color:#0052FF;"></i> <span id="statRemixes">0</span></span>
+        <span><i class="fa-solid fa-eye"></i> <span id="statViews">0</span></span>
+        <span><i class="fa-regular fa-calendar"></i> <span id="statDate">-</span></span>
+      </div>
+      <button type="button" id="btnCopyLink" class="btn-copy"><i class="fa-solid fa-link"></i> Copy Link</button>
+    </div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id') || '';
+    document.getElementById('projEmbed').src = id ? `https://scratch.mit.edu/projects/${encodeURIComponent(id)}/embed` : 'about:blank';
+    const sb3 = `${location.origin}/data/sb3/${encodeURIComponent(id)}.sb3`;
+    document.getElementById('btnSeeInside').href = `/tools/Blok/editor.html?project_url=${encodeURIComponent(sb3)}`;
+
+    document.getElementById('btnCopyLink').addEventListener('click', () => {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        const btn = document.getElementById('btnCopyLink');
+        btn.textContent = 'Tersalin!';
+        setTimeout(() => { btn.textContent = 'Copy Link'; }, 1500);
+      });
+    });
+
+    fetch('data/projects.json', { cache: 'no-store' })
+      .then(r => r.json())
+      .then(data => {
+        const p = data[id];
+        if (!p) return;
+        document.title = `${p.title} • Ruang KKA`;
+        document.getElementById('projTitle').textContent = p.title || '';
+        document.getElementById('projBy').textContent = p.author && p.author.username ? `by ${p.author.username}` : '';
+        if (p.author && p.author.avatar) document.getElementById('projAvatar').src = p.author.avatar;
+        document.getElementById('projInstructions').textContent = (p.instructions && p.instructions.trim()) ? p.instructions : 'Belum ada instruksi.';
+        const sharedStr = p.history && p.history.shared
+          ? new Date(p.history.shared).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+          : '-';
+        const authorName = (p.author && p.author.username) || '-';
+        const creditLines = [
+          p.description || '',
+          `${p.title || ''} by ${authorName}`,
+          `Dibagikan di Scratch: ${sharedStr}`,
+          'Lisensi CC BY-SA 2.0'
+        ].filter(Boolean).join('\n\n');
+        document.getElementById('projDescription').textContent = creditLines;
+        document.getElementById('statLoves').textContent = (p.stats && p.stats.loves) || 0;
+        document.getElementById('statFavorites').textContent = (p.stats && p.stats.favorites) || 0;
+        document.getElementById('statRemixes').textContent = (p.stats && p.stats.remixes) || 0;
+        document.getElementById('statViews').textContent = (p.stats && p.stats.views) || 0;
+        document.getElementById('statDate').textContent = p.history && p.history.shared ? new Date(p.history.shared).toLocaleDateString('id-ID') : '-';
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

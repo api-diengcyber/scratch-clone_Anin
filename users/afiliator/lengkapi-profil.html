@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Afiliator • Ruang KKA</title>
+  <link rel="icon" type="image/webp" href="../Assets/logo.webp?v=20261226">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #F8FAFC; color: #0C1330; display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; background: #fff; border-right: 1px solid #DDE1EC; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100vh; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; padding: 6px 10px 18px; color: #0C1330; text-decoration: none; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: none; background: none; color: #475569; font-weight: 600; font-size: 0.9rem; cursor: pointer; text-align: left; text-decoration: none; width: 100%; }
+    .nav-btn.active, .nav-btn:hover { background: #EFF6FF; color: #0052FF; }
+    .main { flex: 1; padding: 28px; max-width: 960px; margin: 0 auto; width: 100%; }
+    .card { background: #fff; border: 1px solid #DDE1EC; border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; }
+    .header-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .avatar { width: 56px; height: 56px; border-radius: 50%; background: #0052FF; color: #fff; font-weight: 800; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .badge { padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; display: inline-block; background: #DCFCE7; color: #166534; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .card-head h2 { margin: 0; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .card-head h2 i { color: #0052FF; }
+    .kv-row { display: flex; padding: 14px 0; border-bottom: 1px solid #F1F5F9; gap: 16px; }
+    .kv-row:last-child { border-bottom: 0; }
+    .kv-label { width: 160px; color: #64748B; font-size: 0.88rem; flex-shrink: 0; }
+    .kv-val { font-weight: 700; font-size: 0.92rem; color: #0C1330; }
+    .btn { background: #0052FF; color: #fff; border: none; padding: 9px 18px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 0.86rem; }
+    .btn-outline { background: #fff; color: #0052FF; border: 1.5px solid #0052FF; padding: 6px 14px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 0.82rem; }
+    .btn-sec { background: #F1F5F9; color: #0C1330; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #DDE1EC; border-radius: 10px; font-size: 0.92rem; font-family: inherit; margin-bottom: 10px; }
+    .toast-ok { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; margin-bottom: 14px; display: none; }
+    @media (max-width: 900px) {
+      body { flex-direction: column; padding-bottom: 68px; }
+      .sidebar { position: fixed; bottom: 0; top: auto; left: 0; right: 0; width: 100%; height: 62px; flex-direction: row; justify-content: space-around; border-right: 0; border-top: 1px solid #DDE1EC; padding: 6px; z-index: 99; }
+      .brand { display: none; }
+      .nav-btn { flex-direction: column; gap: 2px; font-size: 0.7rem; padding: 6px; justify-content: center; }
+      .kv-row { flex-direction: column; gap: 4px; }
+      .kv-label { width: auto; }
+      .main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="afiliasi.html" class="brand"><img src="../Assets/logo.webp?v=20261226" alt="Ruang KKA"><span>RuangKKA</span></a>
+    <a href="dashboard-afiliator.html" class="nav-btn"><i class="fa-solid fa-house"></i><span>Ringkasan</span></a>
+    <a href="dashboard-afiliator.html" class="nav-btn"><i class="fa-solid fa-users"></i><span>Referral &amp; Komisi</span></a>
+    <a href="dashboard-afiliator.html" class="nav-btn"><i class="fa-solid fa-bullhorn"></i><span>Materi Promosi</span></a>
+    <a href="lengkapi-profil.html" class="nav-btn active"><i class="fa-solid fa-user-gear"></i><span>Profil</span></a>
+    <button type="button" class="nav-btn" id="btnLogout"><i class="fa-solid fa-right-from-bracket"></i><span>Keluar</span></button>
+  </aside>
+
+  <main class="main">
+    <h1 style="margin:0 0 18px;font-size:1.5rem;">Profil</h1>
+    <div id="saveToast" class="toast-ok">Profil tersimpan</div>
+
+    <section class="card header-card">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="avatar" id="accAvatar">A</div>
+        <div>
+          <div style="font-weight:800;font-size:1.15rem;" id="accName">Afiliator</div>
+          <div style="color:#5A6278;font-size:0.86rem;" id="accEmail">-</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="badge">Diterima</span>
+        <code id="accCode" style="font-weight:700;color:#0052FF;">-</code>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2><i class="fa-solid fa-user"></i> Data diri</h2>
+        <button type="button" class="btn-outline" onclick="toggleCard('diri', true)">Edit</button>
+      </div>
+      <div id="view-diri"></div>
+      <div id="edit-diri" style="display:none;">
+        <input id="dNama" placeholder="Nama lengkap">
+        <input id="dEmail" type="email" placeholder="Email">
+        <input id="dWa" placeholder="Nomor WhatsApp">
+        <input id="dKota" placeholder="Kota domisili">
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn btn-sec" onclick="toggleCard('diri', false)">Batal</button>
+          <button type="button" class="btn" onclick="saveCard('diri')">Simpan</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2><i class="fa-solid fa-building-columns"></i> Rekening pencairan</h2>
+        <button type="button" class="btn-outline" onclick="toggleCard('rek', true)">Edit</button>
+      </div>
+      <div id="view-rek"></div>
+      <div id="edit-rek" style="display:none;">
+        <select id="pBank"><option value="">Pilih Bank / E-Wallet</option><option>BCA</option><option>BRI</option><option>BNI</option><option>Mandiri</option><option>GoPay</option><option>DANA</option><option>OVO</option></select>
+        <input id="pRek" inputmode="numeric" placeholder="Nomor rekening (hanya angka)">
+        <input id="pPemilik" placeholder="Nama pemilik rekening">
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn btn-sec" onclick="toggleCard('rek', false)">Batal</button>
+          <button type="button" class="btn" onclick="saveCard('rek')">Simpan</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2><i class="fa-solid fa-location-dot"></i> Alamat</h2>
+        <button type="button" class="btn-outline" onclick="toggleCard('alamat', true)">Edit</button>
+      </div>
+      <div id="view-alamat"></div>
+      <div id="edit-alamat" style="display:none;">
+        <textarea id="pAlamat" rows="2" placeholder="Alamat domisili"></textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn btn-sec" onclick="toggleCard('alamat', false)">Batal</button>
+          <button type="button" class="btn" onclick="saveCard('alamat')">Simpan</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/api-afiliasi.js"></script>
+  <script>
+    const sess = window.RuangKkaApi.getAffiliateSession();
+    if (!sess || sess.status !== 'approved') window.location.href = '../index.html';
+    let profileState = {};
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      let m = document.getElementById('affLogoutModal');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'affLogoutModal';
+        m.style.cssText = 'position:fixed;inset:0;background:rgba(12,19,48,0.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+        m.innerHTML = `<div style="background:#fff;border-radius:16px;max-width:380px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.2);">
+          <h3 style="margin:0 0 8px;font-size:1.1rem;color:#0C1330;">Keluar dari Akun?</h3>
+          <p style="margin:0 0 18px;font-size:0.9rem;color:#5A6278;">Yakin mau keluar dari akun afiliator?</p>
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button type="button" id="cancelAffLogout" style="background:#F1F5F9;color:#0C1330;border:none;padding:8px 18px;border-radius:999px;font-weight:700;cursor:pointer;">Tidak</button>
+            <button type="button" id="confirmAffLogout" style="background:#0052FF;color:#fff;border:none;padding:8px 18px;border-radius:999px;font-weight:700;cursor:pointer;">Ya, Keluar</button>
+          </div>
+        </div>`;
+        document.body.appendChild(m);
+      }
+      m.style.display = 'flex';
+      document.getElementById('cancelAffLogout').onclick = () => { m.style.display = 'none'; };
+      document.getElementById('confirmAffLogout').onclick = () => {
+        window.RuangKkaApi.logoutAffiliate();
+        window.location.href = '../index.html';
+      };
+    });
+
+    function maskRek(num) {
+      const s = String(num || '');
+      return s.length > 4 ? '*'.repeat(s.length - 4) + s.slice(-4) : (s || 'Belum diisi');
+    }
+
+    function renderAll() {
+      document.getElementById('accAvatar').textContent = (profileState.nama || 'A')[0].toUpperCase();
+      document.getElementById('accName').textContent = profileState.nama || 'Afiliator';
+      document.getElementById('accEmail').textContent = profileState.email || '-';
+      document.getElementById('accCode').textContent = profileState.kode || '-';
+
+      document.getElementById('view-diri').innerHTML = `
+        <div class="kv-row"><div class="kv-label">Nama</div><div class="kv-val">${profileState.nama || '-'}</div></div>
+        <div class="kv-row"><div class="kv-label">Email</div><div class="kv-val">${profileState.email || '-'}</div></div>
+        <div class="kv-row"><div class="kv-label">Nomor WA</div><div class="kv-val">${profileState.noWa || '-'}</div></div>
+        <div class="kv-row"><div class="kv-label">Kota</div><div class="kv-val">${profileState.kota || '-'}</div></div>
+      `;
+      document.getElementById('view-rek').innerHTML = `
+        <div class="kv-row"><div class="kv-label">Bank / E-Wallet</div><div class="kv-val">${profileState.penyedia || 'Belum diisi'}</div></div>
+        <div class="kv-row"><div class="kv-label">Nomor rekening</div><div class="kv-val">${maskRek(profileState.nomor)}</div></div>
+        <div class="kv-row"><div class="kv-label">Nama pemilik</div><div class="kv-val">${profileState.pemilik || 'Belum diisi'}</div></div>
+      `;
+      document.getElementById('view-alamat').innerHTML = `
+        <div class="kv-row"><div class="kv-label">Alamat domisili</div><div class="kv-val">${profileState.alamat || 'Belum diisi'}</div></div>
+      `;
+    }
+
+    window.toggleCard = function(name, editing) {
+      document.getElementById('view-' + name).style.display = editing ? 'none' : 'block';
+      document.getElementById('edit-' + name).style.display = editing ? 'block' : 'none';
+    };
+
+    window.saveCard = async function(name) {
+      if (name === 'diri') {
+        profileState.nama = document.getElementById('dNama').value.trim();
+        profileState.email = document.getElementById('dEmail').value.trim();
+        profileState.noWa = document.getElementById('dWa').value.trim();
+        profileState.kota = document.getElementById('dKota').value.trim();
+      } else if (name === 'rek') {
+        profileState.penyedia = document.getElementById('pBank').value;
+        profileState.nomor = document.getElementById('pRek').value.replace(/\D/g, '');
+        profileState.pemilik = document.getElementById('pPemilik').value.trim();
+      } else if (name === 'alamat') {
+        profileState.alamat = document.getElementById('pAlamat').value.trim();
+      }
+      await window.RuangKkaApi.completeOnboarding(profileState);
+      renderAll();
+      toggleCard(name, false);
+      const t = document.getElementById('saveToast');
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3000);
+    };
+
+    (async () => {
+      const data = await window.RuangKkaApi.getAffiliateDashboard(sess.email);
+      const saved = JSON.parse(localStorage.getItem('ruangkka_aff_profile_' + sess.email) || '{}');
+      profileState = {
+        nama: saved.nama || data.nama || '',
+        email: saved.email || data.email || sess.email,
+        noWa: saved.noWa || data.noWa || '',
+        kota: saved.kota || data.kota || '',
+        kode: data.kode || '-',
+        penyedia: saved.penyedia || '',
+        nomor: saved.nomor || '',
+        pemilik: saved.pemilik || '',
+        alamat: saved.alamat || ''
+      };
+      document.getElementById('dNama').value = profileState.nama;
+      document.getElementById('dEmail').value = profileState.email;
+      document.getElementById('dWa').value = profileState.noWa;
+      document.getElementById('dKota').value = profileState.kota;
+      document.getElementById('pBank').value = profileState.penyedia;
+      document.getElementById('pRek').value = profileState.nomor;
+      document.getElementById('pPemilik').value = profileState.pemilik;
+      document.getElementById('pAlamat').value = profileState.alamat;
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="/shared/js/theme.js?v=202612051235"></script>
-  <title>Masuk ke Akun • Ruang KKA Dieng Cyber</title>
+  <title>Masuk ke Akun ï¿½ Ruang KKA Dieng Cyber</title>
   <meta name="description" content="Masuk ke portal belajar koding dan AI Dieng Cyber Coding Academy. Scratch, Game 3D, Web, dan Python.">
   <link rel="icon" type="image/webp" href="/Assets/logo.webp?v=20261226">
 
@@ -16,7 +16,7 @@
 
   <style>
     /* ============================================================
-       PLAYFUL MODERN EDTECH LOGIN DESIGN — RUANG KKA
+       PLAYFUL MODERN EDTECH LOGIN DESIGN ï¿½ RUANG KKA
        ============================================================ */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -1146,5 +1146,5 @@
       }
     });
   </script>
-</body>
+<script src="assets/js/api-afiliasi.js"></script><script>(function(){const isLocal=location.hostname==="localhost"||location.hostname==="127.0.0.1";const form=document.querySelector("form");if(!isLocal||!form||!window.RuangKkaApi)return;form.addEventListener("submit",async(e)=>{const emailEl=form.querySelector("input[type=email],input[name=email],input[id*=email i],input[id*=user i]");const pwEl=form.querySelector("input[name=password],input[id*=pass i],input[type=password]");const email=emailEl?emailEl.value.trim().toLowerCase():"";const pw=pwEl?pwEl.value:"";const list=JSON.parse(localStorage.getItem("ruangkka_demo_affiliates")||"[]");if(!email||!list.some(a=>(a.email||"").toLowerCase()===email))return;e.preventDefault();e.stopImmediatePropagation();try{await window.RuangKkaApi.loginAffiliate(email,pw);window.location.href="afiliator/dashboard-afiliator.html";}catch(err){const errBox=document.querySelector("[role=alert],.error-message,#errorMessage,#loginError");if(errBox){errBox.textContent=err.message;errBox.style.display="block";}else alert(err.message);}},true);})();</script></body>
 </html>

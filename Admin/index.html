@@ -94,6 +94,16 @@
         <span class="w-2 h-2 rounded-full bg-blue-500"></span>
       </a>
 
+      <a href="#" data-view="cabang" class="nav-link group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-slate-600 dark:text-slate-400 font-medium text-sm">
+        <i class="fa-solid fa-building w-4 text-center text-sm"></i>
+        <span>Cabang</span>
+      </a>
+
+      <a href="#" data-view="afiliator" class="nav-link group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-slate-600 dark:text-slate-400 font-medium text-sm">
+        <i class="fa-solid fa-handshake w-4 text-center text-sm"></i>
+        <span>Afiliator</span>
+      </a>
+
       <a href="#" data-view="tugas" class="nav-link group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-slate-600 dark:text-slate-400 font-medium text-sm">
         <i class="fa-solid fa-list-check w-4 text-center text-sm"></i>
         <span>Tugas &amp; Review Kode</span>
@@ -549,6 +559,12 @@
     <!-- View: Manajemen Siswa (diisi static/siswa.js) -->
     <div id="view-siswa" class="sw-page hidden px-4 pb-8 pt-2 md:px-8 space-y-6"></div>
 
+    <!-- View: Cabang -->
+    <div id="view-cabang" class="hidden px-4 pb-8 pt-2 md:px-8 space-y-6"></div>
+
+    <!-- View: Afiliator -->
+    <div id="view-afiliator" class="hidden px-4 pb-8 pt-2 md:px-8 space-y-6"></div>
+
     <!-- View: Kelola Materi (tabel materials; diisi static/materi.js) -->
     <div id="view-materi" class="hidden px-4 pb-8 pt-2 md:px-8 space-y-6"></div>
 
@@ -994,5 +1010,183 @@
 <script src="static/finance-company.js?v=20261228d"></script>
 <script src="static/finance-payroll.js?v=20261228d"></script>
 <script src="static/finance-payment-setting.js?v=20261228d"></script>
+<script src="../assets/js/api-afiliasi.js"></script>
+<script src="../assets/js/api-cabang.js"></script>
+<script>
+  (function () {
+    const statusLabel = { pending: 'Menunggu', approved: 'Diterima', rejected: 'Ditolak', suspended: 'Ditangguhkan' };
+
+    document.querySelectorAll('[data-view="cabang"], [data-view="afiliator"]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        const view = el.getAttribute('data-view');
+        document.querySelectorAll('[id^="view-"]').forEach((v) => v.classList.add('hidden'));
+        const target = document.getElementById('view-' + view);
+        if (target) target.classList.remove('hidden');
+        if (view === 'cabang') renderAdminCabangPage();
+        if (view === 'afiliator') renderAdminAfiliatorPage();
+      });
+    });
+
+    let branchFilter = 'all';
+    async function renderAdminCabangPage() {
+      const wrap = document.getElementById('view-cabang');
+      const all = await window.RuangKkaCabangApi.getAllBranches();
+      const list = branchFilter === 'all' ? all : all.filter(c => c.status === branchFilter);
+      wrap.innerHTML = `<div style="background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+          <h2 style="margin:0;font-size:1.25rem;font-weight:800;">Kelola Cabang Ruang KKA</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select onchange="window.__adminFilterCabang(this.value)" style="padding:6px 10px;border:1px solid #DDE1EC;border-radius:8px;font-size:0.84rem;">
+              <option value="all" ${branchFilter === 'all' ? 'selected' : ''}>Semua Status</option>
+              <option value="pending" ${branchFilter === 'pending' ? 'selected' : ''}>Menunggu</option>
+              <option value="approved" ${branchFilter === 'approved' ? 'selected' : ''}>Diterima</option>
+              <option value="rejected" ${branchFilter === 'rejected' ? 'selected' : ''}>Ditolak</option>
+            </select>
+            <span style="background:#FEF3C7;color:#92400E;padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;">DATA CONTOH</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
+          <thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid #E2E8F0;">Cabang</th><th style="text-align:left;padding:8px;border-bottom:1px solid #E2E8F0;">PJ &amp; Kontak</th><th style="text-align:left;padding:8px;border-bottom:1px solid #E2E8F0;">Status</th><th style="text-align:left;padding:8px;border-bottom:1px solid #E2E8F0;">Tampilkan di halaman Cabang</th><th style="text-align:left;padding:8px;border-bottom:1px solid #E2E8F0;">Aksi</th></tr></thead>
+          <tbody>${list.map(c => `<tr>
+            <td style="padding:8px;border-bottom:1px solid #F1F5F9;"><strong>${c.namaCabang}</strong><br><small>${c.alamat}, ${c.kota}, ${c.provinsi}</small></td>
+            <td style="padding:8px;border-bottom:1px solid #F1F5F9;">${c.penanggungJawab}<br>${c.noWa} • ${c.email}</td>
+            <td style="padding:8px;border-bottom:1px solid #F1F5F9;"><strong>${statusLabel[c.status] || c.status}</strong></td>
+            <td style="padding:8px;border-bottom:1px solid #F1F5F9;">
+              <button type="button" ${c.status !== 'approved' ? 'disabled' : ''} onclick="window.__adminToggleCabangHome('${c.id}')" style="display:inline-flex;align-items:center;gap:8px;background:none;border:none;padding:0;cursor:${c.status === 'approved' ? 'pointer' : 'not-allowed'};opacity:${c.status === 'approved' ? '1' : '0.45'};">
+                <span style="width:42px;height:24px;border-radius:999px;background:${c.tampilBeranda ? '#0052FF' : '#CBD5E1'};position:relative;display:inline-block;transition:background 0.2s;">
+                  <span style="width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;left:${c.tampilBeranda ? '21px' : '3px'};transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2);"></span>
+                </span>
+                <span style="font-size:0.84rem;font-weight:600;color:#0C1330;">${c.tampilBeranda ? 'Aktif' : 'Nonaktif'}</span>
+              </button>
+            </td>
+            <td style="padding:8px;border-bottom:1px solid #F1F5F9;display:flex;gap:6px;flex-wrap:wrap;">
+              ${c.status !== 'approved' ? `<button type="button" onclick="window.__adminSetCabang('${c.id}','approved')" style="background:#10B981;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">Terima</button>` : ''}
+              ${c.status !== 'pending' ? `<button type="button" onclick="window.__adminSetCabang('${c.id}','pending')" style="background:#F59E0B;color:#0C1330;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">Pending</button>` : ''}
+              ${c.status !== 'rejected' ? `<button type="button" onclick="window.__adminSetCabang('${c.id}','rejected')" style="background:#EF4444;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">Tolak</button>` : ''}
+            </td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+      </div>`;
+    }
+
+    window.__adminFilterCabang = function (val) { branchFilter = val; renderAdminCabangPage(); };
+    window.__adminToggleCabangHome = async function (id) {
+      await window.RuangKkaCabangApi.toggleBranchHome(id);
+      renderAdminCabangPage();
+    };
+    window.__adminSetCabang = async function (id, status) {
+      await window.RuangKkaCabangApi.updateBranchStatus(id, status);
+      renderAdminCabangPage();
+    };
+
+    async function renderAdminAfiliatorPage() {
+      const wrap = document.getElementById('view-afiliator');
+      const list = await window.RuangKkaApi.getAllAffiliates();
+      const total = list.length;
+      const menunggu = list.filter(a => a.status === 'pending').length;
+      const diterima = list.filter(a => a.status === 'approved').length;
+      const totalSiswa = list.reduce((acc, a) => acc + (a.siswaBawaan || []).length, 0);
+
+      wrap.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 style="margin:0;font-size:1.25rem;font-weight:800;">Manajemen Afiliator</h2>
+          <span style="background:#FEF3C7;color:#92400E;padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;">DATA CONTOH</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
+          <div style="background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px;"><div style="font-size:0.8rem;color:#64748B;">Total Afiliator</div><div style="font-size:1.5rem;font-weight:800;">${total}</div></div>
+          <div style="background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px;"><div style="font-size:0.8rem;color:#64748B;">Menunggu</div><div style="font-size:1.5rem;font-weight:800;color:#D97706;">${menunggu}</div></div>
+          <div style="background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px;"><div style="font-size:0.8rem;color:#64748B;">Diterima</div><div style="font-size:1.5rem;font-weight:800;color:#059669;">${diterima}</div></div>
+          <div style="background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px;"><div style="font-size:0.8rem;color:#64748B;">Total Siswa Bawaan</div><div style="font-size:1.5rem;font-weight:800;color:#0052FF;">${totalSiswa}</div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:20px;overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
+            <thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid #E2E8F0;">Nama</th><th style="text-align:left;padding:8px;border-bottom:1px solid #E2E8F0;">Kategori</th><th style="text-align:left;padding:8px;border-bottom:1px solid #E2E8F0;">Kode</th><th style="text-align:left;padding:8px;border-bottom:1px solid #E2E8F0;">Siswa</th><th style="text-align:left;padding:8px;border-bottom:1px solid #E2E8F0;">Komisi</th><th style="text-align:left;padding:8px;border-bottom:1px solid #E2E8F0;">Status</th></tr></thead>
+            <tbody>${list.map(a => {
+              const kom = (a.siswaBawaan || []).reduce((s, x) => s + (x.komisiNominal || 0), 0);
+              return `<tr onclick="window.__adminOpenAffDetail('${a.id}')" style="cursor:pointer;">
+                <td style="padding:10px 8px;border-bottom:1px solid #F1F5F9;"><strong>${a.nama}</strong></td>
+                <td style="padding:10px 8px;border-bottom:1px solid #F1F5F9;">${a.kategori}</td>
+                <td style="padding:10px 8px;border-bottom:1px solid #F1F5F9;"><code>${a.kode}</code></td>
+                <td style="padding:10px 8px;border-bottom:1px solid #F1F5F9;">${(a.siswaBawaan || []).length}</td>
+                <td style="padding:10px 8px;border-bottom:1px solid #F1F5F9;">Rp${kom.toLocaleString('id-ID')}</td>
+                <td style="padding:10px 8px;border-bottom:1px solid #F1F5F9;"><strong>${statusLabel[a.status] || a.status}</strong></td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table>
+        </div>
+        <div id="adminAffDetailBox" style="display:none;background:#fff;border:1px solid #BFDBFE;border-radius:16px;padding:20px;"></div>
+      `;
+    }
+
+    window.__adminOpenAffDetail = async function (id) {
+      const list = await window.RuangKkaApi.getAllAffiliates();
+      const a = list.find(x => x.id === id);
+      const box = document.getElementById('adminAffDetailBox');
+      if (!a || !box) return;
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <strong>${a.nama}</strong> (${a.kode}) • ${a.kategori} • Status: <strong>${statusLabel[a.status] || a.status}</strong><br>
+            <small style="color:#475569;">Email: ${a.email || '-'} • WA: ${a.noWa || '-'} • Kota: ${a.kota || '-'} • Rekening: <strong>${a.rekening || 'Belum diisi'}</strong></small>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${a.status !== 'approved' ? `<button type="button" onclick="window.__adminSetAff('${a.id}','approved')" style="background:#10B981;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">Terima</button>` : ''}
+            ${a.status !== 'pending' ? `<button type="button" onclick="window.__adminSetAff('${a.id}','pending')" style="background:#F59E0B;color:#0C1330;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">Menunggu</button>` : ''}
+            ${a.status !== 'rejected' ? `<button type="button" onclick="window.__adminSetAff('${a.id}','rejected')" style="background:#EF4444;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">Tolak</button>` : ''}
+            <button type="button" onclick="window.__adminDeleteAff('${a.id}')" style="background:#0C1330;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">Hapus Akun</button>
+          </div>
+        </div>
+        ${(a.siswaBawaan || []).length ? `<table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
+          <thead><tr><th style="text-align:left;padding:6px;">Siswa</th><th style="text-align:left;padding:6px;">Status Bayar</th><th style="text-align:left;padding:6px;">Komisi</th><th style="text-align:left;padding:6px;">Aksi</th></tr></thead>
+          <tbody>${a.siswaBawaan.map(s => `<tr>
+            <td style="padding:6px;">${s.nama}</td><td style="padding:6px;">${s.statusBayar}</td><td style="padding:6px;">${s.komisiStatus}</td>
+            <td style="padding:6px;">${s.statusBayar === 'paid' && s.komisiStatus !== 'paid' ? `<button type="button" onclick="window.__adminPay('${a.id}','${s.id}')" style="background:#0052FF;color:#fff;border:none;padding:4px 10px;border-radius:6px;cursor:pointer;">Tandai Dibayar</button>` : '-'}</td>
+          </tr>`).join('')}</tbody>
+        </table>` : '<div style="color:#64748B;font-size:0.86rem;">Belum ada siswa bawaan.</div>'}
+      `;
+    };
+
+    window.__adminSetAff = async function (id, status) {
+      const reason = status === 'rejected' ? (prompt('Alasan penolakan:') || 'Ditolak oleh admin.') : '';
+      await window.RuangKkaApi.updateAffiliateStatus(id, status, reason);
+      await renderAdminAfiliatorPage();
+      window.__adminOpenAffDetail(id);
+    };
+
+    window.__adminDeleteAff = function (id) {
+      let m = document.getElementById('adminDeleteAffModal');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'adminDeleteAffModal';
+        m.style.cssText = 'position:fixed;inset:0;background:rgba(12,19,48,0.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+        m.innerHTML = `<div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.2);">
+          <h3 style="margin:0 0 8px;font-size:1.1rem;color:#0C1330;">Hapus Akun Afiliator?</h3>
+          <p style="margin:0 0 18px;font-size:0.9rem;color:#5A6278;">Akun afiliator ini akan dihapus dari daftar secara permanen.</p>
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button type="button" id="cancelDelAff" style="background:#F1F5F9;color:#0C1330;border:none;padding:8px 16px;border-radius:999px;font-weight:700;cursor:pointer;">Batal</button>
+            <button type="button" id="confirmDelAff" style="background:#EF4444;color:#fff;border:none;padding:8px 16px;border-radius:999px;font-weight:700;cursor:pointer;">Ya, Hapus</button>
+          </div>
+        </div>`;
+        document.body.appendChild(m);
+      }
+      m.style.display = 'flex';
+      document.getElementById('cancelDelAff').onclick = () => { m.style.display = 'none'; };
+      document.getElementById('confirmDelAff').onclick = async () => {
+        m.style.display = 'none';
+        await window.RuangKkaApi.deleteAffiliate(id);
+        document.getElementById('adminAffDetailBox').style.display = 'none';
+        await renderAdminAfiliatorPage();
+      };
+    };
+
+    window.__adminPay = async function (affId, stuId) {
+      await window.RuangKkaApi.markCommissionPaid(affId, stuId);
+      await renderAdminAfiliatorPage();
+      window.__adminOpenAffDetail(affId);
+    };
+  })();
+</script>
 </body>
 </html>

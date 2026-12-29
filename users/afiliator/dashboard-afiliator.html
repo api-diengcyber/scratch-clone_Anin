@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Afiliator • Ruang KKA</title>
+  <link rel="icon" type="image/webp" href="../Assets/logo.webp?v=20261226">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #F8FAFC; color: #0C1330; display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; background: #fff; border-right: 1px solid #DDE1EC; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100vh; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; padding: 6px 10px 18px; color: #0C1330; text-decoration: none; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: none; background: none; color: #475569; font-weight: 600; font-size: 0.9rem; cursor: pointer; text-align: left; text-decoration: none; width: 100%; }
+    .nav-btn.active, .nav-btn:hover { background: #EFF6FF; color: #0052FF; }
+    .main { flex: 1; padding: 24px 28px; max-width: 1200px; margin: 0 auto; width: 100%; }
+    .card { background: #fff; border: 1px solid #DDE1EC; border-radius: 16px; padding: 22px; margin-bottom: 18px; }
+    .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .stat-box { background: #fff; border: 1px solid #DDE1EC; border-radius: 14px; padding: 16px; }
+    .stat-val { font-size: 1.4rem; font-weight: 800; color: #0052FF; margin-top: 4px; }
+    .badge { padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+    .badge.ok { background: #DCFCE7; color: #166534; }
+    .badge.wait { background: #FEF3C7; color: #92400E; }
+    .badge.demo { background: #FEF3C7; color: #92400E; }
+    .btn { background: #0052FF; color: #fff; border: none; padding: 9px 16px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-wa { background: #16A34A; }
+    .ref-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .ref-input { width: 100%; min-width: 280px; padding: 10px 12px; border: 1px solid #DDE1EC; border-radius: 10px; background: #F4F6FB; font-weight: 700; color: #0052FF; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #E2E8F0; }
+    .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 90px; padding-top: 10px; }
+    .chart-bar { flex: 1; background: #93C5FD; border-radius: 4px 4px 0 0; min-height: 6px; }
+    .promo-card { background: #F8FAFC; border: 1px solid #DDE1EC; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    @media (max-width: 768px) {
+      body { flex-direction: column; padding-bottom: 68px; }
+      .sidebar { position: fixed; bottom: 0; top: auto; left: 0; right: 0; width: 100%; height: 62px; flex-direction: row; justify-content: space-around; border-right: 0; border-top: 1px solid #DDE1EC; padding: 6px; z-index: 99; }
+      .brand { display: none; }
+      .nav-btn { flex-direction: column; gap: 2px; font-size: 0.7rem; padding: 6px; justify-content: center; }
+      .stats-4 { grid-template-columns: 1fr 1fr; }
+      .main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="afiliasi.html" class="brand"><img src="../Assets/logo.webp?v=20261226" alt="Ruang KKA"><span>RuangKKA</span></a>
+    <button type="button" class="nav-btn active" data-tab="ringkasan"><i class="fa-solid fa-house"></i><span>Ringkasan</span></button>
+    <button type="button" class="nav-btn" data-tab="komisi"><i class="fa-solid fa-users"></i><span>Referral &amp; Komisi</span></button>
+    <button type="button" class="nav-btn" data-tab="materi"><i class="fa-solid fa-bullhorn"></i><span>Materi Promosi</span></button>
+    <a href="lengkapi-profil.html" class="nav-btn"><i class="fa-solid fa-user-gear"></i><span>Profil</span></a>
+    <button type="button" class="nav-btn" id="btnLogout"><i class="fa-solid fa-right-from-bracket"></i><span>Keluar</span></button>
+  </aside>
+
+  <main class="main">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+      <div>
+        <h1 style="margin:0;font-size:1.45rem;">Halo, <span id="affName">Afiliator</span>!</h1>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <span class="badge ok">Diterima</span>
+          <span class="badge" id="affProfileBadge">Profil Lengkap</span>
+          <span class="badge demo">DATA CONTOH</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-ringkasan">
+      <div id="incompleteChecklist" class="card" style="display:none;background:#FEF3C7;border-color:#F59E0B;">
+        <h3 style="margin:0 0 8px;">Lengkapi Profil untuk Membuka Link Referral</h3>
+        <ul style="margin:0 0 12px;padding-left:18px;font-size:0.9rem;">
+          <li>Isi data diri &amp; alamat domisili</li>
+          <li>Lengkapi rekening bank / e-wallet pencairan komisi</li>
+        </ul>
+        <a href="lengkapi-profil.html" class="btn">Lengkapi Profil Sekarang</a>
+      </div>
+
+      <div class="card" id="refCard">
+        <div style="font-weight:700;margin-bottom:10px;">Kode &amp; Link Referral Anda (<span id="affCode">-</span>)</div>
+        <div class="ref-row">
+          <div style="flex:1;min-width:220px;">
+            <input id="refLinkInput" class="ref-input" readonly>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="btnCopyRef"><i class="fa-solid fa-copy"></i> Salin Link</button>
+              <a id="btnShareWa" class="btn btn-wa" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Bagikan WhatsApp</a>
+            </div>
+          </div>
+          <div id="qrBox" style="width:110px;height:110px;border-radius:10px;border:1px solid #DDE1EC;background:#fff;padding:4px;"></div>
+        </div>
+      </div>
+
+      <div class="stats-4">
+        <div class="stat-box"><div style="font-size:0.8rem;color:#5A6278;">Total Klik</div><div class="stat-val" id="statKlik">0</div></div>
+        <div class="stat-box"><div style="font-size:0.8rem;color:#5A6278;">Siswa Daftar</div><div class="stat-val" id="statTx">0</div></div>
+        <div class="stat-box"><div style="font-size:0.8rem;color:#5A6278;">Komisi Menunggu</div><div class="stat-val" id="statPending">Rp0</div></div>
+        <div class="stat-box"><div style="font-size:0.8rem;color:#5A6278;">Sudah Dibayar</div><div class="stat-val" id="statPaid">Rp0</div></div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:6px;">Grafik Klik 30 Hari Terakhir</div>
+        <div class="chart-bars" id="chart30"></div>
+      </div>
+    </div>
+
+    <div id="tab-komisi" style="display:none;">
+      <div class="card">
+        <h2 style="margin:0 0 14px;font-size:1.2rem;">Referral &amp; Komisi</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Nama Siswa</th><th>Tanggal Daftar</th><th>Status Bayar</th><th>Komisi</th><th>Status Komisi</th></tr></thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-materi" style="display:none;">
+      <div class="card">
+        <h2 style="margin:0 0 14px;font-size:1.2rem;">Materi Promosi Siap Salin</h2>
+        <div class="promo-card"><p id="cap1">Yuk kenalkan anak pada dunia coding dan AI sejak dini bersama Ruang KKA! Belajar terstruktur sesuai usia SD, SMP, hingga SMK. Daftar lewat link ini:</p><button type="button" class="btn" onclick="copyCaption('cap1', this)">Salin Caption</button></div>
+        <div class="promo-card"><p id="cap2">Bingung cari kegiatan positif untuk anak di rumah? Kelas coding Ruang KKA membantu melatih logika dan kreativitas anak dengan proyek seru. Info lengkap di link:</p><button type="button" class="btn" onclick="copyCaption('cap2', this)">Salin Caption</button></div>
+        <div class="promo-card"><p id="cap3">Ingin anak belajar membuat animasi dan game sendiri? Ruang KKA membuka kelas coding interaktif untuk pemula. Cek detail programnya di sini:</p><button type="button" class="btn" onclick="copyCaption('cap3', this)">Salin Caption</button></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="../Assets/js/api-afiliasi.js"></script>
+  <script>
+    const session = window.RuangKkaApi.getAffiliateSession();
+    if (!session || session.status !== 'approved') window.location.href = '../index.html';
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['ringkasan', 'komisi', 'materi'].forEach(t => {
+          document.getElementById('tab-' + t).style.display = t === btn.dataset.tab ? 'block' : 'none';
+        });
+      });
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      let m = document.getElementById('affLogoutModal');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'affLogoutModal';
+        m.style.cssText = 'position:fixed;inset:0;background:rgba(12,19,48,0.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+        m.innerHTML = `<div style="background:#fff;border-radius:16px;max-width:380px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.2);">
+          <h3 style="margin:0 0 8px;font-size:1.1rem;color:#0C1330;">Keluar dari Akun?</h3>
+          <p style="margin:0 0 18px;font-size:0.9rem;color:#5A6278;">Yakin mau keluar dari akun afiliator?</p>
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button type="button" id="cancelAffLogout" style="background:#F1F5F9;color:#0C1330;border:none;padding:8px 18px;border-radius:999px;font-weight:700;cursor:pointer;">Tidak</button>
+            <button type="button" id="confirmAffLogout" style="background:#0052FF;color:#fff;border:none;padding:8px 18px;border-radius:999px;font-weight:700;cursor:pointer;">Ya, Keluar</button>
+          </div>
+        </div>`;
+        document.body.appendChild(m);
+      }
+      m.style.display = 'flex';
+      document.getElementById('cancelAffLogout').onclick = () => { m.style.display = 'none'; };
+      document.getElementById('confirmAffLogout').onclick = () => {
+        window.RuangKkaApi.logoutAffiliate();
+        window.location.href = '../index.html';
+      };
+    });
+
+    window.copyCaption = function(id, btn) {
+      const link = document.getElementById('refLinkInput').value;
+      const text = document.getElementById(id).textContent + ' ' + link;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = 'Tersalin!';
+        setTimeout(() => { btn.textContent = 'Salin Caption'; }, 1500);
+      });
+    };
+
+    function maskName(name) {
+      return String(name || 'S').split(' ').map(w => w[0] + '***').join(' ');
+    }
+
+    (async () => {
+      const data = await window.RuangKkaApi.getAffiliateDashboard(session.email);
+      document.getElementById('affName').textContent = data.nama;
+      document.getElementById('affCode').textContent = data.kode;
+
+      const pb = document.getElementById('affProfileBadge');
+      if (!session.profileCompleted) {
+        pb.textContent = 'Profil Belum Lengkap';
+        pb.className = 'badge wait';
+        document.getElementById('incompleteChecklist').style.display = 'block';
+        document.getElementById('qrBox').style.display = 'none';
+        document.getElementById('refLinkInput').value = 'Terkunci — lengkapi profil terlebih dahulu';
+        document.getElementById('btnCopyRef').disabled = true;
+        document.getElementById('btnCopyRef').style.opacity = '0.5';
+        document.getElementById('btnShareWa').style.pointerEvents = 'none';
+        document.getElementById('btnShareWa').style.opacity = '0.5';
+      } else {
+        pb.textContent = 'Profil Lengkap';
+        pb.className = 'badge ok';
+        const link = `${window.location.origin}/users/register.html?ref=${encodeURIComponent(data.kode)}`;
+        document.getElementById('refLinkInput').value = link;
+        document.getElementById('btnShareWa').href = `https://wa.me/?text=${encodeURIComponent('Yuk belajar coding di Ruang KKA! Daftar lewat link ini: ' + link)}`;
+        const qrBox = document.getElementById('qrBox');
+        qrBox.innerHTML = '';
+        if (window.QRCode) new QRCode(qrBox, { text: link, width: 100, height: 100 });
+        document.getElementById('btnCopyRef').addEventListener('click', () => {
+          navigator.clipboard.writeText(link).then(() => {
+            document.getElementById('btnCopyRef').textContent = 'Tersalin!';
+            setTimeout(() => { document.getElementById('btnCopyRef').innerHTML = '<i class="fa-solid fa-copy"></i> Salin Link'; }, 1500);
+          });
+        });
+      }
+
+      const list = data.siswaBawaan || [];
+      document.getElementById('statKlik').textContent = data.totalKlik || 0;
+      document.getElementById('statTx').textContent = list.length;
+      const pending = list.filter(x => x.komisiStatus === 'pending').reduce((a, b) => a + (b.komisiNominal || 0), 0);
+      const paid = list.filter(x => x.komisiStatus === 'paid').reduce((a, b) => a + (b.komisiNominal || 0), 0);
+      document.getElementById('statPending').textContent = 'Rp' + pending.toLocaleString('id-ID');
+      document.getElementById('statPaid').textContent = 'Rp' + paid.toLocaleString('id-ID');
+
+      const chart = document.getElementById('chart30');
+      const totalKlik = data.totalKlik || 0;
+      if (!totalKlik) {
+        chart.innerHTML = '<div style="width:100%;text-align:center;color:#5A6278;align-self:center;">Belum ada klik</div>';
+      } else {
+        for (let i = 0; i < 30; i++) {
+          const bar = document.createElement('div');
+          bar.className = 'chart-bar';
+          bar.style.height = (15 + ((i * 17 + totalKlik) % 75)) + '%';
+          chart.appendChild(bar);
+        }
+      }
+
+      const tbody = document.getElementById('txTableBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#5A6278;">Bagikan link pertamamu untuk mulai mencatat referral!</td></tr>';
+      } else {
+        const payLabel = { paid: 'Sudah Bayar', unpaid: 'Belum Bayar' };
+        const komLabel = { paid: 'Dibayar', pending: 'Menunggu', unpaid: 'Belum' };
+        tbody.innerHTML = list.map(s => `<tr>
+          <td>${maskName(s.nama)}</td>
+          <td>${s.tanggalDaftar}</td>
+          <td>${payLabel[s.statusBayar] || s.statusBayar}</td>
+          <td>Rp${(s.komisiNominal || 0).toLocaleString('id-ID')}</td>
+          <td>${komLabel[s.komisiStatus] || s.komisiStatus}</td>
+        </tr>`).join('');
+      }
+    })();
+  </script>
+</body>
+</html>

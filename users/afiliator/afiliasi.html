@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id" style="scroll-behavior: smooth;">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Program Afiliator Ruang KKA • Belajar Coding, Berbagi Peluang</title>
+  <link rel="icon" type="image/webp" href="../Assets/logo.webp?v=20261226">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --primary: #0052FF;
+      --primary-dark: #0042CC;
+      --primary-soft: #EFF6FF;
+      --accent: #F59E0B;
+      --navy: #0C1330;
+      --muted: #5A6278;
+      --border: #DDE1EC;
+      --bg: #F8FAFC;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg); color: var(--navy); line-height: 1.6; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+    /* A. Sticky Navbar */
+    .navbar { background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+    .navbar-inner { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); font-weight: 800; font-size: 1.15rem; }
+    .brand img { width: 38px; height: 38px; border-radius: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a { text-decoration: none; color: #334155; font-weight: 600; font-size: 0.92rem; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--primary); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; font-size: 0.92rem; transition: transform 0.15s, background 0.2s; border: none; cursor: pointer; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: var(--navy); }
+    .btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+
+    /* B. Hero */
+    .hero { background: linear-gradient(180deg, #EFF6FF 0%, #F8FAFC 100%); padding: 64px 0 56px; border-bottom: 1px solid var(--border); }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: #DBEAFE; color: var(--primary-dark); padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; margin-bottom: 16px; }
+    .hero h1 { margin: 0 0 16px; font-size: 2.5rem; line-height: 1.18; letter-spacing: -0.02em; }
+    .hero p { margin: 0 0 28px; color: var(--muted); font-size: 1.05rem; }
+    .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+    .hero-visual { background: #fff; border: 1px solid #BFDBFE; border-radius: 24px; padding: 28px; box-shadow: 0 20px 45px rgba(0,82,255,0.08); text-align: center; }
+
+    /* Sections */
+    .section { padding: 72px 0; }
+    .section-head { text-align: center; max-width: 680px; margin: 0 auto 42px; }
+    .section-head h2 { margin: 0 0 10px; font-size: 1.9rem; letter-spacing: -0.01em; }
+    .section-head p { margin: 0; color: var(--muted); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 26px; box-shadow: 0 4px 16px rgba(12,19,48,0.03); transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0,82,255,0.1); border-color: #93C5FD; }
+    .icon-box { width: 48px; height: 48px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 14px; }
+    .lvl-badge { display: inline-block; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .about-card { background: #fff; border: 1px solid #BFDBFE; border-radius: 20px; padding: 32px; display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 24px; align-items: center; box-shadow: 0 8px 24px rgba(0,82,255,0.05); }
+
+    /* F. Timeline 5 steps */
+    .steps-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; position: relative; }
+    .step-item { text-align: center; padding: 12px; }
+    .step-num { width: 42px; height: 42px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+
+    /* G. Simulasi Komisi */
+    .sim-box { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 32px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 28px; align-items: center; }
+    .sim-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .sim-inputs label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
+    .sim-inputs input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; font-family: inherit; }
+    .sim-result { background: var(--primary-soft); border: 2px solid #BFDBFE; border-radius: 16px; padding: 24px; text-align: center; }
+    .sim-total { font-size: 2.1rem; font-weight: 800; color: var(--primary); margin: 6px 0; }
+
+    /* H. FAQ */
+    .faq-list { max-width: 800px; margin: 0 auto; display: grid; gap: 12px; }
+    details.faq-item { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
+    details.faq-item summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details.faq-item p { margin: 10px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+    /* I. Final CTA */
+    .final-cta { background: linear-gradient(135deg, #0042CC, #0052FF); color: #fff; border-radius: 24px; padding: 48px 28px; text-align: center; margin-bottom: 56px; }
+
+    /* J. Footer */
+    .footer { background: var(--navy); color: #CBD5E1; padding: 44px 0 24px; font-size: 0.88rem; }
+    .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 28px; margin-bottom: 28px; }
+    .footer a { color: #CBD5E1; text-decoration: none; display: block; margin-bottom: 8px; }
+    .footer a:hover { color: #fff; }
+
+    @media (max-width: 960px) {
+      .hero-grid, .grid-3, .grid-4, .steps-5, .sim-box, .sim-inputs, .footer-grid, .about-card { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero h1 { font-size: 1.9rem; }
+      .section { padding: 48px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../index.html" class="brand"><img src="../Assets/logo.webp?v=20261226" alt="Ruang KKA"><span>RuangKKA</span></a>
+      <nav class="nav-links">
+        <a href="../index.html">Beranda</a>
+        <a href="#tentang">Tentang Program</a>
+        <a href="#keuntungan">Keuntungan</a>
+        <a href="#cara-kerja">Cara Kerja</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a href="daftar-afiliator.html" class="btn btn-primary">Daftar Afiliator</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge"><i class="fa-solid fa-handshake"></i> Program Kemitraan EdTech</div>
+        <h1>Belajar Coding, Berbagi Peluang, Dapatkan Penghasilan!</h1>
+        <p>Jadilah bagian dari ekosistem Ruang KKA dan bantu lebih banyak anak mengenal dunia coding serta kecerdasan artifisial.</p>
+        <div class="hero-cta">
+          <a href="daftar-afiliator.html" class="btn btn-accent">Gabung Jadi Afiliator</a>
+          <a href="#cara-kerja" class="btn btn-outline">Pelajari Cara Kerjanya</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <svg viewBox="0 0 320 220" width="100%" height="200" aria-hidden="true">
+          <rect x="24" y="24" width="272" height="172" rx="18" fill="#EFF6FF"/>
+          <circle cx="95" cy="95" r="34" fill="#0052FF"/>
+          <path d="M82 95 L92 105 L110 85" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <rect x="148" y="68" width="120" height="16" rx="8" fill="#BFDBFE"/>
+          <rect x="148" y="96" width="90" height="14" rx="7" fill="#DBEAFE"/>
+          <rect x="60" y="148" width="200" height="24" rx="12" fill="#F59E0B"/>
+        </svg>
+        <div style="font-weight:700;color:var(--navy);margin-top:8px;">Ekosistem Edukasi &amp; Kolaborasi Ruang KKA</div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <section id="tentang" class="section">
+      <div class="about-card">
+        <div>
+          <span class="lvl-badge" style="background:#DBEAFE;color:#0042CC;">Tentang Program</span>
+          <h2 style="margin:0 0 12px;font-size:1.75rem;">Mengenal Program Afiliator Ruang KKA</h2>
+          <p style="margin:0 0 10px;color:var(--muted);">Program Afiliator Ruang KKA adalah program kemitraan terbuka yang mengajak mahasiswa, pelajar, guru, content creator, orang tua, serta masyarakat umum untuk memperkenalkan pembelajaran coding dan kecerdasan artifisial (AI) Ruang KKA kepada lebih banyak keluarga dan sekolah di Indonesia.</p>
+          <p style="margin:0;color:var(--muted);">Setiap afiliator akan mendapatkan link dan kode referral unik yang dapat dibagikan melalui media sosial, grup komunitas, maupun rekomendasi langsung. Ketika calon siswa mendaftar dan menyelesaikan pembayaran melalui link tersebut, afiliator berhak memperoleh komisi sesuai ketentuan program.</p>
+        </div>
+        <div style="background:#EFF6FF;border-radius:14px;padding:20px;text-align:center;">
+          <i class="fa-solid fa-people-arrows" style="font-size:2.2rem;color:#0052FF;margin-bottom:8px;"></i>
+          <div style="font-weight:700;color:var(--navy);">Kolaborasi Terbuka</div>
+          <div style="font-size:0.85rem;color:var(--muted);">Tanpa perlu akun siswa</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="keuntungan" class="section" style="padding-top:0;">
+      <div class="section-head">
+        <h2>Kenapa Bergabung dengan Ruang KKA?</h2>
+        <p>Berbagai manfaat bagi partner afiliator Ruang KKA.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card"><div class="icon-box"><i class="fa-solid fa-coins"></i></div><h3>Komisi dari Referral</h3><p>Peluang mendapatkan komisi dari setiap pendaftaran siswa baru yang berhasil.</p></div>
+        <div class="card"><div class="icon-box"><i class="fa-solid fa-graduation-cap"></i></div><h3>Produk Edukasi Berkualitas</h3><p>Mempromosikan program pembelajaran coding dan AI yang terstruktur.</p></div>
+        <div class="card"><div class="icon-box"><i class="fa-solid fa-laptop-house"></i></div><h3>Fleksibel dari Mana Saja</h3><p>Dapat dijalankan kapan saja dan dari mana saja secara online.</p></div>
+        <div class="card"><div class="icon-box"><i class="fa-solid fa-rocket"></i></div><h3>Dukung Literasi Digital</h3><p>Ikut berkontribusi memperkenalkan teknologi kepada generasi muda.</p></div>
+        <div class="card"><div class="icon-box"><i class="fa-solid fa-images"></i></div><h3>Materi Promosi</h3><p>Mendapatkan dukungan materi informasi program untuk dibagikan.</p></div>
+        <div class="card"><div class="icon-box"><i class="fa-solid fa-users"></i></div><h3>Komunitas Ruang KKA</h3><p>Menjadi bagian dari jaringan mitra dan komunitas pendidikan Ruang KKA.</p></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0;">
+      <div class="section-head">
+        <h2>Produk yang Bisa Dipromosikan</h2>
+        <p>Kategori program pembelajaran Ruang KKA untuk berbagai jenjang usia.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card"><span class="lvl-badge" style="background:#FEF3C7;color:#92400E;">Jenjang SD</span><div class="icon-box"><i class="fa-solid fa-shapes"></i></div><h3>Program Coding SD</h3><p>Logika dasar dan animasi interaktif visual untuk anak usia SD.</p></div>
+        <div class="card"><span class="lvl-badge" style="background:#DBEAFE;color:#1E40AF;">Jenjang SMP</span><div class="icon-box"><i class="fa-solid fa-gamepad"></i></div><h3>Program Coding SMP</h3><p>Pembuatan game, algoritma, dan pengenalan pemrograman teks.</p></div>
+        <div class="card"><span class="lvl-badge" style="background:#EDE9FE;color:#5B21B6;">Jenjang SMK</span><div class="icon-box"><i class="fa-solid fa-code"></i></div><h3>Program Coding SMK</h3><p>Pengembangan aplikasi, web, dan proyek teknologi terapan.</p></div>
+        <div class="card"><span class="lvl-badge" style="background:#DCFCE7;color:#166534;">1-on-1</span><div class="icon-box"><i class="fa-solid fa-chalkboard-user"></i></div><h3>Private Coding</h3><p>Pendampingan belajar 1-on-1 yang disesuaikan dengan kebutuhan siswa.</p></div>
+      </div>
+    </section>
+
+    <section id="cara-kerja" class="section" style="padding-top:0;">
+      <div class="section-head">
+        <h2>Cara Kerja Afiliator</h2>
+        <p>Lima langkah mudah untuk mulai menjadi partner Ruang KKA.</p>
+      </div>
+      <div class="steps-5">
+        <div class="step-item"><div class="step-num">1</div><h3>Daftar Afiliator</h3><p>Isi formulir pendaftaran akun afiliator.</p></div>
+        <div class="step-item"><div class="step-num">2</div><h3>Dapat Link / Kode</h3><p>Terima link dan kode referral unik Anda.</p></div>
+        <div class="step-item"><div class="step-num">3</div><h3>Bagikan Link</h3><p>Sebarkan link kepada orang tua atau calon siswa.</p></div>
+        <div class="step-item"><div class="step-num">4</div><h3>Peserta Mendaftar</h3><p>Calon peserta mendaftar dan membeli paket kelas.</p></div>
+        <div class="step-item"><div class="step-num">5</div><h3>Terima Komisi</h3><p>Dapatkan komisi sesuai ketentuan program.</p></div>
+      </div>
+    </section>
+
+    <section id="simulasi" class="section" style="padding-top:0;">
+      <div class="section-head">
+        <h2>Simulasi Estimasi Komisi</h2>
+        <p>Hitung perkiraan komisi Anda (nilai di bawah ini adalah contoh simulasi).</p>
+      </div>
+      <div class="sim-box">
+        <div class="sim-inputs">
+          <div><label for="simHarga">Harga Produk (Rp)</label><input id="simHarga" type="number" value="350000" min="0"></div>
+          <div><label for="simPersen">Persentase (%)</label><input id="simPersen" type="number" value="10" min="0" max="100"></div>
+          <div><label for="simJumlah">Jumlah Referral</label><input id="simJumlah" type="number" value="5" min="0"></div>
+        </div>
+        <div class="sim-result">
+          <div style="font-size:0.85rem;font-weight:700;color:var(--primary);">Estimasi Total Komisi</div>
+          <div class="sim-total" id="simTotal">Rp175.000</div>
+          <div style="font-size:0.78rem;color:var(--muted);">*Simulasi contoh, mengikuti ketentuan resmi program.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" style="padding-top:0;">
+      <div class="section-head"><h2>FAQ Program Afiliasi</h2></div>
+      <div class="faq-list">
+        <details class="faq-item"><summary>Apa itu afiliator Ruang KKA? <i class="fa-solid fa-chevron-down"></i></summary><p>Afiliator Ruang KKA adalah partner resmi yang membantu memperkenalkan program belajar coding dan AI Ruang KKA kepada orang tua, siswa, sekolah, maupun komunitas melalui link atau kode referral unik.</p></details>
+        <details class="faq-item"><summary>Siapa saja yang bisa bergabung? <i class="fa-solid fa-chevron-down"></i></summary><p>Program ini terbuka untuk masyarakat umum: mahasiswa, pelajar, guru, tenaga pendidik, content creator, orang tua, peserta magang, maupun praktisi digital marketing. Anda tidak harus menjadi siswa Ruang KKA untuk mendaftar.</p></details>
+        <details class="faq-item"><summary>Apakah ada biaya pendaftaran? <i class="fa-solid fa-chevron-down"></i></summary><p>Tidak ada biaya pendaftaran sama sekali (100% gratis). Anda cukup mengisi formulir pendaftaran akun afiliator dan menunggu persetujuan dari tim admin Ruang KKA.</p></details>
+        <details class="faq-item"><summary>Bagaimana cara mendapatkan link referral? <i class="fa-solid fa-chevron-down"></i></summary><p>Setelah pendaftaran Anda disetujui oleh admin, silakan masuk ke Dashboard Afiliator. Di halaman dashboard tersedia link referral unik beserta tombol salin yang siap langsung dibagikan.</p></details>
+        <details class="faq-item"><summary>Bagaimana komisi dihitung? <i class="fa-solid fa-chevron-down"></i></summary><p>Komisi dihitung 1 kali untuk setiap siswa baru yang mendaftar menggunakan link atau kode referral Anda dan telah menyelesaikan pembayaran paket kelas sesuai ketentuan program yang berlaku.</p></details>
+        <details class="faq-item"><summary>Kapan komisi dibayarkan? <i class="fa-solid fa-chevron-down"></i></summary><p>Status komisi akan diperbarui di dashboard setelah pembayaran siswa terverifikasi, dan pencairan dilakukan ke rekening bank atau e-wallet yang Anda daftarkan sesuai jadwal operasional admin Ruang KKA.</p></details>
+        <details class="faq-item"><summary>Apakah ada target penjualan? <i class="fa-solid fa-chevron-down"></i></summary><p>Tidak ada target penjualan wajib atau batas minimum bulanan. Anda bebas mempromosikan program Ruang KKA secara fleksibel sesuai waktu dan jaringan yang Anda miliki.</p></details>
+        <details class="faq-item"><summary>Bagaimana jika calon peserta menggunakan kode referral saya? <i class="fa-solid fa-chevron-down"></i></summary><p>Sistem akan menyimpan kode referral selama 30 hari di browser calon peserta dan otomatis mengisinya pada kolom Kode Afiliasi saat registrasi siswa, sehingga pendaftarannya tercatat di akun afiliator Anda.</p></details>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <h2 style="margin:0 0 10px;font-size:2rem;">Siap Menjadi Partner Ruang KKA?</h2>
+      <p style="margin:0 0 24px;opacity:0.92;">Mulai langkahmu bersama Ruang KKA dan bantu lebih banyak generasi muda mengenal teknologi.</p>
+      <a href="daftar-afiliator.html" class="btn btn-accent">Daftar Sekarang</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="font-weight:800;font-size:1.1rem;color:#fff;margin-bottom:8px;">RuangKKA</div>
+          <p style="margin:0;max-width:340px;">Platform pembelajaran coding dan kecerdasan artifisial untuk generasi muda Indonesia.</p>
+        </div>
+        <div>
+          <strong style="color:#fff;display:block;margin-bottom:10px;">Navigasi</strong>
+          <a href="../index.html">Beranda</a>
+          <a href="#tentang">Tentang Program</a>
+          <a href="#cara-kerja">Cara Kerja</a>
+          <a href="../index.html">Masuk Afiliator</a>
+        </div>
+        <div>
+          <strong style="color:#fff;display:block;margin-bottom:10px;">Kontak</strong>
+          <a href="mailto:halo@ruangkka.com">halo@ruangkka.com</a>
+          <a href="index.html#kontak">Hubungi Kami</a>
+        </div>
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;text-align:center;">© 2026 Ruang KKA. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script>
+    function updateSim() {
+      const harga = Math.max(0, Number(document.getElementById('simHarga').value || 0));
+      const persen = Math.max(0, Math.min(100, Number(document.getElementById('simPersen').value || 0)));
+      const jumlah = Math.max(0, Number(document.getElementById('simJumlah').value || 0));
+      const total = Math.round(harga * (persen / 100) * jumlah);
+      document.getElementById('simTotal').textContent = 'Rp' + total.toLocaleString('id-ID');
+    }
+    ['simHarga', 'simPersen', 'simJumlah'].forEach(id => document.getElementById(id).addEventListener('input', updateSim));
+    updateSim();
+  </script>
+</body>
+</html>

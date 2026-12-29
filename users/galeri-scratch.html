@@ -2259,6 +2259,39 @@
       text-decoration: underline;
     }
   </style>
+  <style>
+    header.ruang-nav { background: #FFFFFF !important; border-bottom: 1px solid #DDE1EC !important; color: #0C1330 !important; box-shadow: 0 2px 12px rgba(12,19,48,.08) !important; }
+    header.ruang-nav .brand-logo-wrap { background: transparent !important; border-color: transparent !important; color: #0C1330 !important; }
+    header.ruang-nav .brand-title-text { color: #0C1330 !important; }
+    header.ruang-nav .nav-item { background: transparent !important; color: #0C1330 !important; border: 0 !important; padding: 8px 14px !important; border-radius: 999px !important; }
+    header.ruang-nav .nav-item i,
+    header.ruang-nav .nav-item svg { color: #0052FF !important; }
+    header.ruang-nav .nav-item:hover,
+    header.ruang-nav .nav-item.active,
+    header.ruang-nav .nav-item[aria-current="page"] { background: #E5EDFF !important; color: #0042CC !important; }
+    header.ruang-nav .nav-item:hover i,
+    header.ruang-nav .nav-item.active i { color: #0042CC !important; }
+    header.ruang-nav :focus-visible { outline: 3px solid #0052FF !important; outline-offset: 2px !important; }
+    header.ruang-nav .search-box-wrap { background: #F4F6FB !important; border: 1px solid #DDE1EC !important; }
+    header.ruang-nav .search-box-wrap i,
+    header.ruang-nav .search-input,
+    header.ruang-nav .search-input::placeholder { color: #5A6278 !important; }
+    header.ruang-nav .btn-buy-package { background: #F59E0B !important; color: #0C1330 !important; }
+    header.ruang-nav .btn-signin { background: #FFFFFF !important; color: #0052FF !important; border: 2px solid #0052FF !important; }
+    .home-hero .btn-signin { background: #FFFFFF !important; color: #0052FF !important; border-color: #FFFFFF !important; }
+    [onclick*="showExploreView"]:not(.nav-item):hover {
+      background: #FFFFFF !important;
+      color: #0052FF !important;
+      border-color: #FFFFFF !important;
+      transform: translateY(-2px);
+    }
+    header.ruang-nav .nav-item:hover,
+    header.ruang-nav .nav-item.active { background: #0052FF !important; color: #FFFFFF !important; }
+    header.ruang-nav .nav-item:hover i,
+    header.ruang-nav .nav-item.active i { color: #FFFFFF !important; }
+    header.ruang-nav .btn-buy-package:hover { background: #FBB13C !important; }
+    header.ruang-nav .btn-signin:hover { background: #0052FF !important; color: #FFFFFF !important; }
+  </style>
 </head>
 <body>
 
@@ -2410,7 +2443,7 @@
       <!-- 3. Scratch Design Studio Row -->
       <section class="feed-box-section">
         <div class="feed-box-header">
-          <h2 class="feed-box-title">Ruang KKA Design Studio - Kreasi Duo & Cerita</h2>
+          <h2 class="feed-box-title">Scratch Design Studio - Didn’t See That Coming!</h2>
           <a href="javascript:void(0)" onclick="showStudiosExplore()" class="feed-box-link">Kunjungi Studio →</a>
         </div>
         <div class="carousel-row">
@@ -2487,6 +2520,73 @@
   <!-- ============================================================
        VIEW 2: PROJECT DETAIL & PLAYER (PLAYER INTERAKTIF)
        ============================================================ -->
+  <div id="studioView" style="display: none;">
+    <style>
+      .studio-page-wrap {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 32px;
+      }
+      .studio-detail-layout {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 28px;
+        align-items: start;
+      }
+      .studio-sidebar-card {
+        background: #ffffff;
+        border: 1px solid var(--border-light);
+        border-radius: var(--radius-md);
+        padding: 20px;
+      }
+      .studio-sidebar-img {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-light);
+        margin: 14px 0;
+        display: block;
+      }
+      .studio-sidebar-desc {
+        max-height: 260px;
+        overflow-y: auto;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        color: #0C1330;
+        font-size: 0.9rem;
+        line-height: 1.55;
+      }
+      .studio-projects-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      @media (max-width: 900px) {
+        .studio-page-wrap { padding: 16px; }
+        .studio-detail-layout,
+        .studio-projects-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <div class="studio-page-wrap">
+      <div style="margin-bottom: 16px;">
+        <button type="button" onclick="closeStudioView()" style="background:var(--bg-surface); border:1px solid var(--border-light); padding:7px 14px; border-radius:var(--radius-pill); color:var(--primary); font-size:0.85rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+          <i class="fa-solid fa-arrow-left"></i> Kembali
+        </button>
+      </div>
+      <div class="studio-detail-layout">
+        <aside class="studio-sidebar-card">
+          <h1 id="studioTitle" style="margin:0; font-size:1.3rem; color:#0C1330;"></h1>
+          <img id="studioThumb" class="studio-sidebar-img" alt="">
+          <div id="studioDesc" class="studio-sidebar-desc"></div>
+        </aside>
+        <div class="studio-projects-grid" id="studioProjectGrid"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="detailView">
     <main class="detail-container">
       <!-- Breadcrumb / Tombol Back ke Explore -->
@@ -3033,18 +3133,133 @@
         type: 'battle'
       },
       {
-        id: '177834952',
-        title: 'Kamakura, Japanese Night Sky',
-        author: 'Ayu Lestari',
-        grade: 'Kelas 4 SD (SD Explore)',
+        id: '756991098',
+        scratchId: '756991098',
+        title: 'Snowball Brawl ft. Floppycat1003',
+        author: 'floppycat1003',
+        grade: 'Scratch Community',
+        category: 'Games',
+        likes: 1240,
+        stars: 980,
+        views: 18500,
+        avatarBg: '#0052FF',
+        thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/756991098_480x360.png',
+        embedUrl: 'https://scratch.mit.edu/projects/756991098/embed',
+        instructions: 'Mainkan game Snowball Brawl langsung atau buka halaman asli di Scratch untuk melihat kode bloknya.',
+        credits: 'Karya asli oleh floppycat1003 di Scratch (scratch.mit.edu).',
+        type: 'scratch'
+      },
+      {
+        id: '1398616528',
+        scratchId: '1398616528',
+        title: 'Create a Snow Globe',
+        author: 'cookiecorner',
+        grade: 'Scratch Community',
+        category: 'Art',
+        likes: 890,
+        stars: 720,
+        views: 12400,
+        avatarBg: '#0284c7',
+        thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/1398616528_480x360.png',
+        instructions: 'Rancang bola salju unikmu sendiri dengan berbagai dekorasi interaktif.',
+        credits: 'Karya asli oleh cookiecorner di Scratch (scratch.mit.edu).',
+        type: 'scratch'
+      },
+      {
+        id: '1450774186',
+        scratchId: '1450774186',
+        title: 'Christmas Be Like',
+        author: 'Lion_Judah',
+        grade: 'Scratch Community',
         category: 'Animations',
-        likes: 670,
-        stars: 410,
-        views: 8900,
-        avatarBg: '#8b5cf6',
-        instructions: 'Tekan bendera hijau untuk melihat bintang jatuh. Klik di sembarang area langit untuk meluncurkan kembang api warna-warni!',
-        credits: 'Penerapan modul kloning objek (create clone of myself) dan matematika sudut rotasi kilau cahaya.',
-        type: 'night'
+        likes: 760,
+        stars: 590,
+        views: 9800,
+        avatarBg: '#e11d48',
+        thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/1450774186_480x360.png',
+        instructions: 'Klik bendera hijau untuk menonton animasi seru.',
+        credits: 'Karya asli oleh Lion_Judah di Scratch (scratch.mit.edu).',
+        type: 'scratch'
+      },
+      {
+        id: '1308979752',
+        scratchId: '1308979752',
+        title: 'Gravitary - Reworked',
+        author: '_TheVoidShifter_',
+        grade: 'Scratch Community',
+        category: 'Games',
+        likes: 1120,
+        stars: 870,
+        views: 15200,
+        avatarBg: '#7c3aed',
+        thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/1308979752_480x360.png',
+        instructions: 'Gunakan tombol panah untuk mengendalikan gravitasi dan melewati rintangan.',
+        credits: 'Karya asli oleh _TheVoidShifter_ di Scratch (scratch.mit.edu).',
+        type: 'scratch'
+      },
+      {
+        id: '954292280',
+        scratchId: '954292280',
+        title: 'A lazy cup of hot chocolate',
+        author: 'Quackidee_',
+        grade: 'Scratch Community',
+        category: 'Animations',
+        likes: 640,
+        stars: 510,
+        views: 8300,
+        avatarBg: '#d97706',
+        thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/954292280_480x360.png',
+        instructions: 'Nikmati animasi santai secangkir cokelat panas.',
+        credits: 'Karya asli oleh Quackidee_ di Scratch (scratch.mit.edu).',
+        type: 'scratch'
+      },
+      {
+        id: '1448066667',
+        scratchId: '1448066667',
+        title: 'Autumn Dream parallax',
+        author: 'NeonGlowingKitten',
+        grade: 'Scratch Community',
+        category: 'Art',
+        likes: 920,
+        stars: 740,
+        views: 11200,
+        avatarBg: '#f97316',
+        thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/1448066667_480x360.png',
+        instructions: 'Gerakkan mouse untuk melihat efek parallax pemandangan musim gugur.',
+        credits: 'Karya asli oleh NeonGlowingKitten di Scratch (scratch.mit.edu).',
+        type: 'scratch'
+      },
+      {
+        id: '1433589829',
+        scratchId: '1433589829',
+        title: 'CopyRat | PGMA S9 R2',
+        author: 'Jadgya',
+        grade: 'Scratch Community',
+        category: 'Games',
+        likes: 850,
+        stars: 680,
+        views: 10500,
+        avatarBg: '#7c3aed',
+        thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/1433589829_480x360.png',
+        instructions: 'Mainkan game CopyRat dan ikuti petualangan serunya.',
+        credits: 'Karya asli oleh Jadgya di Scratch (scratch.mit.edu).',
+        type: 'scratch'
+      },
+      {
+        id: '611000000',
+        scratchId: '611000000',
+        title: 'Frosty The Snowman // Complete MAP',
+        author: 'babe_ri400',
+        grade: 'Scratch Community',
+        category: 'Animations',
+        likes: 1050,
+        stars: 830,
+        views: 14100,
+        avatarBg: '#0284c7',
+        thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/611000000_480x360.png',
+        instructions: 'Klik bendera hijau untuk menonton animasi kolaborasi Frosty The Snowman.',
+        credits: 'Karya asli oleh babe_ri400 di Scratch (scratch.mit.edu).',
+        type: 'scratch'
       },
       {
         id: '188945063',
@@ -3094,99 +3309,53 @@
     var SCRATCH_STUDIOS = window.SCRATCH_STUDIOS = [
       {
         id: 'st1',
-        title: 'Thanksgiving Studio',
-        creator: 'justamodguy',
-        thumbEmoji: '🦃 🍁',
-        bgColor: '#78350f',
-        count: '42 projek'
+        title: 'sleeding',
+        creator: 'Scratch Community',
+        thumbEmoji: '❄️',
+        thumbImg: 'https://cdn2.scratch.mit.edu/get_image/gallery/52208325_170x100.png',
+        url: 'https://scratch.mit.edu/studios/52208325/',
+        bgColor: '#0284c7',
+        count: 'Featured Studio'
       },
       {
         id: 'st2',
-        title: '★ Yo-Yos ★',
-        creator: 'otterpaws',
-        thumbEmoji: '🪀 ⭐',
-        bgColor: '#0284c7',
-        count: '18 projek'
+        title: 'Merry Christmas!',
+        creator: 'Scratch Community',
+        thumbEmoji: '🎄',
+        thumbImg: 'https://cdn2.scratch.mit.edu/get_image/gallery/52195717_170x100.png',
+        url: 'https://scratch.mit.edu/studios/52195717/',
+        bgColor: '#e11d48',
+        count: 'Featured Studio'
       },
       {
         id: 'st3',
-        title: 'In the Café ☕',
-        creator: 'roserainbow0805',
-        thumbEmoji: '☕ 🥐',
+        title: 'candy canes',
+        creator: 'Scratch Community',
+        thumbEmoji: '🍬',
+        thumbImg: 'https://cdn2.scratch.mit.edu/get_image/gallery/52120563_170x100.png',
+        url: 'https://scratch.mit.edu/studios/52120563/',
         bgColor: '#d97706',
-        count: '35 projek'
+        count: 'Featured Studio'
       },
       {
         id: 'st4',
-        title: 'Once Upon a Time',
-        creator: 'jwat690',
-        thumbEmoji: '🏰 🦄',
+        title: 'snowman',
+        creator: 'Scratch Community',
+        thumbEmoji: '⛄',
+        thumbImg: 'https://cdn2.scratch.mit.edu/get_image/gallery/52193873_170x100.png',
+        url: 'https://scratch.mit.edu/studios/52193873/',
         bgColor: '#7c3aed',
-        count: '54 projek'
+        count: 'Featured Studio'
       },
       {
         id: 'st5',
-        title: 'non popular projects',
-        creator: 'lemur_king',
-        thumbEmoji: '🐒 🌟',
-        bgColor: '#ea580c',
-        count: '120 projek'
-      },
-      {
-        id: 'st6',
-        title: '★Open Contests★',
-        creator: 'scratch_contest',
-        thumbEmoji: '🏆 🐱',
-        bgColor: '#e11d48',
-        count: '64 projek'
-      },
-      {
-        id: 'st7',
-        title: 'Cats!',
-        creator: 'cat_lovers_club',
-        thumbEmoji: '🐱 🐾',
+        title: '2026: A Year in Review',
+        creator: 'Scratch Community',
+        thumbEmoji: '🎉',
+        thumbImg: 'https://cdn2.scratch.mit.edu/get_image/gallery/52228406_170x100.png',
+        url: 'https://scratch.mit.edu/studios/52228406/',
         bgColor: '#0052FF',
-        count: '89 projek'
-      },
-      {
-        id: 'st8',
-        title: 'Warrior Cats',
-        creator: 'clancat',
-        thumbEmoji: '⚔️ 🐈',
-        bgColor: '#475569',
-        count: '76 projek'
-      },
-      {
-        id: 'st9',
-        title: 'Animal Lovers',
-        creator: 'pikachu_fan',
-        thumbEmoji: '⚡ 🐶',
-        bgColor: '#ca8a04',
-        count: '45 projek'
-      },
-      {
-        id: 'st10',
-        title: 'CATS!!!!!!!!!!!!!!!!',
-        creator: 'kitten_cute',
-        thumbEmoji: '🤍 🐱',
-        bgColor: '#0284c7',
-        count: '110 projek'
-      },
-      {
-        id: 'st11',
-        title: 'Recognition of Unpopular',
-        creator: 'scratch_scout',
-        thumbEmoji: '🚀 ✨',
-        bgColor: '#f97316',
-        count: '38 projek'
-      },
-      {
-        id: 'st12',
-        title: 'Scratch Programming Playground',
-        creator: 'mentor_ruangka',
-        thumbEmoji: '📘 💻',
-        bgColor: '#0042CC',
-        count: '95 projek'
+        count: 'Featured Studio'
       }
     ];
 
@@ -3225,8 +3394,8 @@
       if (featStudiosTrack) {
         featStudiosTrack.innerHTML = SCRATCH_STUDIOS.map(s => `
           <div class="feed-item-card" onclick="openStudioDetail('${s.id}')">
-            <div class="feed-item-thumb" style="background: ${s.bgColor}; color:#fff; font-size:2.8rem;">
-              ${s.thumbEmoji}
+            <div class="feed-item-thumb" style="background: ${s.bgColor}; color:#fff; font-size:2.8rem; overflow:hidden;">
+              ${s.thumbImg ? `<img src="${s.thumbImg}" alt="${s.title}" style="width:100%;height:100%;object-fit:cover;display:block;">` : (s.thumbHtml || s.thumbEmoji)}
             </div>
             <div class="feed-item-title">${s.title}</div>
             <div class="feed-item-author">${s.count}</div>
@@ -3234,10 +3403,24 @@
         `).join('');
       }
 
-      // 3. Design Studio Carousel (Side Scroll)
+      // 3. Design Studio Carousel (Side Scroll) - Scratch Design Studio
+      const DESIGN_STUDIO_PROJECTS = [
+        { id: '1454153027', scratchId: '1454153027', title: 's6ºæØpghđąæ€)wį', author: 'NikoTheProgamator', grade: 'Scratch Design Studio', category: 'Games', likes: 120, stars: 95, views: 1400, avatarBg: '#0052FF', thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/1454153027_480x360.png', instructions: 'Mainkan project dari Scratch Design Studio.', credits: 'Karya asli oleh NikoTheProgamator di Scratch (scratch.mit.edu).', type: 'scratch' },
+        { id: '1451451120', scratchId: '1451451120', title: 'iPhone Adventures (sub26rc + Aidn_6767) v1.0', author: 'sub26rc', grade: 'Scratch Design Studio', category: 'Games', likes: 210, stars: 160, views: 2900, avatarBg: '#7c3aed', thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/1451451120_480x360.png', instructions: 'Mainkan project dari Scratch Design Studio.', credits: 'Karya asli oleh sub26rc di Scratch (scratch.mit.edu).', type: 'scratch' },
+        { id: '1453464731', scratchId: '1453464731', title: 'Normal game', author: 'real_bob_', grade: 'Scratch Design Studio', category: 'Games', likes: 185, stars: 140, views: 2100, avatarBg: '#0284c7', thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/1453464731_480x360.png', instructions: 'Mainkan project dari Scratch Design Studio.', credits: 'Karya asli oleh real_bob_ di Scratch (scratch.mit.edu).', type: 'scratch' },
+        { id: '1450179005', scratchId: '1450179005', title: "I didn't see that coming", author: 'Mutasim_Ali', grade: 'Scratch Design Studio', category: 'Animations', likes: 310, stars: 245, views: 4200, avatarBg: '#e11d48', thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/1450179005_480x360.png', instructions: 'Mainkan project dari Scratch Design Studio.', credits: 'Karya asli oleh Mutasim_Ali di Scratch (scratch.mit.edu).', type: 'scratch' },
+        { id: '1451772003', scratchId: '1451772003', title: 'Click the cat ending game DEMO', author: 'Ocandybear13', grade: 'Scratch Design Studio', category: 'Games', likes: 150, stars: 115, views: 1800, avatarBg: '#d97706', thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/1451772003_480x360.png', instructions: 'Mainkan project dari Scratch Design Studio.', credits: 'Karya asli oleh Ocandybear13 di Scratch (scratch.mit.edu).', type: 'scratch' },
+        { id: '1453782229', scratchId: '1453782229', title: 'Dancing Burts Version 0.1', author: 'Koops_Animates', grade: 'Scratch Design Studio', category: 'Animations', likes: 190, stars: 150, views: 2300, avatarBg: '#8b5cf6', thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/1453782229_480x360.png', instructions: 'Mainkan project dari Scratch Design Studio.', credits: 'Karya asli oleh Koops_Animates di Scratch (scratch.mit.edu).', type: 'scratch' },
+        { id: '1453908142', scratchId: '1453908142', title: 'ohh!', author: 'MunchMunchBunny', grade: 'Scratch Design Studio', category: 'Animations', likes: 140, stars: 105, views: 1650, avatarBg: '#10b981', thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/1453908142_480x360.png', instructions: 'Mainkan project dari Scratch Design Studio.', credits: 'Karya asli oleh MunchMunchBunny di Scratch (scratch.mit.edu).', type: 'scratch' },
+        { id: '1453339325', scratchId: '1453339325', title: '“Just a light breeze outside”', author: 'ichibanrei', grade: 'Scratch Design Studio', category: 'Animations', likes: 275, stars: 210, views: 3500, avatarBg: '#0ea5e9', thumbImg: 'https://cdn2.scratch.mit.edu/get_image/project/1453339325_480x360.png', instructions: 'Mainkan project dari Scratch Design Studio.', credits: 'Karya asli oleh ichibanrei di Scratch (scratch.mit.edu).', type: 'scratch' }
+      ];
+      DESIGN_STUDIO_PROJECTS.forEach(dp => {
+        if (!SCRATCH_PROJECTS.some(p => p.id === dp.id)) SCRATCH_PROJECTS.push(dp);
+      });
+
       const designTrack = document.getElementById('designStudioTrack');
       if (designTrack) {
-        const designItems = SCRATCH_PROJECTS.slice(1, 9);
+        const designItems = DESIGN_STUDIO_PROJECTS;
         designTrack.innerHTML = designItems.map(p => `
           <div class="feed-item-card" onclick="openProjectDetail('${p.id}')">
             <div class="feed-item-thumb">
@@ -3267,8 +3450,8 @@
       if (!grid) return;
       grid.innerHTML = SCRATCH_STUDIOS.map(s => `
         <div class="studio-card" onclick="openStudioDetail('${s.id}')">
-          <div class="studio-thumb" style="background:${s.bgColor}; color:#fff; font-size:3.5rem;">
-            ${s.thumbEmoji}
+          <div class="studio-thumb" style="background:${s.bgColor}; color:#fff; font-size:3.5rem; overflow:hidden;">
+            ${s.thumbImg ? `<img src="${s.thumbImg}" alt="${s.title}" style="width:100%;height:100%;object-fit:cover;display:block;">` : (s.thumbHtml || s.thumbEmoji)}
           </div>
           <div class="studio-info">
             <div class="studio-title">${s.title}</div>
@@ -3289,15 +3472,6 @@
       document.body.appendChild(toast);
       setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4500);
     }
-
-    window.openStudioDetail = function(id) {
-      const st = SCRATCH_STUDIOS.find(s => s.id === id);
-      showGalleryToast(
-        st ? st.title : 'Koleksi Studio',
-        `Studio "${st ? st.title : 'Koleksi'}" memuat kumpulan karya terbaik siswa Ruang KKA!`,
-        'fa-folder-open'
-      );
-    };
 
     const carouselActiveIdx = {
       featuredTrack: 2
@@ -3914,54 +4088,7 @@
     }
 
     window.openProjectDetail = function(id) {
-      resetActiveProject();
-      const p = SCRATCH_PROJECTS.find(item => item.id === id);
-      if (!p) return;
-      currentProject = p;
-
-      document.getElementById('detailTitle').textContent = p.title;
-      document.getElementById('detailAuthorName').textContent = `${p.author} (${p.grade})`;
-      document.getElementById('detailAuthorInitial').textContent = p.author[0].toUpperCase();
-      document.getElementById('detailAuthorInitial').style.background = `${p.avatarBg}20`;
-      document.getElementById('detailAuthorInitial').style.color = p.avatarBg;
-      document.getElementById('statLikes').textContent = p.likes;
-      document.getElementById('statStars').textContent = p.stars;
-      document.getElementById('statViews').textContent = p.views;
-      document.getElementById('detailInstructions').textContent = p.instructions;
-      document.getElementById('detailCredits').textContent = p.credits;
-
-      // Render Karya Lainnya
-      const other = SCRATCH_PROJECTS.filter(x => x.id !== p.id).slice(0, 3);
-      document.getElementById('remixesList').innerHTML = other.map(o => `
-        <div class="remix-item" onclick="openProjectDetail('${o.id}')">
-          <div class="remix-thumb" style="background:${o.avatarBg}20; color:${o.avatarBg}; font-weight:800;">
-            ${o.title[0]}
-          </div>
-          <div>
-            <div style="font-weight:700; font-size:0.86rem; color:var(--text-main);">${o.title}</div>
-            <div style="font-size:0.75rem; color:var(--text-muted);">${o.author} • ${o.grade}</div>
-          </div>
-        </div>
-      `).join('');
-
-      document.getElementById('homeView').style.display = 'none';
-      document.getElementById('exploreView').style.display = 'none';
-      document.getElementById('ideasView').style.display = 'none';
-      document.getElementById('pricingView').style.display = 'none';
-      document.getElementById('detailView').style.display = 'block';
-
-      document.getElementById('navItemPaket').classList.remove('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      // Reset Flag Overlay
-      document.getElementById('giantFlagOverlay').style.display = 'flex';
-      document.getElementById('playerRunningIndicator').style.display = 'none';
-      document.getElementById('playerPausedIndicator').style.display = 'none';
-
-      // Gambar preview awal di active canvas
-      const cvs = document.getElementById('activeCanvas');
-      currentTick = 0;
-      drawProjectScene(cvs.getContext('2d'), currentProject, 0);
+      window.location.href = `projek.html?id=${encodeURIComponent(id)}`;
     };
 
     // Trigger Bendera Hijau (Mulai / Lanjutkan Projek)
@@ -4064,6 +4191,154 @@
       } else {
         // Resume / Lanjut
         startActiveProject();
+      }
+    }
+
+    // ============================================================
+    // TAMPILAN STUDIO (data dari data/studios.json) & PLAYER EMBED
+    // ============================================================
+    let studiosData = null;
+
+    function loadStudiosData() {
+      if (studiosData) return Promise.resolve(studiosData);
+      return fetch('data/studios.json', { cache: 'no-store' })
+        .then(r => r.json())
+        .then(d => (studiosData = d))
+        .catch(() => (studiosData = {}));
+    }
+
+    function stopStudioPlayer() {
+      const frame = document.getElementById('studioPlayerFrame');
+      if (frame) frame.src = 'about:blank';
+      const box = document.getElementById('studioPlayerBox');
+      if (box) box.style.display = 'none';
+    }
+
+    window.openStudioDetail = function(id) {
+      const st = SCRATCH_STUDIOS.find(s => s.id === id);
+      const m = st && st.url && st.url.match(/studios\/(\d+)/);
+      if (!m) return;
+      loadStudiosData().then(data => {
+        const studio = data[m[1]];
+        if (!studio) {
+          showGalleryToast(st.title, 'Data studio belum tersedia. Jalankan: node scripts/ambil-studio.js', 'fa-folder-open');
+          return;
+        }
+        ['homeView', 'exploreView', 'detailView', 'ideasView', 'pricingView'].forEach(v => {
+          document.getElementById(v).style.display = 'none';
+        });
+        ['navItemExplore', 'navItemIdeas', 'navItemPaket'].forEach(n => {
+          document.getElementById(n).classList.remove('active');
+        });
+        stopStudioPlayer();
+
+        document.getElementById('studioTitle').textContent = studio.title;
+        const thumb = document.getElementById('studioThumb');
+        thumb.src = studio.banner;
+        thumb.alt = studio.title;
+        document.getElementById('studioDesc').textContent = studio.description;
+
+        const grid = document.getElementById('studioProjectGrid');
+        grid.textContent = '';
+        studio.projects.forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'scratch-card';
+          card.addEventListener('click', () => {
+            window.location.href = `projek.html?id=${encodeURIComponent(p.id)}`;
+          });
+
+          const thumbWrap = document.createElement('div');
+          thumbWrap.className = 'card-thumb';
+          const img = document.createElement('img');
+          img.src = p.thumbnail;
+          img.alt = p.title || '';
+          img.loading = 'lazy';
+          img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+          thumbWrap.appendChild(img);
+
+          const info = document.createElement('div');
+          info.className = 'card-info';
+          if (p.avatar) {
+            const av = document.createElement('img');
+            av.src = p.avatar;
+            av.alt = p.creator || '';
+            av.className = 'author-icon';
+            av.style.objectFit = 'cover';
+            info.appendChild(av);
+          } else {
+            const av = document.createElement('div');
+            av.className = 'author-icon';
+            av.style.cssText = 'background:#0052FF20;color:#0052FF;';
+            av.textContent = (p.creator || '?')[0].toUpperCase();
+            info.appendChild(av);
+          }
+
+          const texts = document.createElement('div');
+          texts.className = 'card-texts';
+          const titleEl = document.createElement('div');
+          titleEl.className = 'card-proj-title';
+          titleEl.textContent = p.title || '';
+          const authorEl = document.createElement('div');
+          authorEl.className = 'card-proj-author';
+          authorEl.textContent = p.creator || '';
+          texts.appendChild(titleEl);
+          texts.appendChild(authorEl);
+          info.appendChild(texts);
+
+          card.appendChild(thumbWrap);
+          card.appendChild(info);
+          grid.appendChild(card);
+        });
+
+        document.getElementById('studioView').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    };
+
+    window.playStudioProject = function(studioId, projectId) {
+      const studio = studiosData && studiosData[studioId];
+      const p = studio && studio.projects.find(x => x.id === projectId);
+      if (!p) return;
+      document.getElementById('studioPlayerTitle').textContent = `${p.title} • ${p.creator}`;
+      document.getElementById('studioPlayerFrame').src = `https://scratch.mit.edu/projects/${p.id}/embed`;
+      document.getElementById('studioPlayerBox').style.display = 'block';
+      document.getElementById('studioPlayerBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.closeStudioView = function() {
+      stopStudioPlayer();
+      showHomeView();
+    };
+
+    ['showHomeView', 'showExploreView', 'showIdeasView', 'showPricingView', 'openProjectDetail'].forEach(name => {
+      const original = window[name];
+      if (typeof original !== 'function') return;
+      window[name] = function() {
+        stopStudioPlayer();
+        document.getElementById('studioView').style.display = 'none';
+        const result = original.apply(this, arguments);
+        if (name === 'openProjectDetail') renderDetailEmbed(arguments[0]);
+        return result;
+      };
+    });
+
+    function renderDetailEmbed(id) {
+      const p = SCRATCH_PROJECTS.find(item => item.id === id);
+      const stage = document.querySelector('#detailView .stage-wrapper');
+      if (!stage) return;
+      let box = document.getElementById('detailEmbedBox');
+      if (p && p.embedUrl) {
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'detailEmbedBox';
+          stage.parentNode.insertBefore(box, stage);
+        }
+        box.innerHTML = `<iframe src="${p.embedUrl}" width="485" height="402" allowtransparency="true" frameborder="0" scrolling="no" allowfullscreen style="max-width:100%; border:1px solid var(--border-light); border-radius:var(--radius-md); background:#fff;"></iframe>`;
+        box.style.display = 'block';
+        stage.style.display = 'none';
+      } else {
+        if (box) { box.innerHTML = ''; box.style.display = 'none'; }
+        stage.style.display = '';
       }
     }
 
@@ -4205,15 +4480,36 @@
         ctx.fillText('🔴', w * 0.35 + pos, h * 0.6);
         ctx.fillText('🔵', w * 0.65 - pos, h * 0.6);
 
-      } else {
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(0, 0, w, h);
+      } else if (proj.thumbImg) {
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 20px sans-serif';
+        ctx.fillRect(0, 0, w, h);
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, w, h);
+        img.src = proj.thumbImg;
+      } else if (proj.type === 'night') {
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(1, '#1e3a8a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, w, h);
+        img.src = 'Assets/thumbnails/proj-kamakura-night.jpg';
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#0052FF');
+        grad.addColorStop(1, '#6366f1');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath(); ctx.arc(w * 0.2, h * 0.25, 36, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(w * 0.82, h * 0.72, 46, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(w * 0.78, h * 0.24, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 18px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(proj.title, w / 2, h * 0.4);
-        ctx.font = '48px sans-serif';
-        ctx.fillText('✨ 🐱 🎨', w / 2, h * 0.65);
+        ctx.fillText(proj.title, w / 2, h * 0.56);
       }
     }
 

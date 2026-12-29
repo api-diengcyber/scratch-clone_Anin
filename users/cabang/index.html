@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Cabang • Ruang KKA</title>
+  <link rel="icon" type="image/webp" href="users/Assets/logo.webp?v=20261226">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #F8FAFC; color: #0C1330; }
+    .topbar { background: #fff; border-bottom: 1px solid #DDE1EC; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .topbar a { text-decoration: none; color: #0052FF; font-weight: 700; font-size: 0.9rem; }
+    .wrap { max-width: 760px; margin: 32px auto; padding: 0 20px; }
+    .card { background: #fff; border: 1px solid #DDE1EC; border-radius: 16px; padding: 28px; box-shadow: 0 4px 20px rgba(12,19,48,0.05); }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    .sub { color: #5A6278; margin: 0 0 22px; font-size: 0.92rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
+    input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #DDE1EC; border-radius: 8px; font-size: 0.92rem; font-family: inherit; }
+    input:focus, textarea:focus { outline: none; border-color: #0052FF; }
+    .pernyataan { background: #F4F6FB; border: 1px solid #DDE1EC; border-radius: 10px; padding: 14px; font-size: 0.84rem; color: #334155; line-height: 1.55; max-height: 150px; overflow-y: auto; }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; font-size: 0.88rem; }
+    .check-row input { width: auto; margin-top: 3px; }
+    .btn { background: #0052FF; color: #fff; border: none; padding: 12px 22px; border-radius: 999px; font-weight: 700; font-size: 0.95rem; cursor: pointer; width: 100%; margin-top: 18px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .alert { padding: 12px 14px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 16px; display: none; }
+    .alert.err { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; display: block; }
+    .alert.ok { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; display: block; }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../index.html"><i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda</a>
+    <span style="font-weight:800;">Ruang KKA • Kemitraan Cabang</span>
+  </header>
+
+  <main class="wrap">
+    <div class="card">
+      <h1>Pendaftaran Cabang Ruang KKA</h1>
+      <p class="sub">Lengkapi data pengajuan cabang baru. Pengajuan akan ditinjau oleh tim Admin Ruang KKA.</p>
+
+      <div id="formAlert" class="alert"></div>
+
+      <form id="branchForm" novalidate>
+        <div class="grid">
+          <div class="full">
+            <label for="namaCabang">Nama Cabang *</label>
+            <input id="namaCabang" required placeholder="Contoh: Ruang KKA Bandung Barat">
+          </div>
+          <div>
+            <label for="penanggungJawab">Penanggung Jawab *</label>
+            <input id="penanggungJawab" required placeholder="Nama lengkap">
+          </div>
+          <div>
+            <label for="noWa">No. WhatsApp *</label>
+            <input id="noWa" required placeholder="0812xxxxxxxx">
+          </div>
+          <div class="full">
+            <label for="email">Email *</label>
+            <input id="email" type="email" required placeholder="cabang@email.com">
+          </div>
+          <div class="full">
+            <label for="alamat">Alamat Lengkap *</label>
+            <textarea id="alamat" rows="2" required placeholder="Jalan, nomor, RT/RW"></textarea>
+          </div>
+          <div>
+            <label for="kecamatan">Kecamatan *</label>
+            <input id="kecamatan" required>
+          </div>
+          <div>
+            <label for="kota">Kota / Kabupaten *</label>
+            <input id="kota" required>
+          </div>
+          <div class="full">
+            <label for="provinsi">Provinsi *</label>
+            <input id="provinsi" required>
+          </div>
+          <div class="full">
+            <label for="fotoCabang">Foto Tempat Cabang (JPG/PNG, maks 2 MB)</label>
+            <input id="fotoCabang" type="file" accept="image/jpeg,image/png">
+            <img id="fotoPreview" alt="Pratinjau" style="display:none;margin-top:10px;max-width:240px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid #DDE1EC;">
+          </div>
+          <div class="full">
+            <label>Draf Surat Pernyataan Kemitraan</label>
+            <div class="pernyataan">
+              Dengan ini saya menyatakan bahwa seluruh data pengajuan cabang Ruang KKA yang diisi adalah benar dan dapat dipertanggungjawabkan. Saya bersedia mematuhi standar kurikulum, mutu pengajaran, serta ketentuan operasional Ruang KKA selama masa kemitraan berlangsung.
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="setujuPernyataan">
+              <span>Saya telah membaca dan menyetujui draf surat pernyataan di atas.</span>
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn" id="btnSubmit">Kirim Pengajuan Cabang</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="../assets/js/api-cabang.js"></script>
+  <script>
+    const form = document.getElementById('branchForm');
+    const alertBox = document.getElementById('formAlert');
+    const btn = document.getElementById('btnSubmit');
+
+    function showAlert(type, msg) {
+      alertBox.className = 'alert ' + type;
+      alertBox.textContent = msg;
+    }
+
+    let fotoDataUrl = '';
+    document.getElementById('fotoCabang').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      if (!['image/jpeg', 'image/png'].includes(f.type) || f.size > 2 * 1024 * 1024) {
+        showAlert('err', 'Foto harus JPG/PNG dan maksimal 2 MB.');
+        e.target.value = '';
+        return;
+      }
+      const r = new FileReader();
+      r.onload = () => {
+        fotoDataUrl = r.result;
+        const prev = document.getElementById('fotoPreview');
+        prev.src = fotoDataUrl;
+        prev.style.display = 'block';
+      };
+      r.readAsDataURL(f);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        namaCabang: document.getElementById('namaCabang').value.trim(),
+        penanggungJawab: document.getElementById('penanggungJawab').value.trim(),
+        noWa: document.getElementById('noWa').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        alamat: document.getElementById('alamat').value.trim(),
+        kecamatan: document.getElementById('kecamatan').value.trim(),
+        kota: document.getElementById('kota').value.trim(),
+        provinsi: document.getElementById('provinsi').value.trim(),
+        foto: fotoDataUrl,
+        setujuPernyataan: document.getElementById('setujuPernyataan').checked
+      };
+
+      if (!payload.namaCabang || !payload.penanggungJawab || !payload.noWa || !payload.email || !payload.alamat || !payload.kecamatan || !payload.kota || !payload.provinsi) {
+        return showAlert('err', 'Semua kolom wajib diisi.');
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+        return showAlert('err', 'Format email tidak valid.');
+      }
+      if (!payload.setujuPernyataan) {
+        return showAlert('err', 'Anda wajib menyetujui draf surat pernyataan.');
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      try {
+        await window.RuangKkaCabangApi.registerBranch(payload);
+        showAlert('ok', 'Menunggu verifikasi admin.');
+        form.reset();
+      } catch (err) {
+        showAlert('err', err.message || 'Gagal mengirim pengajuan.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Pengajuan Cabang';
+      }
+    });
+  </script>
+</body>
+</html>

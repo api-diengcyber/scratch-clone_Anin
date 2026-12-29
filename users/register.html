@@ -994,6 +994,11 @@
           </div>
 
           <!-- Submit Button in Dieng Cyber Emerald Green -->
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="affiliateCode">Kode afiliasi (opsional)</label>
+            <input type="text" id="affiliateCode" name="affiliateCode" placeholder="Contoh: DIENG50" style="text-transform:uppercase;">
+          </div>
+
           <button type="submit" id="submitBtn" class="btn-submit-green">
             <span>Daftar Trial Gratis</span>
             <i class="fa-solid fa-arrow-right"></i>
@@ -1628,5 +1633,15 @@
 
     })();
   </script>
+<script src="../assets/js/api-afiliasi.js"></script>
+<script>
+  (function () {
+    const inp = document.getElementById('affiliateCode');
+    if (inp && window.RuangKkaApi) {
+      const saved = window.RuangKkaApi.getSavedRefCode();
+      if (saved && !inp.value) inp.value = saved;
+    }
+  })();
+</script>
 </body>
 </html>
