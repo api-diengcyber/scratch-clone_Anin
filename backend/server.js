@@ -1206,6 +1206,7 @@ app.post("/api/auth/register", rateLimitMiddleware(5), (req, res) => {
     }
 
     db.prepare("UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?").run(userId);
+    require("./affiliate-api").recordReferralForStudent(db, userId, req.body && req.body.referralCode);
     const token = auth.createSession(userId, {
         sessionHours: sessionHoursFromSettings(),
         userAgent: req.get("user-agent"),
@@ -1247,6 +1248,7 @@ app.post("/api/auth/firebase-register", rateLimitMiddleware(5), async (req, res)
         const userId = Number(info.lastInsertRowid);
 
         db.prepare("UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?").run(userId);
+        require("./affiliate-api").recordReferralForStudent(db, userId, req.body && req.body.referralCode);
         const token = auth.createSession(userId, {
             sessionHours: sessionHoursFromSettings(),
             userAgent: req.get("user-agent"),
@@ -2088,6 +2090,10 @@ require("./gallery-api").registerGalleryApi(app, {
 });
 require("./pertanyaan-api").registerPertanyaanApi(app, {
     db, auth, sendApiError, sendApiSuccess
+});
+require("./affiliate-api").registerAffiliateApi(app, {
+    db, auth, sendApiError, sendApiSuccess, rateLimitMiddleware,
+    requireAdmin: [auth.requireAuth, auth.requireAdmin]
 });
 
 // ------------------------------------------------------------

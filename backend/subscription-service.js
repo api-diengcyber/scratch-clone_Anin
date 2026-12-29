@@ -23,6 +23,7 @@ const paymentGateway = require("./payment-gateway");
 const { notifyAdmins } = require("./notifications");
 const { notifyStudent } = require("./student-notifications");
 const sseHub = require("./sse-hub");
+const affiliateApi = require("./affiliate-api");
 
 const MAX_MONTHS = reportDeliveries.MAX_MONTHS;
 const MAX_MONEY = 1_000_000_000;
@@ -893,6 +894,8 @@ function settlePayment(db, paymentId, options = {}) {
     source: options.source || "manual"
   });
 
+  affiliateApi.convertReferralOnPayment(db, payment.student_user_id, payment.id);
+
   writeAudit(db, {
     actorId: options.actorId || null,
     actorUsername: options.actorUsername || "system",
@@ -1009,6 +1012,8 @@ function createManualPayment(db, input = {}, options = {}) {
       ip: options.ip || null,
       source: "manual"
     });
+
+    affiliateApi.convertReferralOnPayment(db, studentId, id);
 
     writeAudit(db, {
       actorId: options.actorId || null,
