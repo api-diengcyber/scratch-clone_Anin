@@ -96,14 +96,32 @@ function affiliateDto(row) {
     username: row.username,
     email: row.email,
     fullName: row.full_name || "",
+    nama: row.full_name || "",
     phone: row.phone || "",
+    noWa: row.phone || "",
+    kategori: row.kategori || "Umum",
+    kota: row.kota || "",
+    rekening: row.rekening || "",
     referralCode: row.referral_code,
+    kode: row.referral_code,
     bankName: row.bank_name || "",
     bankAccount: row.bank_account || "",
     bankHolder: row.bank_holder || "",
     status: row.status,
+    approvalStatus: row.approval_status || "approved",
+    rejectReason: row.reject_reason || "",
+    profileCompleted: Boolean(row.profile_completed),
+    totalKlik: Number(row.total_klik || 0),
     createdAt: row.created_at || null
   };
+}
+
+function maskStudentName(name) {
+  return String(name || "Siswa")
+    .trim()
+    .split(/\s+/)
+    .map((w) => (w ? w[0] + "***" : ""))
+    .join(" ");
 }
 
 // Catat referral saat siswa baru mendaftar (opsional jika referralCode diisi).
@@ -534,6 +552,146 @@ function registerAffiliateApi(app, deps) {
         processedAt: updated.processed_at || null
       }
     });
+  });
+
+  // ============================================================
+  // KONTRAK FRONTEND (API-UNTUK-BACKEND.md): /api/affiliates/*
+  // ============================================================
+
+  app.post("/api/affiliates/register", authLimit, (req, res) => {
+    const body = req.body || {};
+    const nama = cleanText(body.nama || body.fullName, 100);
+    const kategori = cleanText(body.kategori, 60) || "Umum";
+    const noWa = cleanText(body.noWa || body.phone, 30);
+    const email = normalizeEmail(body.email);
+    const password = body.password;
+    const rekening = cleanText(body.rekening, 160);
+
+    if (!nama || !noWa || !email || !isValidEmail(email)) {
+      return sendApiError(res, 400, "nama, noWa, dan email valid wajib diisi.", "VALIDATION_ERROR");
+    }
+    if (typeof password !== "string" || password.length < 6) {
+      return sendApiError(res, 400, "Password minimal 6 karakter.", "VALIDATION_ERROR");
+    }
+
+    const existingStudent = db.prepare(`
+      SELECT id, role, status FROM users WHERE email = ? COLLATE NOCASE AND status <> 'deleted'
+    `).get(email);
+    if (existingStudent && (existingStudent.role || "student") === "student") {
+      return sendApiError(res, 403, "Akun yang sudah terdaftar sebagai siswa tidak dapat menjadi affiliator.", "STUDENT_CANNOT_BE_AFFILIATE");
+    }
+
+    if (db.prepare("SELECT 1 FROM affiliates WHERE email = ? COLLATE NOCASE").get(email)) {
+      return sendApiError(res, 409, "Email affiliator sudah terdaftar.", "EMAIL_EXISTS");
+    }
+
+    const base = email.split("@")[0].replace(/[^a-z0-9]/g, "").slice(0, 20) || "aff";
+    let username = base;
+    let n = 1;
+    while (db.prepare("SELECT 1 FROM affiliates WHERE username = ?").get(username)) {
+      username = `${base}${n++}`;
+    }
+
+    const kode = generateReferralCode(db, nama || username);
+    const { salt, hash } = auth.hashPassword(password);
+
+    const info = db.prepare(`
+      INSERT INTO affiliates
+        (username, email, password_hash, password_salt, full_name, phone, kategori, rekening, referral_code, approval_status, profile_completed)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
+    `).run(username, email, hash, salt, nama, noWa, kategori, rekening, kode, rekening ? 1 : 0);
+
+    const id = Number(info.lastInsertRowid);
+    return sendApiSuccess(res, {
+      data: { id, kode, kategori, status: "pending" }
+    }, "Pendaftaran afiliator berhasil, menunggu persetujuan admin.", 201);
+  });
+
+  app.post("/api/affiliates/login", authLimit, (req, res) => {
+    const body = req.body || {};
+    const email = normalizeEmail(body.email || body.username);
+    const password = body.password;
+    if (!email || typeof password !== "string") {
+      return sendApiError(res, 400, "Email dan password wajib diisi.", "VALIDATION_ERROR");
+    }
+
+    const row = db.prepare("SELECT * FROM affiliates WHERE email = ? COLLATE NOCASE").get(email);
+    if (!row || !auth.verifyPassword(password, row.password_salt, row.password_hash)) {
+      return sendApiError(res, 401, "Email atau password salah.", "INVALID_CREDENTIALS");
+    }
+    const approval = row.approval_status || "approved";
+    if (approval === "pending") {
+      return sendApiError(res, 403, "Akunmu masih ditinjau admin.", "AFFILIATE_PENDING");
+    }
+    if (approval === "rejected") {
+      return sendApiError(res, 403, "Pendaftaran ditolak: " + (row.reject_reason || "Tidak memenuhi syarat."), "AFFILIATE_REJECTED");
+    }
+    if (row.status !== "active") {
+      return sendApiError(res, 403, "Akun afiliator Anda sedang ditangguhkan.", "AFFILIATE_SUSPENDED");
+    }
+
+    const token = createAffiliateSession(db, row.id);
+    return sendApiSuccess(res, {
+      token,
+      data: affiliateDto(row)
+    }, "Login afiliator berhasil.");
+  });
+
+  app.get("/api/affiliates/me", requireAffiliate, (req, res) => {
+    if ((req.affiliate.approval_status || "approved") !== "approved") {
+      return sendApiError(res, 403, "Akun belum disetujui admin.", "AFFILIATE_NOT_APPROVED");
+    }
+    const rows = db.prepare(`
+      SELECT r.student_user_id, r.status, r.commission_amount, r.created_at,
+             u.full_name AS student_name, u.username AS student_username
+      FROM referrals r
+      JOIN users u ON u.id = r.student_user_id
+      WHERE r.affiliate_id = ?
+      ORDER BY r.id DESC
+    `).all(req.affiliateId);
+
+    const siswaBawaan = rows.map((r) => ({
+      id: Number(r.student_user_id),
+      nama: maskStudentName(r.student_name || r.student_username),
+      tanggalDaftar: String(r.created_at || "").slice(0, 10),
+      statusBayar: r.status === "converted" ? "paid" : "unpaid",
+      komisiStatus: r.status === "converted" ? "pending" : "unpaid",
+      komisiNominal: Number(r.commission_amount || COMMISSION_PER_STUDENT)
+    }));
+
+    return sendApiSuccess(res, {
+      ...affiliateDto(req.affiliate),
+      siswaBawaan,
+      summary: getAffiliateSummary(db, req.affiliateId)
+    });
+  });
+
+  app.post("/api/admin/affiliates/:affiliateId/students/:studentId/pay", requireAdmin, (req, res) => {
+    const affiliateId = Number(req.params.affiliateId);
+    const studentId = Number(req.params.studentId);
+    if (!Number.isSafeInteger(affiliateId) || !Number.isSafeInteger(studentId)) {
+      return sendApiError(res, 400, "ID tidak valid.", "VALIDATION_ERROR");
+    }
+    const ref = db.prepare(`
+      SELECT * FROM referrals WHERE affiliate_id = ? AND student_user_id = ?
+    `).get(affiliateId, studentId);
+    if (!ref) return sendApiError(res, 404, "Data referral siswa tidak ditemukan.", "NOT_FOUND");
+    if (ref.status !== "converted") {
+      return sendApiError(res, 400, "Siswa belum menyelesaikan pembayaran langganan.", "NOT_CONVERTED");
+    }
+
+    const aff = db.prepare("SELECT * FROM affiliates WHERE id = ?").get(affiliateId);
+    const bankName = aff && aff.bank_name ? aff.bank_name : "Manual";
+    const bankAccount = aff && aff.bank_account ? aff.bank_account : (aff && aff.rekening ? aff.rekening : "-");
+    const bankHolder = aff && aff.bank_holder ? aff.bank_holder : (aff ? aff.full_name : "-");
+
+    db.prepare(`
+      INSERT INTO affiliate_withdrawals (affiliate_id, amount, bank_name, bank_account, bank_holder, status, note, processed_by, processed_at)
+      VALUES (?, ?, ?, ?, ?, 'paid', ?, ?, CURRENT_TIMESTAMP)
+    `).run(affiliateId, Number(ref.commission_amount || COMMISSION_PER_STUDENT), bankName, bankAccount, bankHolder, `Komisi siswa #${studentId}`, req.userId || null);
+
+    if (audit) audit(req, "affiliate_commission.pay", "referral", ref.id, { affiliateId, studentId });
+    return sendApiSuccess(res, { komisiStatus: "paid" });
   });
 }
 

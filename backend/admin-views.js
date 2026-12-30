@@ -12,6 +12,8 @@ module.exports = [
   "tahap",
   "plugin",
   "siswa",
+  "cabang",
+  "afiliator",
   "badge",
   "tugas",
   "instruktur",
