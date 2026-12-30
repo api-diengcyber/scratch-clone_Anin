@@ -66,6 +66,7 @@ async function main() {
   const adminToken = auth.createSession(adminId);
 
   let branchId = null;
+  let affCode = null;
 
   await t("branch: publik mendaftar cabang baru -> 201 pending", async () => {
     const res = await api("POST", "/api/branches", {
@@ -119,12 +120,57 @@ async function main() {
     });
     eq(reg.r.status, 201, "register 201");
     eq(reg.d.data.status, "pending", "pending");
+    affCode = reg.d.data.kode;
 
     const login = await api("POST", "/api/affiliates/login", {
       body: { email: "rina_sync@example.com", password: "Password123!" }
     });
     eq(login.r.status, 403, "login pending ditolak 403");
     eq(login.d.code, "AFFILIATE_PENDING", "code");
+  });
+
+  let affToken = null;
+  await t("affiliates: admin approve -> login berhasil, update profil, track click, siswa disamarkan", async () => {
+    const list = await api("GET", "/api/admin/affiliates", { token: adminToken });
+    eq(list.r.status, 200, "admin list");
+    const target = list.d.items.find((x) => x.email === "rina_sync@example.com");
+    ok(target, "affiliator ada");
+
+    const approve = await api("PATCH", `/api/admin/affiliates/${target.id}`, {
+      token: adminToken,
+      body: { approvalStatus: "approved" }
+    });
+    eq(approve.r.status, 200, "approve");
+    eq(approve.d.item.approvalStatus, "approved", "approved");
+
+    const login = await api("POST", "/api/affiliates/login", {
+      body: { email: "rina_sync@example.com", password: "Password123!" }
+    });
+    eq(login.r.status, 200, "login ok");
+    affToken = login.d.token;
+    ok(affToken, "token");
+
+    const upd = await api("PUT", "/api/affiliates/me", {
+      token: affToken,
+      body: { nama: "Rina Wijaya", noWa: "081398765432", kota: "Wonosobo", rekening: "BCA 1234567890" }
+    });
+    eq(upd.r.status, 200, "update profil");
+    eq(upd.d.data.profileCompleted, true, "profil lengkap");
+
+    const click = await api("POST", "/api/affiliates/track-click", { body: { code: affCode } });
+    eq(click.r.status, 200, "track click");
+
+    const student = await api("POST", "/api/auth/register", {
+      body: { email: "siswa_ref_sync@example.com", password: "Password123!", fullName: "Andi Pratama", referralCode: affCode }
+    });
+    eq(student.r.status, 201, "register siswa");
+
+    const me = await api("GET", "/api/affiliates/me", { token: affToken });
+    eq(me.r.status, 200, "me");
+    eq(me.d.totalKlik, 1, "totalKlik");
+    eq(me.d.siswaBawaan.length, 1, "siswaBawaan");
+    ok(me.d.siswaBawaan[0].nama.includes("*"), "nama disamarkan");
+    eq(me.d.siswaBawaan[0].nama, "A*** P***", "format samaran");
   });
 
   child.kill();

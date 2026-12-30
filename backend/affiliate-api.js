@@ -480,13 +480,37 @@ function registerAffiliateApi(app, deps) {
   app.patch("/api/admin/affiliates/:id", requireAdmin, (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isSafeInteger(id) || id <= 0) return sendApiError(res, 400, "ID tidak valid.", "VALIDATION_ERROR");
-    const status = cleanText(req.body && req.body.status, 20);
-    if (!["active", "suspended"].includes(status)) {
+    const body = req.body || {};
+    const status = body.status !== undefined ? cleanText(body.status, 20) : undefined;
+    const approvalStatus = body.approvalStatus !== undefined ? cleanText(body.approvalStatus, 20) : undefined;
+    const rejectReason = body.rejectReason !== undefined ? cleanText(body.rejectReason, 300) : undefined;
+
+    if (status !== undefined && !["active", "suspended"].includes(status)) {
       return sendApiError(res, 400, "status harus 'active' atau 'suspended'.", "VALIDATION_ERROR");
     }
-    const info = db.prepare("UPDATE affiliates SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(status, id);
-    if (!info.changes) return sendApiError(res, 404, "Affiliator tidak ditemukan.", "NOT_FOUND");
-    if (audit) audit(req, "affiliate.status", "affiliate", id, { status });
+    if (approvalStatus !== undefined && !["pending", "approved", "rejected"].includes(approvalStatus)) {
+      return sendApiError(res, 400, "approvalStatus harus 'pending', 'approved', atau 'rejected'.", "VALIDATION_ERROR");
+    }
+    if (status === undefined && approvalStatus === undefined) {
+      return sendApiError(res, 400, "status atau approvalStatus wajib diisi.", "VALIDATION_ERROR");
+    }
+
+    const current = db.prepare("SELECT * FROM affiliates WHERE id = ?").get(id);
+    if (!current) return sendApiError(res, 404, "Affiliator tidak ditemukan.", "NOT_FOUND");
+
+    const nextStatus = status !== undefined ? status : current.status;
+    const nextApproval = approvalStatus !== undefined ? approvalStatus : (current.approval_status || "approved");
+    const nextReason = nextApproval === "rejected"
+      ? (rejectReason !== undefined ? rejectReason : (current.reject_reason || "Ditolak oleh admin."))
+      : "";
+
+    db.prepare(`
+      UPDATE affiliates
+      SET status = ?, approval_status = ?, reject_reason = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(nextStatus, nextApproval, nextReason, id);
+
+    if (audit) audit(req, "affiliate.status", "affiliate", id, { status: nextStatus, approvalStatus: nextApproval });
     const row = db.prepare("SELECT * FROM affiliates WHERE id = ?").get(id);
     return sendApiSuccess(res, { item: affiliateDto(row) });
   });
@@ -664,6 +688,40 @@ function registerAffiliateApi(app, deps) {
       siswaBawaan,
       summary: getAffiliateSummary(db, req.affiliateId)
     });
+  });
+
+  app.put("/api/affiliates/me", requireAffiliate, (req, res) => {
+    const body = req.body || {};
+    const nama = body.nama !== undefined ? cleanText(body.nama, 100) : req.affiliate.full_name;
+    const noWa = body.noWa !== undefined ? cleanText(body.noWa, 30) : req.affiliate.phone;
+    const kota = body.kota !== undefined ? cleanText(body.kota, 100) : (req.affiliate.kota || "");
+    const rekening = body.rekening !== undefined ? cleanText(body.rekening, 160) : (req.affiliate.rekening || "");
+    const bankName = body.bankName !== undefined ? cleanText(body.bankName, 80) : (req.affiliate.bank_name || "");
+    const bankAccount = body.bankAccount !== undefined ? cleanText(body.bankAccount, 60) : (req.affiliate.bank_account || "");
+    const bankHolder = body.bankHolder !== undefined ? cleanText(body.bankHolder, 100) : (req.affiliate.bank_holder || "");
+    const profileCompleted = (rekening || (bankName && bankAccount)) ? 1 : (req.affiliate.profile_completed ? 1 : 0);
+
+    db.prepare(`
+      UPDATE affiliates
+      SET full_name = ?, phone = ?, kota = ?, rekening = ?,
+          bank_name = ?, bank_account = ?, bank_holder = ?,
+          profile_completed = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(nama, noWa, kota, rekening, bankName, bankAccount, bankHolder, profileCompleted, req.affiliateId);
+
+    const row = db.prepare("SELECT * FROM affiliates WHERE id = ?").get(req.affiliateId);
+    return sendApiSuccess(res, { data: affiliateDto(row) }, "Profil afiliator diperbarui.");
+  });
+
+  app.post("/api/affiliates/track-click", (req, res) => {
+    const code = normalizeReferralCode(req.body && req.body.code);
+    if (!code) return sendApiError(res, 400, "Kode referral wajib diisi.", "VALIDATION_ERROR");
+    const info = db.prepare(`
+      UPDATE affiliates SET total_klik = COALESCE(total_klik, 0) + 1
+      WHERE referral_code = ? AND status = 'active'
+    `).run(code);
+    if (!info.changes) return sendApiError(res, 404, "Kode referral tidak ditemukan.", "NOT_FOUND");
+    return sendApiSuccess(res, { tracked: true });
   });
 
   app.post("/api/admin/affiliates/:affiliateId/students/:studentId/pay", requireAdmin, (req, res) => {
