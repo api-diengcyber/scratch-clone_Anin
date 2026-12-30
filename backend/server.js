@@ -1460,6 +1460,10 @@ require("./admin-api").registerAdminApi(app, {
     rateLimitMiddleware, sanitizeString, normalizeEmail, isValidEmail
 });
 
+require("./subscription-api").registerSubscriptionApi(app, {
+    db, auth, sendApiError, sendApiSuccess, rateLimitMiddleware
+});
+
 // ============================================================
 // 404
 // ============================================================
