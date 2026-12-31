@@ -188,6 +188,38 @@ function staticQrisInstructions(payment, config) {
   };
 }
 
+// Instruksi Virtual Account (VA) sandbox untuk Midtrans/Xendit/Tripay
+function virtualAccountInstructions(payment, config) {
+  const total = paymentTotal(payment);
+  const code = String(payment.code || "");
+  const provider = config.gatewayProvider && config.gatewayProvider !== "manual"
+    ? config.gatewayProvider
+    : "midtrans";
+  const envMode = config.gatewayEnvironment || "sandbox";
+  const digits = code.replace(/\D/g, "").slice(-8).padStart(8, "0");
+  const vaNumber = `88008${digits}`;
+  const bankName = config.bankName || "Bank Mandiri";
+
+  return {
+    provider,
+    method: payment.method || "Virtual Account",
+    code,
+    total,
+    expiresOn: paymentExpiry(payment),
+    environment: envMode,
+    bankName,
+    accountNumber: vaNumber,
+    accountHolder: config.bankHolder || "RUANG KKA DIENG CYBER",
+    vaNumber,
+    note: `Transfer ke Virtual Account ${bankName} ${vaNumber} sebesar Rp${rupiah(total)} (verifikasi otomatis).`,
+    paymentUrl: `https://simulator.${provider}.com/va/${encodeURIComponent(code)}`,
+    redirectUrl: null,
+    qrisUrl: null,
+    qrisPayload: null,
+    qrImageUrl: null
+  };
+}
+
 function instructionsFor(payment, env = process.env) {
   let db = null;
   let envObj = env;
@@ -203,6 +235,11 @@ function instructionsFor(payment, env = process.env) {
   if (methodRaw.includes("qris") && config.qrisActive) {
     if (String(config.qrisMode) === "static") return staticQrisInstructions(payment, config);
     return dynamicQrisInstructions(payment, config);
+  }
+
+  // Jika metode Virtual Account, berikan VA sandbox
+  if (methodRaw.includes("virtual") || /\bva\b/.test(methodRaw)) {
+    return virtualAccountInstructions(payment, config);
   }
 
   // Jika env eksplisit menentukan bank/rekening (seperti di test-subscription), prioritaskan env
@@ -252,6 +289,7 @@ module.exports = {
   instructionsFor,
   manualInstructions,
   dynamicQrisInstructions,
+  virtualAccountInstructions,
   capabilities,
   getPaymentConfig
 };
