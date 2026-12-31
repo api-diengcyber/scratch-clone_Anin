@@ -64,7 +64,19 @@ function registerBranchApi(app, deps) {
     const provinsi = cleanText(body.provinsi, 100);
     const noWa = cleanText(body.noWa, 30);
     const email = cleanText(body.email, 160).toLowerCase();
-    const foto = typeof body.foto === "string" ? body.foto.trim().slice(0, 3_000_000) : "";
+    const rawFoto = typeof body.foto === "string" ? body.foto.trim() : "";
+    let foto = "";
+    if (rawFoto) {
+      const isDataImg = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(rawFoto);
+      const isSafeUrl = /^(\/|https?:\/\/)/i.test(rawFoto) && !/[\r\n]/.test(rawFoto);
+      if (!isDataImg && !isSafeUrl) {
+        return sendApiError(res, 400, "Format foto harus JPG/PNG/WEBP atau URL yang valid.", "VALIDATION_ERROR");
+      }
+      if (rawFoto.length > 3_000_000) {
+        return sendApiError(res, 400, "Ukuran foto terlalu besar (maksimal ~2 MB).", "VALIDATION_ERROR");
+      }
+      foto = rawFoto;
+    }
     const setujuPernyataan = body.setujuPernyataan === true || body.setujuPernyataan === 1 || body.setujuPernyataan === "true";
 
     if (!namaCabang || !penanggungJawab || !alamat || !kecamatan || !kota || !provinsi || !noWa || !email) {

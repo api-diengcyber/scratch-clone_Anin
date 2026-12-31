@@ -662,3 +662,23 @@ Aturan plugin:
 | Method | Alamat | Hasil |
 |---|---|---|
 | GET | `/api/health` | `{ status: "ok" }` |
+
+## Cabang & Afiliasi
+
+| Method | Alamat | Isi (body) | Hasil |
+|---|---|---|---|
+| GET | `/api/branches` | Query: `status=approved`, `tampil_beranda=1` | `{ items, total }` (publik, tanpa `email`) |
+| POST | `/api/branches` | `{ namaCabang, penanggungJawab, alamat, kecamatan, kota, provinsi, noWa, email, foto?, setujuPernyataan }` | `{ data }` (`201`, status `pending`) |
+| GET | `/api/admin/branches` | Query: `status?` | `{ items, total }` (admin) |
+| PATCH | `/api/admin/branches/:id/status` | `{ status: "approved" \| "rejected", tampilBeranda? }` | `{ data }` (admin) |
+| POST | `/api/affiliates/register` | `{ nama, kategori?, noWa, email, password, rekening? }` | `{ data: { id, kode, kategori, status: "pending" } }` |
+| POST | `/api/affiliates/login` | `{ email, password }` | `{ token, data }` (`403` jika belum `approved`) |
+| GET | `/api/affiliates/me` | - | Profil affiliator, `siswaBawaan` (nama disamarkan), `summary` |
+| PUT | `/api/affiliates/me` | `{ nama?, noWa?, kota?, rekening?, bankName?, bankAccount?, bankHolder? }` | `{ data }` |
+| POST | `/api/affiliates/track-click` | `{ code }` | `{ tracked: true }` |
+| GET | `/api/affiliate/validate/:code` | - | `{ valid: true, referralCode, affiliateName }` |
+| GET | `/api/affiliate/referrals` | - | `{ items, total, summary }` |
+| GET/POST | `/api/affiliate/withdrawals` | `{ amount?, bankName?, bankAccount?, bankHolder? }` | Riwayat / pengajuan pencairan (min. 2 siswa converted / Rp100.000) |
+| GET/PATCH | `/api/admin/affiliates`, `/api/admin/affiliates/:id` | `{ status?, approvalStatus?, rejectReason? }` | Kelola affiliator (admin) |
+| GET/PATCH | `/api/admin/affiliate-withdrawals`, `/api/admin/affiliate-withdrawals/:id` | `{ status: "approved" \| "paid" \| "rejected", note? }` | Kelola pencairan (admin) |
+| POST | `/api/admin/affiliates/:affiliateId/students/:studentId/pay` | - | `{ komisiStatus: "paid" }` (admin) |
