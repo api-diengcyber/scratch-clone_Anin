@@ -1043,7 +1043,6 @@
               <option value="approved" ${branchFilter === 'approved' ? 'selected' : ''}>Diterima</option>
               <option value="rejected" ${branchFilter === 'rejected' ? 'selected' : ''}>Ditolak</option>
             </select>
-            <span style="background:#FEF3C7;color:#92400E;padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;">DATA CONTOH</span>
           </div>
         </div>
         <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
@@ -1062,7 +1061,6 @@
             </td>
             <td style="padding:8px;border-bottom:1px solid #F1F5F9;display:flex;gap:6px;flex-wrap:wrap;">
               ${c.status !== 'approved' ? `<button type="button" onclick="window.__adminSetCabang('${c.id}','approved')" style="background:#10B981;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">Terima</button>` : ''}
-              ${c.status !== 'pending' ? `<button type="button" onclick="window.__adminSetCabang('${c.id}','pending')" style="background:#F59E0B;color:#0C1330;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">Pending</button>` : ''}
               ${c.status !== 'rejected' ? `<button type="button" onclick="window.__adminSetCabang('${c.id}','rejected')" style="background:#EF4444;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">Tolak</button>` : ''}
             </td>
           </tr>`).join('')}</tbody>
@@ -1072,12 +1070,16 @@
 
     window.__adminFilterCabang = function (val) { branchFilter = val; renderAdminCabangPage(); };
     window.__adminToggleCabangHome = async function (id) {
-      await window.RuangKkaCabangApi.toggleBranchHome(id);
-      renderAdminCabangPage();
+      try {
+        await window.RuangKkaCabangApi.toggleBranchHome(id);
+        renderAdminCabangPage();
+      } catch (err) { alert(err.message || 'Gagal mengubah tampilan beranda.'); }
     };
     window.__adminSetCabang = async function (id, status) {
-      await window.RuangKkaCabangApi.updateBranchStatus(id, status);
-      renderAdminCabangPage();
+      try {
+        await window.RuangKkaCabangApi.updateBranchStatus(id, status);
+        renderAdminCabangPage();
+      } catch (err) { alert(err.message || 'Gagal mengubah status cabang.'); }
     };
 
     async function renderAdminAfiliatorPage() {
@@ -1091,7 +1093,6 @@
       wrap.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <h2 style="margin:0;font-size:1.25rem;font-weight:800;">Manajemen Afiliator</h2>
-          <span style="background:#FEF3C7;color:#92400E;padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;">DATA CONTOH</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
           <div style="background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px;"><div style="font-size:0.8rem;color:#64748B;">Total Afiliator</div><div style="font-size:1.5rem;font-weight:800;">${total}</div></div>
@@ -1121,7 +1122,7 @@
 
     window.__adminOpenAffDetail = async function (id) {
       const list = await window.RuangKkaApi.getAllAffiliates();
-      const a = list.find(x => x.id === id);
+      const a = list.find(x => String(x.id) === String(id));
       const box = document.getElementById('adminAffDetailBox');
       if (!a || !box) return;
       box.style.display = 'block';
@@ -1149,10 +1150,12 @@
     };
 
     window.__adminSetAff = async function (id, status) {
-      const reason = status === 'rejected' ? (prompt('Alasan penolakan:') || 'Ditolak oleh admin.') : '';
-      await window.RuangKkaApi.updateAffiliateStatus(id, status, reason);
-      await renderAdminAfiliatorPage();
-      window.__adminOpenAffDetail(id);
+      try {
+        const reason = status === 'rejected' ? (prompt('Alasan penolakan:') || 'Ditolak oleh admin.') : '';
+        await window.RuangKkaApi.updateAffiliateStatus(id, status, reason);
+        await renderAdminAfiliatorPage();
+        window.__adminOpenAffDetail(id);
+      } catch (err) { alert(err.message || 'Gagal memperbarui status afiliator.'); }
     };
 
     window.__adminDeleteAff = function (id) {
@@ -1182,9 +1185,11 @@
     };
 
     window.__adminPay = async function (affId, stuId) {
-      await window.RuangKkaApi.markCommissionPaid(affId, stuId);
-      await renderAdminAfiliatorPage();
-      window.__adminOpenAffDetail(affId);
+      try {
+        await window.RuangKkaApi.markCommissionPaid(affId, stuId);
+        await renderAdminAfiliatorPage();
+        window.__adminOpenAffDetail(affId);
+      } catch (err) { alert(err.message || 'Gagal menandai komisi dibayar.'); }
     };
   })();
 </script>
