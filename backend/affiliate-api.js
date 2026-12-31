@@ -90,6 +90,35 @@ function getAffiliateSummary(db, affiliateId) {
   };
 }
 
+function listAffiliateStudents(db, affiliateId, { mask = false } = {}) {
+  const rows = db.prepare(`
+    SELECT r.student_user_id, r.status, r.commission_status, r.commission_amount, r.created_at,
+           r.converted_at, r.commission_paid_at,
+           u.full_name AS student_name, u.username AS student_username
+    FROM referrals r
+    JOIN users u ON u.id = r.student_user_id
+    WHERE r.affiliate_id = ?
+    ORDER BY r.id DESC
+  `).all(affiliateId);
+
+  return rows.map((r) => {
+    const converted = r.status === "converted";
+    const rawName = r.student_name || r.student_username || "Siswa";
+    return {
+      id: Number(r.student_user_id),
+      nama: mask ? maskStudentName(rawName) : rawName,
+      tanggalDaftar: String(r.created_at || "").slice(0, 10),
+      statusBayar: converted ? "paid" : "unpaid",
+      komisiStatus: converted
+        ? (r.commission_status === "paid" ? "paid" : "pending")
+        : "unpaid",
+      komisiNominal: Number(r.commission_amount || COMMISSION_PER_STUDENT),
+      convertedAt: r.converted_at || null,
+      komisiDibayarPada: r.commission_paid_at || null
+    };
+  });
+}
+
 function affiliateDto(row) {
   return {
     id: Number(row.id),
@@ -363,7 +392,8 @@ function registerAffiliateApi(app, deps) {
   // Tracker daftar siswa yang menggunakan kode referral
   app.get("/api/affiliate/referrals", requireAffiliate, (req, res) => {
     const rows = db.prepare(`
-      SELECT r.id, r.referral_code, r.status, r.commission_amount, r.converted_at, r.created_at,
+      SELECT r.id, r.referral_code, r.status, r.commission_status, r.commission_amount,
+             r.converted_at, r.created_at,
              u.username AS student_username, u.full_name AS student_name, u.account_type AS student_account_type
       FROM referrals r
       JOIN users u ON u.id = r.student_user_id
@@ -375,6 +405,9 @@ function registerAffiliateApi(app, deps) {
       id: Number(r.id),
       referralCode: r.referral_code,
       status: r.status,
+      commissionStatus: r.status === "converted"
+        ? (r.commission_status === "paid" ? "paid" : "pending")
+        : "unpaid",
       commissionAmount: Number(r.commission_amount),
       studentUsername: r.student_username,
       studentName: r.student_name || r.student_username,
@@ -472,6 +505,7 @@ function registerAffiliateApi(app, deps) {
     const rows = db.prepare("SELECT * FROM affiliates ORDER BY id DESC").all();
     const items = rows.map((r) => ({
       ...affiliateDto(r),
+      siswaBawaan: listAffiliateStudents(db, r.id),
       summary: getAffiliateSummary(db, r.id)
     }));
     return sendApiSuccess(res, { items, total: items.length });
@@ -665,27 +699,9 @@ function registerAffiliateApi(app, deps) {
     if ((req.affiliate.approval_status || "approved") !== "approved") {
       return sendApiError(res, 403, "Akun belum disetujui admin.", "AFFILIATE_NOT_APPROVED");
     }
-    const rows = db.prepare(`
-      SELECT r.student_user_id, r.status, r.commission_amount, r.created_at,
-             u.full_name AS student_name, u.username AS student_username
-      FROM referrals r
-      JOIN users u ON u.id = r.student_user_id
-      WHERE r.affiliate_id = ?
-      ORDER BY r.id DESC
-    `).all(req.affiliateId);
-
-    const siswaBawaan = rows.map((r) => ({
-      id: Number(r.student_user_id),
-      nama: maskStudentName(r.student_name || r.student_username),
-      tanggalDaftar: String(r.created_at || "").slice(0, 10),
-      statusBayar: r.status === "converted" ? "paid" : "unpaid",
-      komisiStatus: r.status === "converted" ? "pending" : "unpaid",
-      komisiNominal: Number(r.commission_amount || COMMISSION_PER_STUDENT)
-    }));
-
     return sendApiSuccess(res, {
       ...affiliateDto(req.affiliate),
-      siswaBawaan,
+      siswaBawaan: listAffiliateStudents(db, req.affiliateId, { mask: true }),
       summary: getAffiliateSummary(db, req.affiliateId)
     });
   });
@@ -737,18 +753,30 @@ function registerAffiliateApi(app, deps) {
     if (ref.status !== "converted") {
       return sendApiError(res, 400, "Siswa belum menyelesaikan pembayaran langganan.", "NOT_CONVERTED");
     }
+    if (ref.commission_status === "paid") {
+      return sendApiError(res, 409, "Komisi siswa ini sudah ditandai dibayar.", "ALREADY_PAID");
+    }
 
     const aff = db.prepare("SELECT * FROM affiliates WHERE id = ?").get(affiliateId);
     const bankName = aff && aff.bank_name ? aff.bank_name : "Manual";
     const bankAccount = aff && aff.bank_account ? aff.bank_account : (aff && aff.rekening ? aff.rekening : "-");
     const bankHolder = aff && aff.bank_holder ? aff.bank_holder : (aff ? aff.full_name : "-");
+    const amount = Number(ref.commission_amount || COMMISSION_PER_STUDENT);
 
-    db.prepare(`
-      INSERT INTO affiliate_withdrawals (affiliate_id, amount, bank_name, bank_account, bank_holder, status, note, processed_by, processed_at)
-      VALUES (?, ?, ?, ?, ?, 'paid', ?, ?, CURRENT_TIMESTAMP)
-    `).run(affiliateId, Number(ref.commission_amount || COMMISSION_PER_STUDENT), bankName, bankAccount, bankHolder, `Komisi siswa #${studentId}`, req.userId || null);
+    const payCommission = db.transaction(() => {
+      db.prepare(`
+        INSERT INTO affiliate_withdrawals (affiliate_id, amount, bank_name, bank_account, bank_holder, status, note, processed_by, processed_at)
+        VALUES (?, ?, ?, ?, ?, 'paid', ?, ?, CURRENT_TIMESTAMP)
+      `).run(affiliateId, amount, bankName, bankAccount, bankHolder, `Komisi siswa #${studentId}`, req.userId || null);
+      db.prepare(`
+        UPDATE referrals
+        SET commission_status = 'paid', commission_paid_at = CURRENT_TIMESTAMP
+        WHERE id = ? AND commission_status <> 'paid'
+      `).run(ref.id);
+    });
+    payCommission();
 
-    if (audit) audit(req, "affiliate_commission.pay", "referral", ref.id, { affiliateId, studentId });
+    if (audit) audit(req, "affiliate_commission.pay", "referral", ref.id, { affiliateId, studentId, amount });
     return sendApiSuccess(res, { komisiStatus: "paid" });
   });
 }

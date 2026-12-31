@@ -163,10 +163,14 @@
 
     async getAllAffiliates() {
       const res = await request('/api/admin/affiliates', { admin: true });
-      return (res.items || []).map((a) => ({
-        ...a,
-        status: a.approvalStatus || a.status
-      }));
+      return (res.items || []).map((a) => {
+        const approval = a.approvalStatus || a.status;
+        return {
+          ...a,
+          approvalStatus: approval,
+          status: approval === 'approved' && a.status === 'suspended' ? 'suspended' : approval
+        };
+      });
     },
 
     async updateAffiliateStatus(id, status, reason) {
@@ -187,6 +191,21 @@
         admin: true
       });
       return { ok: true, data: res };
+    },
+
+    async getAffiliateWithdrawals(status) {
+      const query = status ? '?status=' + encodeURIComponent(status) : '';
+      const res = await request('/api/admin/affiliate-withdrawals' + query, { admin: true });
+      return res.items || [];
+    },
+
+    async updateAffiliateWithdrawal(id, status, note) {
+      const res = await request(`/api/admin/affiliate-withdrawals/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        admin: true,
+        body: { status, note: note || '' }
+      });
+      return { ok: true, data: res.item };
     }
   };
 })(window);
