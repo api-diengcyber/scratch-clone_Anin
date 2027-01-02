@@ -156,6 +156,8 @@ function verifyCertificate(db, certNumber) {
     },
     finalScore: row.final_score,
     graduatedAt: row.graduated_at,
+    branchId: row.branch_id ? Number(row.branch_id) : null,
+    branchName: row.branch_name || "",
     issuedBy: "Dieng Cyber Coding (Ruang KKA)"
   };
 }
@@ -164,7 +166,8 @@ function verifyCertificate(db, certNumber) {
 function listStudentGraduations(db, studentId) {
   const rows = db.prepare(`
     SELECT id, grade, learning_path_key, learning_path_name, certificate_number,
-           student_name_snapshot, final_score, graduated_at, created_at
+           student_name_snapshot, final_score, graduated_at, created_at,
+           branch_id, branch_name
     FROM student_graduations
     WHERE student_user_id = ?
     ORDER BY id DESC
@@ -178,7 +181,9 @@ function listStudentGraduations(db, studentId) {
     certificateNumber: r.certificate_number,
     studentName: r.student_name_snapshot,
     finalScore: r.final_score,
-    graduatedAt: r.graduated_at
+    graduatedAt: r.graduated_at,
+    branchId: r.branch_id ? Number(r.branch_id) : null,
+    branchName: r.branch_name || ""
   }));
 }
 
