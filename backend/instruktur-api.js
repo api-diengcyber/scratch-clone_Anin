@@ -996,13 +996,16 @@ function registerInstrukturApi(app, deps) {
     const instructorId = req.userId;
 
     // Ambil daftar siswa yang dipandu instruktur dari instructor_students JOIN users
+    // Jika instruktur terikat ke cabang (req.branchId), batasi hanya siswa dari cabang tersebut.
+    const branchClause = req.branchId ? "AND u.branch_id = ?" : "";
+    const params = req.branchId ? [instructorId, req.branchId] : [instructorId];
     const siswaRows = db.prepare(`
       SELECT s.student_user_id, s.grade, s.tahap, u.full_name, u.username, u.avatar_url, u.parent_email
       FROM instructor_students s
       JOIN users u ON u.id = s.student_user_id
-      WHERE s.instructor_user_id = ?
+      WHERE s.instructor_user_id = ? AND u.status <> 'deleted' ${branchClause}
       ORDER BY s.grade, s.tahap, s.student_user_id
-    `).all(instructorId);
+    `).all(...params);
 
     if (!siswaRows.length) return sendApiSuccess(res, { items: [] });
 

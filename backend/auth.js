@@ -267,7 +267,8 @@ function requireAuth(req, res, next) {
     const tokenHash = sha256(token);
     const session = db.prepare(`
         SELECT s.user_id, s.expires_at, s.created_at, s.last_seen_at,
-               u.username, u.role, u.status, u.must_change_password
+               u.username, u.role, u.status, u.must_change_password,
+               u.branch_id, u.is_branch_admin
         FROM sessions s
         JOIN users u ON u.id = s.user_id
         WHERE s.token_hash = ?
@@ -301,6 +302,8 @@ function requireAuth(req, res, next) {
     req.user = session.username;
     req.role = role;
     req.status = session.status;
+    req.branchId = session.branch_id ? Number(session.branch_id) : null;
+    req.isBranchAdmin = Boolean(session.is_branch_admin);
     req.mustChangePassword = Boolean(session.must_change_password);
     req.token = token;
 
@@ -319,6 +322,12 @@ function requireAdmin(req, res, next) {
         return authError(res, 403, "Akses admin diperlukan", "ADMIN_REQUIRED");
     }
     next();
+}
+
+function requireBranchAdmin(req, res, next) {
+    if (req.role === "admin") return next();
+    if (req.isBranchAdmin && req.branchId) return next();
+    return authError(res, 403, "Hanya admin cabang atau admin pusat yang boleh mengakses.", "BRANCH_ADMIN_ONLY");
 }
 
 // Satpam untuk fitur admin: admin (semua) atau instruktur (dibatasi
@@ -433,6 +442,7 @@ module.exports = {
     revokeSession,
     requireAuth,
     requireAdmin,
+    requireBranchAdmin,
     requireStaff,
     requirePermission,
     requireSuperadmin,

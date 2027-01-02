@@ -671,6 +671,11 @@ Aturan plugin:
 | POST | `/api/branches` | `{ namaCabang, penanggungJawab, alamat, kecamatan, kota, provinsi, noWa, email, foto?, setujuPernyataan }` | `{ data }` (`201`, status `pending`) |
 | GET | `/api/admin/branches` | Query: `status?` | `{ items, total }` (admin) |
 | PATCH | `/api/admin/branches/:id/status` | `{ status: "approved" \| "rejected", tampilBeranda? }` | `{ data }` (admin) |
+| POST | `/api/admin/branches/:id/admins` | `{ username, email, fullName?, phone?, password }` | `{ data }` (`201`, buat akun admin cabang) |
+| GET | `/api/branch-admin/me` | Query: `branchId?` (untuk admin pusat) | Info cabang & jumlah siswa/instruktur |
+| GET/POST | `/api/branch-admin/students` | `{ username, email?, fullName?, password }` atau `{ userId }` | Daftar / tambah / tautkan siswa cabang |
+| GET/POST | `/api/branch-admin/instructors` | `{ username, email?, fullName?, password, isBranchAdmin? }` atau `{ userId }` | Daftar / tambah / tautkan instruktur cabang |
+| GET | `/api/branch-admin/certificates` | - | Daftar sertifikat kelulusan siswa cabang |
 | POST | `/api/affiliates/register` | `{ nama, kategori?, noWa, email, password, rekening? }` | `{ data: { id, kode, kategori, status: "pending" } }` |
 | POST | `/api/affiliates/login` | `{ email, password }` | `{ token, data }` (`403` jika belum `approved`) |
 | GET | `/api/affiliates/me` | - | Profil affiliator, `siswaBawaan` (nama disamarkan), `summary` |

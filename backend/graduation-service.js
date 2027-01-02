@@ -54,7 +54,7 @@ function recordGraduation(db, {
   graduatedAt = new Date().toISOString()
 }) {
   const student = db.prepare(`
-    SELECT id, username, full_name, role, status
+    SELECT id, username, full_name, role, status, branch_id
     FROM users
     WHERE id = ? AND role = 'student' AND status <> 'deleted'
   `).get(Number(studentUserId));
@@ -73,13 +73,19 @@ function recordGraduation(db, {
 
   const studentName = String(student.full_name || student.username || "Siswa DCC").trim();
   const certNumber = generateCertificateNo(grade, learningPathKey, student.id, graduatedAt);
+  const branchId = student.branch_id ? Number(student.branch_id) : null;
+  let branchName = "";
+  if (branchId) {
+    const branchRow = db.prepare("SELECT nama_cabang FROM cabang_kka WHERE id = ?").get(branchId);
+    if (branchRow && branchRow.nama_cabang) branchName = String(branchRow.nama_cabang);
+  }
 
   const info = db.prepare(`
     INSERT INTO student_graduations (
       student_user_id, grade, learning_path_key, learning_path_name,
       certificate_number, student_name_snapshot, exam_id, exam_submission_id,
-      final_score, graduated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      final_score, graduated_at, branch_id, branch_name
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     student.id,
     grade,
@@ -90,7 +96,9 @@ function recordGraduation(db, {
     examId,
     examSubmissionId,
     Number(finalScore) || 100,
-    graduatedAt
+    graduatedAt,
+    branchId,
+    branchName
   );
 
   const created = db.prepare(`
