@@ -295,10 +295,7 @@ function registerBranchApi(app, deps) {
     return sendApiSuccess(res, { items, total: items.length });
   });
 
-  // Tambah siswa baru atau tautkan siswa lama ke cabang
-  app.post("/api/branch-admin/students", branchAdminGuard, writeLimit, (req, res) => {
-    const branchId = resolveBranchId(req, res);
-    if (!branchId) return;
+  function upsertBranchMember({ req, res, branchId, targetRole, isBranchAdmin = false, linkAuditAction, createAuditAction, linkMessage, createMessage, notFoundMessage, conflictMessage }) {
     const body = req.body || {};
 
     if (body.userId !== undefined) {
@@ -306,15 +303,15 @@ function registerBranchApi(app, deps) {
       if (!Number.isSafeInteger(userId) || userId <= 0) {
         return sendApiError(res, 400, "ID user tidak valid.", "VALIDATION_ERROR");
       }
-      const user = db.prepare("SELECT * FROM users WHERE id = ? AND role = 'student' AND status <> 'deleted'").get(userId);
-      if (!user) return sendApiError(res, 404, "Siswa tidak ditemukan.", "NOT_FOUND");
+      const user = db.prepare("SELECT * FROM users WHERE id = ? AND role = ? AND status <> 'deleted'").get(userId, targetRole);
+      if (!user) return sendApiError(res, 404, notFoundMessage, "NOT_FOUND");
       if (user.branch_id && Number(user.branch_id) !== branchId) {
-        return sendApiError(res, 409, "Siswa sudah terikat ke cabang lain.", "ALREADY_IN_BRANCH");
+        return sendApiError(res, 409, conflictMessage, "ALREADY_IN_BRANCH");
       }
       db.prepare("UPDATE users SET branch_id = ? WHERE id = ?").run(branchId, userId);
       const updated = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
-      if (audit) audit(req, "branch_student.link", "user", userId, { branchId });
-      return sendApiSuccess(res, { data: userSummaryDto(updated) }, "Siswa berhasil ditautkan ke cabang.");
+      if (audit) audit(req, linkAuditAction, "user", userId, { branchId });
+      return sendApiSuccess(res, { data: userSummaryDto(updated) }, linkMessage);
     }
 
     const username = normalizeUsername(body.username);
@@ -342,12 +339,31 @@ function registerBranchApi(app, deps) {
     const info = db.prepare(`
       INSERT INTO users
         (username, email, password_hash, password_salt, full_name, role, status, branch_id, is_branch_admin)
-      VALUES (?, ?, ?, ?, ?, 'student', 'active', ?, 0)
-    `).run(username, email || null, hash, salt, fullName || username, branchId);
+      VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?)
+    `).run(username, email || null, hash, salt, fullName || username, targetRole, branchId, isBranchAdmin ? 1 : 0);
 
     const created = db.prepare("SELECT * FROM users WHERE id = ?").get(Number(info.lastInsertRowid));
-    if (audit) audit(req, "branch_student.create", "user", created.id, { branchId, username });
-    return sendApiSuccess(res, { data: userSummaryDto(created) }, "Siswa cabang berhasil ditambahkan.", 201);
+    if (audit) audit(req, createAuditAction, "user", created.id, { branchId, username });
+    return sendApiSuccess(res, { data: userSummaryDto(created) }, createMessage, 201);
+  }
+
+  // Tambah siswa baru atau tautkan siswa lama ke cabang
+  app.post("/api/branch-admin/students", branchAdminGuard, writeLimit, (req, res) => {
+    const branchId = resolveBranchId(req, res);
+    if (!branchId) return;
+    return upsertBranchMember({
+      req,
+      res,
+      branchId,
+      targetRole: "student",
+      isBranchAdmin: false,
+      linkAuditAction: "branch_student.link",
+      createAuditAction: "branch_student.create",
+      linkMessage: "Siswa berhasil ditautkan ke cabang.",
+      createMessage: "Siswa cabang berhasil ditambahkan.",
+      notFoundMessage: "Siswa tidak ditemukan.",
+      conflictMessage: "Siswa sudah terikat ke cabang lain."
+    });
   });
 
   // Daftar instruktur cabang
@@ -367,55 +383,19 @@ function registerBranchApi(app, deps) {
   app.post("/api/branch-admin/instructors", branchAdminGuard, writeLimit, (req, res) => {
     const branchId = resolveBranchId(req, res);
     if (!branchId) return;
-    const body = req.body || {};
-
-    if (body.userId !== undefined) {
-      const userId = Number(body.userId);
-      if (!Number.isSafeInteger(userId) || userId <= 0) {
-        return sendApiError(res, 400, "ID user tidak valid.", "VALIDATION_ERROR");
-      }
-      const user = db.prepare("SELECT * FROM users WHERE id = ? AND role = 'instruktur' AND status <> 'deleted'").get(userId);
-      if (!user) return sendApiError(res, 404, "Instruktur tidak ditemukan.", "NOT_FOUND");
-      if (user.branch_id && Number(user.branch_id) !== branchId) {
-        return sendApiError(res, 409, "Instruktur sudah terikat ke cabang lain.", "ALREADY_IN_BRANCH");
-      }
-      db.prepare("UPDATE users SET branch_id = ? WHERE id = ?").run(branchId, userId);
-      const updated = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
-      if (audit) audit(req, "branch_instructor.link", "user", userId, { branchId });
-      return sendApiSuccess(res, { data: userSummaryDto(updated) }, "Instruktur berhasil ditautkan ke cabang.");
-    }
-
-    const username = normalizeUsername(body.username);
-    const email = normalizeEmail(body.email);
-    const fullName = cleanText(body.fullName, 120);
-    const password = body.password;
-
-    if (!username || username.length < 3) {
-      return sendApiError(res, 400, "Username minimal 3 karakter (huruf/angka/underscore).", "VALIDATION_ERROR");
-    }
-    if (email && !isValidEmail(email)) {
-      return sendApiError(res, 400, "Format email tidak valid.", "VALIDATION_ERROR");
-    }
-    if (typeof password !== "string" || password.length < 6) {
-      return sendApiError(res, 400, "Password minimal 6 karakter.", "VALIDATION_ERROR");
-    }
-    if (db.prepare("SELECT 1 FROM users WHERE username = ?").get(username)) {
-      return sendApiError(res, 409, "Username sudah digunakan.", "USERNAME_EXISTS");
-    }
-    if (email && db.prepare("SELECT 1 FROM users WHERE email = ? COLLATE NOCASE AND email <> ''").get(email)) {
-      return sendApiError(res, 409, "Email sudah terdaftar.", "EMAIL_EXISTS");
-    }
-
-    const { salt, hash } = auth.hashPassword(password);
-    const info = db.prepare(`
-      INSERT INTO users
-        (username, email, password_hash, password_salt, full_name, role, status, branch_id, is_branch_admin)
-      VALUES (?, ?, ?, ?, ?, 'instruktur', 'active', ?, ?)
-    `).run(username, email || null, hash, salt, fullName || username, branchId, body.isBranchAdmin ? 1 : 0);
-
-    const created = db.prepare("SELECT * FROM users WHERE id = ?").get(Number(info.lastInsertRowid));
-    if (audit) audit(req, "branch_instructor.create", "user", created.id, { branchId, username });
-    return sendApiSuccess(res, { data: userSummaryDto(created) }, "Instruktur cabang berhasil ditambahkan.", 201);
+    return upsertBranchMember({
+      req,
+      res,
+      branchId,
+      targetRole: "instruktur",
+      isBranchAdmin: Boolean(req.body && req.body.isBranchAdmin),
+      linkAuditAction: "branch_instructor.link",
+      createAuditAction: "branch_instructor.create",
+      linkMessage: "Instruktur berhasil ditautkan ke cabang.",
+      createMessage: "Instruktur cabang berhasil ditambahkan.",
+      notFoundMessage: "Instruktur tidak ditemukan.",
+      conflictMessage: "Instruktur sudah terikat ke cabang lain."
+    });
   });
 
   // Daftar sertifikat siswa cabang
