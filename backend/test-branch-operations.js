@@ -189,6 +189,18 @@ async function main() {
     eq(res.r.status, 200, "instruktur siswa 200");
     eq(res.d.items.length, 1, "hanya 1 siswa dari cabang A");
     eq(Number(res.d.items[0].id), studentAId, "siswa adalah siswa cabang A");
+
+    const detailCross = await api("GET", `/api/instruktur/siswa/${studentBId}`, { token: insToken });
+    eq(detailCross.r.status, 404, "detail siswa cabang lain ditolak 404");
+
+    const detailOwn = await api("GET", `/api/instruktur/siswa/${studentAId}`, { token: insToken });
+    eq(detailOwn.r.status, 200, "detail siswa cabang sendiri 200");
+
+    const reportCross = await api("POST", `/api/instruktur/siswa/${studentBId}/send-report-email`, {
+      token: insToken,
+      body: {}
+    });
+    eq(reportCross.r.status, 404, "kirim rapor siswa cabang lain ditolak 404");
   });
 
   child.kill();

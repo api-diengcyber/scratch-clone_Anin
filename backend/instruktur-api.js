@@ -1107,10 +1107,14 @@ function registerInstrukturApi(app, deps) {
   app.get("/api/instruktur/siswa/:id", siswaGuard, (req, res) => {
     const studentUserId = req.params.id;
 
-    // Validasi siswa terdaftar di daftar instruktur
-    const assigned = db.prepare(
-      "SELECT 1 FROM instructor_students WHERE instructor_user_id = ? AND student_user_id = ?"
-    ).get(req.userId, studentUserId);
+    // Validasi siswa terdaftar di daftar instruktur (dan satu cabang jika instruktur terikat cabang)
+    const branchClause = req.branchId ? "AND u.branch_id = ?" : "";
+    const assignedParams = req.branchId ? [req.userId, studentUserId, req.branchId] : [req.userId, studentUserId];
+    const assigned = db.prepare(`
+      SELECT 1 FROM instructor_students s
+      JOIN users u ON u.id = s.student_user_id
+      WHERE s.instructor_user_id = ? AND s.student_user_id = ? AND u.status <> 'deleted' ${branchClause}
+    `).get(...assignedParams);
 
     if (!assigned) return sendApiError(res, 404, "Siswa tidak terdaftar pada instruktur ini.", "NOT_FOUND");
 
@@ -1245,9 +1249,13 @@ function registerInstrukturApi(app, deps) {
     const studentUserId = parseRowId(req.params.id);
     if (!studentUserId) return sendApiError(res, 400, "ID siswa tidak valid.", "VALIDATION_ERROR");
 
-    const assigned = db.prepare(
-      "SELECT 1 FROM instructor_students WHERE instructor_user_id = ? AND student_user_id = ?"
-    ).get(req.userId, studentUserId);
+    const branchClause = req.branchId ? "AND u.branch_id = ?" : "";
+    const assignedParams = req.branchId ? [req.userId, studentUserId, req.branchId] : [req.userId, studentUserId];
+    const assigned = db.prepare(`
+      SELECT 1 FROM instructor_students s
+      JOIN users u ON u.id = s.student_user_id
+      WHERE s.instructor_user_id = ? AND s.student_user_id = ? AND u.status <> 'deleted' ${branchClause}
+    `).get(...assignedParams);
     if (!assigned) return sendApiError(res, 404, "Siswa tidak terdaftar pada instruktur ini.", "NOT_FOUND");
 
     const parent = reports.resolveStudentParent(db, studentUserId);
