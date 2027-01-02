@@ -275,12 +275,23 @@ function registerBranchApi(app, deps) {
       WHERE branch_id = ? AND role = 'student' AND status <> 'deleted'
       ORDER BY id DESC
     `).all(branchId);
-    const items = rows.map((r) => {
-      const done = db.prepare(`
-        SELECT COUNT(*) AS n FROM progress WHERE user_id = ? AND completed = 1
-      `).get(r.id);
-      return Object.assign(userSummaryDto(r), { tasksCompleted: Number(done.n || 0) });
-    });
+
+    const completedMap = new Map();
+    if (rows.length) {
+      const ids = rows.map((r) => Number(r.id));
+      const placeholders = ids.map(() => "?").join(",");
+      const counts = db.prepare(`
+        SELECT user_id, COUNT(*) AS n
+        FROM progress
+        WHERE completed = 1 AND user_id IN (${placeholders})
+        GROUP BY user_id
+      `).all(...ids);
+      for (const c of counts) completedMap.set(Number(c.user_id), Number(c.n || 0));
+    }
+
+    const items = rows.map((r) =>
+      Object.assign(userSummaryDto(r), { tasksCompleted: completedMap.get(Number(r.id)) || 0 })
+    );
     return sendApiSuccess(res, { items, total: items.length });
   });
 
