@@ -549,6 +549,26 @@ function registerAffiliateApi(app, deps) {
     return sendApiSuccess(res, { item: affiliateDto(row) });
   });
 
+  app.delete("/api/admin/affiliates/:id", requireAdmin, (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      return sendApiError(res, 400, "ID tidak valid.", "VALIDATION_ERROR");
+    }
+    const current = db.prepare("SELECT * FROM affiliates WHERE id = ?").get(id);
+    if (!current) return sendApiError(res, 404, "Affiliator tidak ditemukan.", "NOT_FOUND");
+
+    const removeAffiliate = db.transaction(() => {
+      db.prepare("DELETE FROM affiliate_sessions WHERE affiliate_id = ?").run(id);
+      db.prepare("DELETE FROM affiliate_withdrawals WHERE affiliate_id = ?").run(id);
+      db.prepare("DELETE FROM referrals WHERE affiliate_id = ?").run(id);
+      db.prepare("DELETE FROM affiliates WHERE id = ?").run(id);
+    });
+    removeAffiliate();
+
+    if (audit) audit(req, "affiliate.delete", "affiliate", id, { email: current.email, referralCode: current.referral_code });
+    return sendApiSuccess(res, { deleted: true, id });
+  });
+
   app.get("/api/admin/affiliate-withdrawals", requireAdmin, (req, res) => {
     const statusFilter = cleanText(req.query && req.query.status, 20);
     const where = statusFilter ? "WHERE w.status = ?" : "";

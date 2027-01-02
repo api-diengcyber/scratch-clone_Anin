@@ -179,6 +179,22 @@ async function main() {
     eq(paid.d.item.status, "paid", "status paid");
   });
 
+  await t("affiliate: admin hapus affiliator menghapus sesi, referral, pencairan, dan akun", async () => {
+    const delRes = await api("DELETE", "/api/admin/affiliates/1", { token: adminToken });
+    eq(delRes.r.status, 200, "hapus affiliator 200");
+    eq(delRes.d.deleted, true, "flag deleted");
+
+    const me = await api("GET", "/api/affiliate/me", { token: affToken });
+    eq(me.r.status, 401, "token sesi affiliator tidak berlaku lagi");
+
+    const list = await api("GET", "/api/admin/affiliates", { token: adminToken });
+    eq(list.r.status, 200, "list admin 200");
+    eq(list.d.items.length, 0, "affiliator sudah terhapus dari daftar");
+
+    const delAgain = await api("DELETE", "/api/admin/affiliates/1", { token: adminToken });
+    eq(delAgain.r.status, 404, "hapus ulang -> 404");
+  });
+
   child.kill();
   for (const suffix of ["", "-shm", "-wal"]) {
     try { fs.unlinkSync(TMPDB + suffix); } catch (_) {}

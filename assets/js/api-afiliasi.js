@@ -185,6 +185,14 @@
       return { ok: true, data: res.item };
     },
 
+    async deleteAffiliate(id) {
+      const res = await request(`/api/admin/affiliates/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        admin: true
+      });
+      return { ok: true, data: res };
+    },
+
     async markCommissionPaid(affiliateId, studentId) {
       const res = await request(`/api/admin/affiliates/${encodeURIComponent(affiliateId)}/students/${encodeURIComponent(studentId)}/pay`, {
         method: 'POST',

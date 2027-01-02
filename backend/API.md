@@ -679,6 +679,6 @@ Aturan plugin:
 | GET | `/api/affiliate/validate/:code` | - | `{ valid: true, referralCode, affiliateName }` |
 | GET | `/api/affiliate/referrals` | - | `{ items, total, summary }` |
 | GET/POST | `/api/affiliate/withdrawals` | `{ amount?, bankName?, bankAccount?, bankHolder? }` | Riwayat / pengajuan pencairan (min. 2 siswa converted / Rp100.000) |
-| GET/PATCH | `/api/admin/affiliates`, `/api/admin/affiliates/:id` | `{ status?, approvalStatus?, rejectReason? }` | Kelola affiliator (admin) |
+| GET/PATCH/DELETE | `/api/admin/affiliates`, `/api/admin/affiliates/:id` | `{ status?, approvalStatus?, rejectReason? }` | Kelola affiliator (admin) |
 | GET/PATCH | `/api/admin/affiliate-withdrawals`, `/api/admin/affiliate-withdrawals/:id` | `{ status: "approved" \| "paid" \| "rejected", note? }` | Kelola pencairan (admin) |
 | POST | `/api/admin/affiliates/:affiliateId/students/:studentId/pay` | - | `{ komisiStatus: "paid" }` (admin) |
